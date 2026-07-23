@@ -1,0 +1,57 @@
+﻿<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Member</th>
+            <th>EMI Amount</th>
+            <th>Method</th>
+            <th>Transaction No</th>
+            <th>Old Balance</th>
+            <th>New Balance</th>
+        </tr>
+    </thead>
+    <tbody id="emiHistoryTable"></tbody>
+</table>
+
+<script>
+        function loadEmiHistory(loanId) {
+
+        if (!loanId) {
+            $("#emiHistoryTable").html(`<tr><td colspan="7" class="text-center text-muted">
+                Select a loan to view EMI history
+            </td></tr>`);
+            return;
+        }
+
+        $.getJSON('/LoanMasters/GetEMIPaymentHistory', { loanId }, function (data) {
+
+            if (!data || data.length === 0) {
+                $("#emiHistoryTable").html(`
+                    <tr>
+                        <td colspan="7" class="text-center text-danger fw-bold">
+                            No EMI payment found for this loan.
+                        </td>
+                    </tr>`);
+                return;
+            }
+
+            let rows = "";
+
+            data.forEach(item => {
+                rows += `
+                    <tr>
+                        <td>${item.Date}</td>
+                        <td><b>${item.MemberName}</b> <br><small class="text-muted">(${item.MemberCode})</small></td>
+                        <td>₹${parseFloat(item.EMIAmount).toFixed(2)}</td>
+                        <td>${item.Method}</td>
+                        <td>${item.TransactionNo ?? "----"}</td>
+                        <td>₹${parseFloat(item.OldBalance).toFixed(2)}</td>
+                        <td>₹${parseFloat(item.NewBalance).toFixed(2)}</td>
+                    </tr>`;
+            });
+
+            $("#emiHistoryTable").html(rows);
+        });
+    }
+
+</script>

@@ -1,0 +1,133 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Office_Model.OfficeExpense>
+
+@{
+    ViewData["Title"] = "Office Expenses List";
+}
+
+<style>
+    .table-card {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+  
+    .table thead th {
+        background-color: #f8f9fa;
+        font-weight: 700;
+        color: #495057; 
+        border-bottom: 2px solid #dee2e6;
+        vertical-align: middle;
+    }
+
+  
+    .table tbody tr:hover {
+        background-color: #f1f5f9; 
+        cursor: pointer;
+    }
+
+  
+    .action-links a {
+        margin-right: 8px;
+        white-space: nowrap; 
+    }
+</style>
+
+<h1 class="text-primary border-bottom border-primary pb-2 mb-4">Office Expenses Overview</h1>
+
+<p class="mb-4">
+    <a asp-action="Create" class="btn btn-success btn-lg">
+        <i class="fa-solid fa-plus me-1"></i> Add New Expense
+    </a>
+</p>
+
+<div class="table-card">
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <thead>
+                <tr>
+                    <th>
+                        @Html.DisplayNameFor(model => model.ExpenseTitle)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Category)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.Department)
+                    </th>
+                    <th class="text-end">
+                        @Html.DisplayNameFor(model => model.Amount)
+                    </th>
+                    <th class="text-end pe-4">
+                        @Html.DisplayNameFor(model => model.TaxAmount)
+                    </th>
+                    <th class="pe-4">
+                        @Html.DisplayNameFor(model => model.ExpenseDate)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.PaymentMethod)
+                    </th>
+                    <th>
+                        @Html.DisplayNameFor(model => model.PaymentDate)
+                    </th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">
+                            @Html.DisplayFor(modelItem => item.ExpenseTitle)
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                @Html.DisplayFor(modelItem => item.Category)
+                            </span>
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.Department)
+                        </td>
+                        <td class="text-end fw-bold text-success">
+                            @Html.DisplayFor(modelItem => item.Amount)
+                        </td>
+                        <td class="text-end pe-4">
+                            @Html.DisplayFor(modelItem => item.TaxAmount)
+                        </td>
+                        <td class="ps-4">
+                            @Html.DisplayFor(modelItem => item.ExpenseDate)
+                        </td>
+
+                        <td>
+                            @Html.DisplayFor(modelItem => item.PaymentMethod)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.PaymentDate)
+                        </td>
+
+                        <td class="action-links text-center">
+                            <a asp-action="Edit" asp-route-id="@item.ExpenseId" class="text-primary" title="Edit">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a> |
+                            <a asp-action="Details" asp-route-id="@item.ExpenseId" class="text-info" title="Details">
+                                <i class="fa-solid fa-eye"></i>
+                            </a> |
+                            <a asp-action="Delete" asp-route-id="@item.ExpenseId" class="text-danger" title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center mt-3" role="alert">
+            <i class="fa-solid fa-circle-info me-2"></i> No office expenses found. Click 'Add New Expense' to get started.
+        </div>
+    }
+</div>

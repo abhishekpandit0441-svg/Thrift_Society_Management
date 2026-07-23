@@ -1,0 +1,1668 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoan
+
+@{
+    ViewData["Title"] = "Full Loan Settlement";
+    var remaining = (decimal)(ViewBag.RemainingBalance ?? Model.RemainingBalance);
+    var totalPaid = (decimal)(ViewBag.TotalPaid ?? 0m);
+    var totalPayable = (decimal)(ViewBag.TotalPayable ?? Model.TotalPayable);
+    var totalPenalty = (decimal)(ViewBag.TotalPenalty ?? 0m);
+    var paidEmi = (int)(ViewBag.PaidEmiCount ?? 0);
+    var pendingEmi = (int)(ViewBag.PendingEmiCount ?? 0);
+    decimal pct = totalPayable > 0 ? Math.Round(totalPaid / totalPayable * 100, 1) : 0;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    :root {
+        --bg: #f0f2f5;
+        --surface: #ffffff;
+        --border: #e2e8f0;
+        --border-soft: #f1f5f9;
+        --text: #0f172a;
+        --text-2: #334155;
+        --text-3: #64748b;
+        --text-4: #94a3b8;
+        --red: #dc2626;
+        --red-bg: #fef2f2;
+        --red-border: #fca5a5;
+        --red-dark: #b91c1c;
+        --green: #16a34a;
+        --green-bg: #f0fdf4;
+        --green-border: #86efac;
+        --blue: #1d4ed8;
+        --blue-bg: #eff6ff;
+        --blue-border: #93c5fd;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fcd34d;
+        --accent: #6366f1;
+        --accent-bg: #eef2ff;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+        --shadow-md: 0 4px 16px rgba(0,0,0,.1);
+        --shadow-lg: 0 12px 40px rgba(0,0,0,.12);
+    }
+
+    body {
+        font-family: 'Sora', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    .mono {
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .header-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--red-bg);
+        border: 1px solid var(--red-border);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .header-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .header-sub {
+        font-size: 10px;
+        color: var(--text-4);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .back-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-3);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .15s;
+    }
+
+        .back-btn:hover {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+    /* LAYOUT */
+    .content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 32px;
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    /* CARD */
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+        .card + .card {
+            margin-top: 16px;
+        }
+
+    .card-header {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border-soft);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .card-header-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .card-header h3 {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    /* MEMBER CARD */
+    .member-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: var(--accent-bg);
+        border: 2px solid #c7d2fe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--accent);
+        flex-shrink: 0;
+    }
+
+    .member-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .member-name {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .member-code {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--accent);
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .info-row {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-bottom: 14px;
+    }
+
+    .info-label {
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-4);
+        font-weight: 700;
+    }
+
+    .info-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-2);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-soft);
+    }
+
+    /* LOAN STATS */
+    .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .stat-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+    }
+
+        .stat-box.highlight {
+            background: var(--red-bg);
+            border-color: var(--red-border);
+            grid-column: 1 / -1;
+        }
+
+    .stat-lbl {
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        color: var(--text-4);
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .stat-val {
+        font-size: 16px;
+        font-weight: 800;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--text);
+    }
+
+    .stat-box.highlight .stat-lbl {
+        color: var(--red);
+    }
+
+    .stat-box.highlight .stat-val {
+        font-size: 26px;
+        color: var(--red);
+    }
+
+    /* PROGRESS */
+    .progress-wrap {
+        margin: 16px 0;
+    }
+
+    .progress-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-4);
+        margin-bottom: 6px;
+    }
+
+    .progress-track {
+        height: 8px;
+        background: var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 20px;
+        background: linear-gradient(90deg, var(--green), #4ade80);
+        transition: width .6s ease;
+    }
+
+    /* EMI STATUS PILLS */
+    .emi-pills {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+    }
+
+    .emi-pill {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+    }
+
+        .emi-pill.paid {
+            background: var(--green-bg);
+            border-color: var(--green-border);
+        }
+
+        .emi-pill.pending {
+            background: var(--amber-bg);
+            border-color: var(--amber-border);
+        }
+
+        .emi-pill .ep-num {
+            font-size: 20px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .emi-pill.paid .ep-num {
+            color: var(--green);
+        }
+
+        .emi-pill.pending .ep-num {
+            color: var(--amber);
+        }
+
+        .emi-pill .ep-lbl {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            font-weight: 700;
+            color: var(--text-4);
+            margin-top: 2px;
+        }
+
+    /* FORM CARD — RIGHT */
+    .form-card {
+        background: var(--surface);
+        border: 2px solid var(--red-border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        position: sticky;
+        top: 80px;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, var(--red) 0%, #ef4444 100%);
+        padding: 20px 24px;
+    }
+
+        .form-header h2 {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .form-header p {
+            font-size: 11px;
+            color: rgba(255,255,255,.75);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+    /* SETTLEMENT AMOUNT BOX */
+    .settlement-box {
+        background: linear-gradient(135deg, var(--red-bg), #fff0f0);
+        border: 2px solid var(--red-border);
+        border-radius: 14px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 20px 24px 0;
+    }
+
+        .settlement-box .s-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--red);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .settlement-box .s-amount {
+            font-size: 36px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--red);
+        }
+
+        .settlement-box .s-icon {
+            font-size: 40px;
+            opacity: .3;
+        }
+
+    /* FORM BODY */
+    .form-body {
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    /* PAYMENT MODE */
+    .mode-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        color: var(--text-3);
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .mode-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .mode-opt input {
+        display: none;
+    }
+
+    .mode-opt label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 8px;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all .15s;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-3);
+        text-align: center;
+    }
+
+        .mode-opt label .mode-icon {
+            font-size: 22px;
+        }
+
+    .mode-opt input:checked + label {
+        border-color: var(--accent);
+        background: var(--accent-bg);
+        color: var(--accent);
+    }
+
+    .mode-opt label:hover {
+        border-color: var(--text-4);
+    }
+
+    .mode-opt input:checked + label .mode-icon {
+        transform: scale(1.1);
+    }
+
+    /* TRANSACTION REF */
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        color: var(--text-3);
+        font-weight: 700;
+    }
+
+        .form-label .req {
+            color: var(--red);
+        }
+
+    .form-control {
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        border: 1.5px solid var(--border);
+        border-radius: 9px;
+        font-size: 13px;
+        font-family: 'Sora', sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        outline: none;
+        transition: all .15s;
+    }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(99,102,241,.08);
+        }
+
+        .form-control.error {
+            border-color: var(--red);
+            background: var(--red-bg);
+        }
+
+    textarea.form-control {
+        height: 80px;
+        padding: 10px 12px;
+        resize: none;
+    }
+
+    .err-msg {
+        font-size: 10px;
+        color: var(--red);
+        font-weight: 600;
+        display: none;
+        margin-top: 2px;
+    }
+
+        .err-msg.show {
+            display: block;
+        }
+
+    /* WARNING BOX */
+    .warning-box {
+        background: var(--amber-bg);
+        border: 1.5px solid var(--amber-border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+        .warning-box .w-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .warning-box .w-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--amber);
+            margin-bottom: 4px;
+        }
+
+        .warning-box .w-text {
+            font-size: 11px;
+            color: #92400e;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+    /* CHECKLIST */
+    .checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .check-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+        .check-item input {
+            display: none;
+        }
+
+    .check-box {
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--border);
+        border-radius: 5px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        transition: all .15s;
+        background: var(--bg);
+    }
+
+    .check-item input:checked ~ .check-box {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+    }
+
+    .check-text {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-2);
+        line-height: 1.4;
+    }
+
+    .check-item input:checked ~ .check-text {
+        color: var(--green);
+    }
+
+    /* SUBMIT BTN */
+    .submit-btn {
+        width: 100%;
+        height: 48px;
+        background: linear-gradient(135deg, var(--red), #ef4444);
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+        cursor: pointer;
+        transition: all .2s;
+        font-family: 'Sora', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(220,38,38,.35);
+    }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(220,38,38,.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .submit-btn.loading {
+            opacity: .8;
+            pointer-events: none;
+        }
+
+    /* DIVIDER */
+    .divider {
+        height: 1px;
+        background: var(--border-soft);
+        margin: 0;
+    }
+
+    /* SECURE NOTE */
+    .secure-note {
+        text-align: center;
+        font-size: 10px;
+        color: var(--text-4);
+        font-weight: 600;
+        padding: 10px;
+    }
+
+    /* ALERTS */
+    .alert {
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .alert-success {
+        background: var(--green-bg);
+        border: 1px solid var(--green-border);
+        color: var(--green);
+    }
+
+    .alert-error {
+        background: var(--red-bg);
+        border: 1px solid var(--red-border);
+        color: var(--red);
+    }
+
+    /* MODAL OVERLAY */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.5);
+        backdrop-filter: blur(4px);
+        z-index: 999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+    .modal-box {
+        background: var(--surface);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        width: 420px;
+        max-width: 95vw;
+        overflow: hidden;
+        animation: modalIn .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    @@keyframes modalIn {
+        from
+
+    {
+        transform: scale(.85);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, var(--red), #ef4444);
+        padding: 20px 24px;
+    }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .modal-header p {
+            font-size: 11px;
+            color: rgba(255,255,255,.75);
+            margin-top: 3px;
+        }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .modal-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-soft);
+        font-size: 13px;
+    }
+
+        .modal-row:last-child {
+            border-bottom: none;
+        }
+
+        .modal-row .m-label {
+            color: var(--text-3);
+            font-weight: 600;
+        }
+
+        .modal-row .m-val {
+            font-weight: 800;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .modal-row.highlight .m-val {
+            color: var(--red);
+            font-size: 16px;
+        }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        padding: 0 24px 24px;
+    }
+
+    .modal-cancel {
+        flex: 1;
+        height: 44px;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        background: transparent;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-3);
+        cursor: pointer;
+        transition: all .15s;
+        font-family: 'Sora', sans-serif;
+    }
+
+        .modal-cancel:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+    .modal-confirm {
+        flex: 2;
+        height: 44px;
+        background: var(--red);
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #fff;
+        cursor: pointer;
+        transition: all .15s;
+        font-family: 'Sora', sans-serif;
+    }
+
+        .modal-confirm:hover {
+            background: var(--red-dark);
+        }
+
+    @@media (max-width: 900px) {
+        .content
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .form-card {
+        position: static;
+    }
+
+    }
+</style>
+
+<!-- HEADER -->
+<div class="page-header">
+    <div class="header-left">
+        <div class="header-icon">💳</div>
+        <div>
+            <div class="header-sub">Emergency Loans › Settlement</div>
+            <div class="header-title">Full Loan Settlement</div>
+        </div>
+    </div>
+    <a asp-action="Index" asp-controller="EmergencyLoans" class="back-btn">← Back to Loans</a>
+</div>
+
+<div class="content">
+
+    
+    <div>
+
+            
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">✅ @TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-error">⚠️ @TempData["ErrorMessage"]</div>
+        }
+
+        
+        <div class="card">
+            <div class="card-header">
+                <div class="card-header-icon" style="background:#eef2ff;">👤</div>
+                <h3>Member Details</h3>
+            </div>
+            <div class="card-body">
+                <div class="member-info">
+                    <div class="member-avatar">@(Model.Member?.MemberFullName?.Substring(0, 1).ToUpper() ?? "?")</div>
+                    <div>
+                        <div class="member-name">@Model.Member?.MemberFullName</div>
+                        <div class="member-code">@Model.Member?.MemberCode</div>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Father / Husband</div>
+                    <div class="info-value">@(Model.Member?.FatherOrHusbandName ?? "—")</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Mobile</div>
+                    <div class="info-value">📱 @(Model.Member?.MobileNumber ?? "—")</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">✉️ @(Model.Member?.Email ?? "—")</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Address</div>
+                    <div class="info-value">📍 @(Model.Member?.Address ?? "—")</div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-row" style="margin:0;">
+                        <div class="info-label">Aadhaar</div>
+                        <div class="info-value mono" style="font-size:11px;">@(Model.Member?.AadharNumber ?? "—")</div>
+                    </div>
+                    <div class="info-row" style="margin:0;">
+                        <div class="info-label">PAN</div>
+                        <div class="info-value mono" style="font-size:11px;">@(Model.Member?.PanCardNumber ?? "—")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="card">
+            <div class="card-header">
+                <div class="card-header-icon" style="background:#f0fdf4;">📄</div>
+                <h3>Loan Summary</h3>
+                <span class="mono" style="margin-left:auto;font-size:10px;color:var(--text-4);">#@Model.Id</span>
+            </div>
+            <div class="card-body">
+
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="stat-lbl">Loan Amount</div>
+                        <div class="stat-val">₹@Model.LoanAmount.ToString("N0")</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Interest @Model.InterestRate%</div>
+                        <div class="stat-val" style="color:var(--amber);">₹@Model.InterestAmount.ToString("N0")</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Total Payable</div>
+                        <div class="stat-val" style="color:var(--blue);">₹@totalPayable.ToString("N0")</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-lbl">Monthly EMI</div>
+                        <div class="stat-val">₹@Model.MonthlyEMI.ToString("N0")</div>
+                    </div>
+                    <div class="stat-box" style="background:var(--green-bg);border-color:var(--green-border);">
+                        <div class="stat-lbl" style="color:var(--green);">Total Paid</div>
+                        <div class="stat-val" style="color:var(--green);">₹@totalPaid.ToString("N0")</div>
+                    </div>
+                    <div class="stat-box" style="background:var(--red-bg);border-color:var(--red-border);">
+                        <div class="stat-lbl" style="color:var(--red);">Total Penalty</div>
+                        <div class="stat-val" style="color:var(--red);">₹@totalPenalty.ToString("N0")</div>
+                    </div>
+                    <div class="stat-box highlight">
+                        <div class="stat-lbl">Remaining Balance</div>
+                        <div class="stat-val">₹@remaining.ToString("N2")</div>
+                    </div>
+                </div>
+
+                
+                <div class="progress-wrap">
+                    <div class="progress-labels">
+                        <span>Repayment Progress</span>
+                        <span>@pct%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:@pct.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%;"></div>
+                    </div>
+                </div>
+
+                
+                <div class="emi-pills">
+                    <div class="emi-pill paid">
+                        <div class="ep-num">@paidEmi</div>
+                        <div class="ep-lbl">EMI Paid</div>
+                    </div>
+                    <div class="emi-pill pending">
+                        <div class="ep-num">@pendingEmi</div>
+                        <div class="ep-lbl">Pending</div>
+                    </div>
+                    <div class="emi-pill" style="background:var(--bg);">
+                        <div class="ep-num" style="color:var(--text);">@Model.TotalEMIs</div>
+                        <div class="ep-lbl">Total EMI</div>
+                    </div>
+                </div>
+
+                
+                <div class="info-grid" style="margin-top:16px;">
+                    <div class="info-row" style="margin:0;">
+                        <div class="info-label">Start Date</div>
+                        <div class="info-value mono" style="font-size:12px;">@Model.StartDate.ToString("dd MMM yyyy")</div>
+                    </div>
+                    <div class="info-row" style="margin:0;">
+                        <div class="info-label">End Date</div>
+                        <div class="info-value mono" style="font-size:12px;">@Model.EndDate.ToString("dd MMM yyyy")</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    
+    <div>
+        <div class="form-card">
+
+            <div class="form-header">
+                <h2>💳 Full Settlement Payment</h2>
+                <p>Complete payment to permanently close this loan account</p>
+            </div>
+
+            
+            <div class="settlement-box">
+                <div>
+                    <div class="s-label">Settlement Amount</div>
+                    <div class="s-amount">₹@remaining.ToString("N2")</div>
+                    <div style="font-size:10px;color:var(--red);margin-top:4px;font-weight:600;">Full outstanding balance</div>
+                </div>
+                <div class="s-icon">💰</div>
+            </div>
+
+            <form asp-action="FullEMIPay" method="post" id="settlementForm" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="form-body">
+
+                    
+                    <div>
+                        <div class="mode-label">Payment Mode <span style="color:var(--red);">*</span></div>
+                        <div class="mode-grid">
+                            <div class="mode-opt">
+                                <input type="radio" name="PaymentMode" id="pm_cash" value="Cash" checked />
+                                <label for="pm_cash"><span class="mode-icon">💵</span>Cash</label>
+                            </div>
+                            <div class="mode-opt">
+                                <input type="radio" name="PaymentMode" id="pm_upi" value="UPI" />
+                                <label for="pm_upi"><span class="mode-icon">📱</span>UPI</label>
+                            </div>
+                            <div class="mode-opt">
+                                <input type="radio" name="PaymentMode" id="pm_neft" value="NEFT" />
+                                <label for="pm_neft"><span class="mode-icon">🏦</span>NEFT</label>
+                            </div>
+                            <div class="mode-opt">
+                                <input type="radio" name="PaymentMode" id="pm_rtgs" value="RTGS" />
+                                <label for="pm_rtgs"><span class="mode-icon">⚡</span>RTGS</label>
+                            </div>
+                            <div class="mode-opt">
+                                <input type="radio" name="PaymentMode" id="pm_cheque" value="Cheque" />
+                                <label for="pm_cheque"><span class="mode-icon">📝</span>Cheque</label>
+                            </div>
+                            <div class="mode-opt">
+                                <input type="radio" name="PaymentMode" id="pm_bank" value="Bank Transfer" />
+                                <label for="pm_bank"><span class="mode-icon">🔄</span>Transfer</label>
+                            </div>
+                        </div>
+                        <div class="err-msg" id="err_paymode">⚠ Please select a payment mode.</div>
+                    </div>
+
+                    
+                    <div class="form-group" id="txnRefGroup">
+                        <label class="form-label" for="txnRef">Transaction / Reference No <span class="req" id="txnReq">*</span></label>
+                        <input class="form-control mono" type="text" id="txnRef" name="TransactionRef"
+                               placeholder="UTR / UPI Ref / Cheque No…" autocomplete="off" />
+                        <div class="err-msg" id="err_txnRef">⚠ Reference number required for this payment mode.</div>
+                    </div>
+
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="remarks">Remarks / Notes</label>
+                        <textarea class="form-control" id="remarks" name="Remarks"
+                                  placeholder="Any additional remarks about this settlement…"></textarea>
+                    </div>
+
+                    
+                    <div class="warning-box">
+                        <div class="w-icon">⚠️</div>
+                        <div>
+                            <div class="w-title">Important Notice</div>
+                            <div class="w-text">
+                                Submitting this form will <strong>permanently CLOSE</strong> loan #@Model.Id.
+                                This action <strong>cannot be undone</strong>. Please verify all details carefully.
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div>
+                        <div class="mode-label" style="margin-bottom:10px;">Confirm Before Proceeding</div>
+                        <div class="checklist">
+                            <label class="check-item">
+                                <input type="checkbox" id="chk1" onchange="validateChecks()" />
+                                <div class="check-box" id="cb1"></div>
+                                <div class="check-text">I have verified the settlement amount of <strong>₹@remaining.ToString("N2")</strong></div>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" id="chk2" onchange="validateChecks()" />
+                                <div class="check-box" id="cb2"></div>
+                                <div class="check-text">Payment has been received from <strong>@Model.Member?.MemberFullName</strong></div>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" id="chk3" onchange="validateChecks()" />
+                                <div class="check-box" id="cb3"></div>
+                                <div class="check-text">I understand this will <strong>permanently close</strong> the loan account</div>
+                            </label>
+                        </div>
+                        <div class="err-msg" id="err_checks">⚠ Please confirm all checkboxes before proceeding.</div>
+                    </div>
+
+                    
+                    <button type="button" class="submit-btn" id="submitBtn" onclick="handleSubmit()" disabled>
+                        🔒 Confirm Full Settlement
+                    </button>
+
+                    <div class="divider"></div>
+                    <div class="secure-note">🔒 Secure transaction · All entries are audit-logged</div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>⚠️ Final Confirmation</h3>
+            <p>Please review before confirming payment</p>
+        </div>
+        <div class="modal-body">
+            <div class="modal-row">
+                <span class="m-label">Member</span>
+                <span class="m-val" style="font-family:'Sora',sans-serif;">@Model.Member?.MemberFullName</span>
+            </div>
+            <div class="modal-row">
+                <span class="m-label">Loan ID</span>
+                <span class="m-val">#@Model.Id</span>
+            </div>
+            <div class="modal-row">
+                <span class="m-label">Payment Mode</span>
+                <span class="m-val" id="modal_paymode">—</span>
+            </div>
+            <div class="modal-row">
+                <span class="m-label">Transaction Ref</span>
+                <span class="m-val" id="modal_txnref">—</span>
+            </div>
+            <div class="modal-row highlight">
+                <span class="m-label">Settlement Amount</span>
+                <span class="m-val" style="color:var(--red);">₹@remaining.ToString("N2")</span>
+            </div>
+            <div style="margin-top:14px;padding:12px;background:var(--red-bg);border-radius:10px;font-size:11px;color:var(--red);font-weight:600;text-align:center;">
+                This will PERMANENTLY CLOSE loan #@Model.Id. Cannot be undone.
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="modal-cancel" onclick="closeModal()">← Cancel</button>
+            <button class="modal-confirm" onclick="finalSubmit()" id="finalSubmitBtn">✓ Yes, Confirm Payment</button>
+        </div>
+    </div>
+</div>
+
+<script>
+        
+    const cashModes = ['Cash'];     
+    const refRequired = ['UPI','NEFT','RTGS','Cheque','Bank Transfer'];
+
+    function onModeChange() {
+      const mode = document.querySelector('input[name="PaymentMode"]:checked')?.value || '';
+      const grp  = document.getElementById('txnRefGroup');
+      const req  = document.getElementById('txnReq');
+      if (refRequired.includes(mode)) {
+        req.style.display = 'inline';
+      } else {
+        req.style.display = 'none';
+        document.getElementById('txnRef').value = '';
+        document.getElementById('err_txnRef').classList.remove('show');
+        document.getElementById('txnRef').classList.remove('error');
+      }
+    }
+
+    document.querySelectorAll('input[name="PaymentMode"]').forEach(r => r.addEventListener('change', onModeChange));
+    onModeChange(); // init
+
+    
+    function validateChecks() {
+      const c1 = document.getElementById('chk1').checked;
+      const c2 = document.getElementById('chk2').checked;
+      const c3 = document.getElementById('chk3').checked;
+      const all = c1 && c2 && c3;
+
+        
+      ['chk1','chk2','chk3'].forEach(id => {
+        const el = document.getElementById(id);
+        const box = el.nextElementSibling;
+        box.textContent = el.checked ? '✓' : '';
+      });
+
+      document.getElementById('err_checks').classList.toggle('show', false);
+      document.getElementById('submitBtn').disabled = !all;
+      return all;
+    }
+
+        
+    function validateForm() {
+      let valid = true;
+
+        
+      const mode = document.querySelector('input[name="PaymentMode"]:checked')?.value || '';
+      if (!mode) {
+        document.getElementById('err_paymode').classList.add('show');
+        valid = false;
+      } else {
+        document.getElementById('err_paymode').classList.remove('show');
+      }
+
+        
+      const txnRef = document.getElementById('txnRef').value.trim();
+      if (refRequired.includes(mode) && !txnRef) {
+        document.getElementById('err_txnRef').classList.add('show');
+        document.getElementById('txnRef').classList.add('error');
+        valid = false;
+      } else {
+        document.getElementById('err_txnRef').classList.remove('show');
+        document.getElementById('txnRef').classList.remove('error');
+      }
+
+        
+      if (!validateChecks()) {
+        document.getElementById('err_checks').classList.add('show');
+        valid = false;
+      }
+
+      return valid;
+    }
+
+ 
+    function handleSubmit() {
+      if (!validateForm()) return;
+
+      const mode   = document.querySelector('input[name="PaymentMode"]:checked')?.value || '—';
+      const txnRef = document.getElementById('txnRef').value.trim() || 'N/A';
+
+      document.getElementById('modal_paymode').textContent = mode;
+      document.getElementById('modal_txnref').textContent  = txnRef;
+      document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    function finalSubmit() {
+      const btn = document.getElementById('finalSubmitBtn');
+      btn.textContent = '⏳ Processing…';
+      btn.disabled = true;
+      document.getElementById('settlementForm').submit();
+    }
+
+        
+    document.getElementById('confirmModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    
+    document.getElementById('txnRef').addEventListener('input', function() {
+      if (this.value.trim()) {
+        this.classList.remove('error');
+        document.getElementById('err_txnRef').classList.remove('show');
+      }
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoan
+
+@{
+    ViewData["Title"] = "Full Settlement";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-orange-50 to-red-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+        
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-rose-600 via-red-600 to-orange-600 px-8 py-6">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="p-4 bg-white/20 backdrop-blur-md rounded-2xl shadow-lg">
+                            <i class="fas fa-hand-holding-usd text-white text-3xl"></i>
+                        </div>
+                        <div class="text-white">
+                            <h1 class="text-3xl font-black tracking-tight">Full Loan Settlement</h1>
+                            <p class="text-sm opacity-90 mt-1 font-semibold">Complete payment and close loan account</p>
+                        </div>
+                    </div>
+                    <a asp-action="Index" asp-controller="EmergencyLoans"
+                       class="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-6 py-3 rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-lg">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Loans
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+            
+            <div class="lg:col-span-2 space-y-6">
+
+                
+                <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4">
+                        <h2 class="text-lg font-black text-white flex items-center gap-2">
+                            <i class="fas fa-user-circle"></i>
+                            Member Details
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        
+                        <div class="flex items-center gap-4 mb-6 pb-6 border-b border-slate-200">
+                            <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-xl">
+                                @Model.Member?.MemberFullName?.ToString().Substring(0, 1).ToUpper()
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-black text-slate-800">@Model.Member?.MemberFullName</h3>
+                                <p class="text-sm font-bold text-indigo-600">@Model.Member?.MemberCode</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4">
+                            <div class="space-y-1">
+                                <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Father/Husband Name</p>
+                                <p class="text-sm font-bold text-slate-800">@Model.Member?.FatherOrHusbandName</p>
+                            </div>
+
+                            <div class="space-y-1">
+                                <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Mobile Number</p>
+                                <p class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-phone text-emerald-500"></i>
+                                    @Model.Member?.MobileNumber
+                                </p>
+                            </div>
+
+                            <div class="space-y-1">
+                                <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Email Address</p>
+                                <p class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fas fa-envelope text-blue-500"></i>
+                                    @Model.Member?.Email
+                                </p>
+                            </div>
+
+                            <div class="space-y-1">
+                                <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Address</p>
+                                <p class="text-sm font-bold text-slate-800 flex items-start gap-2">
+                                    <i class="fas fa-map-marker-alt text-rose-500 mt-1"></i>
+                                    <span>@Model.Member?.Address</span>
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                                <div class="space-y-1">
+                                    <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Aadhaar</p>
+                                    <p class="text-xs font-bold text-slate-800 font-mono">@Model.Member?.AadharNumber</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <p class="text-xs font-black text-slate-400 uppercase tracking-wider">PAN</p>
+                                    <p class="text-xs font-bold text-slate-800 font-mono">@Model.Member?.PanCardNumber</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4">
+                        <h2 class="text-lg font-black text-white flex items-center gap-2">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            Loan Details
+                        </h2>
+                    </div>
+                    <div class="p-6 space-y-4">
+
+                        
+                        <div class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl border border-blue-200">
+                            <p class="text-xs font-black text-blue-600 uppercase tracking-wider mb-1">Loan Amount</p>
+                            <p class="text-2xl font-black text-slate-800">₹@Model.LoanAmount.ToString("N2")</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Interest Rate</p>
+                                <p class="text-base font-black text-slate-800">@Model.InterestRate%</p>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Total EMIs</p>
+                                <p class="text-base font-black text-slate-800">@Model.TotalEMIs</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Monthly EMI</p>
+                            <p class="text-lg font-black text-slate-800">₹@Model.MonthlyEMI.ToString("N2")</p>
+                        </div>
+
+                        <div class="space-y-1">
+                            <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Total Payable</p>
+                            <p class="text-lg font-black text-emerald-600">₹@Model.TotalPayable.ToString("N2")</p>
+                        </div>
+
+                        <div class="space-y-1">
+                            <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Interest Amount</p>
+                            <p class="text-lg font-black text-amber-600">₹@Model.InterestAmount.ToString("N2")</p>
+                        </div>
+
+                        
+                        <div class="p-4 bg-gradient-to-br from-rose-50 to-red-50 rounded-2xl border-2 border-rose-300">
+                            <p class="text-xs font-black text-rose-600 uppercase tracking-wider mb-1">Remaining Balance</p>
+                            <p class="text-3xl font-black text-rose-700">₹@Model.RemainingBalance.ToString("N2")</p>
+                        </div>
+
+                        
+                        <div class="pt-4 border-t border-slate-100">
+                            @if (Model.IsClosed)
+                            {
+                                <span class="inline-flex items-center px-4 py-2 bg-slate-600 text-white rounded-xl text-sm font-black uppercase">
+                                    <i class="fas fa-lock mr-2"></i>
+                                    Closed
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-black uppercase">
+                                    <span class="w-2 h-2 bg-white rounded-full animate-pulse mr-2"></span>
+                                    Active
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            
+            <div class="lg:col-span-3">
+                <div class="bg-white rounded-3xl shadow-xl border-4 border-rose-500 overflow-hidden sticky top-6">
+                    <div class="bg-gradient-to-r from-rose-600 to-red-600 px-8 py-6">
+                        <div class="flex items-center gap-4">
+                            <div class="p-3 bg-white/20 backdrop-blur-md rounded-xl">
+                                <i class="fas fa-check-circle text-white text-2xl"></i>
+                            </div>
+                            <div class="text-white">
+                                <h2 class="text-2xl font-black">Settlement Process</h2>
+                                <p class="text-sm opacity-90 mt-1 font-semibold">Complete the payment to close this loan</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="FullEMIPay" method="post" class="p-8 space-y-6">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+
+                        
+                        <div class="p-6 bg-gradient-to-br from-rose-100 via-red-100 to-orange-100 rounded-2xl border-2 border-rose-300">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <p class="text-sm font-black text-rose-600 uppercase tracking-wider">Settlement Amount</p>
+                                    <p class="text-xs text-rose-700 mt-1">Amount to be paid now</p>
+                                </div>
+                                <i class="fas fa-coins text-4xl text-rose-400"></i>
+                            </div>
+                            <p class="text-5xl font-black text-rose-700">₹@Model.RemainingBalance.ToString("N2")</p>
+                        </div>
+
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-black text-slate-700 uppercase tracking-wider">
+                                <i class="fas fa-credit-card mr-2"></i>
+                                Payment Mode
+                            </label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <label class="relative group cursor-pointer">
+                                    <input class="peer sr-only" type="radio" name="PaymentMode" id="cash" value="Cash" checked>
+                                    <div class="p-6 border-2 border-slate-200 rounded-2xl transition-all peer-checked:border-emerald-500 peer-checked:bg-emerald-50 hover:shadow-lg">
+                                        <div class="flex flex-col items-center gap-3">
+                                            <div class="p-4 bg-emerald-100 peer-checked:bg-emerald-500 rounded-xl transition-colors">
+                                                <i class="fas fa-money-bill-wave text-2xl text-emerald-600 peer-checked:text-white"></i>
+                                            </div>
+                                            <div class="text-center">
+                                                <p class="font-black text-slate-800">Cash Payment</p>
+                                                <p class="text-xs text-slate-500 mt-1">Immediate settlement</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="absolute top-3 right-3 w-6 h-6 bg-emerald-500 rounded-full items-center justify-center hidden peer-checked:flex">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                </label>
+
+                                <label class="relative group cursor-pointer">
+                                    <input class="peer sr-only" type="radio" name="PaymentMode" id="bank" value="Bank Transfer">
+                                    <div class="p-6 border-2 border-slate-200 rounded-2xl transition-all peer-checked:border-blue-500 peer-checked:bg-blue-50 hover:shadow-lg">
+                                        <div class="flex flex-col items-center gap-3">
+                                            <div class="p-4 bg-blue-100 peer-checked:bg-blue-500 rounded-xl transition-colors">
+                                                <i class="fas fa-university text-2xl text-blue-600 peer-checked:text-white"></i>
+                                            </div>
+                                            <div class="text-center">
+                                                <p class="font-black text-slate-800">Bank Transfer</p>
+                                                <p class="text-xs text-slate-500 mt-1">Digital payment</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="absolute top-3 right-3 w-6 h-6 bg-blue-500 rounded-full items-center justify-center hidden peer-checked:flex">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        
+                        <div class="space-y-3">
+                            <label class="block text-sm font-black text-slate-700 uppercase tracking-wider">
+                                <i class="fas fa-comment-alt mr-2"></i>
+                                Remarks / Reference
+                            </label>
+                            <textarea name="Remarks"
+                                      class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-none"
+                                      rows="4"
+                                      placeholder="Enter transaction ID, reference number, or additional notes..."></textarea>
+                            <p class="text-xs text-slate-500 flex items-center gap-1">
+                                <i class="fas fa-info-circle"></i>
+                                Add any relevant details about this payment
+                            </p>
+                        </div>
+
+                            
+                        <div class="relative bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-6 overflow-hidden">
+                            <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-amber-200 rounded-full opacity-20"></div>
+                            <div class="relative flex gap-4">
+                                <div class="flex-shrink-0">
+                                    <div class="p-3 bg-amber-500 rounded-xl shadow-lg">
+                                        <i class="fas fa-exclamation-triangle text-white text-2xl"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-black text-amber-900 mb-2 flex items-center gap-2">
+                                        Important Notice
+                                    </h4>
+                                    <p class="text-sm text-amber-800 font-semibold leading-relaxed">
+                                        Submitting this form will mark the loan as <span class="font-black">CLOSED</span>.
+                                        This action is <span class="font-black">PERMANENT</span> and cannot be undone.
+                                        Please verify all details before proceeding.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <button type="button"
+                                onclick="confirmEMIPayment()"
+                                class="group relative overflow-hidden bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all shadow-lg flex items-center justify-center gap-2">
+
+                            <i class="fas fa-check-circle text-base"></i>
+                            <span>Confirm Payment</span>
+                        </button>
+
+                        
+                        <div class="text-center pt-4 border-t border-slate-200">
+                            <p class="text-xs text-slate-500 flex items-center justify-center gap-2">
+                                <i class="fas fa-lock"></i>
+                                Secure transaction • All data is encrypted
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- Custom Styles -->
+<style>
+    /* Smooth radio button transitions */
+    input[type="radio"]:checked + div {
+        transform: scale(1.02);
+    }
+
+    /* Custom scrollbar for textarea */
+    textarea::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    textarea::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+
+    textarea::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+</style>
+<script>
+    function confirmEMIPayment() {
+
+        var amount = "@Model.RemainingBalance.ToString("N2")";
+        var paymentMode = document.querySelector('input[name="PaymentMode"]:checked').value;
+        var remarks = document.querySelector('textarea[name="Remarks"]').value;
+
+        var message =
+            "Confirm EMI Settlement Payment\n\n" +
+            "Amount : ₹" + amount + "\n" +
+            "Payment Mode : " + paymentMode + "\n" +
+            "Remarks : " + (remarks ? remarks : "None") + "\n\n" +
+            "This will CLOSE the loan permanently.\n\n" +
+            "Do you want to continue?";
+
+        if (confirm(message)) {
+            document.querySelector("form").submit();
+        }
+    }
+</script>
+
+
+ *@

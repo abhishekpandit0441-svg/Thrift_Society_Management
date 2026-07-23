@@ -1,0 +1,591 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDMaster
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model
+@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+
+@{
+    ViewData["Title"] = "Member FD Details";
+    string statusColor = Model.Status == Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDStatus.Active ? "bg-emerald-500" :
+                        (Model.Status == Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDStatus.Matured ? "bg-amber-500" : "bg-rose-500");
+
+    var fdDataRaw = TempData["FD_POPUP"] as string;
+    var isSuccess = TempData["FD_SUCCESS"] as string;
+    var fdStatus = Model.Status.ToString();
+}
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+        
+        <div id="fdMarquee" class="transition-all duration-700 overflow-hidden relative group">
+            <div class="absolute inset-0 opacity-10 group-hover:opacity-20 transition-opacity"></div>
+            <div class="flex items-center gap-4 relative z-10 w-full">
+                <i id="fdMarqueeIcon"></i>
+                <div class="flex-1 overflow-hidden whitespace-nowrap">
+                    <div id="fdMarqueeText" class="inline-block animate-marquee-slow"></div>
+                </div>
+            </div>
+        </div>
+
+            
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 px-6 py-8">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                    
+                    <div class="flex items-start gap-4">
+                        <div class="p-4 bg-white/20 backdrop-blur-md rounded-2xl shadow-lg">
+                            <i class="fas fa-university text-white text-3xl"></i>
+                        </div>
+                        <div class="text-white">
+                            <h1 class="text-3xl font-black tracking-tight mb-2">FD Receipt Details</h1>
+                            <div class="flex flex-wrap items-center gap-3 text-sm">
+                                <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-lg font-bold">
+                                    ID: #@Model.Id
+                                </span>
+                                <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-lg font-bold">
+                                    Account: @Model.FDNumber
+                                </span>
+                                <span class="px-4 py-1.5 rounded-full text-xs font-black uppercase @statusColor shadow-lg">
+                                    @Model.Status
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                        
+                    <div class="flex flex-wrap items-center gap-3">
+                       @*  @if (Model.Status != ERP_Drift_Society.Models.FD_Master_Model.FDStatus.Closed)
+                        {
+                            <a href="@Url.Action("Update", "FDMasters", new { id = Model.Id })"
+                               onclick="return confirmSweetUpdate(event)"
+                               class="group relative overflow-hidden bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-600 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-2">
+                                <i class="fas fa-edit"></i>
+                                <span>Update FD</span>
+                            </a>
+                        } *@
+
+                        <a href="@Url.Action("FDReceiptPdf", "FDMasters", new { id = Model.Id })"
+                           target="_blank"
+                           class="bg-white hover:bg-pink-50 text-indigo-600 hover:text-pink-600 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg hover:shadow-xl flex items-center gap-2">
+                            <i class="fas fa-file-pdf"></i>
+                            <span class="hidden sm:inline">Download PDF</span>
+                        </a>
+
+                        @if (Model.BankTransactions != null && Model.BankTransactions.Any(t => t.TransactionMode == TransactionMode.BankTransfer && t.FDId == Model.Id))
+                        {
+                            <a asp-controller="FDMasters"
+                               asp-action="FDWithdrawConfirm"
+                               asp-route-fdId="@Model.Id"
+                               class="bg-rose-500 hover:bg-rose-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg flex items-center gap-2">
+                                <i class="fas fa-money-bill-transfer"></i>
+                                Withdraw FD
+                            </a>
+                        }
+
+                        @if (Model.Status == FDStatus.Active && Model.MaturityDate <= DateTime.Today)
+                        {
+                            <form asp-action="RunFDMaturity" method="post" class="inline">
+                                <input type="hidden" name="fdId" value="@Model.Id" />
+                                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg flex items-center gap-2">
+                                    <i class="fas fa-clock"></i>
+                                    Check Maturity
+                                </button>
+                            </form>
+                        }
+
+                        <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@Model.Member?.MemberCode"
+                           class="bg-white hover:bg-indigo-50 text-indigo-600 px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span class="hidden sm:inline">Dashboard</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+      
+        <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6 hover:shadow-xl transition-shadow duration-300">
+            <div class="flex items-center gap-4 mb-6">
+
+               
+                <div class="relative">
+                    <div class="p-1 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-full shadow-lg">
+                        <img src="@(!string.IsNullOrEmpty(Model.Member?.PhotoPath)
+                                                     ? Url.Content(Model.Member.PhotoPath)
+                                                     : Url.Content("~/images/default-user.png"))"
+                             alt="Member Photo"
+                             class="w-20 h-20 rounded-full object-cover border-4 border-white" />
+                    </div>
+
+               
+                    <span class="absolute bottom-1 right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></span>
+                </div>
+
+            
+                <div>
+                    <h2 class="text-xl font-black text-slate-800 leading-tight">
+                        Member Information
+                    </h2>
+                    <p class="text-xs text-slate-400 font-semibold tracking-wider uppercase">
+                        Profile Overview
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                <div class="space-y-1">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Member Code</p>
+                    <p class="text-base font-bold text-slate-800">@Model.Member?.MemberCode</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Full Name</p>
+                    <p class="text-base font-bold text-slate-800">@Model.Member?.MemberFullName</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Mobile Number</p>
+                    <p class="text-base font-bold text-slate-800">@Model.Member?.MobileNumber</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Email Address</p>
+                    <p class="text-base font-bold text-slate-800 truncate">@Model.Member?.Email</p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Account Status</p>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        @Model.Member?.IsActive
+                    </span>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <div class="group relative bg-white rounded-3xl shadow-lg border border-slate-200 p-8 overflow-hidden hover:shadow-2xl transition-all duration-300">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Principal Amount</p>
+                        <i class="fas fa-coins text-2xl text-indigo-500"></i>
+                    </div>
+                    <h3 class="text-4xl font-black text-slate-800 mb-4">₹@Model.PrincipalAmount.ToString("N2")</h3>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-sm font-semibold text-slate-500">Current Balance:</span>
+                        <span class="text-lg font-black text-emerald-600">₹@Model.CurrentBalance?.ToString("N2")</span>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="group relative bg-white rounded-3xl shadow-lg border border-slate-200 p-8 overflow-hidden hover:shadow-2xl transition-all duration-300">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-gradient-to-br from-amber-100 to-orange-100 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <p class="text-xs font-black text-slate-400 uppercase tracking-wider">Duration & ROI</p>
+                        <i class="fas fa-clock text-2xl text-amber-500"></i>
+                    </div>
+                    <h3 class="text-4xl font-black text-slate-800 mb-1">@Model.TenureMonths <span class="text-xl text-slate-400">Months</span></h3>
+                    <p class="text-sm text-slate-500 mb-4">@Model.InterestFrequency Payout</p>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-sm font-semibold text-slate-500">Interest Rate:</span>
+                        <span class="px-3 py-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg font-black text-lg">@Model.InterestRate%</span>
+                    </div>
+                </div>
+            </div>
+
+           
+            <div class="relative bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 rounded-3xl shadow-2xl p-8 overflow-hidden text-white">
+                <div class="absolute right-0 bottom-0 opacity-10">
+                    <i class="fas fa-chart-line text-9xl"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <p class="text-xs font-black uppercase tracking-wider opacity-90">Maturity Amount</p>
+                        <i class="fas fa-trophy text-2xl"></i>
+                    </div>
+                    <h3 class="text-5xl font-black mb-4">₹@Model.MaturityAmount?.ToString("N2")</h3>
+                    <div class="pt-4 border-t border-white/20 flex items-center justify-between">
+                        <span class="text-sm font-semibold opacity-90">Accrued Interest:</span>
+                        <span class="text-lg font-black">₹@Model.AccruedInterest?.ToString("N2")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+           
+            <div class="lg:col-span-1 bg-white rounded-3xl shadow-lg border border-slate-200 p-6">
+                <h3 class="text-sm font-black text-slate-400 uppercase mb-6 flex items-center gap-2">
+                    <i class="fas fa-calendar-alt text-indigo-500"></i> Timeline & Dates
+                </h3>
+                <div class="space-y-6">
+                    <div class="relative pl-8 pb-6 border-l-2 border-indigo-200">
+                        <div class="absolute left-0 top-0 w-4 h-4 bg-indigo-500 rounded-full -translate-x-[9px]"></div>
+                        <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Start Date</p>
+                        <p class="text-sm font-bold text-slate-800">@Model.StartDate.ToString("dd MMM yyyy")</p>
+                    </div>
+
+                    <div class="relative pl-8 pb-6 border-l-2 border-indigo-200">
+                        <div class="absolute left-0 top-0 w-4 h-4 bg-amber-500 rounded-full -translate-x-[9px] animate-pulse"></div>
+                        <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Maturity Date</p>
+                        <p class="text-sm font-bold text-rose-600">@Model.MaturityDate?.ToString("dd MMM yyyy")</p>
+                    </div>
+
+                    <div class="relative pl-8">
+                        <div class="absolute left-0 top-0 w-4 h-4 bg-emerald-500 rounded-full -translate-x-[9px]"></div>
+                        <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Interest Frequency</p>
+                        <span class="inline-block px-3 py-1.5 bg-slate-100 text-slate-700 rounded-full text-xs font-black uppercase">
+                            @Model.InterestFrequency
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl border border-indigo-100">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fas fa-user-circle text-indigo-600"></i>
+                        <p class="text-xs font-black text-indigo-600 uppercase">Account Holder</p>
+                    </div>
+                    <p class="text-sm font-bold text-slate-800">@Model.Member?.MemberFullName</p>
+                    <p class="text-xs text-slate-500 mt-1">Code: @Model.Member?.MemberCode</p>
+                </div>
+            </div>
+
+          
+            <div class="lg:col-span-3 bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-black text-slate-800 text-lg flex items-center gap-2">
+                            <div class="p-2 bg-indigo-100 rounded-lg">
+                                <i class="fas fa-book text-indigo-600"></i>
+                            </div>
+                            Transaction Ledger
+                        </h3>
+                        <button class="text-xs font-black text-indigo-600 hover:text-indigo-700 px-4 py-2 rounded-lg hover:bg-indigo-50 transition-colors flex items-center gap-2">
+                            <i class="fas fa-download"></i>
+                            Export PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 border-b border-slate-200">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-wider">Transaction</th>
+                                <th class="px-6 py-4 text-right text-[10px] font-black text-slate-500 uppercase tracking-wider">Credit</th>
+                                <th class="px-6 py-4 text-right text-[10px] font-black text-slate-500 uppercase tracking-wider">Debit</th>
+                                <th class="px-6 py-4 text-right text-[10px] font-black text-slate-500 uppercase tracking-wider">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach (var item in Model.Ledgers ?? new List<Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDLedger>())
+                            {
+                                <tr class="hover:bg-slate-50/50 transition-colors group">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-2 h-2 bg-indigo-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                            <span class="text-xs font-bold text-slate-600">@item.EntryDate.ToString("dd MMM yyyy")</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-start gap-3">
+                                            <div class="p-2 bg-slate-100 rounded-lg group-hover:bg-indigo-100 transition-colors">
+                                                <i class="fas @(item.CreditAmount > 0 ? "fa-arrow-down text-emerald-600" : "fa-arrow-up text-rose-600") text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-black text-slate-800">@item.DisplayType</p>
+                                                <p class="text-[10px] text-slate-400 mt-0.5">@item.Remarks</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        @if (item.CreditAmount > 0)
+                                        {
+                                            <span class="inline-flex items-center px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-black">
+                                                <i class="fas fa-plus text-xs mr-1"></i>
+                                                @item.CreditAmount.ToString("N2")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-slate-300">—</span>
+                                        }
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        @if (item.DebitAmount > 0)
+                                        {
+                                            <span class="inline-flex items-center px-3 py-1 bg-rose-50 text-rose-700 rounded-lg text-sm font-black">
+                                                <i class="fas fa-minus text-xs mr-1"></i>
+                                                @item.DebitAmount?.ToString("N2")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-slate-300">—</span>
+                                        }
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <span class="inline-flex items-center px-4 py-1.5 bg-gradient-to-r from-indigo-50 to-purple-50 text-indigo-700 rounded-xl text-sm font-black border border-indigo-100">
+                                            ₹@item.BalanceAfter.ToString("N2")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    @if (!(Model.Ledgers?.Any() ?? false))
+                    {
+                        <div class="py-20 text-center">
+                            <div class="inline-flex items-center justify-center w-20 h-20 bg-slate-100 rounded-full mb-4">
+                                <i class="fas fa-folder-open text-3xl text-slate-300"></i>
+                            </div>
+                            <p class="text-sm font-bold text-slate-400 uppercase tracking-widest">No Transactions Found</p>
+                            <p class="text-xs text-slate-400 mt-2">Ledger entries will appear here once transactions are recorded</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const fdStatus = "@fdStatus";
+        const marquee = document.getElementById("fdMarquee");
+        const marqueeText = document.getElementById("fdMarqueeText");
+        const marqueeIcon = document.getElementById("fdMarqueeIcon");
+
+        const statusConfig = {
+            "Active": {
+                container: "bg-emerald-50/80 border-emerald-200 text-emerald-700 shadow-emerald-100",
+                icon: "fas fa-circle-check text-emerald-600 animate-pulse",
+                text: "FD IS ACTIVE • INTEREST IS ACCRUING REGULARLY • PREMATURE CLOSURE MAY AFFECT RETURNS"
+            },
+            "Matured": {
+                container: "bg-amber-50/80 border-amber-200 text-amber-700 shadow-amber-100",
+                icon: "fas fa-hourglass-end text-amber-600 animate-bounce",
+                text: "FD HAS MATURED • PLEASE WITHDRAW OR RENEW TO AVOID LOSS OF INTEREST"
+            },
+            "Closed": {
+                container: "bg-rose-50/80 border-rose-200 text-rose-700 shadow-rose-100",
+                icon: "fas fa-lock text-rose-600",
+                text: "FD ACCOUNT IS CLOSED • NO FURTHER TRANSACTIONS OR INTEREST APPLICABLE"
+            }
+        };
+
+        const config = statusConfig[fdStatus] || statusConfig["Active"];
+        marquee.className = `w-full rounded-2xl px-6 py-4 font-black text-[11px] uppercase tracking-[0.15em] border backdrop-blur-md flex items-center gap-4 transition-all duration-500 shadow-lg ${config.container}`;
+        marqueeIcon.className = `${config.icon} text-xl`;
+        marqueeText.innerHTML = config.text;
+    });
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function confirmSweetUpdate(e) {
+        e.preventDefault();
+        const url = e.currentTarget.href;
+
+        Swal.fire({
+            title: '<span style="font-weight:900; font-family:sans-serif; color:#1e293b;">CONFIRM UPDATE?</span>',
+            html: '<p style="color:#64748b; font-size:14px;">Are you sure you want to modify this <b>FD Record</b>? This action might update interest calculations.</p>',
+            icon: 'warning',
+            iconColor: '#f59e0b',
+            showCancelButton: true,
+            confirmButtonColor: '#f59e0b',
+            cancelButtonColor: '#94a3b8',
+            confirmButtonText: 'YES, PROCEED',
+            cancelButtonText: 'CANCEL',
+            reverseButtons: true,
+            customClass: {
+                popup: 'rounded-3xl',
+                confirmButton: 'rounded-xl px-6 py-3 font-bold',
+                cancelButton: 'rounded-xl px-6 py-3 font-bold'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+        return false;
+    }
+</script>
+
+
+<style>
+    @@keyframes marquee-slow {
+        0% {
+            transform: translateX(100%);
+        }
+
+        100% {
+            transform: translateX(-100%);
+        }
+    }
+
+    .animate-marquee-slow {
+        animation: marquee-slow 25s linear infinite;
+    }
+
+        .animate-marquee-slow:hover {
+            animation-play-state: paused;
+        }
+</style>
+
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'FD Created Successfully!',
+            html: '@Html.Raw(TempData["SuccessMessage"])',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#4f46e5',
+            width: 450,
+            backdrop: true,
+            timer: 3500,
+            timerProgressBar: true,
+            customClass: {
+                popup: 'rounded-3xl'
+            }
+        });
+    </script>
+}
+@if (TempData["warning"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'FD Created Successfully!',
+            html: '@Html.Raw(TempData["warning"])',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#4f46e5',
+            width: 450,
+            backdrop: true,
+            timer: 3500,
+            timerProgressBar: true,
+            customClass: {
+                popup: 'rounded-3xl'
+            }
+        });
+    </script>
+}
+
+
+@if (!string.IsNullOrEmpty(fdDataRaw) && isSuccess == "TRUE")
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var data = JSON.parse('@Html.Raw(fdDataRaw)');
+
+            Swal.fire({
+                title: '<span style="color: #4f46e5; font-weight: 900;">FD SUCCESSFULLY UPDATED</span>',
+                html: `
+                <div class="text-left font-sans p-1">
+                    <div style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border-radius: 20px; padding: 25px; color: white; margin-bottom: 20px; box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.4);">
+                        <div style="font-size: 11px; text-transform: uppercase; opacity: 0.9; letter-spacing: 2px; font-weight: 800;">Receipt Number</div>
+                        <div style="font-size: 28px; font-weight: 900; margin-bottom: 15px;"># ${data.FDNumber}</div>
+
+                        <div style="display: flex; gap: 15px; align-items: center; background: rgba(255,255,255,0.15); padding: 12px; border-radius: 15px;">
+                             <div style="width: 45px; height: 45px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-user-tie" style="color: #6366f1; font-size: 20px;"></i>
+                             </div>
+                             <div>
+                                <div style="font-size: 14px; font-weight: 900;">${data.MemberName}</div>
+                                <div style="font-size: 10px; opacity: 0.9; font-weight: 700;">Code: ${data.MemberCode}</div>
+                             </div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                        <div style="background: #f0fdf4; padding: 15px; border-radius: 18px; text-align: center;">
+                            <div style="color: #16a34a; font-weight: 800; font-size: 10px;">INVESTMENT</div>
+                            <div style="color: #14532d; font-size: 18px; font-weight: 900;">₹${Number(data.PrincipalAmount).toLocaleString('en-IN')}</div>
+                        </div>
+                        <div style="background: #eff6ff; padding: 15px; border-radius: 18px; text-align: center;">
+                            <div style="color: #2563eb; font-weight: 800; font-size: 10px;">MATURITY</div>
+                            <div style="color: #1e3a8a; font-size: 18px; font-weight: 900;">₹${Number(data.MaturityAmount).toLocaleString('en-IN')}</div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 20px;">
+                        <a href="/FDMasters/FDReceiptPdf/${data.Id}" target="_blank"
+                           class="bg-indigo-500 hover:bg-indigo-600 text-white px-5 py-2 rounded-xl font-bold inline-block">
+                            <i class="fas fa-file-pdf mr-2"></i> Download Receipt
+                        </a>
+                    </div>
+                </div>
+                `,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'Close',
+                width: '520px',
+                customClass: {
+                    popup: 'rounded-3xl'
+                }
+            });
+        });
+    </script>
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+       
+        const SuccessToast = Swal.mixin({
+            toast: true,
+            position: 'center',  
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer);
+                toast.addEventListener('mouseleave', Swal.resumeTimer);
+                toast.addEventListener('click', () => {
+                    Swal.close();  
+                });
+            }
+        });
+
+        @if (TempData["Success"] != null)
+        {
+                <text>
+                SuccessToast.fire({
+                    icon: 'success',
+                    title: '@TempData["Success"]'
+                });
+                </text>
+        }
+
+       
+        @if (TempData["Error"] != null)
+        {
+                <text>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: '@TempData["Error"]',
+                    confirmButtonColor: '#d33',
+                    position: 'center',
+                    didOpen: (popup) => {
+                        popup.addEventListener('click', () => {
+                            Swal.close();  
+                        });
+                    }
+                });
+                </text>
+        }
+    </script>
+}

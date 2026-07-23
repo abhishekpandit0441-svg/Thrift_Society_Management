@@ -1,0 +1,179 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "EMIPay";
+}
+
+<h1>EMIPay</h1>
+
+<h4>MemberLoanLedger</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="EMIPay">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="MemberId" class="control-label"></label>
+                <select asp-for="MemberId" class ="form-control" asp-items="ViewBag.MemberId"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="LoanId" class="control-label"></label>
+                <select asp-for="LoanId" class ="form-control" asp-items="ViewBag.LoanId"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="PaymentDate" class="control-label"></label>
+                <input asp-for="PaymentDate" class="form-control" />
+                <span asp-validation-for="PaymentDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="VoucherNo" class="control-label"></label>
+                <input asp-for="VoucherNo" class="form-control" />
+                <span asp-validation-for="VoucherNo" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LoanDr" class="control-label"></label>
+                <input asp-for="LoanDr" class="form-control" />
+                <span asp-validation-for="LoanDr" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LoanCr" class="control-label"></label>
+                <input asp-for="LoanCr" class="form-control" />
+                <span asp-validation-for="LoanCr" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Balance" class="control-label"></label>
+                <input asp-for="Balance" class="form-control" />
+                <span asp-validation-for="Balance" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="InterestRate" class="control-label"></label>
+                <input asp-for="InterestRate" class="form-control" />
+                <span asp-validation-for="InterestRate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="InterestPart" class="control-label"></label>
+                <input asp-for="InterestPart" class="form-control" />
+                <span asp-validation-for="InterestPart" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Penalty" class="control-label"></label>
+                <input asp-for="Penalty" class="form-control" />
+                <span asp-validation-for="Penalty" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TransactionMode" class="control-label"></label>
+                <input asp-for="TransactionMode" class="form-control" />
+                <span asp-validation-for="TransactionMode" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PayEMIAmount" class="control-label"></label>
+                <input asp-for="PayEMIAmount" class="form-control" />
+                <span asp-validation-for="PayEMIAmount" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpiId" class="control-label"></label>
+                <input asp-for="UpiId" class="form-control" />
+                <span asp-validation-for="UpiId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpiReferenceNumber" class="control-label"></label>
+                <input asp-for="UpiReferenceNumber" class="form-control" />
+                <span asp-validation-for="UpiReferenceNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="BankName" class="control-label"></label>
+                <input asp-for="BankName" class="form-control" />
+                <span asp-validation-for="BankName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AccountNumber" class="control-label"></label>
+                <input asp-for="AccountNumber" class="form-control" />
+                <span asp-validation-for="AccountNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="IFSC" class="control-label"></label>
+                <input asp-for="IFSC" class="form-control" />
+                <span asp-validation-for="IFSC" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ChequeNumber" class="control-label"></label>
+                <input asp-for="ChequeNumber" class="form-control" />
+                <span asp-validation-for="ChequeNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ChequeDate" class="control-label"></label>
+                <input asp-for="ChequeDate" class="form-control" />
+                <span asp-validation-for="ChequeDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="IssuingBank" class="control-label"></label>
+                <input asp-for="IssuingBank" class="form-control" />
+                <span asp-validation-for="IssuingBank" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Remarks" class="control-label"></label>
+                <input asp-for="Remarks" class="form-control" />
+                <span asp-validation-for="Remarks" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsClosed" /> @Html.DisplayNameFor(model => model.IsClosed)
+                </label>
+            </div>
+            <div class="form-group">
+                <label asp-for="CreatedAt" class="control-label"></label>
+                <input asp-for="CreatedAt" class="form-control" />
+                <span asp-validation-for="CreatedAt" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CreatedBy" class="control-label"></label>
+                <input asp-for="CreatedBy" class="form-control" />
+                <span asp-validation-for="CreatedBy" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpdatedAt" class="control-label"></label>
+                <input asp-for="UpdatedAt" class="form-control" />
+                <span asp-validation-for="UpdatedAt" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpdatedBy" class="control-label"></label>
+                <input asp-for="UpdatedBy" class="form-control" />
+                <span asp-validation-for="UpdatedBy" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsDeleted" /> @Html.DisplayNameFor(model => model.IsDeleted)
+                </label>
+            </div>
+            <div class="form-group">
+                <label asp-for="EMIDate" class="control-label"></label>
+                <input asp-for="EMIDate" class="form-control" />
+                <span asp-validation-for="EMIDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PrincipalPart" class="control-label"></label>
+                <input asp-for="PrincipalPart" class="form-control" />
+                <span asp-validation-for="PrincipalPart" class="text-danger"></span>
+            </div>
+         
+            <div class="form-group">
+                <label asp-for="InterestPart" class="control-label"></label>
+                <input asp-for="InterestPart" class="form-control" />
+                <span asp-validation-for="InterestPart" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+

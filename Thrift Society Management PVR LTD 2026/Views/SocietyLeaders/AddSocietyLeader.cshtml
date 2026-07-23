@@ -1,0 +1,914 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.SocietyLeader
+
+@{
+    ViewData["Title"] = "Add Society Leader";
+}
+
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+{
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        Swal.fire({
+            icon: 'error',
+            title: 'Validation Error!',
+            html: `<ul style="text-align:left; margin:0; padding-left:18px;">
+                @Html.Raw(string.Join("", ViewData.ModelState.Values
+                                                                    .SelectMany(v => v.Errors)
+                                                                    .Select(e => $"<li>{e.ErrorMessage}</li>")))
+            </ul>`,
+            confirmButtonColor: '#b45309'
+        });
+    });
+</script>
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Mulish:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --cream: #fdf8f0;
+        --cream2: #faf4e8;
+        --cream3: #f5ecda;
+        --parchment: #ede0c8;
+        --gold: #b45309;
+        --gold-lt: #d97706;
+        --gold-pale: rgba(180,83,9,0.08);
+        --gold-soft: rgba(180,83,9,0.15);
+        --gold-med: rgba(180,83,9,0.25);
+        --forest: #14532d;
+        --forest-lt: #166534;
+        --forest-s: rgba(20,83,45,0.08);
+        --forest-m: rgba(20,83,45,0.15);
+        --navy: #1e3a5f;
+        --navy-s: rgba(30,58,95,0.08);
+        --navy-m: rgba(30,58,95,0.15);
+        --rose: #9f1239;
+        --rose-s: rgba(159,18,57,0.08);
+        --rose-m: rgba(159,18,57,0.18);
+        --border: rgba(180,83,9,0.18);
+        --border2: rgba(180,83,9,0.3);
+        --txt: #292524;
+        --txt2: #57534e;
+        --txt3: #a8a29e;
+        --shadow: 0 4px 24px rgba(120,60,10,0.10);
+        --shadow-lg: 0 12px 48px rgba(120,60,10,0.15);
+        --display: 'Playfair Display', serif;
+        --body: 'Mulish', sans-serif;
+        --mono: 'Fira Code', monospace;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: var(--body);
+        background: var(--cream);
+        color: var(--txt);
+        min-height: 100vh;
+    }
+
+    /* ── MARQUEE ── */
+    .mq-wrap {
+        background: linear-gradient(90deg, #7c2d12, #92400e, #7c2d12);
+        border-bottom: 2px solid var(--gold-lt);
+        padding: 9px 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .mq-wrap::before,
+        .mq-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 70px;
+            z-index: 2;
+        }
+
+        .mq-wrap::before {
+            left: 0;
+            background: linear-gradient(to right,#7c2d12,transparent);
+        }
+
+        .mq-wrap::after {
+            right: 0;
+            background: linear-gradient(to left,#7c2d12,transparent);
+        }
+
+    .mq-track {
+        display: flex;
+        animation: mqScroll 35s linear infinite;
+        white-space: nowrap;
+    }
+
+        .mq-track:hover {
+            animation-play-state: paused;
+        }
+
+    .mq-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 30px;
+        color: #fed7aa;
+        font-size: 12.5px;
+        font-family: var(--body);
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .mq-sep {
+        color: var(--gold-lt);
+        font-size: 14px;
+    }
+
+    .mq-dot {
+        width: 5px;
+        height: 5px;
+        background: #fed7aa;
+        border-radius: 50%;
+        opacity: 0.7;
+    }
+
+    @@keyframes mqScroll {
+        0% {
+            transform: translateX(0)
+        }
+
+        100% {
+            transform: translateX(-50%)
+        }
+    }
+
+    /* ── SOCIETY BANNER ── */
+    .soc-banner {
+        background: linear-gradient(135deg, #fdf3e3 0%, #fef9f0 40%, #fdf3e3 100%);
+        border-bottom: 1px solid var(--border);
+        padding: 28px 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .soc-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse 60% 100% at -10% 50%, rgba(180,83,9,0.06) 0%, transparent 60%), radial-gradient(ellipse 50% 80% at 110% 50%, rgba(20,83,45,0.05) 0%, transparent 55%);
+            pointer-events: none;
+        }
+        /* decorative corner ornament */
+        .soc-banner::after {
+            content: '❧';
+            position: absolute;
+            right: 36px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 5rem;
+            color: rgba(180,83,9,0.06);
+            pointer-events: none;
+            font-family: serif;
+        }
+
+    .banner-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+        max-width: 1160px;
+        margin: 0 auto;
+    }
+
+    .logo-block {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .logo-seal {
+        width: 72px;
+        height: 72px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #92400e, #b45309, #78350f);
+        border: 3px solid var(--gold-lt);
+        box-shadow: 0 0 0 3px var(--gold-pale), 0 6px 28px rgba(120,60,10,0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        position: relative;
+    }
+
+        .logo-seal::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255,255,255,0.25);
+        }
+
+    .soc-name {
+        font-family: var(--display);
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--gold);
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+    }
+
+        .soc-name span {
+            color: var(--forest);
+        }
+
+    .soc-tagline {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--txt3);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-top: 5px;
+    }
+
+    .soc-info-pills {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .info-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 99px;
+        font-size: 11.5px;
+        font-weight: 700;
+        border: 1px solid;
+    }
+
+    .ip-gold {
+        background: var(--gold-pale);
+        color: var(--gold);
+        border-color: var(--border2);
+    }
+
+    .ip-forest {
+        background: var(--forest-s);
+        color: var(--forest);
+        border-color: var(--forest-m);
+    }
+
+    .ip-navy {
+        background: var(--navy-s);
+        color: var(--navy);
+        border-color: var(--navy-m);
+    }
+
+    /* ── BREADCRUMB ── */
+    .crumb {
+        background: var(--cream2);
+        border-bottom: 1px solid var(--border);
+        padding: 9px 40px;
+        font-size: 12px;
+        color: var(--txt3);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .crumb a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .crumb a:hover {
+                color: var(--gold-lt);
+            }
+
+        .crumb .sep {
+            opacity: 0.4;
+        }
+
+    /* ── PAGE WRAP ── */
+    .page-wrap {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 36px 24px 80px;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .sec-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+        margin-top: 8px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sec-head-ico {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .sec-personal .sec-head-ico {
+        background: var(--gold-pale);
+        color: var(--gold);
+        border: 1px solid var(--border2);
+    }
+
+    .sec-bank .sec-head-ico {
+        background: var(--forest-s);
+        color: var(--forest);
+        border: 1px solid var(--forest-m);
+    }
+
+    .sec-cheque .sec-head-ico {
+        background: var(--navy-s);
+        color: var(--navy);
+        border: 1px solid var(--navy-m);
+    }
+
+    .sec-head-title {
+        font-family: var(--display);
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .sec-personal .sec-head-title {
+        color: var(--gold);
+    }
+
+    .sec-bank .sec-head-title {
+        color: var(--forest);
+    }
+
+    .sec-cheque .sec-head-title {
+        color: var(--navy);
+    }
+
+    .sec-head-sub {
+        font-size: 11.5px;
+        color: var(--txt3);
+        margin-top: 3px;
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin-bottom: 8px;
+    }
+
+    /* ── FORM SECTION BLOCKS ── */
+    .form-section {
+        padding: 28px 30px 24px;
+        border-bottom: 1px solid var(--parchment);
+    }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .form-section.sec-personal {
+            border-top: 3px solid var(--gold);
+        }
+
+        .form-section.sec-bank {
+            background: #fcfff9;
+            border-top: 3px solid var(--forest);
+        }
+
+        .form-section.sec-cheque {
+            background: #f8faff;
+            border-top: 3px solid var(--navy);
+        }
+
+    /* ── INPUTS ── */
+    .form-floating > .form-control,
+    .form-floating > .form-select,
+    .form-floating > select {
+        background: var(--cream);
+        border: 1px solid var(--border2);
+        border-radius: 10px;
+        color: var(--txt);
+        font-family: var(--body);
+        font-size: 0.9rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        padding-top: 1.4rem;
+    }
+
+        .form-floating > .form-control:focus,
+        .form-floating > .form-select:focus,
+        .form-floating > select:focus {
+            border-color: var(--gold-lt);
+            box-shadow: 0 0 0 3px var(--gold-pale);
+            background: #fff;
+            outline: none;
+        }
+
+    .form-floating > label {
+        color: var(--txt3);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: var(--gold);
+        font-size: 0.72rem;
+    }
+
+    .sec-bank .form-floating > .form-control:focus,
+    .sec-bank .form-floating > .form-select:focus {
+        border-color: var(--forest);
+        box-shadow: 0 0 0 3px var(--forest-s);
+    }
+
+        .sec-bank .form-floating > .form-control:focus ~ label {
+            color: var(--forest);
+        }
+
+    .sec-cheque .form-floating > .form-control:focus,
+    .sec-cheque .form-floating > .form-select:focus {
+        border-color: var(--navy);
+        box-shadow: 0 0 0 3px var(--navy-s);
+    }
+
+        .sec-cheque .form-floating > .form-control:focus ~ label {
+            color: var(--navy);
+        }
+
+    /* file input */
+    .file-upload-wrap {
+        margin-bottom: 16px;
+    }
+
+    .file-upload-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--txt2);
+        margin-bottom: 7px;
+        letter-spacing: 0.02em;
+    }
+
+        .file-upload-label span {
+            color: var(--rose);
+        }
+
+    input[type="file"].form-control {
+        background: var(--cream);
+        border: 1px dashed var(--border2);
+        border-radius: 10px;
+        color: var(--txt2);
+        font-size: 0.83rem;
+        padding: 10px 14px;
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+
+        input[type="file"].form-control:hover {
+            border-color: var(--gold-lt);
+            background: var(--gold-pale);
+        }
+
+    /* validation */
+    .text-danger.small {
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: block;
+        margin-top: 4px;
+    }
+
+    /* ── PHOTO PREVIEW ── */
+    #photo-preview-wrap {
+        display: none;
+        margin-top: 10px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid var(--border2);
+        width: 90px;
+        height: 90px;
+        box-shadow: var(--shadow);
+    }
+
+        #photo-preview-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    /* ── SUBMIT BAR ── */
+    .submit-bar {
+        background: linear-gradient(90deg, var(--cream2), #fff, var(--cream2));
+        border-top: 1px solid var(--border);
+        border-radius: 0 0 18px 18px;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .submit-note {
+        font-size: 11.5px;
+        color: var(--txt3);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .submit-btns {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 26px;
+        border-radius: 10px;
+        font-family: var(--body);
+        font-size: 0.88rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #92400e, #b45309);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 3px 14px rgba(120,60,10,0.28);
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(120,60,10,0.35);
+            color: #fff;
+        }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: 10px;
+        font-family: var(--body);
+        font-size: 0.88rem;
+        font-weight: 700;
+        background: transparent;
+        color: var(--txt2);
+        border: 1px solid var(--border2);
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+        .btn-cancel:hover {
+            background: var(--cream3);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+    /* ── ORNAMENT DIVIDER ── */
+    .ornament {
+        text-align: center;
+        color: var(--txt3);
+        font-size: 1rem;
+        letter-spacing: 10px;
+        margin: 4px 0 20px;
+        opacity: 0.5;
+    }
+
+    /* ── FADE IN ── */
+    .form-section {
+        animation: fadeUp 0.4s ease both;
+    }
+
+        .form-section:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+
+        .form-section:nth-child(2) {
+            animation-delay: 0.10s;
+        }
+
+        .form-section:nth-child(3) {
+            animation-delay: 0.15s;
+        }
+
+    @@keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(12px)
+        }
+
+        to {
+            opacity: 1;
+            transform: none
+        }
+    }
+
+    @@media (max-width:768px) {
+        .soc-banner {
+            padding: 20px 18px;
+        }
+
+        .page-wrap {
+            padding: 20px 14px 60px;
+        }
+
+        .form-section {
+            padding: 20px 16px;
+        }
+
+        .soc-name {
+            font-size: 1.2rem;
+        }
+    }
+</style>
+<div class="mq-wrap">
+    <div class="mq-track">
+        @for (int i = 0; i < 2; i++)
+        {
+            <span class="mq-item"><span class="mq-dot"></span> 🏛️ Thrift Society PVR Ltd. — Official ERP Portal</span>
+            <span class="mq-item"><i class="fas fa-star mq-sep"></i> Registering Society Leadership for a Better Tomorrow</span>
+            <span class="mq-item"><span class="mq-dot"></span> 📋 Please fill all required fields carefully before submitting</span>
+            <span class="mq-item"><i class="fas fa-shield-halved mq-sep"></i> Your data is secure and handled with complete confidentiality</span>
+            <span class="mq-item"><span class="mq-dot"></span> 🤝 Together we build a stronger and more prosperous community</span>
+            <span class="mq-item"><i class="fas fa-star mq-sep"></i> Society helpline: society@thriftpvr.in | +91-XXXXX-XXXXX</span>
+        }
+    </div>
+</div>
+
+
+<div class="soc-banner">
+    <div class="banner-inner">
+        <div class="logo-block">
+            <div class="logo-seal">🏛️</div>
+            <div>
+                <div class="soc-name">Thrift Society <span>PVR Ltd.</span></div>
+                <div class="soc-tagline">Est. 2010 &nbsp;·&nbsp; Registered Cooperative Society &nbsp;·&nbsp; ERP Management System</div>
+            </div>
+        </div>
+        <div class="soc-info-pills">
+            <div class="info-pill ip-gold">
+                <i class="fas fa-building-columns"></i> Registered Society
+            </div>
+            <div class="info-pill ip-forest">
+                <i class="fas fa-users"></i> Member-Driven
+            </div>
+            <div class="info-pill ip-navy">
+                <i class="fas fa-lock"></i> Secure Portal
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="crumb">
+    <a href="#"><i class="fas fa-house me-1"></i> Dashboard</a>
+    <span class="sep">›</span>
+    <a href="#">Society Leaders</a>
+    <span class="sep">›</span>
+    <span style="color:var(--txt2);font-weight:600;">Add New Leader</span>
+</div>
+
+
+<div class="page-wrap">
+
+    <form asp-action="AddSocietyLeader" method="post" enctype="multipart/form-data">
+        <div class="form-card">
+
+            
+            <div class="form-section sec-personal">
+                <div class="sec-head sec-personal">
+                    <div class="sec-head-ico"><i class="fas fa-user-tie"></i></div>
+                    <div>
+                        <div class="sec-head-title">Personal Details</div>
+                        <div class="sec-head-sub">Basic information about the society leader</div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="LeaderName" class="form-control" placeholder="Leader Name" />
+                            <label asp-for="LeaderName">Leader Name</label>
+                            <span asp-validation-for="LeaderName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 form-floating">
+                            <select asp-for="Designation" asp-items="ViewBag.DesignationList" class="form-control form-select">
+                                <option value="">-- Select Designation --</option>
+                            </select>
+                            <label asp-for="Designation">Designation</label>
+                            <span asp-validation-for="Designation" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="MobileNumber" class="form-control" placeholder="Mobile Number"
+                                   maxlength="10" pattern="[0-9]{10}"
+                                   oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10);" />
+                            <label asp-for="MobileNumber">Mobile Number</label>
+                            <span asp-validation-for="MobileNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="Email" class="form-control" placeholder="Email" />
+                            <label asp-for="Email">Email Address</label>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="AadharNumber" class="form-control" placeholder="Aadhar Number"
+                                   maxlength="12" pattern="[0-9]{12}"
+                                   oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12);" />
+                            <label asp-for="AadharNumber">Aadhar Number</label>
+                            <span asp-validation-for="AadharNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 form-floating">
+                            <textarea asp-for="Address" class="form-control" placeholder="Address" style="height:100px;"></textarea>
+                            <label asp-for="Address">Address</label>
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="file-upload-wrap">
+                            <label class="file-upload-label">Upload Photo <span>*</span></label>
+                            <input asp-for="Photopath" type="file" class="form-control" accept="image/*"
+                                   onchange="previewPhoto(this)" />
+                            <span asp-validation-for="Photopath" class="text-danger small"></span>
+                            <div id="photo-preview-wrap">
+                                <img id="photo-preview" src="#" alt="Preview" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+           
+            <div class="form-section sec-bank">
+                <div class="sec-head sec-bank">
+                    <div class="sec-head-ico"><i class="fas fa-building-columns"></i></div>
+                    <div>
+                        <div class="sec-head-title">Bank Details</div>
+                        <div class="sec-head-sub">Account information for transactions and disbursements</div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="BankName" class="form-control" placeholder="Bank Name" />
+                            <label asp-for="BankName">Bank Name</label>
+                            <span asp-validation-for="BankName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="BranchName" class="form-control" placeholder="Branch Name" />
+                            <label asp-for="BranchName">Branch Name</label>
+                            <span asp-validation-for="BranchName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="IFSC" class="form-control" placeholder="IFSC Code"
+                                   oninput="this.value=this.value.toUpperCase();" />
+                            <label asp-for="IFSC">IFSC Code</label>
+                            <span asp-validation-for="IFSC" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="AccountNumber" class="form-control" placeholder="Account Number" />
+                            <label asp-for="AccountNumber">Account Number</label>
+                            <span asp-validation-for="AccountNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="AccountHolderName" class="form-control" placeholder="Account Holder Name" />
+                            <label asp-for="AccountHolderName">Account Holder Name</label>
+                            <span asp-validation-for="AccountHolderName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section sec-cheque">
+                <div class="sec-head sec-cheque">
+                    <div class="sec-head-ico"><i class="fas fa-money-check-dollar"></i></div>
+                    <div>
+                        <div class="sec-head-title">Cheque Details</div>
+                        <div class="sec-head-sub">Cheque information for official documentation</div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="ChequeNumber" class="form-control" placeholder="Cheque Number" />
+                            <label asp-for="ChequeNumber">Cheque Number</label>
+                            <span asp-validation-for="ChequeNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="ChequeDate" type="date" class="form-control" />
+                            <label asp-for="ChequeDate">Cheque Date</label>
+                            <span asp-validation-for="ChequeDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3 form-floating">
+                            <input asp-for="ChequeIssuingBank" class="form-control" placeholder="Issuing Bank" />
+                            <label asp-for="ChequeIssuingBank">Cheque Issuing Bank</label>
+                            <span asp-validation-for="ChequeIssuingBank" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="mb-3 form-floating">
+                            <textarea asp-for="ChequeRemarks" class="form-control" placeholder="Cheque Remarks" style="height:90px;"></textarea>
+                            <label asp-for="ChequeRemarks">Cheque Remarks</label>
+                            <span asp-validation-for="ChequeRemarks" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+          
+            <div class="submit-bar">
+                <div class="submit-note">
+                    <i class="fas fa-circle-info" style="color:var(--gold);"></i>
+                    All fields marked with <span style="color:var(--rose);font-weight:700;margin:0 3px;">*</span> are required
+                </div>
+                <div class="submit-btns">
+                    <a asp-action="Index" class="btn-cancel">
+                        <i class="fas fa-xmark"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-floppy-disk"></i> Save Leader Details
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        function previewPhoto(input) {
+            const wrap = document.getElementById('photo-preview-wrap');
+            const img  = document.getElementById('photo-preview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    img.src = e.target.result;
+                    wrap.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                wrap.style.display = 'none';
+            }
+        }
+    </script>
+}
+
+
+

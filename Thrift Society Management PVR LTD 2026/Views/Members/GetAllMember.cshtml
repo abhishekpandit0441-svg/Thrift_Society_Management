@@ -1,0 +1,505 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.Member>
+
+@{
+    ViewData["Title"] = "Members List";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+
+
+<!-- SweetAlert Notifications -->
+@if (TempData["Success"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: '<span style="color: #059669; font-weight: 900;">Success!</span>',
+            text: '@TempData["Success"]',
+            timer: 4000,
+            timerProgressBar: true,
+            confirmButtonColor: '#4f46e5',
+            showClass: { popup: 'animate__animated animate__fadeInDown' },
+            hideClass: { popup: 'animate__animated animate__fadeOutUp' },
+            customClass: { popup: 'rounded-3xl' }
+        });
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: '@TempData["Error"]',
+            confirmButtonColor: '#e11d48',
+            customClass: { popup: 'rounded-3xl' }
+        });
+    </script>
+}
+
+@if (TempData["Warning"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'warning',
+            title: 'Attention!',
+            text: '@TempData["Warning"]',
+            confirmButtonColor: '#f59e0b',
+            customClass: { popup: 'rounded-3xl' }
+        });
+    </script>
+}
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1600px] mx-auto space-y-6">
+
+       
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 px-8 py-6">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="p-4 bg-white/20 backdrop-blur-md rounded-2xl shadow-lg">
+                            <i class="fas fa-users text-white text-3xl"></i>
+                        </div>
+                        <div class="page-title">
+                            <h1 class="text-3xl font-black tracking-tight">Thrift Society <em> Members Directory</em> </h1>
+                            <p class="text-sm opacity-90 mt-1 font-semibold">Manage and track all member records</p>
+                        </div>
+                    </div>
+                    <button id="addMemberBtnn"
+                            class="group relative overflow-hidden bg-white hover:bg-pink-50 text-indigo-600 hover:text-pink-600 px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-lg hover:shadow-xl flex items-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        <span>Add New Member</span>
+                        <div class="absolute bottom-0 left-0 w-0 h-1 bg-pink-500 transition-all duration-300 group-hover:w-full"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+      
+        <div class="relative bg-gradient-to-r from-amber-100 via-yellow-100 to-orange-100 border-2 border-amber-300 rounded-2xl px-6 py-4 overflow-hidden shadow-lg">
+            <div class="absolute inset-0 bg-gradient-to-r from-amber-200/20 to-orange-200/20 animate-pulse"></div>
+            <div class="relative flex items-center gap-4">
+                <div class="flex-shrink-0">
+                    <div class="p-3 bg-amber-600 rounded-xl animate-bell shadow-lg">
+                        <i class="fas fa-bell text-white text-lg"></i>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-hidden">
+                    <div class="animate-marquee-slow whitespace-nowrap">
+                        <span class="text-sm font-black text-amber-700 uppercase tracking-wider">
+                            <i class="fas fa-exclamation-circle mr-2"></i>
+                            LATEST UPDATES: KYC VERIFICATION REQUIRED • MEMBER PHOTO MANDATORY • AADHAR MUST BE VALID • MOBILE NUMBER SHOULD BE ACTIVE • PROFILE DETAILS MUST BE COMPLETE • VERIFY MEMBER DOCUMENTS • UPDATE PAN AND AADHAAR • UPLOAD CLEAR PROFILE PHOTO •
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Details Search -->
+        <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
+                        <i class="fas fa-search text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-black text-slate-800">Quick Member Lookup</h3>
+                </div>
+                <div class="flex flex-1 gap-3 max-w-2xl">
+                    <input type="text"
+                           id="memberIdInput"
+                           class="flex-1 px-4 py-3 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-sm font-semibold placeholder:text-slate-400"
+                           placeholder="Enter Member ID or Code..." />
+                    <button id="viewDetailsBtn"
+                            class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 whitespace-nowrap">
+                        <i class="fas fa-eye"></i>
+                        View Details
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <form method="get" asp-action="GetAllMember"
+              class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6">
+            <div class="flex flex-col lg:flex-row items-start lg:items-center gap-4">
+                <div class="flex items-center gap-3 flex-1">
+                    <div class="p-2 bg-indigo-100 rounded-lg">
+                        <i class="fas fa-filter text-indigo-600"></i>
+                    </div>
+                    <input type="text"
+                           name="searchMemberId"
+                           value="@ViewBag.SearchMemberId"
+                           placeholder="Search by ID, Code, or Name..."
+                           class="flex-1 px-4 py-3 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-sm font-semibold" />
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-black text-slate-600 uppercase tracking-wider">Status:</span>
+                    <div class="flex gap-2">
+                        <button type="submit" name="status" value="active"
+                                class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all @(ViewBag.CurrentStatus == "active" ? "bg-emerald-600 text-white shadow-lg scale-105" : "bg-emerald-50 border-2 border-emerald-200 text-emerald-700 hover:bg-emerald-100")">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            Active
+                        </button>
+
+                        <button type="submit" name="status" value="deleted"
+                                class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all @(ViewBag.CurrentStatus == "deleted" ? "bg-rose-600 text-white shadow-lg scale-105" : "bg-rose-50 border-2 border-rose-200 text-rose-700 hover:bg-rose-100")">
+                            <i class="fas fa-trash mr-1"></i>
+                            Deleted
+                        </button>
+
+                        <button type="submit" name="status" value="all"
+                                class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all @(ViewBag.CurrentStatus == "all" || ViewBag.CurrentStatus == null ? "bg-slate-600 text-white shadow-lg scale-105" : "bg-slate-50 border-2 border-slate-200 text-slate-700 hover:bg-slate-100")">
+                            <i class="fas fa-list mr-1"></i>
+                            All
+                        </button>
+                    </div>
+                </div>
+
+                <a asp-action="GetAllMember"
+                   class="text-sm text-indigo-600 hover:text-indigo-800 font-black uppercase tracking-wider hover:underline transition-colors flex items-center gap-1">
+                    <i class="fas fa-times-circle"></i>
+                    Clear
+                </a>
+            </div>
+        </form>
+
+        <!-- Members Table -->
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-black text-slate-800 text-lg flex items-center gap-2">
+                        <div class="p-2 bg-indigo-100 rounded-lg">
+                            <i class="fas fa-table text-indigo-600"></i>
+                        </div>
+                        All Members
+                    </h3>
+                    <span class="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-xl text-sm font-black">
+                        @Model.Count() Members
+                    </span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white sticky top-0">
+                        <tr>
+                            <th class="px-4 py-4 text-left text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-hashtag mr-1"></i>ID
+                            </th>
+                            <th class="px-4 py-4 text-left text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-id-card mr-1"></i>Code
+                            </th>
+                            <th class="px-4 py-4 text-left text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-user mr-1"></i>Full Name
+                            </th>
+                            <th class="px-4 py-4 text-left text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-venus-mars mr-1"></i>Gender
+                            </th>
+                            <th class="px-4 py-4 text-left text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-calendar mr-1"></i>D.O.B
+                            </th>
+                            <th class="px-4 py-4 text-left text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-credit-card mr-1"></i>PAN No
+                            </th>
+                            <th class="px-4 py-4 text-left text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Address
+                            </th>
+                            <th class="px-4 py-4 text-left text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-flag mr-1"></i>State
+                            </th>
+                            <th class="px-4 py-4 text-center text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-file-invoice-dollar mr-1"></i>Loan
+                            </th>
+                            <th class="px-4 py-4 text-center text-[10px] font-black uppercase tracking-wider">
+                                <i class="fas fa-cog mr-1"></i>Actions
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-slate-100">
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="10" class="px-6 py-20 text-center">
+                                    <div class="inline-flex items-center justify-center w-20 h-20 bg-slate-100 rounded-full mb-4">
+                                        <i class="fas fa-users text-3xl text-slate-300"></i>
+                                    </div>
+                                    <p class="text-sm font-bold text-slate-400 uppercase tracking-widest">No Members Found</p>
+                                    <p class="text-xs text-slate-400 mt-2">Try adjusting your filters or add a new member</p>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr class="hover:bg-indigo-50/50 transition-colors group @(item.IsDeleted ? "bg-rose-50/50" : "")">
+                                    <td class="px-4 py-4">
+                                        <span class="inline-flex items-center justify-center w-8 h-8 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-black">
+                                            @item.Id
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <a href="/Members/MemberBankDetails/@item.Id"
+                                           class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg font-bold text-sm transition-colors">
+                                            <i class="fas fa-external-link-alt text-xs"></i>
+                                            @item.MemberCode
+                                        </a>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <img src="@( !string.IsNullOrEmpty(item.PhotoPath)
+                                                            ? Url.Content(item.PhotoPath)
+                                                            : Url.Content("~/images/default-user.png") )"
+                                         alt="Member Photo"
+                                         class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-lg" />
+
+                                            <span class="text-sm font-bold text-slate-800">
+                                                @item.MemberFullName
+                                            </span>
+                                        </div>
+
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <span class="inline-flex items-center gap-1 text-sm font-semibold text-slate-600">
+                                            @if (item.Gender?.ToLower() == "male")
+                                            {
+                                                <i class="fas fa-mars text-blue-500"></i>
+                                            }
+                                            else if (item.Gender?.ToLower() == "female")
+                                            {
+                                                <i class="fas fa-venus text-pink-500"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-genderless text-slate-400"></i>
+                                            }
+                                            @item.Gender
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <span class="text-xs font-bold text-slate-600 flex items-center gap-1">
+                                            <i class="fas fa-calendar-day text-amber-500"></i>
+                                            @item.DateOfBirth?.ToString("dd MMM yyyy")
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <span class="inline-flex items-center px-2 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold uppercase">
+                                            @item.PanCardNumber
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <div class="max-w-[200px] truncate text-xs text-slate-600" title="@item.Address">
+                                            <i class="fas fa-map-marker-alt text-rose-500 mr-1"></i>
+                                            @item.Address
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <span class="text-xs font-bold text-slate-600">@item.State</span>
+                                    </td>
+                                    <td class="px-4 py-4 text-center">
+                                        @{
+                                            var hasLoan = item.LoanMasters != null && item.LoanMasters.Any();
+                                        }
+                                        @if (hasLoan)
+                                        {
+                                            <span class="inline-flex items-center px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded-xl text-xs font-black uppercase">
+                                                <i class="fas fa-check-circle mr-1"></i>
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="inline-flex items-center px-3 py-1.5 bg-slate-100 text-slate-600 rounded-xl text-xs font-black uppercase">
+                                                <i class="fas fa-minus-circle mr-1"></i>
+                                                None
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="px-4 py-4">
+                                        <div class="flex items-center justify-center gap-2">
+                                            <a asp-action="UpdateMember" asp-route-id="@item.Id"
+                                               class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-colors"
+                                               title="Edit Member">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+
+                                            <a asp-action="MemberDetails" asp-route-id="@item.Id"
+                                               class="p-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-lg transition-colors"
+                                               title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+
+                                            @if (!item.IsDeleted)
+                                            {
+                                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="inline">
+                                                    <button type="submit"
+                                                            class="p-2 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg transition-colors"
+                                                            onclick="return confirm('Are you sure you want to delete this member: @item.MemberFullName?');"
+                                                            title="Delete Member">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="Restore" asp-route-id="@item.Id" method="post" class="inline">
+                                                    <button type="submit"
+                                                            class="p-2 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-lg transition-colors"
+                                                            onclick="return confirm('Restore this deleted member: @item.MemberFullName?');"
+                                                            title="Restore Member">
+                                                        <i class="fas fa-undo"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <div class="flex justify-center items-center gap-2">
+                @if (ViewBag.CurrentPage > 1)
+                {
+                    <a asp-action="GetAllMember"
+                       asp-route-page="@(ViewBag.CurrentPage - 1)"
+                       asp-route-status="@ViewBag.CurrentStatus"
+                       asp-route-searchMemberId="@ViewBag.SearchMemberId"
+                       class="px-5 py-2.5 bg-white hover:bg-indigo-50 border-2 border-slate-200 rounded-xl text-slate-700 hover:text-indigo-600 text-sm font-bold transition-all shadow-lg hover:shadow-xl flex items-center gap-2">
+                        <i class="fas fa-chevron-left"></i>
+                        Previous
+                    </a>
+                }
+
+                <div class="flex gap-2">
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <a asp-action="GetAllMember"
+                           asp-route-page="@i"
+                           asp-route-status="@ViewBag.CurrentStatus"
+                           asp-route-searchMemberId="@ViewBag.SearchMemberId"
+                           class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-black transition-all shadow-md @(i == ViewBag.CurrentPage ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white scale-110" : "bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border-2 border-slate-200")">
+                            @i
+                        </a>
+                    }
+                </div>
+
+                @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                {
+                    <a asp-action="GetAllMember"
+                       asp-route-page="@(ViewBag.CurrentPage + 1)"
+                       asp-route-status="@ViewBag.CurrentStatus"
+                       asp-route-searchMemberId="@ViewBag.SearchMemberId"
+                       class="px-5 py-2.5 bg-white hover:bg-indigo-50 border-2 border-slate-200 rounded-xl text-slate-700 hover:text-indigo-600 text-sm font-bold transition-all shadow-lg hover:shadow-xl flex items-center gap-2">
+                        Next
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        }
+
+    </div>
+</div>
+
+<!-- Scripts -->
+<script>
+    document.getElementById("viewDetailsBtn").addEventListener("click", function () {
+        const code = document.getElementById("memberIdInput").value.trim();
+        if (code) {
+            window.location.href = `/Members/MemberBankDetails/${code}`;
+        } else {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Input Required',
+                text: 'Please enter a valid Member Code to view bank details.',
+                confirmButtonColor: '#4f46e5',
+                customClass: { popup: 'rounded-3xl' }
+            });
+        }
+    });
+</script>
+
+<!-- Styles -->
+<style>
+    @@keyframes bell-swing {
+        0%, 100% {
+            transform: rotate(0deg);
+        }
+
+        25% {
+            transform: rotate(15deg);
+        }
+
+        75% {
+            transform: rotate(-15deg);
+        }
+    }
+
+    .animate-bell {
+        animation: bell-swing 1s infinite ease-in-out;
+        transform-origin: top center;
+    }
+
+    @@keyframes marquee-slow {
+        0% {
+            transform: translateX(100%);
+        }
+
+        100% {
+            transform: translateX(-100%);
+        }
+    }
+
+    .animate-marquee-slow {
+        animation: marquee-slow 35s linear infinite;
+    }
+
+        .animate-marquee-slow:hover {
+            animation-play-state: paused;
+        }
+
+    /* PAGE TITLE */
+    .page-title {
+        margin-bottom: 26px
+    }
+
+        .page-title h1 {
+            font-family: var(--serif);
+            font-size: 2.3rem;
+            font-weight: 400;
+            color: var(--text);
+            line-height: 1.1;
+            letter-spacing: -.02em
+        }
+
+            .page-title h1 em {
+                font-style: italic;
+                color: var(--blue)
+            }
+
+        .page-title p {
+            font-family: var(--mono);
+            font-size: .73rem;
+            color: var(--text-s);
+            margin-top: 7px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+            .page-title p span {
+                color: var(--text-m)
+            }
+
+</style>

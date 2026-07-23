@@ -1,0 +1,1039 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster
+
+@{
+    ViewData["Title"] = "Flexible Loan";
+    var loan = ViewBag.Loan as Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster;
+    ViewBag.MemberCreated = false;
+    ViewBag.BankAdded = false;
+}
+
+@Html.Partial("_LoanAndBankTranssaction")
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-md-10 col-sm-12">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center py-4 rounded-top-4">
+                    <h3 class="mb-0 fw-bold"><i class="bi bi-wallet2 me-2"></i> Flexible Loan</h3>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <script>
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: '@TempData["SuccessMessage"]'
+                            });
+                        </script>
+                    }
+
+                    <form asp-action="FlexibleLoan" method="post" id="flexibleLoanForm">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-4 alert alert-warning"></div>
+
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="MemberId" value="@Model.MemberId" />
+                        <input type="hidden" asp-for="LoanType" value="Flexible" />
+
+                        <div class="row g-4">
+
+                           @*  <div class="mb-3">
+                                <label class="form-label">Member Code</label>
+                                <input type="text" id="MemberCode" class="form-control" placeholder="Enter Member Code" value="@Model.Member?.MemberCode" />
+                            </div> *@
+
+                            <div id="memberDetails" style="display:@(Model.Member != null ? "block" : "none");" class="mb-3 p-3 border rounded">
+                                <p><strong>Name:</strong> <span id="MemberName">@Model.Member?.MemberFullName</span></p>
+                                <p><strong>Mobile:</strong> <span id="MemberMobile">@Model.Member.MobileNumber</span></p>
+                                <p><strong>Aadhar:</strong> <span id="MemberAadhar">@Model.Member.AadharNumber</span></p>
+                                <p><strong>Loan Amount To Pay:</strong> ₹<span id="MemberBalance">@Model.PayLoanAmountActualy.ToString("F2")</span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Member Code</label>
+                                <input type="text" class="form-control" readonly value="@Model.Member?.MemberCode  " " " />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Loan Amount <span class="text-danger">*</span></label>
+                                <input asp-for="LoanAmount" class="form-control" placeholder="Enter Loan Amount" required data-amount-input
+                                       data-amount-target="monthlyIncomeWords" />
+
+                                <span id="monthlyIncomeWords"
+                                      class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                                <span asp-validation-for="LoanAmount" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Interest Rate (%) <span class="text-danger">*</span></label>
+                                <input asp-for="InterestRate" type="number" step="0.01" class="form-control" required />
+                                <span asp-validation-for="InterestRate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Duration (Months) <span class="text-danger">*</span></label>
+                                <input asp-for="DurationMonths" type="number" class="form-control" required />
+                                <span asp-validation-for="DurationMonths" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold text-success">Monthly EMI</label>
+                                <input asp-for="MonthlyEMI" id="MonthlyEMI" class="form-control text-success" readonly />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold text-warning">Total Interest</label>
+                                <input asp-for="TotalInterest" id="TotalInterest" class="form-control text-warning" readonly />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold text-primary">Total Payable</label>
+                                <input asp-for="TotalPayable" id="TotalPayable" class="form-control text-primary" readonly />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="StartDate" class="form-label fw-semibold">Start Date</label>
+                                <input asp-for="StartDate" type="date" class="form-control" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="EndDate" class="form-label fw-semibold">End Date</label>
+                                <input asp-for="EndDate" type="date" class="form-control" readonly />
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                                <i class="bi bi-arrow-left-circle me-1"></i> Back
+                            </a>
+
+                            <button type="submit" class="btn btn-success px-5 py-2 fw-bold">
+                                <i class="bi bi-floppy-fill me-2"></i> Save Loan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function calculateFlexibleEMI() {
+            const amount = parseFloat($('#LoanAmount').val()) || 0;
+            const rate = parseFloat($('#InterestRate').val()) || 0;
+            const months = parseInt($('#DurationMonths').val()) || 0;
+            const startDateVal = $('#StartDate').val();
+
+            if(amount > 0 && rate > 0 && months > 0){
+                const interest = (amount * rate * (months/12)) / 100;
+                const totalPayable = amount + interest;
+                const emi = totalPayable / months;
+
+                $('#MonthlyEMI').val(emi.toFixed(2));
+                $('#TotalInterest').val(interest.toFixed(2));
+                $('#TotalPayable').val(totalPayable.toFixed(2));
+
+                if(startDateVal){
+                    const start = new Date(startDateVal);
+                    start.setMonth(start.getMonth() + months);
+                    const endDateStr = start.toISOString().split('T')[0];
+                    $('#EndDate').val(endDateStr);
+                }
+            }
+        }
+
+        $(document).ready(function(){
+            $('#LoanAmount, #InterestRate, #DurationMonths, #StartDate').on('input change', calculateFlexibleEMI);
+            calculateFlexibleEMI();
+        });
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Loan_Model.LoanMaster
+
+@{
+    ViewData["Title"] = "Create Loan";
+    ViewBag.MemberCreated = false;
+    ViewBag.BankAdded = false;
+
+}
+@Html.Partial("_LoanAndBankTranssaction")
+
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: "error",
+            title: "Loan Already Active",
+            text: "@TempData["ErrorMessage"]",
+            confirmButtonColor: "#d33",
+            confirmButtonText: "OK"
+        }).then(() => {
+            window.history.back(); // ✔ User OK kare → pichle page par return
+        });
+    </script>
+}
+
+
+
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-md-10 col-sm-12">
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <div class="card-header bg-primary text-white text-center py-4 rounded-top-4">
+                    <h3 class="mb-0 fw-bold"><i class="bi bi-wallet2 me-2"></i> Create New Loan</h3>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form asp-controller="LoanMasters" asp-action="Create" method="post" id="createLoanForm">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-4 alert alert-warning"></div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Member Code <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                                    <input type="text" id="MemberCode" name="MemberCode" class="form-control" placeholder="Enter Member Code" required />
+                                </div>
+                                <input type="hidden" id="MemberId" name="MemberId" value="@(Model?.MemberId ?? 0)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="LoanAmount" class="form-label fw-semibold">Loan Amount <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-currency-rupee"></i></span>
+                                    <input asp-for="LoanAmount" class="form-control" readonly id="LoanAmount" placeholder="Auto-filled from Balance" required />
+                                </div>
+                                <span asp-validation-for="LoanAmount" class="text-danger"></span>
+                            </div>
+
+                            <div id="memberDetails" class="col-12 mt-3" style="display:none;">
+                                <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">Member Details Found</h5>
+                                <div class="row border rounded-3 p-3 pt-4 bg-light shadow-sm">
+                                    <div class="col-md-4">
+                                        <p class="mb-1"><small class="text-muted">Name:</small></p>
+                                        <p class="fw-bold" id="MemberName">N/A</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="mb-1"><small class="text-muted">Mobile:</small></p>
+                                        <p class="fw-bold" id="MemberMobile">N/A</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="mb-1"><small class="text-muted">Aadhar:</small></p>
+                                        <p class="fw-bold" id="MemberAadhar">N/A</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="form-section-title">Loan Parameters</p>
+
+                            <div class="col-md-6">
+                                <label asp-for="InterestRate" class="form-label fw-semibold">Interest Rate (%) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-percent"></i></span>
+                                    <input asp-for="InterestRate" type="number" id="InterestRate" step="0.01" class="form-control" required />
+                                </div>
+                                <span asp-validation-for="InterestRate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="DurationMonths" class="form-label fw-semibold">Duration (Months) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar-check"></i></span>
+                                    <input asp-for="DurationMonths" type="number" id="DurationMonths" class="form-control" required />
+                                </div>
+                                <span asp-validation-for="DurationMonths" class="text-danger"></span>
+                            </div>
+
+                            <p class="form-section-title">Calculated Repayment</p>
+
+                         
+                            <div class="col-md-4">
+                                <label asp-for="MonthlyEMI" class="form-label text-success fw-semibold">Monthly EMI</label>
+                                <div class="input-group calculated-field-group">
+                                    <span class="input-group-text text-success bg-light border-end-0">
+                                        <i class="bi bi-graph-up-arrow"></i>
+                                    </span>
+                                    <input asp-for="MonthlyEMI" id="MonthlyEMI" class="form-control text-success"  />
+                                </div>
+                                <span asp-validation-for="MonthlyEMI" class="text-danger"></span>
+                            </div>
+
+                            <script>
+                                $(document).ready(function () {
+                                    if (!$("#MonthlyEMI").val()) {
+                                        $("#MonthlyEMI").val("0.00");
+                                    }
+                                });
+                            </script>
+
+                            <div class="col-md-4">
+                                <label asp-for="TotalInterest" class="form-label text-warning fw-semibold">Total Interest</label>
+                                <div class="input-group calculated-field-group">
+                                    <span class="input-group-text text-warning bg-light border-end-0"><i class="bi bi-cash-stack"></i></span>
+                                    <input asp-for="TotalInterest" id="TotalInterest" class="form-control text-warning" readonly />
+                                </div>
+                                <span asp-validation-for="TotalInterest" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="TotalPayable" class="form-label text-primary fw-semibold">Total Payable</label>
+                                <div class="input-group calculated-field-group">
+                                    <span class="input-group-text text-primary bg-light border-end-0"><i class="bi bi-wallet"></i></span>
+                                    <input asp-for="TotalPayable" id="TotalPayable" class="form-control text-primary" readonly />
+                                </div>
+                                <span asp-validation-for="TotalPayable" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TranstionDate" class="form-label fw-semibold">Transtion Date <span class="text-danger">*</span></label>
+                                <input asp-for="TranstionDate" class="form-control" required readonly value="@(Model?.TranstionDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))" />
+                                <span asp-validation-for="TranstionDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="StartDate" class="form-label fw-semibold">Start Date <span class="text-danger">*</span></label>
+                                <input asp-for="StartDate" id="StartDate" type="date" class="form-control" required value="@(Model?.StartDate.ToString("yyyy-MM-dd") ?? "")" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="EndDate" class="form-label fw-semibold">End Date</label>
+                                <input asp-for="EndDate" type="date" class="form-control" id="EndDate" readonly value="@(Model?.EndDate?.ToString("yyyy-MM-dd") ?? "")" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="PayLoanAmountActualy" class="form-label fw-semibold">Pay LoanAmount Actualy</label>
+                                <input asp-for="PayLoanAmountActualy" class="form-control" readonly value="@(Model?.PayLoanAmountActualy.ToString("F2") ?? "0.00")" />
+                                <span asp-validation-for="PayLoanAmountActualy" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 ">
+                                <label asp-for="LoanType" class="form-label fw-semibold"></label>
+                                <input class="form-control" value="@Model.LoanType?.ToString()" readonly />
+                                <span asp-validation-for="LoanType" class="text-danger"></span>
+                            </div>
+
+
+                            <p class="form-section-title">Status</p>
+
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div class="form-check form-switch form-switch-lg ps-5 pt-1">
+                                    <input class="form-check-input" type="checkbox" role="switch" asp-for="IsActive" checked />
+                                    <label class="form-check-label form-check-label-switch" asp-for="IsActive">
+                                        @Html.DisplayNameFor(model => model.IsActive)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div class="form-check form-switch form-switch-lg ps-5 pt-1">
+                                    <input class="form-check-input" type="checkbox" role="switch" asp-for="IsClosed" disabled />
+                                    <label type="hidden" class="form-check-label form-check-label-switch" asp-for="IsClosed">
+                                        @Html.DisplayNameFor(model => model.IsClosed)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <input type="hidden" asp-for="CreatedAt" />
+                            <input type="hidden" asp-for="CreatedBy" />
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                                <i class="bi bi-arrow-left-circle me-1"></i> Back to List
+                            </a>
+
+                            <button type="submit" class="btn btn-success px-5 py-2 fw-bold shadow-sm" id="createLoanBtn">
+                                <i class="bi bi-floppy-fill me-2"></i> Create Loan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <script>
+        $(document).ready(function () {
+
+            // --- Member Details Lookup Logic ---
+            $('#MemberCode').on('blur keypress', function (e) {
+                if (e.type === 'blur' || e.which === 13) {
+                    e.preventDefault();
+                    var code = $('#MemberCode').val().trim();
+
+                    if (code) {
+                        $.getJSON('/LoanMasters/GetMemberDetailsByCode', { memberCode: code }, function (response) {
+                            if (response && response.memberId) {
+                                // 1. Update Member Details Section
+                                $('#MemberName').text(response.memberName);
+                                $('#MemberMobile').text(response.mobile);
+                                $('#MemberAadhar').text(response.aadhar);
+                                $('#memberDetails').slideDown(); // Use slideDown for smooth animation
+                                $('#MemberId').val(response.memberId);
+
+                                // 2. Fetch Opening Balance and update LoanAmount
+                                $.ajax({
+                                    url: '/LoanMasters/GetOpeningBalance',
+                                    type: 'GET',
+                                    data: { memberId: response.memberId },
+                                    success: function (data) {
+                                        $("#LoanAmount").val(parseFloat(data).toFixed(2)).trigger('input'); // Trigger input for EMI calculation
+                                    },
+                                    error: function () {
+                                        console.log('Error fetching opening balance');
+                                    }
+                                });
+                            } else {
+                                $('#memberDetails').slideUp();
+                                $('#MemberId').val('');
+                                $("#LoanAmount").val('').trigger('input'); // Clear LoanAmount and recalculate
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Member Not Found',
+                                    text: 'Could not find a member with that code. Please check and try again.',
+                                    confirmButtonColor: '#0d6efd'
+                                });
+                            }
+                        }).fail(function () {
+                            $('#memberDetails').slideUp();
+                            $('#MemberId').val('');
+                            $("#LoanAmount").val('').trigger('input');
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'System Error',
+                                text: 'Error fetching member details from server.',
+                                confirmButtonColor: '#dc3545'
+                            });
+                        });
+                    } else {
+                        $('#memberDetails').slideUp();
+                        $('#MemberId').val('');
+                        $("#LoanAmount").val('').trigger('input');
+                    }
+                }
+            });
+
+            // --- EMI Calculation Function (Simple Interest/Flat Rate) ---
+            function calculateEMI() {
+                const amount = parseFloat($("#LoanAmount").val()) || 0;
+                const rate = parseFloat($("#InterestRate").val()) || 0;
+                const months = parseInt($("#DurationMonths").val()) || 0;
+                const startDate = $("#StartDate").val();
+
+                if (amount > 0 && rate > 0 && months > 0) {
+                    // Simple Interest / Flat Rate Calculation
+                    const timeYears = months / 12;
+                    const interest = (amount * rate * timeYears) / 100;
+                    const totalPayable = amount + interest;
+                    const emi = totalPayable / months;
+
+                    $("#MonthlyEMI").val(emi.toFixed(2));
+                    $("#TotalInterest").val(interest.toFixed(2));
+                    $("#TotalPayable").val(totalPayable.toFixed(2));
+
+                    // End Date Calculation
+                    if (startDate) {
+                        const start = new Date(startDate);
+                        if (!isNaN(start)) {
+                            // Calculate end date by adding months
+                            const end = new Date(start.setMonth(start.getMonth() + months));
+                            const endDay = String(end.getDate()).padStart(2, '0');
+                            const endMonth = String(end.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+                            const endYear = end.getFullYear();
+
+                            $("#EndDate").val(`${endYear}-${endMonth}-${endDay}`);
+                        }
+                    }
+                } else {
+                    $("#MonthlyEMI, #TotalInterest, #TotalPayable, #EndDate").val('');
+                }
+            }
+
+            // Bind calculation to relevant fields
+            $("#InterestRate, #DurationMonths, #LoanAmount, #StartDate").on("input change", calculateEMI);
+
+            // --- Client-side runtime validation before submit ---
+            $('#createLoanForm').on('submit', function (e) {
+                const memberId = $('#MemberId').val();
+                const loanAmount = parseFloat($('#LoanAmount').val()) || 0;
+                const interest = parseFloat($('#InterestRate').val()) || 0;
+                const months = parseInt($('#DurationMonths').val()) || 0;
+                const startDate = $('#StartDate').val();
+
+                if (!memberId || memberId == 0) {
+                    e.preventDefault();
+                    Swal.fire({ icon: 'warning', title: 'Member Required', text: 'Please lookup and select a valid member code before creating a loan.' });
+                    return false;
+                }
+
+                if (!(loanAmount > 0)) {
+                    e.preventDefault();
+                    Swal.fire({ icon: 'warning', title: 'Invalid Amount', text: 'Loan amount must be greater than zero.' });
+                    return false;
+                }
+
+                if (!(interest > 0) || !(months > 0)) {
+                    e.preventDefault();
+                    Swal.fire({ icon: 'warning', title: 'Incomplete Parameters', text: 'Please provide Interest Rate and Duration (months).' });
+                    return false;
+                }
+
+                if (!startDate) {
+                    e.preventDefault();
+                    Swal.fire({ icon: 'warning', title: 'Start Date', text: 'Please choose a valid start date.' });
+                    return false;
+                }
+
+                // allow submit
+                return true;
+            });
+
+        });
+    </script>
+}
+<style>
+
+    .calculated-field-group .form-control {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        border-left: none;
+    }
+
+
+    .form-section-title {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--bs-primary);
+        border-bottom: 2px solid var(--bs-light);
+        padding-bottom: 5px;
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+
+    .form-check-label-switch {
+        font-weight: 500;
+        color: #495057;
+    }
+</style>
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Loan_Model.LoanMaster
+@{
+    ViewData["Title"] = "Flexible Loan";
+}
+
+<div class="container py-4">
+
+    <!-- PAGE TITLE -->
+    <h2 class="text-center fw-bold mb-4 text-primary">
+        Flexible Loan - Create / Edit
+    </h2>
+
+    <!-- ERROR MESSAGE -->
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+    }
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <form asp-action="FlexibleLoan" method="post" class="card shadow p-4 border-0">
+
+        @Html.HiddenFor(m => m.Id)
+        @Html.HiddenFor(m => m.LoanType)
+
+     
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="MemberId" class="form-label fw-semibold"></label>
+            <select asp-for="MemberId" class="form-select" asp-items="ViewBag.MemberId" id="MemberId"></select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="LoanAmount" class="form-label fw-semibold"></label>
+            <input asp-for="LoanAmount" id="LoanAmount" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="LoanAmount" class="text-danger"></span>
+        </div>
+        <script>
+            $(function () {
+
+                $('#MemberId').on('change', function () {
+                    const memberId = $(this).val();
+
+                    if (!memberId) {
+                        $('#LoanAmount').val('');
+                        return;
+                    }
+
+                    $.getJSON('/LoanMasters/GetOpeningBalance', { memberId: memberId })
+                        .done(function (data) {
+
+                            let amount = 0;
+
+                            if (data == null) {
+                                amount = 0;
+                            }
+                            else if (typeof data === 'object') {
+                               
+                                amount = data.openingBalance ?? 0;
+                            }
+                            else {
+                              
+                                amount = data;
+                            }
+
+                          
+                            const formatted = parseFloat(amount || 0).toFixed(2);
+                            $('#LoanAmount').val(formatted).trigger('input');
+
+                        })
+                        .fail(function () {
+                            console.error('Failed to load opening balance:', memberId);
+                            $('#LoanAmount').val('');
+                        });
+                });
+
+              
+                const initialMember = $('#MemberId').val();
+                if (initialMember) {
+                    $('#MemberId').trigger('change');
+                }
+            });
+        </script>
+
+
+        <div class="mb-3">
+            <label asp-for="TranstionDate" class="form-label fw-semibold"> Loan Transtion Date</label>
+            <input asp-for="TranstionDate" type="date" class="form-control" />
+            <span class="text-danger" asp-validation-for="TranstionDate"></span>
+        </div>
+        <!-- INTEREST RATE -->
+        <div class="mb-3">
+            <label asp-for="InterestRate" class="form-label fw-semibold">Interest Rate (%)</label>
+            <input asp-for="InterestRate" class="form-control" placeholder="e.g., 12" />
+            <span class="text-danger" asp-validation-for="InterestRate"></span>
+        </div>
+
+        <!-- DURATION MONTHS -->
+        <div class="mb-3">
+            <label asp-for="DurationMonths" class="form-label fw-semibold">Loan Duration (Months)</label>
+            <input asp-for="DurationMonths" class="form-control" placeholder="Enter Months (Only for interest calculation)" />
+            <span class="text-danger" asp-validation-for="DurationMonths"></span>
+        </div>
+
+        <!-- START DATE -->
+        <div class="mb-3">
+            <label asp-for="StartDate" class="form-label fw-semibold">Start Date</label>
+            <input asp-for="StartDate" type="date" class="form-control" />
+            <span class="text-danger" asp-validation-for="StartDate"></span>
+        </div>
+
+        <!-- AUTO-FILLED BANK CLOSING BALANCE -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Member Bank Balance (Auto)</label>
+            <input asp-for="PayLoanAmountActualy"
+                   class="form-control bg-light"
+                   readonly />
+        </div>
+
+        <!-- FLEXIBLE LOAN INFO -->
+        <div class="alert alert-info mt-3">
+            <strong>Note:</strong> Flexible Loan me EMI calculate nahi hota.
+            Aap kisi bhi amount me repayment kar sakte ho.
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <div class="mt-4 text-center">
+            <button type="submit" class="btn btn-primary px-4 py-2">
+                Save Flexible Loan
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* 
+ @model ERP_Drift_Society.Models.Loan_Model.LoanMaster               ////////1111111111111111111111111111111111111
+
+@{
+    ViewData["Title"] = "Flexible Loan";
+}
+
+<div class="container mt-4">
+
+    <!-- Title -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">
+            <i class="fas fa-hand-holding-usd me-2"></i> Flexible Loan Creation
+        </h2>
+        <p class="text-muted">Enter loan details to create a new flexible loan</p>
+    </div>
+
+    <!-- Alerts -->
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger shadow-sm">
+            <strong>Error: </strong> @ViewBag.ErrorMessage
+        </div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Card -->
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-4">
+
+            <form asp-action="FlexibleLoan" method="post" id="flexibleLoanForm">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MemberId" class="form-label fw-semibold"></label>
+                        <select asp-for="MemberId" class="form-select" asp-items="ViewBag.MemberId" id="MemberId"></select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LoanAmount" class="form-label fw-semibold"></label>
+                        <input asp-for="LoanAmount" id="LoanAmount" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="LoanAmount" class="text-danger"></span>
+                    </div>
+                   <script>
+            $(function () {
+
+                $('#MemberId').on('change', function () {
+                    const memberId = $(this).val();
+
+                    if (!memberId) {
+                        $('#LoanAmount').val('');
+                        return;
+                    }
+
+                    $.getJSON('/LoanMasters/GetOpeningBalance', { memberId: memberId })
+                        .done(function (data) {
+
+                            let amount = 0;
+
+                            if (data == null) {
+                                amount = 0;
+                            }
+                            else if (typeof data === 'object') {
+                               
+                                amount = data.openingBalance ?? 0;
+                            }
+                            else {
+                              
+                                amount = data;
+                            }
+
+                          
+                            const formatted = parseFloat(amount || 0).toFixed(2);
+                            $('#LoanAmount').val(formatted).trigger('input');
+
+                        })
+                        .fail(function () {
+                            console.error('Failed to load opening balance:', memberId);
+                            $('#LoanAmount').val('');
+                        });
+                });
+
+              
+                const initialMember = $('#MemberId').val();
+                if (initialMember) {
+                    $('#MemberId').trigger('change');
+                }
+            });
+        </script>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="InterestRate" class="form-label fw-semibold"></label>
+                        <input asp-for="InterestRate" id="InterestRate" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="InterestRate" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="TranstionDate" class="form-label fw-semibold"></label>
+                        <input asp-for="TranstionDate" id="TranstionDate" class="form-control" type="date" />
+                        <span asp-validation-for="TranstionDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DurationMonths" class="form-label fw-semibold"></label>
+                        <input asp-for="DurationMonths" id="DurationMonths" type="number" min="0" class="form-control" />
+                        <span asp-validation-for="DurationMonths" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MonthlyEMI" class="form-label fw-semibold"></label>
+                        <input asp-for="MonthlyEMI" id="MonthlyEMI" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="MonthlyEMI" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="StartDate" class="form-label fw-semibold"></label>
+                        <input asp-for="StartDate" id="StartDate" class="form-control" type="date" />
+                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="EndDate" class="form-label fw-semibold"></label>
+                        <input asp-for="EndDate" id="EndDate" class="form-control" type="date" />
+                        <span asp-validation-for="EndDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="TotalInterest" class="form-label fw-semibold"></label>
+                        <input asp-for="TotalInterest" id="TotalInterest" class="form-control" readonly />
+                        <span asp-validation-for="TotalInterest" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="TotalPayable" class="form-label fw-semibold"></label>
+                        <input asp-for="TotalPayable" id="TotalPayable" class="form-control" readonly />
+                        <span asp-validation-for="TotalPayable" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" asp-for="IsActive" />
+                            <label class="form-check-label">@Html.DisplayNameFor(m => m.IsActive)</label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" asp-for="IsClosed" />
+                            <label class="form-check-label">@Html.DisplayNameFor(m => m.IsClosed)</label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LoanType" class="form-label fw-semibold"></label>
+                        <input asp-for="LoanType" id="LoanType" class="form-control" readonly />
+                        <span asp-validation-for="LoanType" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="PayLoanAmountActualy" class="form-label fw-semibold"></label>
+                        <input asp-for="PayLoanAmountActualy" class="form-control" readonly
+                               value="@(Model?.PayLoanAmountActualy.ToString("F2") ?? "0.00")" />
+                        <span asp-validation-for="PayLoanAmountActualy" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-save me-1"></i> Create Loan
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        (function () {
+            function pad(n) { return n < 10 ? '0' + n : n; }
+            function toIsoDate(d) {
+                return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+            }
+            function addMonths(date, months) {
+                if (!date || isNaN(months) || months === 0) return null;
+                const d = new Date(date);
+                const day = d.getDate();
+                d.setMonth(d.getMonth() + months);
+                if (d.getDate() !== day) d.setDate(0);
+                return d;
+            }
+
+            function getNum(id) {
+                const el = document.getElementById(id);
+                if (!el) return 0;
+                const v = parseFloat(el.value);
+                return isNaN(v) ? 0 : v;
+            }
+
+            function setVal(id, value) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.value = (value === null || value === undefined) ? '' : value;
+            }
+
+            function updateEndDate() {
+                const startEl = document.getElementById('StartDate');
+                const endEl = document.getElementById('EndDate');
+                const monthsVal = parseInt(document.getElementById('DurationMonths')?.value || '0', 10);
+
+                if (!startEl || !endEl) return;
+
+                if (!startEl.value) startEl.value = toIsoDate(new Date());
+
+                if (!isNaN(monthsVal) && monthsVal > 0) {
+                    const endDate = addMonths(new Date(startEl.value), monthsVal);
+                    if (endDate) endEl.value = toIsoDate(endDate);
+                } else {
+                    endEl.value = '';
+                }
+            }
+
+            function updateTotals() {
+                const amount = getNum('LoanAmount');
+                const rate = getNum('InterestRate');
+                const months = parseInt(document.getElementById('DurationMonths')?.value || '0', 10);
+                const loanTypeEl = document.getElementById('LoanType');
+                const isFlexible = loanTypeEl && loanTypeEl.value && loanTypeEl.value.toLowerCase().startsWith('flex');
+
+                if (isFlexible) {
+                    // flexible: no duration-based EMI; total payable is principal (or apply custom rule)
+                    setVal('TotalInterest', (0).toFixed(2));
+                    setVal('TotalPayable', amount ? amount.toFixed(2) : '');
+                    // keep MonthlyEMI empty/readonly for flexible loans
+                    const emiEl = document.getElementById('MonthlyEMI');
+                    if (emiEl) {
+                        emiEl.value = '';
+                        emiEl.setAttribute('readonly', 'readonly');
+                    }
+                    // allow duration input but not required — optionally disable:
+                    // document.getElementById('DurationMonths').setAttribute('readonly', 'readonly');
+                    return;
+                }
+
+                // Monthly loans calculations (simple interest / flat rate)
+                if (amount > 0 && rate > 0 && months > 0) {
+                    const years = months / 12.0;
+                    const interest = (amount * rate * years) / 100.0;
+                    const total = amount + interest;
+                    const emi = total / months;
+                    setVal('TotalInterest', interest.toFixed(2));
+                    setVal('TotalPayable', total.toFixed(2));
+                    setVal('MonthlyEMI', emi.toFixed(2));
+                } else {
+                    setVal('TotalInterest', '');
+                    setVal('TotalPayable', '');
+                    setVal('MonthlyEMI', '');
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                // default date values
+                const tranEl = document.getElementById('TranstionDate');
+                if (tranEl && !tranEl.value) tranEl.value = toIsoDate(new Date());
+
+                const startEl = document.getElementById('StartDate');
+                if (startEl && !startEl.value) startEl.value = toIsoDate(new Date());
+
+                // initialize totals and end date
+                updateTotals();
+                updateEndDate();
+
+                // wire events
+                ['LoanAmount', 'InterestRate', 'DurationMonths'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.addEventListener('input', function () {
+                        updateTotals();
+                        updateEndDate();
+                    });
+                });
+
+                const start = document.getElementById('StartDate');
+                if (start) start.addEventListener('change', updateEndDate);
+
+                // If LoanType is flexible, ensure MonthlyEMI readonly now
+                const loanTypeEl = document.getElementById('LoanType');
+                if (loanTypeEl && loanTypeEl.value && loanTypeEl.value.toLowerCase().startsWith('flex')) {
+                    const emiEl = document.getElementById('MonthlyEMI');
+                    if (emiEl) emiEl.value = '', emiEl.setAttribute('readonly', 'readonly');
+                }
+            });
+        })();
+    </script>
+}  *@

@@ -1,0 +1,946 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.ShareLedger>
+
+@{
+    ViewData["Title"] = "Share Capital Ledger";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .sl-wrapper {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        max-width: 1400px;
+        margin: 1.5rem auto;
+        padding: 0 1.25rem;
+    }
+
+    /* ── Marquee Banner ── */
+    .sl-marquee-wrap {
+        background: linear-gradient(90deg, #7c3aed, #4f46e5, #0891b2, #0284c7, #7c3aed);
+        background-size: 300% 100%;
+        animation: gradShift 6s linear infinite;
+        border-radius: 10px;
+        padding: 9px 0;
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+    }
+
+    @@keyframes gradShift {
+        0% {
+            background-position: 0% 0%;
+        }
+
+        100% {
+            background-position: 300% 0%;
+        }
+    }
+
+    .sl-marquee {
+        display: flex;
+        white-space: nowrap;
+        animation: marqueeScroll 28s linear infinite;
+    }
+
+        .sl-marquee:hover {
+            animation-play-state: paused;
+        }
+
+    @@keyframes marqueeScroll {
+        0% {
+            transform: translateX(0);
+        }
+
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    .sl-marquee-inner {
+        display: inline-flex;
+        gap: 0;
+    }
+
+    .sl-marquee span {
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: .04em;
+        padding: 0 28px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .sl-marquee span::before {
+            content: '★';
+            color: #fbbf24;
+            font-size: 10px;
+        }
+
+    /* ── Header Band ── */
+    .sl-header {
+        background: linear-gradient(135deg, #312e81 0%, #4f46e5 45%, #7c3aed 100%);
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        box-shadow: 0 4px 24px rgba(79,70,229,0.3);
+    }
+
+    .sl-header-left .society-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255,255,255,0.15);
+        color: #c7d2fe;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-bottom: 8px;
+    }
+
+    .sl-header-left h1 {
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .sl-header-left p {
+        color: #a5b4fc;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .sl-header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .btn-print {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255,255,255,0.15);
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.25);
+        padding: 9px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+        .btn-print:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .btn-print svg {
+            width: 15px;
+            height: 15px;
+        }
+
+    .btn-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #fff;
+        color: #4f46e5;
+        padding: 9px 20px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .2s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+        .btn-home:hover {
+            background: #eef2ff;
+            transform: translateY(-1px);
+            text-decoration: none;
+            color: #3730a3;
+        }
+
+        .btn-home svg {
+            width: 15px;
+            height: 15px;
+        }
+
+    /* ── Stats ── */
+    .sl-stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+        border-radius: 14px;
+        padding: 14px 18px;
+        border: 1px solid transparent;
+        transition: transform .15s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card .s-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+            .stat-card .s-icon svg {
+                width: 17px;
+                height: 17px;
+            }
+
+        .stat-card .s-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .s-value {
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .stat-card.indigo {
+            background: #eef2ff;
+            border-color: #c7d2fe;
+        }
+
+            .stat-card.indigo .s-icon {
+                background: #e0e7ff;
+                color: #4f46e5;
+            }
+
+            .stat-card.indigo .s-label {
+                color: #4f46e5;
+            }
+
+            .stat-card.indigo .s-value {
+                color: #312e81;
+            }
+
+        .stat-card.green {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+            .stat-card.green .s-icon {
+                background: #dcfce7;
+                color: #16a34a;
+            }
+
+            .stat-card.green .s-label {
+                color: #16a34a;
+            }
+
+            .stat-card.green .s-value {
+                color: #14532d;
+            }
+
+        .stat-card.red {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+            .stat-card.red .s-icon {
+                background: #fee2e2;
+                color: #dc2626;
+            }
+
+            .stat-card.red .s-label {
+                color: #dc2626;
+            }
+
+            .stat-card.red .s-value {
+                color: #7f1d1d;
+            }
+
+        .stat-card.purple {
+            background: #faf5ff;
+            border-color: #e9d5ff;
+        }
+
+            .stat-card.purple .s-icon {
+                background: #f3e8ff;
+                color: #7c3aed;
+            }
+
+            .stat-card.purple .s-label {
+                color: #7c3aed;
+            }
+
+            .stat-card.purple .s-value {
+                color: #4c1d95;
+            }
+
+        .stat-card.amber {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+
+            .stat-card.amber .s-icon {
+                background: #fef3c7;
+                color: #d97706;
+            }
+
+            .stat-card.amber .s-label {
+                color: #d97706;
+            }
+
+            .stat-card.amber .s-value {
+                color: #78350f;
+            }
+
+    /* ── Filter Bar ── */
+    .sl-filters {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: .75rem;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .fg {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex: 1;
+        min-width: 160px;
+    }
+
+        .fg label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .fg input, .fg select {
+            flex: 1;
+            padding: 7px 11px;
+            font-size: 13px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #1e293b;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+            min-width: 0;
+        }
+
+            .fg input:focus, .fg select:focus {
+                border-color: #6366f1;
+                box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+                background: #fff;
+            }
+
+    .btn-clear {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 15px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all .15s;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        white-space: nowrap;
+    }
+
+        .btn-clear:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-clear svg {
+            width: 12px;
+            height: 12px;
+        }
+
+    .result-info {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 500;
+        padding: 0 4px 6px;
+    }
+
+    /* ── Table ── */
+    .sl-table-wrap {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .sl-scroll {
+        overflow-x: auto;
+        max-height: 620px;
+        overflow-y: auto;
+    }
+
+    .sl-table-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .sl-table-wrap thead {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+        .sl-table-wrap thead tr {
+            background: linear-gradient(90deg, #312e81, #4f46e5, #6d28d9);
+        }
+
+        .sl-table-wrap thead th {
+            padding: 13px 14px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #c7d2fe;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            border: none;
+            white-space: nowrap;
+        }
+
+            .sl-table-wrap thead th.tr {
+                text-align: right;
+            }
+
+            .sl-table-wrap thead th.tc {
+                text-align: center;
+            }
+
+    .sl-table-wrap tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background .12s;
+    }
+
+        .sl-table-wrap tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .sl-table-wrap tbody tr:hover:not(.deleted-row) {
+            background: #f5f3ff;
+        }
+
+    .deleted-row {
+        background: #fff1f2 !important;
+        opacity: .8;
+    }
+
+    .sl-table-wrap tbody td {
+        padding: 11px 14px;
+        font-size: 13px;
+        color: #334155;
+        vertical-align: middle;
+        border: none;
+    }
+
+        .sl-table-wrap tbody td.tr {
+            text-align: right;
+        }
+
+        .sl-table-wrap tbody td.tc {
+            text-align: center;
+        }
+
+    /* ID badge */
+    .id-badge {
+        display: inline-block;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 10px;
+        font-family: monospace;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+    }
+
+    /* Member */
+    .member-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 13px;
+    }
+
+    .deleted-badge {
+        display: inline-block;
+        background: #fee2e2;
+        color: #b91c1c;
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        padding: 1px 7px;
+        border-radius: 4px;
+        margin-top: 3px;
+    }
+
+    /* Amounts */
+    .amt-debit {
+        color: #dc2626;
+        font-weight: 700;
+        font-family: monospace;
+    }
+
+    .amt-credit {
+        color: #16a34a;
+        font-weight: 700;
+        font-family: monospace;
+    }
+
+    .amt-null {
+        color: #e2e8f0;
+        font-size: 16px;
+    }
+
+    /* Balance */
+    .balance-pill {
+        display: inline-block;
+        background: #1e1b4b;
+        color: #c7d2fe;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: monospace;
+        padding: 3px 10px;
+        border-radius: 7px;
+    }
+
+    /* Particulars */
+    .part-text {
+        font-size: 11px;
+        color: #64748b;
+        font-style: italic;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block;
+    }
+
+    /* Log info */
+    .log-by {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .log-at {
+        font-size: 10px;
+        color: #94a3b8;
+        margin-top: 2px;
+    }
+
+    /* Actions */
+    .action-cell {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        opacity: 0;
+        transition: opacity .15s;
+    }
+
+    tr:hover .action-cell {
+        opacity: 1;
+    }
+
+    .btn-act-edit {
+        padding: 5px 11px;
+        background: #eef2ff;
+        color: #4f46e5;
+        border: 1px solid #c7d2fe;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .15s;
+    }
+
+        .btn-act-edit:hover {
+            background: #e0e7ff;
+            text-decoration: none;
+        }
+
+    .btn-act-del {
+        padding: 5px 11px;
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .15s;
+    }
+
+        .btn-act-del:hover {
+            background: #fee2e2;
+            text-decoration: none;
+        }
+
+    /* Hidden rows */
+    tr.sl-hidden {
+        display: none;
+    }
+
+    @@media (max-width: 900px) {
+        .sl-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .sl-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @@media print {
+        .sl-marquee-wrap, .sl-header-actions, .sl-filters, .action-cell {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="sl-wrapper">
+
+    <!-- Marquee Banner -->
+    <div class="sl-marquee-wrap">
+        <div class="sl-marquee">
+            <div class="sl-marquee-inner">
+                <span>Thrift Society — Share Capital Ledger</span>
+                <span>All equity transactions are recorded here for transparency</span>
+                <span>Keep your share investments updated regularly</span>
+                <span>Contact your society manager for any discrepancies</span>
+                <span>Share capital builds the foundation of our society</span>
+                <span>Regular contributions strengthen our collective wealth</span>
+                <span>Thrift Society — Empowering Members Since Day One</span>
+                <span>Audit-ready ledger — accurate and accountable</span>
+            </div>
+            <div class="sl-marquee-inner" aria-hidden="true">
+                <span>Thrift Society — Share Capital Ledger</span>
+                <span>All equity transactions are recorded here for transparency</span>
+                <span>Keep your share investments updated regularly</span>
+                <span>Contact your society manager for any discrepancies</span>
+                <span>Share capital builds the foundation of our society</span>
+                <span>Regular contributions strengthen our collective wealth</span>
+                <span>Thrift Society — Empowering Members Since Day One</span>
+                <span>Audit-ready ledger — accurate and accountable</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="sl-header">
+        <div class="sl-header-left">
+            <div class="society-tag">
+                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM2 9v7a2 2 0 002 2h12a2 2 0 002-2V9H2zm5 3h6a1 1 0 110 2H7a1 1 0 110-2z" />
+                </svg>
+                Thrift Society Management System
+            </div>
+            <h1>Share Capital Ledger</h1>
+            <p>Viewing all equity transactions and share allocations across members.</p>
+        </div>
+        <div class="sl-header-actions">
+            <button class="btn-print" onclick="window.print()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Print
+            </button>
+            <a asp-action="Dashboard" asp-controller="Admins" class="btn-home">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                Back to Home
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    @{
+        var totalCredit = Model.Where(x => !x.IsDeleted).Sum(x => x.Credit);
+        var totalDebit = Model.Where(x => !x.IsDeleted).Sum(x => x.Debit);
+        var netBalance = totalCredit - totalDebit;
+        var memberCount = Model.Where(x => !x.IsDeleted).Select(x => x.MemberId).Distinct().Count();
+        var deletedCount = Model.Count(x => x.IsDeleted);
+    }
+    <div class="sl-stats">
+        <div class="stat-card indigo">
+            <div class="s-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+            </div>
+            <div class="s-label">Total Entries</div>
+            <div class="s-value">@Model.Count()</div>
+        </div>
+        <div class="stat-card green">
+            <div class="s-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" />
+                </svg>
+            </div>
+            <div class="s-label">Total Credit</div>
+            <div class="s-value">₹@totalCredit.ToString("N2")</div>
+        </div>
+        <div class="stat-card red">
+            <div class="s-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
+                </svg>
+            </div>
+            <div class="s-label">Total Debit</div>
+            <div class="s-value">₹@totalDebit.ToString("N2")</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="s-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div class="s-label">Net Balance</div>
+            <div class="s-value">₹@netBalance.ToString("N2")</div>
+        </div>
+        <div class="stat-card amber">
+            <div class="s-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.768-.231-1.48-.63-2.073M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.768.231-1.48.63-2.073m0 0A3 3 0 0112 15a3 3 0 014.37 2.073" />
+                </svg>
+            </div>
+            <div class="s-label">Active Members</div>
+            <div class="s-value">@memberCount</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="sl-filters">
+        <div class="fg">
+            <label>Search</label>
+            <input type="text" id="slSearch" placeholder="Member name or particulars..." oninput="slFilter()">
+        </div>
+        <div class="fg" style="max-width:180px">
+            <label>Type</label>
+            <select id="slType" onchange="slFilter()">
+                <option value="all">All Types</option>
+                <option value="credit">Credit Only</option>
+                <option value="debit">Debit Only</option>
+            </select>
+        </div>
+        <div class="fg" style="max-width:200px">
+            <label>Member</label>
+            <select id="slMember" onchange="slFilter()">
+                <option value="all">All Members</option>
+                @foreach (var n in Model.Select(x => x.Member.MemberFullName).Distinct().OrderBy(x => x))
+                {
+                    <option value="@n.ToLower()">@n</option>
+                }
+            </select>
+        </div>
+        <div class="fg" style="max-width:170px">
+            <label>Status</label>
+            <select id="slStatus" onchange="slFilter()">
+                <option value="all">All Records</option>
+                <option value="active">Active Only</option>
+                <option value="deleted">Deleted Only</option>
+            </select>
+        </div>
+        <div class="fg" style="max-width:155px;flex:0.5">
+            <label>From</label>
+            <input type="date" id="slFrom" onchange="slFilter()">
+        </div>
+        <div class="fg" style="max-width:155px;flex:0.5">
+            <label>To</label>
+            <input type="date" id="slTo" onchange="slFilter()">
+        </div>
+        <button class="btn-clear" onclick="slClear()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Clear
+        </button>
+    </div>
+
+    <div class="result-info" id="slInfo"></div>
+
+    <!-- Table -->
+    <div class="sl-table-wrap">
+        <div class="sl-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="tc" style="width:64px">ID</th>
+                        <th>Member Name</th>
+                        <th>Trans. Date</th>
+                        <th class="tr">Debit (−)</th>
+                        <th class="tr">Credit (+)</th>
+                        <th class="tr">Balance</th>
+                        <th>Particulars</th>
+                        <th>Log Info</th>
+                        <th class="tc" style="width:110px">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="slBody">
+                    @foreach (var item in Model)
+                    {
+                        <tr class="sl-row @(item.IsDeleted ? "deleted-row" : "")"
+                            data-member="@item.Member.MemberFullName.ToLower()"
+                            data-particulars="@(item.Particulars?.ToLower() ?? "")"
+                            data-type="@(item.Credit > 0 ? "credit" : "debit")"
+                            data-status="@(item.IsDeleted ? "deleted" : "active")"
+                            data-date="@item.Date.ToString("yyyy-MM-dd")">
+                            <td class="tc">
+                                <span class="id-badge">#@item.Id</span>
+                            </td>
+                            <td>
+                                <div class="member-name">@item.Member.MemberFullName</div>
+                                @if (item.IsDeleted)
+                                {
+                                    <div class="deleted-badge">Deleted</div>
+                                }
+                            </td>
+                            <td style="white-space:nowrap;font-size:12px;color:#475569;font-weight:600">
+                                @item.Date.ToString("dd MMM yyyy")
+                            </td>
+                            <td class="tr">
+                                @if (item.Debit > 0)
+                                {
+                                    <span class="amt-debit">@item.Debit.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span class="amt-null">—</span>
+                                }
+                            </td>
+                            <td class="tr">
+                                @if (item.Credit > 0)
+                                {
+                                    <span class="amt-credit">@item.Credit.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span class="amt-null">—</span>
+                                }
+                            </td>
+                            <td class="tr">
+                                <span class="balance-pill">₹@item.Balance.ToString("N2")</span>
+                            </td>
+                            <td>
+                                <span class="part-text" title="@item.Particulars">@item.Particulars</span>
+                            </td>
+                            <td>
+                                <div class="log-by">By: @item.CreatedBy</div>
+                                <div class="log-at">@item.CreatedAt.ToString("g")</div>
+                            </td>
+                            <td class="tc">
+                                <div class="action-cell">
+                                    @*  Uncomment when ready:
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn-act-edit">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn-act-del">Delete</a>
+                                    *@
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn-act-del">Details</a>
+                                    <span style="font-size:11px;color:#cbd5e1;">—</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    var slTotal = document.querySelectorAll('.sl-row').length;
+
+    function slFilter() {
+        var q      = document.getElementById('slSearch').value.trim().toLowerCase();
+        var type   = document.getElementById('slType').value;
+        var member = document.getElementById('slMember').value;
+        var status = document.getElementById('slStatus').value;
+        var from   = document.getElementById('slFrom').value;
+        var to     = document.getElementById('slTo').value;
+
+        var rows = document.querySelectorAll('.sl-row');
+        var visible = 0;
+
+        rows.forEach(function (row) {
+            var rMember = row.getAttribute('data-member') || '';
+            var rPart   = row.getAttribute('data-particulars') || '';
+            var rType   = row.getAttribute('data-type');
+            var rStatus = row.getAttribute('data-status');
+            var rDate   = row.getAttribute('data-date');
+
+            var ok = true;
+            if (q && !rMember.includes(q) && !rPart.includes(q)) ok = false;
+            if (type !== 'all' && rType !== type) ok = false;
+            if (member !== 'all' && rMember !== member) ok = false;
+            if (status !== 'all' && rStatus !== status) ok = false;
+            if (from && rDate < from) ok = false;
+            if (to && rDate > to) ok = false;
+
+            row.classList.toggle('sl-hidden', !ok);
+            if (ok) visible++;
+        });
+
+        var info = document.getElementById('slInfo');
+        if (info) info.textContent = 'Showing ' + visible + ' of ' + slTotal + ' entries';
+    }
+
+    function slClear() {
+        document.getElementById('slSearch').value = '';
+        document.getElementById('slType').value = 'all';
+        document.getElementById('slMember').value = 'all';
+        document.getElementById('slStatus').value = 'all';
+        document.getElementById('slFrom').value = '';
+        document.getElementById('slTo').value = '';
+        slFilter();
+    }
+
+    (function () {
+        var info = document.getElementById('slInfo');
+        if (info) info.textContent = 'Showing ' + slTotal + ' of ' + slTotal + ' entries';
+    })();
+</script>

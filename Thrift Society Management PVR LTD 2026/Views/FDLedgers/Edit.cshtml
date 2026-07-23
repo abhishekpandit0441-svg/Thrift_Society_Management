@@ -1,0 +1,61 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDLedger
+
+@{
+    ViewData["Title"] = "Edit FD Ledger";
+}
+
+<h2 class="text-2xl font-semibold text-gray-800 mb-4">Edit FD Ledger Entry</h2>
+
+<div class="bg-white shadow-md rounded-lg p-6 max-w-lg">
+    <form asp-action="Edit" class="space-y-4">
+        <div asp-validation-summary="ModelOnly" class="text-red-600 font-medium"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div>
+            <label asp-for="FDMasterId" class="block text-gray-700 font-medium mb-1"></label>
+            <select asp-for="FDMasterId" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500">
+                <option value="">Select FD Master</option>
+                @foreach (var item in ViewBag.FDMasterId as IEnumerable<SelectListItem>)
+                {
+                    <option value="@item.Value" @@(item.Selected ? "selected" : "")>@item.Text</option>
+                }
+            </select>
+            <span asp-validation-for="FDMasterId" class="text-red-600 text-sm"></span>
+        </div>
+
+        <div>
+            <label asp-for="EntryDate" class="block text-gray-700 font-medium mb-1"></label>
+            <input asp-for="EntryDate" type="date" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-yellow-500 focus:border-yellow-500" />
+            <span asp-validation-for="EntryDate" class="text-red-600 text-sm"></span>
+        </div>
+
+        <div>
+            <label asp-for="CreditAmount" class="block text-gray-700 font-medium mb-1"></label>
+            <input asp-for="CreditAmount" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500" />
+            <span asp-validation-for="CreditAmount" class="text-red-600 text-sm"></span>
+        </div>
+
+        <div>
+            <label asp-for="DebitAmount" class="block text-gray-700 font-medium mb-1"></label>
+            <input asp-for="DebitAmount" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" />
+            <span asp-validation-for="DebitAmount" class="text-red-600 text-sm"></span>
+        </div>
+
+        <div>
+            <label asp-for="Balance" class="block text-gray-700 font-medium mb-1"></label>
+            <input asp-for="Balance" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+            <span asp-validation-for="Balance" class="text-red-600 text-sm"></span>
+        </div>
+
+        <div>
+            <label asp-for="Remarks" class="block text-gray-700 font-medium mb-1"></label>
+            <input asp-for="Remarks" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-purple-500 focus:border-purple-500" />
+            <span asp-validation-for="Remarks" class="text-red-600 text-sm"></span>
+        </div>
+
+        <div class="flex space-x-2">
+            <input type="submit" value="Save" class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition" />
+            <a asp-action="Index" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition">Back to List</a>
+        </div>
+    </form>
+</div>

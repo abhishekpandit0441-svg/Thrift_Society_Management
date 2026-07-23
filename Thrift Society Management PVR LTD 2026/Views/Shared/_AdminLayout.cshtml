@@ -1,0 +1,1557 @@
+﻿@using Microsoft.EntityFrameworkCore
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model
+@inject Thrift_Society_Management_PVR_LTD_2026.Data.ApplicationDbContext _context
+
+@{
+    var notifications = await _context.SystemNotifications
+        .Where(x => !x.IsRead)
+        .OrderByDescending(x => x.CreatedAt)
+        .Take(10)
+        .ToListAsync();
+
+    var today = DateTime.Today;
+
+    var notificationss = ViewBag.Notifications
+        as List<SystemNotification> ?? new List<SystemNotification>();
+
+    var todayEMIDue = ViewBag.TodayEMIDue ?? new List<dynamic>();
+    var overdueEMIDue = ViewBag.OverdueEMIDue ?? new List<dynamic>();
+}
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+
+  
+    <title>Thrift Society Management — PVR Ltd.</title>
+
+ 
+    <link rel="icon" type="image/png" href="~/images/logosociety.png">
+    <link rel="apple-touch-icon" href="~/images/logosociety.png">
+
+ 
+    <meta name="theme-color" content="#0f766e">
+
+ 
+    <meta name="description" content="Thrift Society Management System — Secure Loan & Member Management Portal">
+    <meta name="author" content="Thrift Society PVR Ltd.">
+
+   
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+
+    <link href="~/css/adminlayoutpage.css" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+
+    <link rel="stylesheet" href="~/AdminView/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="~/AdminView/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css">
+    <link rel="stylesheet" href="~/AdminView/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+    <link rel="stylesheet" href="~/AdminView/plugins/jqvmap/jqvmap.min.css">
+    <link rel="stylesheet" href="~/AdminView/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+    <link rel="stylesheet" href="~/AdminView/plugins/daterangepicker/daterangepicker.css">
+    <link rel="stylesheet" href="~/AdminView/plugins/summernote/summernote-bs4.min.css">
+
+    <link rel="stylesheet" href="~/AdminView/dist/css/adminlte.min.css">
+
+  
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="~/AdminView/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <script>
+        $.widget.bridge('uibutton', $.ui.button)
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script src="~/js/amount-to-words.js"></script>
+
+    <script src="~/AdminView/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/AdminView/plugins/chart.js/Chart.min.js"></script>
+  
+    <script src="~/AdminView/plugins/jquery-knob/jquery.knob.min.js"></script>
+    <script src="~/AdminView/plugins/moment/moment.min.js"></script>
+    <script src="~/AdminView/plugins/daterangepicker/daterangepicker.js"></script>
+    <script src="~/AdminView/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+    <script src="~/AdminView/plugins/summernote/summernote-bs4.min.js"></script>
+    <script src="~/AdminView/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+    <script src="~/AdminView/plugins/sparklines/sparkline.js"></script>
+    <script src="~/AdminView/plugins/jqvmap/jquery.vmap.min.js"></script>
+    <script src="~/AdminView/plugins/jqvmap/maps/jquery.vmap.usa.js"></script>
+    <script src="~/AdminView/dist/js/pages/dashboard.js"></script>
+    <script src="~/AdminView/dist/js/adminlte.js"></script>
+  
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    
+
+    
+
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+
+      
+        <!-- Preloader -->
+        <div class="preloader flex-column justify-content-center align-items-center custom-preloader">
+
+            <img class="animation__shake preload-logo"
+                 src="~/images/logosociety.png"
+                 alt="Society Logo">
+
+            <h5 class="mt-3 fw-bold text-white text-center">
+                Thrift Society Management System
+            </h5>
+
+            <span class="loading-text">
+                Loading Dashboard<span class="dots"></span>
+            </span>
+
+        </div>
+
+        <style>
+
+            .custom-preloader {
+                background: linear-gradient(135deg,#0f766e,#16a34a,#22c55e);
+                height: 100vh;
+            }
+
+            /* Logo size */
+            .preload-logo {
+                width: 60px;
+                height: 60px;
+                object-fit: contain;
+            }
+
+            /* Loading text style */
+            .loading-text {
+                color: #e5e7eb;
+                font-size: 14px;
+                margin-top: 5px;
+            }
+
+            /* Animated dots */
+            .dots::after {
+                content: "";
+                animation: dots 1.4s steps(4,end) infinite;
+            }
+
+            @@keyframes dots {
+                0%
+
+            {
+                content: "";
+            }
+
+            25% {
+                content: ".";
+            }
+
+            50% {
+                content: "..";
+            }
+
+            75% {
+                content: "...";
+            }
+
+            100% {
+                content: "";
+            }
+
+            }
+        </style>
+
+        <!-- Navbar -->
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+            <!-- Left navbar links -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+                </li>
+
+                @*<li class="nav-item d-none d-sm-inline-block">
+                               <a href="/Home/Index" class="nav-link">Home</a>
+                                     </li>
+                                    <li class="nav-item d-none d-sm-inline-block">
+                                     <a href="#" class="nav-link">Contact</a>
+                  </li> *@
+               
+               @if (ViewData["Title"] != null)
+                {
+                    <li class="nav-item d-none d-md-inline-block ms-3">
+                        <span class="nav-link">
+                            <span class="badge bg-primary-soft text-primary px-3 py-2 rounded-lg"
+                                  style="background-color: rgba(13, 110, 253, 0.1); border: 1px solid rgba(13, 110, 253, 0.2); font-weight: 700; letter-spacing: 0.5px;">
+                                <i class="fas fa-layer-group me-2"></i>
+                                @ViewData["Title"]
+                            </span>
+                        </span>
+                    </li>                
+                    
+                }
+
+            </ul>
+
+            <!-- Right navbar links -->
+            <ul class="navbar-nav ml-auto">
+                <!-- Navbar Search -->
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="navbar-search" href="#" role="button">
+                        <i class="fas fa-search"></i>
+                    </a>
+                    <div class="navbar-search-block">
+                        <form class="form-inline">
+                            <div class="input-group input-group-sm">
+                                <input class="form-control form-control-navbar" type="search" placeholder="Search" aria-label="Search">
+                                <div class="input-group-append">
+                                    <button class="btn btn-navbar" type="submit">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                    <button class="btn btn-navbar" type="button" data-widget="navbar-search">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </li>
+
+               
+                <!-- Notifications Dropdown Menu -->
+               
+                <li class="nav-item dropdown">
+                    <a class="nav-link" data-toggle="dropdown" href="#" style="position:relative;">
+                        <i class="far fa-bell" style="font-size:1.3rem; color:#ffd700;"></i>
+                        @if (notifications.Count > 0)
+                        {
+                            <span class="badge navbar-badge" style="background: linear-gradient(135deg,#ff416c,#ff4b2b); color:white; border-radius:50%; font-size:0.65rem; padding:2px 5px;">
+                                @notifications.Count
+                            </span>
+                        }
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right p-0" style="border:none; border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.15); min-width:320px;">
+                        <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:white; font-weight:700; font-size:0.95rem;">
+                                <i class="far fa-bell mr-1"></i> Notifications
+                            </span>
+                            <span style="background:rgba(255,255,255,0.25); color:white; border-radius:12px; padding:2px 10px; font-size:0.78rem;">
+                                @notifications.Count New
+                            </span>
+                        </div>
+                        <div style="max-height:320px; overflow-y:auto;">
+                            @if (notifications.Count > 0)
+                            {
+                                string[] gradients = new string[]
+                                {
+                                                        "linear-gradient(135deg,#f093fb,#f5576c)",
+                                                        "linear-gradient(135deg,#4facfe,#00f2fe)",
+                                                        "linear-gradient(135deg,#43e97b,#38f9d7)",
+                                                        "linear-gradient(135deg,#fa709a,#fee140)",
+                                                        "linear-gradient(135deg,#a18cd1,#fbc2eb)",
+                                                        "linear-gradient(135deg,#fccb90,#d57eeb)",
+                                };
+                                int i = 0;
+                                foreach (var item in notifications)
+                                {
+                                    string grad = gradients[i % gradients.Length];
+                                    i++;
+                                    <a href="/SystemNotififications/MarkAsRead/@item.Id"
+                                       class="dropdown-item d-flex align-items-start"
+                                       style="padding:10px 14px; border-bottom:1px solid #f0f0f0; transition:background 0.2s;"
+                                       onmouseover="this.style.background='#f8f4ff'"
+                                       onmouseout="this.style.background='white'">
+                                        <div style="background:@grad; border-radius:50%; width:38px; height:38px; min-width:38px; display:flex; align-items:center; justify-content:center; margin-right:10px; margin-top:2px;">
+                                            <i class="far fa-bell" style="color:white; font-size:0.85rem;"></i>
+                                        </div>
+                                        <div style="flex:1;">
+                                            <strong style="font-size:0.82rem; color:#2d2d2d; display:block;">@item.Title</strong>
+                                            <p class="mb-0" style="font-size:0.78rem; color:#555; line-height:1.3;">@item.Message</p>
+                                            <span style="font-size:0.70rem; color:#aaa;">
+                                                <i class="far fa-clock mr-1"></i>
+                                                @item.CreatedAt.ToString("dd MMM hh:mm tt")
+                                            </span>
+                                        </div>
+                                    </a>
+                                }
+                            }
+                            else
+                            {
+                                <div style="padding:30px; text-align:center; color:#aaa;">
+                                    <i class="far fa-bell-slash" style="font-size:2rem; margin-bottom:8px; display:block;"></i>
+                                    No new notifications
+                                </div>
+                            }
+                        </div>
+                        <div style="background:#f8f9fa; padding:8px; text-align:center; border-top:1px solid #eee;">
+                            <a href="/SystemNotififications/MarkAllRead" style="font-size:0.78rem; color:#764ba2; text-decoration:none; font-weight:600;">
+                                <i class="fas fa-check-double mr-1"></i> Mark All as Read
+                            </a>
+                        </div>
+                    </div>
+                </li>
+
+                <!-- FD Notifications Bell -->
+                <div class="dropdown me-3">
+                    <button class="btn position-relative" data-bs-toggle="dropdown">
+                        <i class="fas fa-file-invoice-dollar" style="font-size:1.2rem; color:#667eea;"></i>
+                        @if (ViewBag.FDAlertCount > 0)
+                        {
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  style="font-size:0.6rem;">
+                                @ViewBag.FDAlertCount
+                            </span>
+                        }
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end p-0"
+                         style="width:380px; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,0.15); overflow:hidden;">
+
+                        <!-- Header -->
+                        <div style="padding:14px 18px; background:linear-gradient(135deg,#667eea,#764ba2); color:white;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span style="font-weight:700; font-size:0.9rem;">
+                                    <i class="fas fa-bell me-2"></i>FD Alerts
+                                </span>
+                                <span class="badge bg-white text-dark" style="font-size:0.7rem;">
+                                    @ViewBag.FDAlertCount new
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="max-height:420px; overflow-y:auto;">
+
+                            <!-- Pending FD Requests -->
+                            @if (ViewBag.FDPendingRequests?.Count > 0)
+                            {
+                                <div style="padding:8px 14px; background:#f8f4ff; font-size:0.7rem; font-weight:700; color:#667eea; text-transform:uppercase; letter-spacing:0.5px;">
+                                    📋 Pending Requests (@ViewBag.FDPendingRequests.Count)
+                                </div>
+                                @foreach (var fd in ViewBag.FDPendingRequests)
+                                {
+                                    <a href="/FDRequests/Details/@fd.Id" class="dropdown-item"
+                                       style="padding:10px 14px; border-bottom:1px solid #f5f5f5;">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <div style="font-size:0.8rem; font-weight:600; color:#2d2d2d;">@fd.MemberName</div>
+                                                <div style="font-size:0.7rem; color:#888;">@fd.MemberCode • @fd.TenureMonths months • @fd.InterestRate%</div>
+                                            </div>
+                                            <div style="text-align:right;">
+                                                <div style="font-size:0.8rem; font-weight:700; color:#667eea;">₹@fd.Amount.ToString("N0")</div>
+                                                <span style="background:#fff3cd; color:#856404; border-radius:20px; padding:2px 8px; font-size:0.65rem;">Pending</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                }
+                            }
+
+                            <!-- Payment Received -->
+                            @if (ViewBag.FDPaymentReceived?.Count > 0)
+                            {
+                                <div style="padding:8px 14px; background:#f0fff4; font-size:0.7rem; font-weight:700; color:#2e7d32; text-transform:uppercase; letter-spacing:0.5px;">
+                                    💰 Payment Received - Verify Karo (@ViewBag.FDPaymentReceived.Count)
+                                </div>
+                                @foreach (var fd in ViewBag.FDPaymentReceived)
+                                {
+                                    <a href="/FDRequests/Details/@fd.Id" class="dropdown-item"
+                                       style="padding:10px 14px; border-bottom:1px solid #f5f5f5;">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <div style="font-size:0.8rem; font-weight:600;">@fd.MemberName</div>
+                                                <div style="font-size:0.7rem; color:#888;">@fd.MemberCode • @fd.TenureMonths mo</div>
+                                            </div>
+                                            <div style="text-align:right;">
+                                                <div style="font-size:0.8rem; font-weight:700; color:#2e7d32;">₹@fd.Amount.ToString("N0")</div>
+                                                <span style="background:#d4edda; color:#155724; border-radius:20px; padding:2px 8px; font-size:0.65rem;">Payment Done</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                }
+                            }
+
+                            <!-- Maturing Soon -->
+                            @if (ViewBag.FDMaturingSoon?.Count > 0)
+                            {
+                                <div style="padding:8px 14px; background:#fff8e1; font-size:0.7rem; font-weight:700; color:#f57f17; text-transform:uppercase; letter-spacing:0.5px;">
+                                    ⏳ Maturing Soon (@ViewBag.FDMaturingSoon.Count)
+                                </div>
+                                @foreach (var fd in ViewBag.FDMaturingSoon)
+                                {
+                                    <a href="/FDMasters/Details/@fd.Id" class="dropdown-item"
+                                       style="padding:10px 14px; border-bottom:1px solid #f5f5f5;">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <div style="font-size:0.8rem; font-weight:600;">@fd.MemberName</div>
+                                                <div style="font-size:0.7rem; color:#888;">@fd.FDNumber • @fd.MaturityDate?.ToString("dd MMM yyyy")</div>
+                                            </div>
+                                            <div style="text-align:right;">
+                                                <div style="font-size:0.8rem; font-weight:700; color:#f57f17;">@fd.DaysLeft days left</div>
+                                                @if (fd.IsAutoRenewal)
+                                                {
+                                                    <span style="background:#e3f2fd; color:#1565c0; border-radius:20px; padding:2px 8px; font-size:0.65rem;">Auto Renew</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </a>
+                                }
+                            }
+
+                            <!-- Overdue Maturity -->
+                            @if (ViewBag.FDOverdueMaturity?.Count > 0)
+                            {
+                                <div style="padding:8px 14px; background:#ffebee; font-size:0.7rem; font-weight:700; color:#c62828; text-transform:uppercase; letter-spacing:0.5px;">
+                                    🔴 Matured - Action Required (@ViewBag.FDOverdueMaturity.Count)
+                                </div>
+                                @foreach (var fd in ViewBag.FDOverdueMaturity)
+                                {
+                                    <a href="/FDMasters/Details/@fd.Id" class="dropdown-item"
+                                       style="padding:10px 14px; border-bottom:1px solid #f5f5f5;">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <div style="font-size:0.8rem; font-weight:600; color:#c62828;">@fd.MemberName</div>
+                                                <div style="font-size:0.7rem; color:#888;">@fd.FDNumber</div>
+                                            </div>
+                                            <div style="text-align:right;">
+                                                <div style="font-size:0.75rem; font-weight:700; color:#c62828;">@fd.OverdueDays days overdue</div>
+                                                <span style="background:#ffebee; color:#c62828; border-radius:20px; padding:2px 8px; font-size:0.65rem;">Action Needed</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                }
+                            }
+
+                            <!-- Pending Withdrawals -->
+                            @if (ViewBag.FDPendingWithdrawals?.Count > 0)
+                            {
+                                <div style="padding:8px 14px; background:#fce4ec; font-size:0.7rem; font-weight:700; color:#880e4f; text-transform:uppercase; letter-spacing:0.5px;">
+                                    💸 Withdrawal Requests (@ViewBag.FDPendingWithdrawals.Count)
+                                </div>
+                                @foreach (var wd in ViewBag.FDPendingWithdrawals)
+                                {
+                                    <a href="/FDRequests/Details/@wd.Id" class="dropdown-item"
+                                       style="padding:10px 14px; border-bottom:1px solid #f5f5f5;">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <div style="font-size:0.8rem; font-weight:600;">@wd.MemberName</div>
+                                                <div style="font-size:0.7rem; color:#888;">@wd.FDNumber</div>
+                                            </div>
+                                            <div style="text-align:right;">
+                                                <div style="font-size:0.8rem; font-weight:700; color:#880e4f;">₹@wd.NetPayout.ToString("N0")</div>
+                                                <span style="background:#fce4ec; color:#880e4f; border-radius:20px; padding:2px 8px; font-size:0.65rem;">@wd.Status</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                }
+                            }
+
+                            @if (ViewBag.FDAlertCount == 0)
+                            {
+                                <div style="padding:30px; text-align:center; color:#aaa;">
+                                    <i class="fas fa-check-circle" style="font-size:1.5rem; margin-bottom:8px; display:block; color:#43a047;"></i>
+                                    <div style="font-size:0.8rem;">All good! No alerts available.</div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Footer -->
+                        <div style="padding:10px 14px; background:#fafafa; border-top:1px solid #f0f0f0; text-align:center;">
+                            <a href="/FDMasters/MaturedFDs" style="font-size:0.75rem; color:#667eea; font-weight:600; text-decoration:none;">
+                                View All FD Requests →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+
+
+                <!-- Aaj EMI Due -->
+                @if (todayEMIDue.Count > 0)
+                {
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-toggle="dropdown" href="#" style="position:relative;">
+                            <i class="far fa-calendar-check" style="font-size:1.3rem; color:#00c853;"></i>
+                            <span class="badge navbar-badge" style="background:#00c853; color:white; border-radius:50%; font-size:0.65rem; padding:2px 5px;">
+                                @todayEMIDue.Count
+                            </span>
+                        </a>
+
+                        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right p-0"
+                             style="border:none; border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.15); min-width:330px;">
+
+                            <!-- Header -->
+                            <div style="background:linear-gradient(135deg,#00c853,#00897b); padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+                                <span style="color:white; font-weight:700; font-size:0.95rem;">
+                                    <i class="far fa-calendar-check mr-1"></i>Today EMI Due
+                                </span>
+                                <span style="background:rgba(255,255,255,0.25); color:white; border-radius:12px; padding:2px 10px; font-size:0.78rem;">
+                                    @todayEMIDue.Count Members
+                                </span>
+                            </div>
+
+                            <!-- List -->
+                            <div style="max-height:320px; overflow-y:auto;">
+                                @foreach (var item in todayEMIDue)
+                                {
+                                    <a href="/MemberLoanLedgers/PartialEMIPay/@item.Id"
+                                       class="dropdown-item d-flex align-items-start"
+                                       style="padding:10px 14px; border-bottom:1px solid #f0f0f0;"
+                                       onmouseover="this.style.background='#f0fff4'"
+                                       onmouseout="this.style.background='white'">
+
+                                        <div style="background:linear-gradient(135deg,#00c853,#00897b); border-radius:50%; width:38px; height:38px; min-width:38px; display:flex; align-items:center; justify-content:center; margin-right:10px; margin-top:2px;">
+                                            <i class="fas fa-rupee-sign" style="color:white; font-size:0.85rem;"></i>
+                                        </div>
+
+                                        <div style="flex:1;">
+                                            <strong style="font-size:0.82rem; color:#2d2d2d; display:block;">
+                                                @item.MemberFullName
+                                                @if (item.IsPartiallyPaid)
+                                                {
+                                                    <span style="background:#fff3cd; color:#856404; border-radius:6px; padding:1px 6px; font-size:0.65rem; margin-left:4px;">PARTIAL</span>
+                                                }
+                                            </strong>
+                                            <p class="mb-0" style="font-size:0.75rem; color:#555;">
+                                                Code: @item.MemberCode | EMI #@item.CurrentEMINumber
+                                            </p>
+                                            <span style="font-size:0.72rem; color:#00897b; font-weight:600;">
+                                                Due: ₹@item.MonthlyEMI.ToString("N2")
+                                                @if (item.IsPartiallyPaid)
+                                                {
+                                                    <span style="color:#e65100;"> | Paid: ₹@item.AlreadyPaid.ToString("N2") | Left: ₹@item.RemainingEMI.ToString("N2")</span>
+                                                }
+                                            </span>
+                                        </div>
+
+                                        <div style="align-self:center;">
+                                            <span style="background:#e8f5e9; color:#00897b; border-radius:8px; padding:3px 8px; font-size:0.70rem; font-weight:700;">
+                                                PAY →
+                                            </span>
+                                        </div>
+                                    </a>
+                                }
+                            </div>
+
+                            <!-- Footer -->
+                            <div style="background:#f8f9fa; padding:8px; text-align:center; border-top:1px solid #eee;">
+                                <span style="font-size:0.78rem; color:#00897b; font-weight:600;">
+                                    <i class="fas fa-calendar-day mr-1"></i> @today.ToString("dd MMM yyyy") — @todayEMIDue.Count EMI(s) due today
+                                </span>
+                            </div>
+                        </div>
+                    </li>
+                }
+
+
+                <!-- Overdue EMI -->
+                @if (overdueEMIDue.Count > 0)
+                {
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-toggle="dropdown" href="#" style="position:relative;">
+                            <i class="fas fa-exclamation-triangle" style="font-size:1.2rem; color:#ff6f00;"></i>
+                            <span class="badge navbar-badge" style="background:#ff6f00; color:white; border-radius:50%; font-size:0.65rem; padding:2px 5px;">
+                                @overdueEMIDue.Count
+                            </span>
+                        </a>
+
+                        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right p-0"
+                             style="border:none; border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.15); min-width:330px;">
+
+                            <!-- Header -->
+                            <div style="background:linear-gradient(135deg,#ff6f00,#e65100); padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">
+                                <span style="color:white; font-weight:700; font-size:0.95rem;">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i> Overdue EMI
+                                </span>
+                                <span style="background:rgba(255,255,255,0.25); color:white; border-radius:12px; padding:2px 10px; font-size:0.78rem;">
+                                    @overdueEMIDue.Count Members
+                                </span>
+                            </div>
+
+                            <!-- List -->
+                            <div style="max-height:320px; overflow-y:auto;">
+                                @foreach (var item in overdueEMIDue)
+                                {
+                                    <a href="/MemberLoanLedgers/PartialEMIPay/@item.Id"
+                                       class="dropdown-item d-flex align-items-start"
+                                       style="padding:10px 14px; border-bottom:1px solid #f0f0f0;"
+                                       onmouseover="this.style.background='#fff8f0'"
+                                       onmouseout="this.style.background='white'">
+
+                                        <div style="background:linear-gradient(135deg,#ff6f00,#e65100); border-radius:50%; width:38px; height:38px; min-width:38px; display:flex; align-items:center; justify-content:center; margin-right:10px; margin-top:2px;">
+                                            <i class="fas fa-clock" style="color:white; font-size:0.85rem;"></i>
+                                        </div>
+
+                                        <div style="flex:1;">
+                                            <strong style="font-size:0.82rem; color:#2d2d2d; display:block;">@item.MemberFullName</strong>
+                                            <p class="mb-0" style="font-size:0.75rem; color:#555;">
+                                                Code: @item.MemberCode | EMI #@item.CurrentEMINumber
+                                            </p>
+                                            <span style="font-size:0.72rem; font-weight:600;">
+                                                <span style="color:#e65100;">@item.DaysLate days late</span>
+                                                <span style="color:#888;"> | Due: @item.ExpectedDate.ToString("dd MMM yyyy")</span>
+                                            </span>
+                                        </div>
+
+                                        <div style="align-self:center;">
+                                            <span style="background:#fff3e0; color:#e65100; border-radius:8px; padding:3px 8px; font-size:0.70rem; font-weight:700;">
+                                                PAY →
+                                            </span>
+                                        </div>
+                                    </a>
+                                }
+                            </div>
+
+                            <!-- Footer -->
+                            <div style="background:#f8f9fa; padding:8px; text-align:center; border-top:1px solid #eee;">
+                                <span style="font-size:0.78rem; color:#e65100; font-weight:600;">
+                                    <i class="fas fa-exclamation-circle mr-1"></i> @overdueEMIDue.Count EMI(s) overdue — immediate action required!
+                                </span>
+                            </div>
+                        </div>
+                    </li>
+                }
+              
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="fullscreen" href="#" role="button">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="control-sidebar" data-controlsidebar-slide="true" href="#" role="button">
+                        <i class="fas fa-th-large"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <!-- /.navbar -->
+        <!-- Main Sidebar Container -->
+        <aside class="main-sidebar sidebar-dark-primary elevation-4">
+            <!-- Brand Logo -->
+            <a href="~/Home/Index" class="brand-link d-flex align-items-center">
+                <img src="~/images/logosociety.png"
+                     alt="Admin Logo"
+                     class="brand-image img-circle elevation-3"
+                     style="opacity: .9; width: 50px; height: 50px; object-fit: cover;">
+
+                <span class="brand-text font-weight-bold text-white ms-2"
+                      style="font-size: 16px; letter-spacing: 0.5px;">
+                    Thrift Society<br>Loan Management
+                </span>
+            </a>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Sidebar user panel (optional) -->
+                <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+
+                   
+
+                    <div class="info">
+                        <span class="brand-text font-weight-light text-gray-300">
+                            Welcome, @Context.Session.GetString("AdminName")
+                        </span>
+
+
+                    </div>
+                </div>
+
+                <!-- SidebarSearch Form -->
+                <div class="form-inline">
+                    <div class="input-group" data-widget="sidebar-search">
+                        <input class="form-control form-control-sidebar"
+                               type="search"
+                               placeholder="Search Member Code..."
+                               aria-label="Search"
+                               id="sidebarMemberSearch">
+                        <div class="input-group-append">
+                            <button class="btn btn-sidebar" id="sidebarSearchBtn">
+                                <i class="fas fa-search fa-fw"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <script>
+                        // Enter press pe search
+                        document.getElementById("sidebarMemberSearch").addEventListener("keypress", function (e) {
+                            if (e.key === "Enter") {
+                                searchMember();
+                            }
+                        });
+
+                        // Button click pe search
+                        document.getElementById("sidebarSearchBtn").addEventListener("click", function () {
+                            searchMember();
+                        });
+
+                        function searchMember() {
+                            const memberCode = document.getElementById("sidebarMemberSearch").value.trim();
+                            if (memberCode === "") {
+                                Swal.fire({
+                                    icon: "warning",
+                                    title: "Empty!",
+                                    text: "Please enter a Member Code.",
+                                    confirmButtonColor: "#764ba2"
+                                });
+                                return;
+                            }
+                            window.location.href = `/Members/MemberDashboard?memberCode=${encodeURIComponent(memberCode)}`;
+                        }
+                    </script>
+                </div>
+
+                <!-- Sidebar Menu -->
+                <nav class="mt-2">
+                    <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                       
+                        <li class="nav-item ">
+                            <a href="#" class="nav-link active">
+                                <i class="nav-icon fas fa-tachometer-alt"></i>
+                                <p>
+                                    Dashboard
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="/Admins/Dashboard" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-tachometer-alt nav-icon"></i>
+                                        <p>Dashboard </p>
+                                    </a>
+                                </li>
+
+                                 <li class="nav-item">
+                                    <a href="/Home/Index" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+
+                                        <i class="far fa-circle nav-icon"></i>
+                                     <p>Home Page</p>
+                                    </a>
+                                 </li>
+                                <li class="nav-item">
+                                    <a href="/Admins/AdminList" class="nav-link">
+                                        <i class="fas fa-list nav-icon"></i>
+                                        <p>Admin List</p>
+                                    </a>
+                                </li>
+
+
+                            </ul>
+                        </li>
+                        <li class="nav-item ">
+                            <a href="#" class="nav-link active">
+                                <i class="nav-icon fas fa-city"></i>
+                                <p>
+                                    Office Management
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="/Employees/ShowAllEmployee" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-user-tie nav-icon text-success"></i>
+                                        <p>Add New Employees</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="/OfficeExpenses/Index" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-receipt nav-icon text-warning"></i>
+                                        <p>Office Expenses</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="/SocietyLeaders/AddSocietyLeader" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-user-plus nav-icon"></i>
+                                        <p>Add Society Leader</p>
+                                    </a>
+                                </li>
+
+
+                                <li class="nav-item">
+                                    <a href="/SocietyLeaders/Index" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-users nav-icon"></i>
+                                        <p>Society Leader List</p>
+                                    </a>
+                                </li>
+
+                                @*  <li class="nav-item">
+                                    <a href="/Members/AddMemberCreate" class="nav-link ">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Add Member</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="/Members/GetAllMember" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>View Members</p>
+                                    </a>
+                                </li> *@
+
+                            </ul>
+                        </li>
+
+                        <li class="nav-item ">
+                            <a href="#" class="nav-link active">
+                                <i class="nav-icon fas fa-users"></i>
+                                <p>
+                                    Member Management
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                @*  <li class="nav-item">
+                                    <a href="/Employees/ShowAllEmployee" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Add New Employees</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="/OfficeExpenses/Index" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Office Expenses</p>
+                                    </a>
+                                </li>*@
+                                @*  <li class="nav-item">
+                                    <a href="/MemberLoanLedgers/EMIPayMethod" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-money-check-alt nav-icon text-success"></i>
+                                        <p>Pay EMI Amount</p>
+                                    </a>
+                                </li> *@
+
+                                <li class="nav-item">
+                                    <a href="#" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out"
+                                       id="openMemberDashboard">
+                                        <i class="fas fa-chart-line nav-icon text-info"></i>
+                                        <p>Member Dashboard</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="/Members/AddMemberCreate" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-user-plus nav-icon text-primary"></i>
+                                        <p>Add New Member</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="/Members/GetAllMember" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-users nav-icon text-warning"></i>
+                                        <p>View All Members</p>
+                                    </a>
+                                </li>
+
+
+                            </ul>
+                        </li>
+
+                        <li class="nav-item ">
+                            <a href="#" class="nav-link active">
+                                <i class="nav-icon fas fa-university">
+                                </i>
+                                <p>
+                                    Loan Management
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+
+
+                                <li class="nav-item">
+                                    <a href="/BankAccounts/Index" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-university nav-icon text-primary"></i>
+                                        <p>Bank Accounts</p>
+                                    </a>
+                                </li>
+                                <li class="group">
+                                    <a href="/SecurityCheques/Index"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fa-solid fa-money-check-dollar nav-icon text-indigo-500 transition duration-150 group-hover:text-indigo-700"></i>
+                                        <span class="ml-3">Security Cheques</span>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="/LoanMasters/Index" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-hand-holding-usd nav-icon text-success"></i>
+                                        <p>Distribute Loan Member Accounts</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="/BankTransactions/Index"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-exchange-alt nav-icon text-info"></i>
+                                        <p>LoanPay</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="/MemberLoanLedgers/Index" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-file-invoice-dollar nav-icon text-warning"></i>
+                                        <p>Member Loan PayList</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="/EmergencyLoans/Index" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-briefcase-medical nav-icon text-warning me-2"></i>
+                                        <span>Show Emergency Loan</span>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="javascript:void(0);" class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-indigo-50 transition duration-150 ease-in-out"
+                                       id="openMemberBankDetails">
+                                        <i class="fas fa-users nav-icon text-purple"></i>
+                                        <p>View Members With Bank AC Details</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link active">
+                                <i class="nav-icon fas fa-piggy-bank "></i>
+                                <p>
+                                    FD Management
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+
+                            <ul class="nav nav-treeview">
+
+                                <li class="nav-item">
+                                    <a href="/FDMasters/Index"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-pink-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-file-contract nav-icon text-pink-600"></i>
+                                        <p> View FD Accounts</p>
+                                    </a>
+                                </li>
+
+                                @*   <li class="nav-item">
+                                    <a href="/FDLedgers/Payment"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-pink-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-receipt nav-icon text-pink-400"></i>
+                                        <p>FD Ledger Entries</p>
+                                    </a>
+                                </li> *@
+
+
+                                <li class="nav-item">
+                                    <a href="/FDMasters/MaturedFDs"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-pink-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-check-double nav-icon text-green-600"></i>
+                                        <p>Matured FD List</p>
+                                    </a>
+                                </li>
+
+                               @*  <li class="nav-item">
+                                    <a href="/FDMasters/Closed"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-pink-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-lock nav-icon text-gray-700"></i>
+                                        <p>Closed FD Accounts</p>
+                                    </a>
+                                </li> *@
+
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link active">
+                                <i class="nav-icon fas fa-coins"></i>
+                                <p>
+                                    Share Management
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+
+                            <ul class="nav nav-treeview">
+
+                                <li class="nav-item">
+                                    <a href="/ShareLedgers/Index"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-blue-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-plus-circle nav-icon text-blue-600"></i>
+                                        <p> Share Entry</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="/CompulsoryDepositLedgers/Index"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-blue-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-book nav-icon text-indigo-600"></i>
+                                        <p>CD Ledger</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="/OtherDepositLedgers/Index"
+                                       class="flex items-center p-3 text-base font-normal text-gray-900 rounded-lg hover:bg-blue-50 transition duration-150 ease-in-out">
+                                        <i class="fas fa-percentage nav-icon text-green-600"></i>
+                                        <p>OD Ledger</p>
+                                    </a>
+                                </li>
+
+                            </ul>
+                        </li>
+
+
+                        @*  <li><a class="dropdown-item text-danger" href="/Admins/Logout"><i class="fa-solid fa-sign-out-alt me-2"></i> Logout</a></li>
+ *@
+                        <li>
+                            <a id="logoutLinkSidebar" class="dropdown-item text-danger logout-confirm" href="/Admins/Logout">
+                                <i class="fa-solid fa-sign-out-alt me-2"></i> Logout
+                            </a>
+                        </li>
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function () {
+
+                                const logoutSelectors = 'a.logout-confirm, a[href="/Admins/Logout"], a[href="/Admins/Logout/"]';
+                                document.querySelectorAll(logoutSelectors).forEach(function (el) {
+                                    el.addEventListener('click', function (e) {
+                                        e.preventDefault();
+
+                                        const href = el.getAttribute('href') || '/Admins/Logout';
+
+                                        Swal.fire({
+                                            title: 'Confirm Logout',
+                                            text: 'Are you sure you want to logout?',
+                                            icon: 'warning',
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#d33',
+                                            cancelButtonColor: '#6b7280',
+                                            confirmButtonText: 'Yes, logout',
+                                            cancelButtonText: 'Cancel'
+                                        }).then((result) => {
+                                            if (result.isConfirmed) {
+
+                                                window.location.href = href;
+                                            }
+                                        });
+                                    }, { passive: false });
+                                });
+                            });
+                        </script>
+
+
+
+             
+                </nav>
+                <!-- /.sidebar-menu -->
+            </div>
+            <!-- /.sidebar -->
+        </aside>
+
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+            <!-- Content Header (Page header) -->
+           
+            <!-- /.content-header -->
+            <!-- Main content -->
+            <div class="container-fluid p-0">
+                @RenderBody()
+            </div>
+
+        </div>
+
+        <footer class="main-footer text-sm">
+            <strong>
+                &copy; @DateTime.Now.Year
+                <span class="font-weight-bold">Designed &amp; Developed by</span>
+                <a href="https://adminlte.io" class="font-weight-bold">
+                    A3A Solution &amp; Company
+                </a>
+                —
+                <span class="text-muted">
+                    Digital Solutions for Cooperative & Thrift Society Management
+                </span>
+            </strong>
+
+            <span class="font-weight-bold"> | All Rights Reserved.</span>
+
+            <div class="float-right d-none d-sm-inline-block font-weight-bold">
+                Version 3.2.0
+            </div>
+        </footer>
+
+
+
+        <aside class="control-sidebar control-sidebar-dark">
+
+        </aside>
+
+    </div>
+
+    <script>
+        async function openMemberDetails() {
+            const { value: memberCode } = await Swal.fire({
+                title: ' Enter Member Code',
+                input: 'text',
+                inputLabel: 'Please enter the Member Code to view details',
+                inputPlaceholder: 'e.g. MEM20251001',
+                confirmButtonText: 'View Details',
+                showCancelButton: true,
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#2563eb',
+                cancelButtonColor: '#9ca3af',
+                background: '#f9fafb',
+                color: '#1e3a8a',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return ' Member Code is required!';
+                    }
+                }
+            });
+
+            if (!memberCode) return;
+
+            try {
+                const res = await fetch(`/Members/GetMemberIdByCode?code=${encodeURIComponent(memberCode)}`);
+                const data = await res.json();
+
+                if (data.success && data.id) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: ' Member Found!',
+                        text: 'Redirecting to Member Bank Details...',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+
+                    setTimeout(() => {
+                        window.location.href = `/Members/MemberBankDetails/${data.id}`;
+                    }, 1500);
+
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: ' Member Not Found',
+                        text: data.message || 'No member found with that code.'
+                    });
+                }
+            } catch (error) {
+                console.error(error);
+                Swal.fire({
+                    icon: 'error',
+                    title: ' Error',
+                    text: 'Something went wrong. Please try again.'
+                });
+            }
+        }
+
+
+        document.getElementById("openMemberBankDetails").addEventListener("click", openMemberDetails);
+    </script>
+
+    <script>
+        document.getElementById("openMemberDashboard").addEventListener("click", function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Enter Member Code',
+                input: 'text',
+                inputLabel: 'Please enter the Member Code to view dashboard',
+                inputPlaceholder: 'e.g. MEM20251001',
+                confirmButtonText: 'Go to Dashboard',
+                showCancelButton: true,
+                cancelButtonText: 'Cancel',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return 'Member Code is required!';
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed && result.value.trim() !== '') {
+                    const memberCode = encodeURIComponent(result.value.trim());
+                    window.location.href = `/Members/MemberDashboard?memberCode=${memberCode}`;
+                }
+            });
+        });
+    </script>
+    <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+
+
+
+   
+
+    <script>
+        document.getElementById("addMemberBtnn").addEventListener("click", function () {
+            Swal.fire({
+                title: '<strong style="font-size:24px; color:#1e3a8a;">Create New Member Registration</strong>',
+                html: `
+                    <div style="text-align:left; font-size:15px; line-height:1.6; padding:12px; border:1px solid #e0e7ff; background-color:#eff6ff; border-radius:8px;">
+
+                        <!-- Checklist -->
+                        <p style="font-weight:700; color:#374151; margin-bottom:8px; border-bottom:1px solid #bfdbfe; padding-bottom:5px;">
+                            <i class="fas fa-clipboard-check" style="color:#2563eb; margin-right:6px;"></i>
+                            Prerequisite Checklist
+                        </p>
+
+                        <ul style="margin-left:20px; color:#1f2937; font-weight:500; list-style-type:disc;">
+                            <li>Full Name, Father/Husband Name & Date of Birth</li>
+                            <li><b>Aadhaar Number</b> & <b>PAN Card Number</b> (Mandatory)</li>
+                            <li>Complete Address & Mobile Number</li>
+                            <li>Occupation, Education & Monthly Income</li>
+                            <li>Bank Account Details (Account No, IFSC, Branch)</li>
+                            <li>Documents: Aadhaar, PAN & Address Proof</li>
+                            <li>Member Profile Photo</li>
+                        </ul>
+
+                        <!-- Charges -->
+                        <div style="margin-top:14px; padding:10px; background:#ffffff; border:1px solid #c7d2fe; border-radius:6px;">
+                            <p style="font-weight:700; color:#065f46; margin-bottom:6px;">
+                                <i class="fas fa-rupee-sign" style="margin-right:6px;"></i>
+                                Automatic Membership Charges
+                            </p>
+
+                            <table style="width:100%; font-size:14px; border-collapse:collapse;">
+                                <tr>
+                                    <td>Membership Joining Fee</td>
+                                    <td style="text-align:right; font-weight:600;">₹ 100</td>
+                                </tr>
+                                <tr>
+                                    <td>Initial Billing Fund</td>
+                                    <td style="text-align:right; font-weight:600;">₹ 200</td>
+                                </tr>
+                                <tr>
+                                    <td>Monthly Contribution (CD)</td>
+                                    <td style="text-align:right; font-weight:600;">₹ 1200</td>
+                                </tr>
+                                <tr style="border-top:1px dashed #9ca3af;">
+                                    <td style="font-weight:700;">Total Amount</td>
+                                    <td style="text-align:right; font-weight:700; color:#1e40af;">
+                                        ₹ 1500
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style="margin-top:8px; font-size:12px; color:#6b7280;">
+                                * These amounts will be <b>automatically debited</b> during member creation.
+                            </p>
+                        </div>
+
+                        <!--  CONFIRM CHECKBOX -->
+                        <div style="margin-top:14px; padding:10px; background:#ffffff; border:1px solid #c7d2fe; border-radius:6px;">
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#1f2937;">
+                                <input type="checkbox" id="confirmProceedChk">
+                                I have verified all details and agree to proceed
+                            </label>
+                        </div>
+
+                        <!-- Warning -->
+                        <p style="margin-top:14px; color:#dc2626; font-weight:700; border-top:1px dashed #fca5a5; padding-top:10px;">
+                            Are you sure you want to proceed?
+                        </p>
+                    </div>
+                `,
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Proceed to Form',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#4f46e5',
+                cancelButtonColor: '#6b7280',
+                width: 680,
+                allowOutsideClick: false,
+                backdrop: `rgba(0,0,0,0.5)`,
+
+                didOpen: () => {
+                    const confirmBtn = Swal.getConfirmButton();
+                    confirmBtn.disabled = true;
+
+                    document
+                        .getElementById('confirmProceedChk')
+                        .addEventListener('change', function () {
+                            confirmBtn.disabled = !this.checked;
+                        });
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/Members/AddMemberCreate';
+                }
+            });
+        });
+    </script>
+
+
+
+
+
+
+
+  
+    @RenderSection("Scripts", required: false)
+    @RenderSection("Styles", required: false)
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Society ERP - Admin Panel</title>
+
+   
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="~/css/adminlayoutpage.css" rel="stylesheet" />
+ 
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div id="sidebar-wrapper">
+        <div class="sidebar-heading text-center py-4 fs-5 fw-bold">
+            <i class="fa-solid fa-building me-2"></i> Society ERP
+        </div>
+
+        <div class="list-group list-group-flush pt-2">
+        
+            <a href="/Admins/Dashboard" class="list-group-item active-link">
+                <i class="fa-solid fa-gauge"></i> Dashboard
+            </a>
+
+         
+            <div class="dropdown">
+                <button class="dropdown-toggle list-group-item">
+                    <i class="fas fa-building"></i> Office Management
+                </button>
+                <div class="dropdown-content">
+                    <a href="/Departments/Index"><i class="fas fa-sitemap"></i> Departments</a>
+                    <a href="/Employees/ShowAllEmployee"><i class="fas fa-users"></i> Add New Employees</a>
+                    <a href="/OfficeExpenses/Index"><i class="fas fa-money-bill-wave"></i> Office Expenses</a>
+                    <a href="/Vendors/Index"><i class="fas fa-handshake"></i> Vendors</a>
+                    <a href="/Assets/Index"><i class="fas fa-desktop"></i> Assets</a>
+                    <a href="/Reports/OfficeSummary" ><i class="fas fa-chart-line"></i> Office Reports</a>                   
+                    <a href="/BankAccounts/Index"><i class="fas fa-university"></i> Bank Accounts</a>
+                    <a href="/BankTransactions/Index"><i class="fas fa-file-invoice-dollar"></i> Bank Transactions</a>
+                   
+                </div>
+
+            </div>
+
+         
+            <div class="dropdown">
+                <button class="dropdown-toggle list-group-item">
+                    <i class="fa-solid fa-users"></i> User Management
+                </button>
+                <div class="dropdown-content">
+                    <a href="/Members/AddMemberCreate"><i class="fa-solid fa-user-plus"></i> Add Member</a>
+                    <a href="/Members/GetAllMember"><i class="fa-solid fa-users"></i> View Members</a>
+                    <a href="/MemberTransactions/Index"><i class="fa-solid fa-exchange-alt"></i> Transactions</a>
+                
+                </div>
+            </div>
+
+        
+            <div class="dropdown">
+                <button class="dropdown-toggle list-group-item">
+                    <i class="fa-solid fa-file-invoice"></i> Billing & Accounts
+                </button>
+                <div class="dropdown-content">
+                    <a href="/Admin/Invoices"><i class="fa-solid fa-file-invoice-dollar"></i> Invoices</a>
+                    <a href="/Admin/Payments"><i class="fa-solid fa-credit-card"></i> Payments</a>
+                    <a href="/Admin/Reports"><i class="fa-solid fa-chart-bar"></i> Reports</a>
+                </div>
+            </div>
+
+        
+            <div class="dropdown">
+                <button class="dropdown-toggle list-group-item">
+                    <i class="fa-solid fa-warehouse"></i> Facilities & Assets
+                </button>
+                <div class="dropdown-content">
+                    <a href="/Admin/Parking"><i class="fa-solid fa-car"></i> Parking</a>
+                    <a href="/Admin/Bookings"><i class="fa-solid fa-calendar-check"></i> Hall Bookings</a>
+                    <a href="/Admin/Assets"><i class="fa-solid fa-boxes"></i> Assets</a>
+                </div>
+            </div>
+
+            
+            <div class="dropdown">
+                <button class="dropdown-toggle list-group-item">
+                    <i class="fa-solid fa-bullhorn"></i> Communication
+                </button>
+                <div class="dropdown-content">
+                    <a href="/Admin/Notices"><i class="fa-solid fa-envelope"></i> Notices</a>
+                    <a href="/Admin/Complaints"><i class="fa-solid fa-comment-dots"></i> Complaints</a>
+                </div>
+            </div>
+
+        
+            <div class="dropdown">
+                <button class="dropdown-toggle list-group-item">
+                    <i class="fa-solid fa-user-shield"></i> Security & Staff
+                </button>
+                <div class="dropdown-content">
+                    <a href="/Admin/Staff"><i class="fa-solid fa-user-tie"></i> Manage Staff</a>
+                    <a href="/Admin/Visitors"><i class="fa-solid fa-clipboard-user"></i> Visitor Logs</a>
+                </div>
+            </div>
+
+         
+            <a href="/Admin/Analytics" class="list-group-item">
+                <i class="fa-solid fa-chart-line"></i> Reports & Analytics
+            </a>
+        </div>
+    </div>
+
+   
+    <div id="page-content-wrapper">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm border-bottom py-3 top-navbar">
+            <div class="container-fluid">
+                <button class="btn btn-outline-primary" id="menu-toggle">
+                    <i class="fa-solid fa-bars"></i> Menu
+                </button>
+
+                <div class="ms-auto d-flex align-items-center">
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="~/images/images.jpeg" alt="Admin" class="rounded-circle me-2 border" width="35" height="35" />
+                            <span class="d-none d-sm-inline text-dark">
+                                Welcome, @Context.Session.GetString("AdminName")
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="/Admins/Profile"><i class="fa-solid fa-user me-2"></i> Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/Admins/Logout"><i class="fa-solid fa-sign-out-alt me-2"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid p-4">
+            @RenderBody()
+        </div>
+    </div>
+
+  
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const sidebar = document.getElementById("sidebar-wrapper");
+        const menuToggle = document.getElementById("menu-toggle");
+
+        menuToggle.addEventListener("click", function (event) {
+            event.stopPropagation();
+            sidebar.classList.toggle("active");
+        });
+
+        document.addEventListener("click", function (event) {
+            if (window.innerWidth < 768 && sidebar.classList.contains("active")) {
+                if (!sidebar.contains(event.target) && event.target !== menuToggle) {
+                    sidebar.classList.remove("active");
+                }
+            }
+        });
+
+     
+        document.querySelectorAll('.dropdown-toggle').forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const dropdown = button.parentElement;
+
+                dropdown.classList.toggle('active');
+
+              
+                document.querySelectorAll('.dropdown').forEach(other => {
+                    if (other !== dropdown) other.classList.remove('active');
+                });
+            });
+        });
+
+        
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown').forEach(dropdown => {
+                    dropdown.classList.remove('active');
+                });
+            }
+        });
+
+       
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPath = window.location.pathname.toLowerCase();
+            const links = document.querySelectorAll('#sidebar-wrapper .list-group-item, .dropdown-content a');
+
+            links.forEach(link => {
+                const href = link.getAttribute('href')?.toLowerCase() || '';
+                if (href && currentPath.startsWith(href)) {
+                    links.forEach(l => l.classList.remove('active-link'));
+                    link.classList.add('active-link');
+                }
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+    *@

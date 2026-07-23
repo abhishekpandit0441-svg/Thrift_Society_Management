@@ -1,0 +1,1003 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDRequest
+
+@{
+    ViewData["Title"] = "New FD Request";
+}
+<script src="~/js/amount-to-words.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                animation: {
+                    'slide-in': 'slideIn 0.3s ease-out',
+                    'fade-in': 'fadeIn 0.5s ease-in',
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    @@keyframes slideIn {
+        from {
+            transform: translateY(-10px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+
+       
+        <div class="mb-8 animate-slide-in">
+            <div class="overflow-hidden rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 shadow-lg">
+                <div class="p-4">
+                    <marquee behavior="scroll" direction="left" class="text-amber-900 font-semibold text-sm flex items-center">
+                        <span class="inline-flex items-center gap-3">
+                            <i class="fas fa-exclamation-triangle text-amber-600 text-lg animate-pulse"></i>
+                            <span class="uppercase tracking-wide">NOTICE:</span>
+                            All FD Requests are subject to manual verification by the Thrift Society Audit Team. Please ensure Payment Reference numbers are accurate.
+                            <i class="fas fa-shield-alt text-amber-600 ml-4"></i>
+                        </span>
+                    </marquee>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100 animate-fade-in">
+
+           
+            <div class="relative bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 px-8 py-10">
+                <div class="absolute inset-0 bg-black opacity-5"></div>
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
+                <div class="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-5 rounded-full -ml-24 -mb-24"></div>
+
+                <div class="relative text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-2xl mb-4 backdrop-blur-sm">
+                        <i class="fas fa-file-invoice-dollar text-4xl text-white"></i>
+                    </div>
+                    <h1 class="text-4xl font-bold text-white tracking-tight mb-2">
+                        Create FD Request
+                    </h1>
+                    <div class="flex items-center justify-center gap-2 text-blue-100">
+                        <i class="fas fa-calendar-alt"></i>
+                        <p class="text-sm font-medium">Fixed Deposit Management System — @DateTime.Now.ToString("dd MMM yyyy")</p>
+                    </div>
+                </div>
+            </div>
+
+           
+            @if (ViewBag.MemberInfo != null)
+            {
+                var m = ViewBag.MemberInfo;
+
+                <div class="p-8 bg-gradient-to-br from-indigo-50 to-blue-50 border-b-2 border-indigo-100">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="flex items-center justify-center w-10 h-10 bg-indigo-600 rounded-xl">
+                            <i class="fas fa-user text-white text-lg"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-indigo-900">Member Information</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-indigo-100 hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center gap-4">
+
+                                <img src="@(!string.IsNullOrEmpty(m.PhotoPath)
+                                                          ? Url.Content(m.PhotoPath)
+                                                          : Url.Content("~/images/default-user.png"))"
+                                 class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-xl bg-gray-200" />
+
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
+                                        Full Name
+                                    </p>
+                                    <p class="text-sm font-bold text-gray-900 truncate">
+                                        @m.MemberFullName
+                                    </p>
+                                </div>
+
+                            </div>
+                        </div>
+
+
+                       
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-indigo-100 hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center justify-center w-10 h-10 bg-purple-100 rounded-lg">
+                                    <i class="fas fa-id-card text-purple-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Member Code</p>
+                                    <p class="text-sm font-bold text-gray-900 font-mono">@m.MemberCode</p>
+                                </div>
+                            </div>
+                        </div>
+
+                      
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-indigo-100 hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center justify-center w-10 h-10 bg-green-100 rounded-lg">
+                                    <i class="fas fa-mobile-alt text-green-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Mobile</p>
+                                    <p class="text-sm font-bold text-gray-900">@m.MobileNumber</p>
+                                </div>
+                            </div>
+                        </div>
+
+                       
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-indigo-100 hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center justify-center w-10 h-10 bg-blue-100 rounded-lg">
+                                    <i class="fas fa-envelope text-blue-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Email</p>
+                                    <p class="text-sm font-bold text-gray-900 truncate">@m.Email</p>
+                                </div>
+                            </div>
+                        </div>
+
+                      
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-indigo-100 hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center justify-center w-10 h-10 bg-orange-100 rounded-lg">
+                                    <i class="fas fa-calendar-check text-orange-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Join Date</p>
+                                    <p class="text-sm font-bold text-gray-900">@(((DateTime)m.JoinDate).ToString("dd-MMM-yyyy"))</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-indigo-100 hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center justify-center w-10 h-10 @(m.IsActive ? "bg-green-100" : "bg-red-100") rounded-lg">
+                                    <i class="fas fa-circle-check @(m.IsActive ? "text-green-600" : "text-red-600")"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Status</p>
+                                    @if (m.IsActive)
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">
+                                            <i class="fas fa-check-circle"></i> Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">
+                                            <i class="fas fa-times-circle"></i> Inactive
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            }
+
+           
+            <div class="p-8 lg:p-10">
+                <form asp-action="Create" id="fdRequestForm" method="post" class="space-y-8">
+                    <div asp-validation-summary="ModelOnly" class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-lg text-sm mb-6 flex items-start gap-3">
+                        <i class="fas fa-exclamation-circle text-red-500 mt-0.5"></i>
+                        <div class="flex-1"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+                       
+                        <div class="space-y-6">
+
+                          
+                            <div class="group">
+                                <label asp-for="MemberId" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-user text-indigo-600"></i>
+                                    Member Name
+                                </label>
+                                <div class="relative">
+                                    <input type="text"
+                                           class="w-full px-4 py-3.5 bg-gradient-to-br from-gray-50 to-gray-100 border-2 border-gray-200 rounded-xl text-gray-700 font-semibold focus:outline-none cursor-not-allowed"
+                                           value="@ViewData["MemberName"]"
+                                           readonly />
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                        <i class="fas fa-lock text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <input type="hidden" asp-for="MemberId" />
+                            </div>
+
+                          
+                            <div class="group">
+                                <label asp-for="Amount" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-rupee-sign text-green-600"></i>
+                                    Deposit Amount (₹)
+                                    <span class="text-red-500">*</span>
+                                    
+                                </label>
+                                <p class="text-xs text-indigo-700 bg-indigo-50 px-3 py-2 rounded-lg shadow-sm border border-indigo-200 animate-pulse">
+                                    Enter amount to create FD
+                                </p>
+
+                                <div class="relative">
+                                    <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-bold text-lg">₹</span>
+                                    <input asp-for="Amount"
+                                           id="fdAmount"
+                                           class="w-full pl-10 pr-4 py-3.5 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-green-100 focus:border-green-500 outline-none transition-all duration-200 text-lg font-bold text-gray-900 hover:border-green-400"
+                                           placeholder="Enter amount (min. ₹500)" />
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </div>
+                                </div>
+                                <p id="amountInWords" class="text-xs text-indigo-700 font-bold italic mt-2 uppercase tracking-wide px-2"></p>
+                                <span asp-validation-for="Amount" class="text-red-600 text-xs mt-1 flex items-center gap-1">
+                                   
+                                </span>
+                            </div>
+
+                           
+                            <div class="grid grid-cols-2 gap-4">
+                               
+                                <div class="group">
+                                    <label asp-for="TenureMonths" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                        <i class="fas fa-clock text-blue-600"></i>
+                                        Tenure (Months)
+                                    </label>
+                                    <div class="relative">
+                                        <input asp-for="TenureMonths"
+                                               id="fdTenure"
+                                               type="number"
+                                               class="w-full px-4 py-3.5 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all font-semibold text-gray-900 hover:border-blue-400"
+                                               placeholder="12" />
+                                        <div class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs font-medium">
+                                            Mo
+                                        </div>
+                                    </div>
+                                    <span asp-validation-for="TenureMonths" class="text-red-600 text-xs mt-1"></span>
+                                </div>
+
+                             
+                                <div class="group">
+                                    <label asp-for="InterestRate" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                        <i class="fas fa-percentage text-purple-600"></i>
+                                        Interest Rate
+                                    </label>
+                                    <div class="relative">
+                                        <input asp-for="InterestRate"
+                                               type="number"
+                                               step="0.01"
+                                               class="w-full px-4 py-3.5 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-purple-100 focus:border-purple-500 outline-none transition-all font-semibold text-gray-900 hover:border-purple-400"
+                                               placeholder="7.5" />
+                                        <div class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm font-bold">
+                                            %
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                           
+                            <div class="group">
+                                <label asp-for="InterestCalculation" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-calculator text-orange-600"></i>
+                                    Calculation Method
+                                </label>
+                                <div class="relative">
+                                    <select asp-for="InterestCalculation"
+                                            class="w-full px-4 py-3.5 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-orange-100 focus:border-orange-500 outline-none transition-all bg-white appearance-none font-semibold text-gray-900 hover:border-orange-400 cursor-pointer">
+                                        <option value="Simple">Simple Interest</option>
+                                        <option value="Compound">Compound Interest</option>
+                                    </select>
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                        <i class="fas fa-chevron-down text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        
+                        <div class="space-y-6">
+
+                           
+                            <div class="group">
+                                <label asp-for="InterestFrequency" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-sync-alt text-teal-600"></i>
+                                    Payout Frequency
+                                </label>
+                                <div class="relative">
+                                    <select asp-for="InterestFrequency"
+                                            class="w-full px-4 py-3.5 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all bg-white appearance-none font-semibold text-gray-900 hover:border-teal-400 cursor-pointer">
+                                        <option value="Monthly">Monthly</option>
+                                        <option value="Quarterly">Quarterly</option>
+                                        <option value="Maturity">On Maturity</option>
+                                    </select>
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                        <i class="fas fa-chevron-down text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                          
+                            <div class="group">
+                                <label asp-for="PaymentMode" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-credit-card text-pink-600"></i>
+                                    Payment Mode
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select asp-for="PaymentMode"
+                                            id="paymentMode"
+                                            class="w-full px-4 py-3.5 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-pink-100 focus:border-pink-500 outline-none transition-all bg-white appearance-none font-semibold text-gray-900 hover:border-pink-400 cursor-pointer">
+                                        <option value="Cash"> Cash</option>
+                                        <option value="Cheque"> Cheque</option>
+                                        <option value="Online"> Online Transfer</option>
+                                    </select>
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                        <i class="fas fa-chevron-down text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                          
+                            <div id="referenceSection" class="hidden transition-all duration-300 transform">
+                                <label asp-for="PaymentReference" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-receipt text-red-600"></i>
+                                    Reference Number (UTR/Cheque)
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input asp-for="PaymentReference"
+                                           id="payRef"
+                                           class="w-full px-4 py-3.5 border-2 border-blue-400 bg-blue-50 rounded-xl focus:ring-4 focus:ring-blue-200 focus:border-blue-600 outline-none transition-all font-mono font-semibold text-gray-900 placeholder-blue-400"
+                                           placeholder="Enter UTR / Cheque Number" />
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                        <i class="fas fa-hashtag text-blue-400"></i>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="PaymentReference" class="text-red-600 text-xs mt-1"></span>
+                            </div>
+
+                           
+                            <div class="group">
+                                <label asp-for="Remarks" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-sticky-note text-yellow-600"></i>
+                                    Admin Remarks
+                                    <span class="text-gray-400 text-xs font-normal">(Optional)</span>
+                                </label>
+                                <textarea asp-for="Remarks"
+                                          class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-yellow-100 focus:border-yellow-500 outline-none transition-all resize-none hover:border-yellow-400"
+                                          rows="3"
+                                          placeholder="Any additional notes or comments..."></textarea>
+                            </div>
+
+                          
+                            <div class="group">
+                                <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-user-shield text-indigo-600"></i>
+                                    Processed By Society Leader
+                                    <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <select asp-for="CreatedByLeaderId"
+                                            asp-items="ViewBag.LeaderId"
+                                            class="w-full px-4 py-3.5 border-2 border-indigo-300 rounded-xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all bg-white appearance-none font-semibold text-gray-900 hover:border-indigo-400 cursor-pointer">
+                                        <option value="">-- Select Society Leader --</option>
+                                    </select>
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                        <i class="fas fa-chevron-down text-gray-400"></i>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="CreatedByLeaderId" class="text-red-600 text-xs mt-1"></span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    
+                    <div class="mt-10 pt-8 border-t-2 border-gray-200">
+                        <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+
+                          
+                            <div class="flex items-center gap-3 bg-gray-50 px-5 py-3 rounded-xl border border-gray-200">
+                                <i class="fas fa-calendar-day text-gray-600"></i>
+                                <label asp-for="CreatedAt" class="text-sm font-semibold text-gray-600">Creation Date:</label>
+                                <input asp-for="CreatedAt"
+                                       class="text-sm border-2 border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 outline-none font-semibold"
+                                       type="date"
+                                       value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                            </div>
+
+                            
+                            <div class="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+                                <a asp-action="MemberDashboard"
+                                   asp-controller="Members"
+                                   asp-route-memberCode="@ViewBag.MemberInfo?.MemberCode"
+                                   class="inline-flex items-center justify-center gap-2 px-8 py-3.5 border-2 border-gray-300 text-gray-700 font-bold rounded-xl hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 transform hover:-translate-y-0.5">
+                                    <i class="fas fa-times-circle"></i>
+                                    Cancel Return to Dashboard
+                                </a>
+                                <button type="button"
+                                        onclick="validateAndConfirm()"
+                                        id="submitBtn"
+                                        class="inline-flex items-center justify-center gap-2 px-10 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-300 transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-xl">
+                                    <i class="fas fa-paper-plane"></i>
+                                    Submit FD Request
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+       
+        <div class="mt-8 text-center text-sm text-gray-600">
+            <p class="flex items-center justify-center gap-2">
+                <i class="fas fa-shield-alt text-blue-600"></i>
+                Secured by Thrift Society Management System
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        
+        document.getElementById('paymentMode').addEventListener('change', function () {
+            const refSection = document.getElementById('referenceSection');
+            if (this.value === 'Online' || this.value === 'Cheque') {
+                refSection.classList.remove('hidden');
+                refSection.classList.add('animate-slide-in');
+            } else {
+                refSection.classList.add('hidden');
+                refSection.classList.remove('animate-slide-in');
+            }
+        });
+
+      
+        document.getElementById('fdAmount').addEventListener('input', function (e) {
+            const val = parseFloat(e.target.value);
+            const target = document.getElementById('amountInWords');
+
+            if (!isNaN(val) && val > 0) {
+                target.innerHTML = `<i class="fas fa-info-circle mr-1"></i> Amount: ₹ ${val.toLocaleString('en-IN')}`;
+            } else {
+                target.innerHTML = "";
+            }
+        });
+
+     
+        function validateAndConfirm() {
+            const form = document.getElementById('fdRequestForm');
+
+            const amount = parseFloat(document.getElementById('fdAmount').value);
+            const tenure = parseInt(document.getElementById('fdTenure').value);
+            const rate = parseFloat(document.querySelector('[name="InterestRate"]').value);
+            const mode = document.getElementById('paymentMode').value;
+            const ref = document.getElementById('payRef').value;
+            const leader = document.querySelector('[name="CreatedByLeaderId"]').value;
+
+           
+
+            if (isNaN(amount) || amount < 500) {
+                return showError('😠 Amount Error', 'Minimum FD amount must be ₹500.');
+            }
+
+            if (isNaN(tenure) || tenure < 1 || tenure > 120) {
+                return showError('😠 Tenure Error', 'Tenure must be between 1 and 120 months.');
+            }
+
+            if (isNaN(rate) || rate <= 0 || rate > 30) {
+                return showError('😠 Rate Error', 'Interest rate must be between 0% and 30%.');
+            }
+
+            if (!mode) {
+                return showError('😠 Payment Mode', 'Please select a payment mode.');
+            }
+
+            if ((mode === 'Online' || mode === 'Cheque') && ref.trim().length < 4) {
+                return showError('😠 Payment Reference', 'Valid UTR/Cheque Number is required.');
+            }
+
+            if (!leader) {
+                return showError('😠 Leader Required', 'Please select a processing leader.');
+            }
+
+           
+
+            Swal.fire({
+                title: '<strong> Final Confirmation</strong>',
+                html: `
+                <div class="text-left space-y-4">
+
+                    <!-- Member Section -->
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border-l-4 border-blue-600">
+                        <div class="font-bold text-blue-900 mb-3 flex items-center gap-2">
+                            <i class="fas fa-user-circle"></i> Member Details
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Name:</span>
+                                <span class="font-bold text-gray-900">${'@ViewData["MemberName"]'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FD Details Section -->
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-xl border-l-4 border-green-600">
+                        <div class="font-bold text-green-900 mb-3 flex items-center gap-2">
+                            <i class="fas fa-rupee-sign"></i> FD Details
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <span class="text-gray-600 block">Deposit:</span>
+                                <span class="font-bold text-gray-900">₹${amount.toLocaleString('en-IN')}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600 block">Tenure:</span>
+                                <span class="font-bold text-gray-900">${tenure} Months</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600 block">Interest Rate:</span>
+                                <span class="font-bold text-gray-900">${rate}%</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600 block">Calculation:</span>
+                                <span class="font-bold text-gray-900">${document.querySelector('[name="InterestCalculation"]').value}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600 block">Payout:</span>
+                                <span class="font-bold text-gray-900">${document.querySelector('[name="InterestFrequency"]').value}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Section -->
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl border-l-4 border-purple-600">
+                        <div class="font-bold text-purple-900 mb-3 flex items-center gap-2">
+                            <i class="fas fa-credit-card"></i> Payment Information
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Mode:</span>
+                                <span class="font-bold text-gray-900">${mode}</span>
+                            </div>
+                            ${(mode === 'Online' || mode === 'Cheque') ? `
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Reference:</span>
+                                <span class="font-bold text-gray-900 font-mono">${ref}</span>
+                            </div>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Processing Section -->
+                    <div class="bg-gradient-to-r from-amber-50 to-yellow-50 p-4 rounded-xl border-l-4 border-amber-600">
+                        <div class="font-bold text-amber-900 mb-3 flex items-center gap-2">
+                            <i class="fas fa-user-shield"></i> Processing Leader
+                        </div>
+                        <div class="text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Leader:</span>
+                                <span class="font-bold text-gray-900">${document.querySelector('[name="CreatedByLeaderId"] option:checked').text}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Warning -->
+                    <div class="bg-red-50 border-2 border-red-300 rounded-xl p-3 mt-4">
+                        <div class="flex items-center gap-2 text-red-700 text-sm font-bold">
+                            <i class="fas fa-exclamation-triangle text-lg"></i>
+                            <span>Once submitted, FD creation CANNOT be reversed. Please verify all details carefully.</span>
+                        </div>
+                    </div>
+                </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: '<i class="fas fa-check mr-2"></i> Yes, Create FD',
+                cancelButtonText: '<i class="fas fa-edit mr-2"></i> Edit Details',
+                width: '600px',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    title: 'text-2xl'
+                }
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    document.getElementById('submitBtn').disabled = true;
+                    document.getElementById('submitBtn').innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Saving...';
+
+                    Swal.fire({
+                        title: 'Saving FD Request...',
+                        html: '<div class="text-center"><i class="fas fa-circle-notch fa-spin text-4xl text-blue-600 mb-3"></i><p class="text-gray-600">Please wait while we process your request</p></div>',
+                        showConfirmButton: false,
+                        allowOutsideClick: false
+                    });
+
+                    form.submit();
+                }
+            });
+        }
+
+        function showError(title, text) {
+            Swal.fire({
+                icon: 'error',
+                title: `<strong>${title}</strong>`,
+                text: text,
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: '<i class="fas fa-check mr-2"></i> OK',
+                customClass: {
+                    popup: 'rounded-2xl'
+                }
+            });
+            return false;
+        }
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDRequest
+
+@{
+    ViewData["Title"] = "New FD Request";
+}
+<script src="~/js/amount-to-words.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-6 overflow-hidden rounded-lg bg-amber-50 border border-amber-200 p-2 shadow-sm">
+        <marquee behavior="scroll" direction="left" class="text-amber-800 font-medium">
+            <span class="flex items-center">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                NOTICE: All FD Requests are subject to manual verification by the Thrift Society Audit Team. Please ensure Payment Reference numbers are accurate.
+            </span>
+        </marquee>
+    </div>
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-6 text-white text-center">
+            <h3 class="text-3xl font-bold tracking-tight">Create FD Request</h3>
+            <p class="text-blue-100 opacity-90 mt-1">Fixed Deposit Management System — @DateTime.Now.ToString("dd MMM yyyy")</p>
+        </div>
+        @if (ViewBag.MemberInfo != null)
+        {
+            var m = ViewBag.MemberInfo;
+
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-6">
+                <h4 class="text-indigo-700 font-bold mb-3">
+                     Member Information
+                </h4>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+
+                    <div>
+                        <span class="text-gray-500">Name</span>
+                        <div class="font-semibold">@m.MemberFullName</div>
+                    </div>
+
+                    <div>
+                        <span class="text-gray-500">Member Code</span>
+                        <div class="font-semibold">@m.MemberCode</div>
+                    </div>
+
+                    <div>
+                        <span class="text-gray-500">Mobile</span>
+                        <div class="font-semibold">@m.MobileNumber</div>
+                    </div>
+
+                    <div>
+                        <span class="text-gray-500">Email</span>
+                        <div class="font-semibold">@m.Email</div>
+                    </div>
+
+                    <div>
+                        <span class="text-gray-500">Join Date</span>
+                        <div class="font-semibold">
+                            @(((DateTime)m.JoinDate).ToString("dd-MMM-yyyy"))
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="text-gray-500">Status</span>
+                        <div class="font-semibold">
+                            @if (m.IsActive)
+                            {
+                                <span class="text-green-600">Active</span>
+                            }
+                            else
+                            {
+                                <span class="text-red-600">Inactive</span>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+
+        <div class="p-8">
+            <form asp-action="Create" id="fdRequestForm" method="post" class="space-y-6">
+                <div asp-validation-summary="ModelOnly" class="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-4">
+                        <div>
+                            <label asp-for="MemberId" class="block text-sm font-semibold text-gray-700 mb-1">Member Name</label>
+                            <input type="text" class="w-full px-4 py-2 bg-gray-100 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition"
+                                   value="@ViewData["MemberName"]" readonly />
+                            <input type="hidden" asp-for="MemberId" />
+                        </div>
+                        <div> <label asp-for="Amount" class="block text-sm font-semibold text-gray-700 mb-1">Deposit Amount (₹)</label> 
+                            <div class="relative"> 
+                                <span class="absolute left-3 top-2 text-gray-500 font-bold">₹</span> 
+                                <input asp-for="Amount" id="fdAmount" class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="Enter amount (min. 500)" /> 
+                            </div>
+                            <p id="amountInWords" class="text-[10px] text-indigo-600 font-bold italic mt-1 uppercase"></p> 
+                            <span asp-validation-for="Amount" class="text-red-500 text-xs mt-1"></span> 
+                        </div>
+                     
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label asp-for="TenureMonths" class="block text-sm font-semibold text-gray-700 mb-1">Tenure (Mo)</label>
+                                <input asp-for="TenureMonths" id="fdTenure" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="12" />
+                                <span asp-validation-for="TenureMonths" class="text-red-500 text-xs"></span>
+                            </div>
+                            <div>
+                                <label asp-for="InterestRate" class="block text-sm font-semibold text-gray-700 mb-1">Rate (%)</label>
+                                <input asp-for="InterestRate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="7.5" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="InterestCalculation" class="block text-sm font-semibold text-gray-700 mb-1">Calculation Method</label>
+                            <select asp-for="InterestCalculation" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="Simple">Simple Interest</option>
+                                <option value="Compound">Compound Interest</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label asp-for="InterestFrequency" class="block text-sm font-semibold text-gray-700 mb-1">Payout Frequency</label>
+                            <select asp-for="InterestFrequency" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="Monthly">Monthly</option>
+                                <option value="Quarterly">Quarterly</option>
+                                <option value="Maturity">On Maturity</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label asp-for="PaymentMode" class="block text-sm font-semibold text-gray-700 mb-1">Payment Mode</label>
+                            <select asp-for="PaymentMode" id="paymentMode" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition bg-white">
+                                <option value="Cash">Cash</option>
+                                <option value="Cheque">Cheque</option>
+                                <option value="Online">Online Transfer</option>
+                            </select>
+                        </div>
+
+                        <div id="referenceSection" class="hidden transition-all duration-300">
+                            <label asp-for="PaymentReference" class="block text-sm font-semibold text-gray-700 mb-1">Ref No. (UTR/Cheque)</label>
+                            <input asp-for="PaymentReference" id="payRef" class="w-full px-4 py-2 border border-blue-300 bg-blue-50 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Required for Online/Cheque" />
+                            <span asp-validation-for="PaymentReference" class="text-red-500 text-xs"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="Remarks" class="block text-sm font-semibold text-gray-700 mb-1">Admin Remarks</label>
+                            <textarea asp-for="Remarks" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" rows="1" placeholder="Optional notes..."></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-blue-800 mb-1">Processed By Leader</label>
+                            <select asp-for="CreatedByLeaderId" asp-items="ViewBag.LeaderId" class="w-full px-4 py-2 border-2 border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="">-- Select Society Leader --</option>
+                            </select>
+                            <span asp-validation-for="CreatedByLeaderId" class="text-red-500 text-xs"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center space-x-2">
+                        <label asp-for="CreatedAt" class="text-xs font-semibold text-gray-500">Creation Date:</label>
+                        <input asp-for="CreatedAt" class="text-xs border rounded p-1" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="flex space-x-3 w-full md:w-auto">
+                        <a asp-action="Index" class="flex-1 md:flex-none text-center px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition">Cancel</a>
+                        <button type="button" onclick="validateAndConfirm()" id="submitBtn" class="flex-1 md:flex-none px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all transform hover:-translate-y-1">
+                            Submit FD Request
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // Toggle Reference Field
+        document.getElementById('paymentMode').addEventListener('change', function () {
+            const refSection = document.getElementById('referenceSection');
+            if (this.value === 'Online' || this.value === 'Cheque') {
+                refSection.classList.remove('hidden');
+            } else {
+                refSection.classList.add('hidden');
+            }
+        });
+
+        function validateAndConfirm() {
+
+            const form = document.getElementById('fdRequestForm');
+
+            const amount = parseFloat(document.getElementById('fdAmount').value);
+            const tenure = parseInt(document.getElementById('fdTenure').value);
+            const rate = parseFloat(document.querySelector('[name="InterestRate"]').value);
+
+            const mode = document.getElementById('paymentMode').value;
+            const ref = document.getElementById('payRef').value;
+            const leader = document.querySelector('[name="CreatedByLeaderId"]').value;
+
+            // ========== STRONG VALIDATIONS ==========
+
+            if (isNaN(amount) || amount < 500) {
+                return showError('Amount Error', 'Minimum FD amount ₹500 hona chahiye.');
+            }
+
+            if (isNaN(tenure) || tenure < 1 || tenure > 120) {
+                return showError('Tenure Error', 'Tenure 1 se 120 months ke beech hona chahiye.');
+            }
+
+            if (isNaN(rate) || rate <= 0 || rate > 30) {
+                return showError('Rate Error', 'Interest rate 0 se zyada aur 30% se kam hona chahiye.');
+            }
+
+            if (!mode) {
+                return showError('Payment Mode', 'Please select payment mode.');
+            }
+
+            if ((mode === 'Online' || mode === 'Cheque') && ref.trim().length < 4) {
+                return showError('Payment Reference', 'Valid UTR / Cheque Number enter karo.');
+            }
+
+            if (!leader) {
+                return showError('Leader Required', 'Processing leader select karo.');
+            }
+
+            // ========== CONFIRMATION POPUP ==========
+
+            Swal.fire({
+                title: ' Final Confirmation',
+                html: `
+                <div class="text-left text-sm bg-amber-50 p-4 rounded-xl space-y-2 border border-amber-200">
+
+                    <div class="font-bold text-red-700 border-b pb-1 mb-2"> Member Details</div>
+                    <div><b>Name:</b> ${'@ViewData["MemberName"]'}</div>
+
+                    <div class="font-bold text-red-700 border-b pb-1 mt-3 mb-2"> FD Details</div>
+                    <div><b>Deposit:</b> ₹${amount.toLocaleString('en-IN')}</div>
+                    <div><b>Tenure:</b> ${tenure} Months</div>
+                    <div><b>Interest Rate:</b> ${rate}%</div>
+                    <div><b>Calculation:</b> ${document.querySelector('[name="InterestCalculation"]').value}</div>
+                    <div><b>Payout:</b> ${document.querySelector('[name="InterestFrequency"]').value}</div>
+
+                    <div class="font-bold text-red-700 border-b pb-1 mt-3 mb-2"> Payment</div>
+                    <div><b>Mode:</b> ${mode}</div>
+                    ${(mode === 'Online' || mode === 'Cheque') ? `<div><b>Reference:</b> ${ref}</div>` : ''}
+
+                    <div class="font-bold text-red-700 border-b pb-1 mt-3 mb-2"> Processing</div>
+                    <div><b>Leader:</b> ${document.querySelector('[name="CreatedByLeaderId"] option:checked').text}</div>
+
+                    <div class="text-xs text-red-600 font-semibold mt-3 text-center">
+                         Once submitted, FD creation CANNOT be reversed. Please verify carefully.
+                    </div>
+                </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Yes, Create FD',
+                cancelButtonText: 'Edit Details'
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    document.getElementById('submitBtn').disabled = true;
+                    document.getElementById('submitBtn').innerHTML = "Saving...";
+
+                    Swal.fire({
+                        title: 'Saving FD Request...',
+                        text: 'Please wait',
+                        didOpen: () => Swal.showLoading(),
+                        allowOutsideClick: false
+                    });
+
+                    form.submit();
+                }
+            });
+        }
+
+        function showError(title, text) {
+            Swal.fire({
+                icon: 'error',
+                title: title,
+                text: text,
+                confirmButtonColor: '#dc2626'
+            });
+            return false;
+        }
+
+        // Amount preview
+        document.getElementById('fdAmount').addEventListener('input', function (e) {
+            const val = parseFloat(e.target.value);
+            const target = document.getElementById('amountInWords');
+
+            if (!isNaN(val) && val > 0)
+                target.innerText = "Processing Amount: ₹ " + val.toLocaleString('en-IN');
+            else
+                target.innerText = "";
+        });
+    </script>
+}
+ *@

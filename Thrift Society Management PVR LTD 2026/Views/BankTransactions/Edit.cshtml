@@ -1,0 +1,933 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction
+
+@{
+    ViewData["Title"] = "Edit Bank Transaction";
+}
+
+<div class="container mx-auto p-4 sm:p-8 lg:p-10">
+    <header class="mb-8 border-b border-gray-200 pb-4">
+        <h1 class="text-4xl font-extrabold text-indigo-700 mb-2 tracking-tight">
+            Modify Transaction Details
+        </h1>
+        <h3 class="text-lg font-semibold text-gray-700">
+            Member:
+            <span class="text-indigo-600 font-bold">
+                @Html.DisplayFor(model => model.Member.MemberFullName)
+            </span>
+            (<span class="text-emerald-600">
+                @Html.DisplayFor(model => model.Member.MemberCode)
+            </span>)
+        </h3>
+
+    </header>
+
+    <div class="flex justify-center">
+        <div class="w-full lg:w-4/5 xl:w-2/3 bg-white p-6 sm:p-8 rounded-2xl shadow-2xl border border-gray-100">
+            <form asp-action="Edit" class="space-y-8" method="post" enctype="multipart/form-data">
+
+                <div asp-validation-summary="ModelOnly" class="text-red-700 text-sm p-4 bg-red-100 border border-red-300 rounded-lg font-medium"></div>
+
+                <input type="hidden" asp-for="BankTransactionId" />
+
+                <fieldset class="border border-gray-200 p-6 rounded-xl bg-gray-50/70">
+                    <legend class="text-lg font-bold text-gray-700 px-2">Transaction Context (Read-Only)</legend>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+
+                        <!--  From Account -->
+                        <div>
+                            <label asp-for="FromBankAccountId" class="block text-sm font-semibold text-gray-600">From Account</label>
+                            <select asp-for="FromBankAccountId"
+                                    asp-items="ViewBag.FromBankAccountId"
+                                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-inner bg-gray-200 text-gray-600 cursor-not-allowed"
+                                    disabled>
+                                <option value="">-- Admin Account (Locked) --</option>
+                            </select>
+                            <input type="hidden" asp-for="FromBankAccountId" />
+                            <span asp-validation-for="FromBankAccountId" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+
+                        <!--  To Account -->
+                        <div>
+                            <label asp-for="ToBankAccountId" class="block text-sm font-semibold text-gray-600">To Account</label>
+                            <select asp-for="ToBankAccountId"
+                                    asp-items="ViewBag.ToBankAccountId"
+                                    id="ToBankAccountId"
+                                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-inner bg-gray-200 text-gray-600 cursor-not-allowed"
+                                    disabled>
+                                <option value="">-- Member Account (Locked) --</option>
+                            </select>
+                            <input type="hidden" asp-for="ToBankAccountId" />
+                            <span asp-validation-for="ToBankAccountId" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+
+                        <!--  Member -->
+                        <div>
+                            <label asp-for="MemberId" class="block text-sm font-semibold text-gray-600">Member</label>
+                            <select asp-for="MemberId"
+                                    asp-items="ViewBag.MemberId"
+                                    id="MemberId"
+                                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-inner bg-gray-200 text-gray-600 cursor-not-allowed"
+                                    disabled>
+                                <option value="">-- Member (Locked) --</option>
+                            </select>
+                            <input type="hidden" asp-for="MemberId" />
+                            <span asp-validation-for="MemberId" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+
+                        <!--  Loan Details -->
+                        <div>
+                            <label asp-for="LoanId" class="block text-sm font-semibold text-gray-600">Loan Details</label>
+                            <select asp-for="LoanId"
+                                    asp-items="ViewBag.LoanId"
+                                    id="LoanId"
+                                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-inner bg-gray-200 text-gray-600 cursor-not-allowed"
+                                    disabled>
+                                <option value="">-- Loan (Locked) --</option>
+                            </select>
+                            <input type="hidden" asp-for="LoanId" />
+                            <span asp-validation-for="LoanId" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+
+                        <!--  Transaction Type -->
+                        <div>
+                            <label asp-for="TransactionType" class="block text-sm font-semibold text-gray-600">Transaction Type</label>
+                            <select asp-for="TransactionType"
+                                    asp-items="ViewBag.TransactionTypes"
+                                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-inner bg-gray-200 text-gray-600 cursor-not-allowed"
+                                    disabled>
+                                <option value="">-- Type (Locked) --</option>
+                            </select>
+                            <input type="hidden" asp-for="TransactionType" />
+                            <span asp-validation-for="TransactionType" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="border-t border-gray-200 pt-6 space-y-6">
+                    <h2 class="text-xl font-extrabold text-gray-800 border-b pb-2">Editable Data</h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+
+                        <div>
+                            <label asp-for="TransactionMode" class="block text-sm font-bold text-gray-700">Transaction Mode</label>
+                            <select asp-for="TransactionMode" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white" id="TransactionMode">
+                                <option value="">-- Select Mode --</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Cheque">Cheque</option>
+                                <option value="BankTransfer">Bank Transfer</option>
+                            </select>
+                            <span asp-validation-for="TransactionMode" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="Amount" class="block text-sm font-bold text-gray-700">Amount</label>
+                            <input asp-for="Amount" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter Amount" readonly />
+                            <span asp-validation-for="Amount" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="Description" class="block text-sm font-bold text-gray-700">Description</label>
+                        <input asp-for="Description" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Update transaction purpose" />
+                        <span asp-validation-for="Description" class="text-red-500 text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="TransactionDate" class="block text-sm font-bold text-gray-700">Transaction Date</label>
+                        <input asp-for="TransactionDate" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" type="date" />
+                        <span asp-validation-for="TransactionDate" class="text-red-500 text-xs mt-1 block"></span>
+                    </div>
+
+                </div>
+
+                <div class="space-y-6 pt-6 border-t border-gray-200">
+
+                    <div class="upi-section p-4 rounded-xl border border-indigo-300 bg-indigo-50 shadow-md" style="display:none;">
+                        <h5 class="text-lg font-extrabold text-indigo-700 mb-4 border-b border-indigo-300 pb-2">UPI Details</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label asp-for="UpiId" class="block text-sm font-bold text-gray-700">UPI ID</label>
+                                <input asp-for="UpiId" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter UPI ID" />
+                            </div>
+                            <div>
+                                <label asp-for="UpiReferenceNumber" class="block text-sm font-bold text-gray-700">Reference No.</label>
+                                <input asp-for="UpiReferenceNumber" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Transaction Reference" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bank-section p-4 rounded-xl border border-green-300 bg-green-50 shadow-md" style="display:none;">
+                        <h5 class="text-lg font-extrabold text-green-700 mb-4 border-b border-green-300 pb-2">Bank Transfer Details</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label asp-for="BankName" class="block text-sm font-bold text-gray-700">Bank Name</label>
+                                <input asp-for="BankName" id="BankName" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Target Bank" />
+                            </div>
+                            <div>
+                                <label asp-for="AccountNumber" class="block text-sm font-bold text-gray-700">Account Number</label>
+                                <input asp-for="AccountNumber" id="AccountNumber" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Target Account Number" />
+                            </div>
+                            <div>
+                                <label asp-for="IFSC" class="block text-sm font-bold text-gray-700">IFSC Code</label>
+                                <input asp-for="IFSC" id="IFSC" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="IFSC Code" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cheque-section p-4 rounded-xl border border-yellow-300 bg-yellow-50 shadow-md" style="display:none;">
+                        <h5 class="text-lg font-extrabold text-yellow-700 mb-4 border-b border-yellow-300 pb-2">Cheque Details</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label asp-for="ChequeNumber" class="block text-sm font-bold text-gray-700">Cheque Number</label>
+                                <input asp-for="ChequeNumber" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter Cheque Number" />
+                            </div>
+                            <div>
+                                <label asp-for="ChequeDate" class="block text-sm font-bold text-gray-700">Cheque Date</label>
+                                <input asp-for="ChequeDate" type="date" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                            </div>
+                            <!-- Cheque Photo -->
+                            <div class="relative">
+                                <label asp-for="ChequePhotoFile" class="block text-gray-700 text-sm font-semibold mb-2">
+                                    Upload Cheque Photo <span class="text-red-500">*</span>
+                                </label>
+                                <div class="flex items-center gap-2">
+                                    <input asp-for="ChequePhotoFile" type="file"
+                                           class="upload-input block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4
+                                                  file:rounded-full file:border-0 file:text-sm file:font-semibold
+                                                  file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition duration-150" />
+                                    <span class="upload-status hidden text-green-600 font-semibold text-sm flex items-center gap-1">
+                                        Uploaded
+                                    </span>
+                                </div>
+
+                                <script>
+                                    document.querySelectorAll('.upload-input').forEach(input => {
+                                        input.addEventListener('change', function () {
+                                            const status = this.parentElement.querySelector('.upload-status');
+                                            if (this.files.length > 0) {
+                                                status.classList.remove('hidden');
+                                                status.textContent = ' Uploaded';
+                                            } else {
+                                                status.classList.add('hidden');
+                                            }
+                                        });
+                                    });
+                                </script>
+                            </div>
+                            <div>
+                                <label asp-for="IssuingBank" class="block text-sm font-bold text-gray-700">Issuing Bank</label>
+                                <input asp-for="IssuingBank" id="IssuingBank" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Bank Name" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-200 pt-6 space-y-4">
+                    <h2 class="text-xl font-extrabold text-gray-800 border-b pb-2">Audit Information</h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label asp-for="CreatedAt" class="block text-sm font-semibold text-gray-600">Created At</label>
+                            <input asp-for="CreatedAt" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-inner bg-gray-200 text-gray-600 cursor-not-allowed" readonly />
+                            <span asp-validation-for="CreatedAt" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="UpdatedAt" class="block text-sm font-semibold text-gray-600">Updated At</label>
+                            <input asp-for="UpdatedAt" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-inner bg-gray-200 text-gray-600 cursor-not-allowed" readonly />
+                            <span asp-validation-for="UpdatedAt" class="text-red-500 text-xs mt-1 block"></span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start pt-4">
+                        <div class="flex items-center h-5">
+                            <input id="IsDeleted" asp-for="IsDeleted" class="focus:ring-red-500 h-4 w-4 text-red-600 border-gray-300 rounded" />
+                        </div>
+                        <div class="ml-3 text-sm">
+                            <label asp-for="IsDeleted" class="font-bold text-gray-700">@Html.DisplayNameFor(model => model.IsDeleted) (Mark for Deletion)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10">
+                    <input type="submit" value="Save Changes" class="w-full py-3 px-4 rounded-lg shadow-lg text-lg font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 transition duration-200 ease-in-out cursor-pointer transform hover:scale-[1.005]" />
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-8 text-center">
+        <a asp-action="Index" class="text-indigo-600 hover:text-indigo-800 font-medium transition duration-150 ease-in-out flex items-center justify-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Back to List
+        </a>
+    </div>
+</div>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            // Initialize Select2 on the EDITABLE dropdown for a good UX
+            $("#TransactionMode").select2({
+                theme: "default",
+                placeholder: "-- Select Mode --",
+                allowClear: true
+            });
+
+            // Note: Read-only dropdowns are intentionally NOT initialized with Select2
+            // to keep them simple and clearly disabled.
+
+            // --- Logic for dynamically getting Bank Details on load/change ---
+            function updateBankDetails(accountId) {
+                if (accountId) {
+                    $.getJSON('/BankTransactions/GetBankAccountDetails', { accountId: accountId }, function (response) {
+                        if (response.success) {
+                            const data = response.data;
+                            // Update fields within Bank Transfer and Cheque sections
+                            $("#BankName").val(data.bankName);
+                            $("#AccountNumber").val(data.accountNumber);
+                            $("#IFSC").val(data.ifsc);
+                            $("#IssuingBank").val(data.bankName);
+                        } else {
+                            $("#BankName, #AccountNumber, #IFSC, #IssuingBank").val("");
+                        }
+                    });
+                } else {
+                    $("#BankName, #AccountNumber, #IFSC, #IssuingBank").val("");
+                }
+            }
+
+            // Update bank details on ToBankAccountId change (only needed if it was editable, but kept for context)
+            $("#ToBankAccountId").change(function () {
+                var accountId = $(this).val();
+                updateBankDetails(accountId);
+            });
+
+            // Trigger load for the initial value (since the field is disabled)
+            updateBankDetails($("#ToBankAccountId").val());
+
+            // --- Logic for showing/hiding payment mode sections ---
+
+            var $upiSection = $(".upi-section");
+            var $chequeSection = $(".cheque-section");
+            var $bankSection = $(".bank-section");
+
+            $("#TransactionMode").change(function () {
+                var mode = $(this).val();
+
+                // Clear all mode-specific inputs before showing the correct section
+                $upiSection.find("input").val("");
+                $chequeSection.find("input").val("");
+                $bankSection.find("input").val("");
+
+                // Hide all sections first
+                $upiSection.slideUp(250);
+                $chequeSection.slideUp(250);
+                $bankSection.slideUp(250);
+
+                // Show the relevant section
+                if (mode === "UPI") {
+                    $upiSection.slideDown(350);
+                } else if (mode === "Cheque") {
+                    $chequeSection.slideDown(350);
+                } else if (mode === "BankTransfer") {
+                    $bankSection.slideDown(350);
+                }
+            }).trigger("change");
+
+            // --- Legacy Member/Loan Logic (Kept for completeness but fields are now disabled) ---
+
+            $("#ToBankAccountId").change(function () {
+                var bankAccountId = $(this).val();
+                if (bankAccountId) {
+                    $.getJSON('/BankTransactions/GetBankAccountByMember', { bankAccountId: bankAccountId }, function (memberId) {
+                        if (memberId) {
+                            $("#MemberId").val(memberId);
+                        } else {
+                            $("#MemberId").val("");
+                            $("#LoanId").empty().append('<option value="">-- Select Loan --</option>');
+                        }
+                    });
+                } else {
+                    $("#MemberId").val("");
+                    $("#LoanId").empty().append('<option value="">-- Select Loan --</option>');
+                }
+            });
+
+            $("#MemberId").change(function () {
+                var memberId = $(this).val();
+                if (memberId) {
+                    $.getJSON('/BankTransactions/GetLoansByMember', { memberId: memberId }, function (data) {
+                        var $loanSelect = $("#LoanId");
+                        $loanSelect.empty().append('<option value="">-- Select Loan --</option>');
+                        $.each(data, function (i, loan) {
+                            $loanSelect.append('<option value="' + loan.id + '">' + loan.text + '</option>');
+                        });
+                    });
+                } else {
+                    $("#LoanId").empty().append('<option value="">-- Select Loan --</option>');
+                }
+            });
+
+            $("#LoanId").change(function () {
+                var loanId = $(this).val();
+                if (loanId) {
+                    $.getJSON('/BankTransactions/GetLoanAmount', { loanId: loanId }, function (response) {
+                        if (response.success) {
+                            $("#Amount").val(response.amount);
+                        } else {
+                            $("#Amount").val("");
+                        }
+                    });
+                } else {
+                    $("#Amount").val("");
+                }
+            });
+            // End of Legacy Logic
+        });
+    </script>
+}
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // --------------------  Transaction Mode Toggle --------------------
+            $(".upi-section, .cheque-section, .bank-section").hide();
+
+            $("#TransactionMode").change(function () {
+                const mode = $(this).val();
+
+                $(".upi-section, .cheque-section, .bank-section").slideUp(200);
+                $(".upi-section input, .cheque-section input, .bank-section input").val("");
+
+                if (mode === "UPI") {
+                    $(".upi-section").slideDown(200);
+                }
+                else if (mode === "Cheque") {
+                    $(".cheque-section").slideDown(200);
+                }
+                else if (mode === "BankTransfer") {
+                    $(".bank-section").slideDown(200);
+                }
+            }).trigger("change");
+
+
+            // --------------------  Auto-fill Member from Bank Account --------------------
+            $("#ToBankAccountId").change(function () {
+                const bankAccountId = $(this).val();
+                if (bankAccountId) {
+                    $.getJSON('/BankTransactions/GetBankAccountByMember', { bankAccountId }, function (memberId) {
+                        if (memberId) {
+                            $("#MemberId").val(memberId).change();
+                        } else {
+                            $("#MemberId").val("");
+                            $("#LoanId").html('<option value="">-- Select Loan --</option>');
+                        }
+                    });
+                } else {
+                    $("#MemberId").val("");
+                    $("#LoanId").html('<option value="">-- Select Loan --</option>');
+                }
+            });
+
+
+            // --------------------  Load Loans based on Member --------------------
+            $("#MemberId").change(function () {
+                const memberId = $(this).val();
+                if (memberId) {
+                    $.getJSON('/BankTransactions/GetLoansByMember', { memberId }, function (data) {
+                        const $loanSelect = $("#LoanId");
+                        $loanSelect.empty().append('<option value="">-- Select Loan --</option>');
+                        $.each(data, function (i, loan) {
+                            $loanSelect.append(`<option value="${loan.id}">${loan.text}</option>`);
+                        });
+                    });
+                } else {
+                    $("#LoanId").html('<option value="">-- Select Loan --</option>');
+                }
+            });
+
+
+            // --------------------  Auto-fill Loan Amount --------------------
+            $("#LoanId").change(function () {
+                const loanId = $(this).val();
+                if (loanId) {
+                    $.getJSON('/BankTransactions/GetLoanAmount', { loanId }, function (response) {
+                        if (response.success) {
+                            $("#Amount").val(response.amount);
+                        } else {
+                            $("#Amount").val("");
+                        }
+                    });
+                } else {
+                    $("#Amount").val("");
+                }
+            });
+
+
+            // --------------------  Auto-fill Bank Info --------------------
+            $("#ToBankAccountId").change(function () {
+                const accountId = $(this).val();
+                if (accountId) {
+                    $.getJSON('/BankTransactions/GetBankAccountDetails', { accountId }, function (response) {
+                        if (response.success) {
+                            const data = response.data;
+                            $("#BankName").val(data.bankName);
+                            $("#AccountNumber").val(data.accountNumber);
+                            $("#IFSC").val(data.ifsc);
+                            $("#IssuingBank").val(data.bankName);
+                        } else {
+                            $("#BankName, #AccountNumber, #IFSC, #IssuingBank").val("");
+                        }
+                    });
+                } else {
+                    $("#BankName, #AccountNumber, #IFSC, #IssuingBank").val("");
+                }
+            });
+
+        });
+    </script>
+}
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Bank_Account_Model.BankTransaction
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-4">Edit</h1>
+
+    <h4 class="text-xl font-semibold text-gray-700 mb-6">BankTransaction</h4>
+    <hr class="mb-6" />
+
+    <div class="flex justify-center">
+        <div class="w-full md:w-1/2 lg:w-1/3 bg-white p-6 rounded-lg shadow-xl">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="text-red-600 text-sm mb-4 p-3 bg-red-50 border border-red-200 rounded"></div>
+
+                <input type="hidden" asp-for="BankTransactionId" />
+
+                <div class="col-md-6">
+                    <label asp-for="FromBankAccountId" class="form-label fw-semibold">From Account</label>
+                    <select asp-for="FromBankAccountId"
+                            class="form-select bg-light text-secondary"
+                            asp-items="ViewBag.FromBankAccountId"
+                            disabled>
+                        <option value="">-- Select Admin Account --</option>
+                    </select>
+                    <span asp-validation-for="FromBankAccountId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ToBankAccountId" class="form-label fw-semibold">To Account</label>
+                    <select asp-for="ToBankAccountId"
+                            class="form-select bg-light text-secondary"
+                            asp-items="ViewBag.ToBankAccountId"
+                            id="ToBankAccountId"
+                            disabled>
+                        <option value="">-- Select Member Account --</option>
+                    </select>
+                    <span asp-validation-for="ToBankAccountId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="MemberId" class="form-label fw-semibold">Member</label>
+                    <select asp-for="MemberId"
+                            class="form-select bg-light text-secondary"
+                            asp-items="ViewBag.MemberId"
+                            id="MemberId"
+                            disabled>
+                        <option value="">-- Select Member --</option>
+                    </select>
+                    <span asp-validation-for="MemberId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="LoanId" class="form-label fw-semibold">Loan Details</label>
+                    <select asp-for="LoanId"
+                            class="form-select bg-light text-secondary"
+                            asp-items="ViewBag.LoanId"
+                            id="LoanId"
+                            disabled>
+                        <option value="">-- Select Loan --</option>
+                    </select>
+                    <span asp-validation-for="LoanId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TransactionType" class="form-label fw-semibold">Transaction Type</label>
+                    <select asp-for="TransactionType"
+                            class="form-select bg-light text-secondary"
+                            asp-items="ViewBag.TransactionTypes"
+                            disabled>
+                        <option value="">-- Select Type --</option>
+                    </select>
+                    <span asp-validation-for="TransactionType" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="TransactionMode" class="form-label fw-semibold">Transaction Mode</label>
+                    <select asp-for="TransactionMode" class="form-select" asp-items="ViewBag.TransactionModes" id="TransactionMode">
+                        <option value="">-- Select Mode --</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="BankTransfer">Bank Transfer</option>
+                    </select>
+                    <span asp-validation-for="TransactionMode" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Amount" class="form-label fw-semibold">Amount</label>
+                    <input asp-for="Amount" class="form-control" placeholder="Enter Amount" />
+                    <span asp-validation-for="Amount" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="Description" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    <span asp-validation-for="Description" class="text-red-500 text-xs mt-1 block"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="TransactionDate" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="TransactionDate" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" type="date" />
+                    <span asp-validation-for="TransactionDate" class="text-red-500 text-xs mt-1 block"></span>
+                </div>
+
+                <div class="upi-section">
+                    <h5 class="text-primary fw-bold mb-3">UPI Details</h5>
+                    <div class="row g-3">
+                     
+                        <div class="upi-section" style="display:none;">
+                            <h5 class="text-primary fw-bold mb-3">UPI Details</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="UpiId" class="form-label fw-semibold">UPI ID</label>
+                                    <input asp-for="UpiId" class="form-control" placeholder="Enter UPI ID" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="UpiReferenceNumber" class="form-label fw-semibold">Reference No.</label>
+                                    <input asp-for="UpiReferenceNumber" class="form-control" placeholder="Transaction Reference" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                </div>
+
+                <!--  Bank Section -->
+                <div class="bank-section" style="display:none;">
+                    <h5 class="text-primary fw-bold mb-3">Bank Transfer Details</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="BankName" class="form-label fw-semibold">Bank Name</label>
+                            <input asp-for="BankName" class="form-control" placeholder="Target Bank" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="AccountNumber" class="form-label fw-semibold">Account Number</label>
+                            <input asp-for="AccountNumber" class="form-control" placeholder="Target Account Number" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="IFSC" class="form-label fw-semibold">IFSC Code</label>
+                            <input asp-for="IFSC" class="form-control" placeholder="IFSC Code" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cheque-section" style="display:none;">
+                    <h5 class="text-primary fw-bold mb-3">Cheque Details</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="ChequeNumber" class="form-label fw-semibold">Cheque Number</label>
+                            <input asp-for="ChequeNumber" class="form-control" placeholder="Enter Cheque Number" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ChequeDate" class="form-label fw-semibold">Cheque Date</label>
+                            <input asp-for="ChequeDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="IssuingBank" class="form-label fw-semibold">Issuing Bank</label>
+                            <input asp-for="IssuingBank" class="form-control" placeholder="Bank Name" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="CreatedAt" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="CreatedAt" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    <span asp-validation-for="CreatedAt" class="text-red-500 text-xs mt-1 block"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="UpdatedAt" class="block text-sm font-medium text-gray-700"></label>
+                    <input asp-for="UpdatedAt" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    <span asp-validation-for="UpdatedAt" class="text-red-500 text-xs mt-1 block"></span>
+                </div>
+
+                <div class="flex items-start mb-6">
+                    <div class="flex items-center h-5">
+                        <input id="IsDeleted" asp-for="IsDeleted" class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded" />
+                    </div>
+                    <div class="ml-3 text-sm">
+                        <label asp-for="IsDeleted" class="font-medium text-gray-700">@Html.DisplayNameFor(model => model.IsDeleted)</label>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <input type="submit" value="Save" class="w-full justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out cursor-pointer" />
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-6 text-center">
+        <a asp-action="Index" class="text-indigo-600 hover:text-indigo-900 font-medium">Back to List</a>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            $("#ToBankAccountId").change(function () {
+                var bankAccountId = $(this).val();
+                if (bankAccountId) {
+                    $.getJSON('/BankTransactions/GetBankAccountByMember', { bankAccountId: bankAccountId }, function (memberId) {
+                        if (memberId) {
+                            $("#MemberId").val(memberId).change();
+                        } else {
+                            $("#MemberId").val("");
+                            $("#LoanId").empty().append('<option value="">-- Select Loan --</option>');
+                        }
+                    });
+                } else {
+                    $("#MemberId").val("");
+                    $("#LoanId").empty().append('<option value="">-- Select Loan --</option>');
+                }
+            });
+
+            $("#MemberId").change(function () {
+                var memberId = $(this).val();
+                if (memberId) {
+                    $.getJSON('/BankTransactions/GetLoansByMember', { memberId: memberId }, function (data) {
+                        var $loanSelect = $("#LoanId");
+                        $loanSelect.empty().append('<option value="">-- Select Loan --</option>');
+                               $.each(data, function (i, loan) {
+            $loanSelect.append('<option value="' + loan.id + '">' + loan.text + '</option>');
+        });
+
+                    });
+                } else {
+                    $("#LoanId").empty().append('<option value="">-- Select Loan --</option>');
+                }
+            });
+
+
+                    //  Hide all payment sections initially
+        $(".upi-section, .cheque-section, .bank-section").hide();
+
+        $("#TransactionMode").change(function () {
+            var mode = $(this).val();
+            var $upiSection = $(".upi-section");
+            var $chequeSection = $(".cheque-section");
+            var $bankSection = $(".bank-section");
+
+            // Clear inputs when changing mode
+            $upiSection.find("input").val("");
+            $chequeSection.find("input").val("");
+            $bankSection.find("input").val("");
+
+            //  UPI
+            if (mode === "UPI") {
+                $upiSection.slideDown(200);
+                $chequeSection.slideUp(200);
+                $bankSection.slideUp(200);
+            }
+            //  Cheque
+            else if (mode === "Cheque") {
+                $upiSection.slideUp(200);
+                $chequeSection.slideDown(200);
+                $bankSection.slideUp(200);
+            }
+            //  Bank Transfer
+            else if (mode === "BankTransfer") {
+                $upiSection.slideUp(200);
+                $chequeSection.slideUp(200);
+                $bankSection.slideDown(200);
+            }
+            //  None
+            else {
+                $upiSection.slideUp(200);
+                $chequeSection.slideUp(200);
+                $bankSection.slideUp(200);
+            }
+             }).trigger("change");
+
+
+
+
+
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            $(".upi-section, .cheque-section").hide();
+
+
+            $("#TransactionMode").change(function () {
+                var mode = $(this).val();
+
+                if (mode === "UPI") {
+                    $(".upi-section").show();
+                    $(".cheque-section").hide();
+                    $(".cheque-section input").val("");
+                }
+                else if (mode === "Cheque" || mode === "BankTransfer") {
+                    $(".upi-section").hide();
+                    $(".cheque-section").show();
+                    $(".upi-section input").val("");
+                }
+                else {
+                    $(".upi-section, .cheque-section").hide();
+                    $(".upi-section input, .cheque-section input").val("");
+                }
+            });
+
+
+            $("#ToBankAccountId").change(function () {
+                var accountId = $(this).val();
+                if (accountId) {
+                    $.getJSON('/BankTransactions/GetBankAccountDetails', { accountId: accountId }, function (response) {
+                        if (response.success) {
+                            const data = response.data;
+                            $("#BankName").val(data.bankName);
+                            $("#AccountNumber").val(data.accountNumber);
+                            $("#IFSC").val(data.ifsc);
+                            $("#IssuingBank").val(data.bankName);
+                        } else {
+                            $("#BankName, #AccountNumber, #IFSC, #IssuingBank").val("");
+                        }
+                    });
+                } else {
+                    $("#BankName, #AccountNumber, #IFSC, #IssuingBank").val("");
+                }
+            });
+              $("#LoanId").change(function () {
+                var loanId = $(this).val();
+                if (loanId) {
+                    $.getJSON('/BankTransactions/GetLoanAmount', { loanId: loanId }, function (response) {
+                        if (response.success) {
+                            $("#Amount").val(response.amount);
+                        } else {
+                            $("#Amount").val("");
+                        }
+                    });
+                } else {
+                    $("#Amount").val("");
+                }
+            });
+        });
+    </script>
+
+
+}
+
+ *@

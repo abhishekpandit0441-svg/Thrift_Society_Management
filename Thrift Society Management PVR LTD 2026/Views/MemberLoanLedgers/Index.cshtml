@@ -1,0 +1,1471 @@
+@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>
+
+@{
+    ViewData["Title"] = "Loan Ledger Transactions | Thrift Society";
+    string searchString = ViewBag.SearchString ?? string.Empty;
+    string selectedMemberCode = ViewBag.FilterMemberCode ?? string.Empty;
+    string selectedMode = ViewBag.FilterMode ?? string.Empty;
+    string loanIdFilter = ViewBag.FilterLoanId ?? string.Empty;
+    string fromDate = ViewBag.FilterFromDate ?? string.Empty;
+    string toDate = ViewBag.FilterToDate ?? string.Empty;
+    int pageSize = (int?)(ViewBag.PageSize) ?? 10;
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #7c3aed;
+        --primary-lt: #ede9fe;
+        --accent: #f59e0b;
+        --accent-lt: #fef3c7;
+        --teal: #0d9488;
+        --teal-lt: #ccfbf1;
+        --rose: #e11d48;
+        --rose-lt: #ffe4e6;
+        --sky: #0284c7;
+        --sky-lt: #e0f2fe;
+        --green: #16a34a;
+        --green-lt: #dcfce7;
+        --orange: #ea580c;
+        --orange-lt: #ffedd5;
+        --indigo: #4338ca;
+        --indigo-lt: #e0e7ff;
+        --bg: #f1f5f9;
+        --surface: #ffffff;
+        --surface2: #f8fafc;
+        --border: #e2e8f0;
+        --border2: #cbd5e1;
+        --text: #0f172a;
+        --text-2: #334155;
+        --text-muted: #64748b;
+        --text-light: #94a3b8;
+        --radius-sm: 8px;
+        --radius: 14px;
+        --radius-lg: 20px;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+        --shadow: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+        --shadow-lg: 0 12px 40px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.06);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Nunito', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+        background: linear-gradient(90deg, var(--primary), #6d28d9, var(--indigo), var(--primary));
+        background-size: 200% 100%;
+        animation: gradShift 6s ease infinite;
+        padding: 9px 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+    @@keyframes gradShift {
+        0%, 100% {
+            background-position: 0% 50%
+        }
+
+        50% {
+            background-position: 100% 50%
+        }
+    }
+
+    .marquee-wrap::before, .marquee-wrap::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 80px;
+        z-index: 2;
+    }
+
+    .marquee-wrap::before {
+        left: 0;
+        background: linear-gradient(to right, #7c3aed, transparent);
+    }
+
+    .marquee-wrap::after {
+        right: 0;
+        background: linear-gradient(to left, #4338ca, transparent);
+    }
+
+    .marquee-track {
+        display: flex;
+        animation: scrollLeft 34s linear infinite;
+        white-space: nowrap;
+    }
+
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+    .marquee-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 32px;
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: .4px;
+    }
+
+        .marquee-item .dot {
+            width: 5px;
+            height: 5px;
+            background: rgba(255,255,255,.6);
+            border-radius: 50%;
+        }
+
+    @@keyframes scrollLeft {
+        0% {
+            transform: translateX(0)
+        }
+
+        100% {
+            transform: translateX(-50%)
+        }
+    }
+
+    /* ── TOP HEADER ── */
+    .top-header {
+        background: var(--surface);
+        border-bottom: 3px solid transparent;
+        border-image: linear-gradient(90deg, var(--primary), var(--accent), var(--teal), var(--rose), var(--sky)) 1;
+        padding: 20px 32px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .top-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary-lt) 0%, transparent 40%, var(--accent-lt) 100%);
+            opacity: .45;
+        }
+
+        .top-header > * {
+            position: relative;
+        }
+
+    .logo-wrap {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .logo-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary), var(--indigo));
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        box-shadow: 0 6px 20px rgba(124,58,237,.35);
+        flex-shrink: 0;
+    }
+
+    .society-name {
+        font-family: 'Sora',sans-serif;
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--primary);
+        line-height: 1.2;
+    }
+
+    .society-tag {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-top: 3px;
+        font-weight: 700;
+    }
+
+    .stat-pills {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .stat-pill {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px 20px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        min-width: 90px;
+    }
+
+        .stat-pill .val {
+            font-family: 'Sora',sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            display: block;
+        }
+
+        .stat-pill .lbl {
+            font-size: 9.5px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+    .pill-purple .val {
+        color: var(--primary);
+    }
+
+    .pill-amber .val {
+        color: var(--accent);
+    }
+
+    .pill-green .val {
+        color: var(--green);
+    }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb-bar {
+        padding: 10px 32px;
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+        .breadcrumb-bar a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+            .breadcrumb-bar a:hover {
+                text-decoration: underline;
+            }
+
+        .breadcrumb-bar span.sep {
+            margin: 0 7px;
+            color: var(--border2);
+        }
+
+    /* ── MAIN CARD ── */
+    .main-card {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* ── PAGE TITLE BAR ── */
+    .page-title-bar {
+        padding: 18px 28px;
+        background: var(--surface);
+        border-bottom: 2px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        position: relative;
+    }
+
+        .page-title-bar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--sky), var(--teal));
+        }
+
+        .page-title-bar h4 {
+            font-family: 'Sora', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+            .page-title-bar h4 i {
+                color: var(--primary);
+            }
+
+    .btn-primary-grad {
+        background: linear-gradient(135deg, var(--primary), var(--indigo));
+        border: none;
+        color: #fff;
+        font-weight: 800;
+        font-size: 13px;
+        border-radius: var(--radius-sm);
+        padding: 9px 18px;
+        cursor: pointer;
+        transition: all .2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        box-shadow: 0 3px 12px rgba(124,58,237,.3);
+        font-family: 'Nunito', sans-serif;
+    }
+
+        .btn-primary-grad:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(124,58,237,.4);
+            color: #fff;
+        }
+
+    .btn-outline-grad {
+        background: var(--primary-lt);
+        border: 1.5px solid var(--primary);
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 13px;
+        border-radius: var(--radius-sm);
+        padding: 8px 18px;
+        cursor: pointer;
+        transition: all .2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: 'Nunito', sans-serif;
+    }
+
+        .btn-outline-grad:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+    /* ── FILTER PANEL ── */
+    .filter-panel {
+        background: linear-gradient(135deg, var(--primary-lt), var(--accent-lt));
+        border-bottom: 2px dashed var(--border2);
+        padding: 20px 26px;
+        display: none;
+    }
+
+        .filter-panel.open {
+            display: block;
+        }
+
+    .filter-label {
+        font-size: 10.5px;
+        color: var(--primary);
+        letter-spacing: .8px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        display: block;
+        font-weight: 800;
+    }
+
+    .filter-input, .filter-select {
+        background: var(--surface);
+        border: 1.5px solid var(--border2);
+        color: var(--text);
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        height: 40px;
+        width: 100%;
+        padding: 0 12px;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 600;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+        .filter-input::placeholder {
+            color: var(--text-light);
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124,58,237,.15);
+            outline: none;
+        }
+
+        .filter-select option {
+            background: var(--surface);
+        }
+
+        .filter-input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            opacity: .6;
+        }
+
+    .btn-apply {
+        background: linear-gradient(135deg, var(--primary), var(--indigo));
+        border: none;
+        color: #fff;
+        font-weight: 800;
+        border-radius: var(--radius-sm);
+        height: 40px;
+        padding: 0 20px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all .2s;
+        font-family: 'Nunito', sans-serif;
+        box-shadow: 0 2px 10px rgba(124,58,237,.25);
+    }
+
+        .btn-apply:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(124,58,237,.4);
+        }
+
+    .btn-reset {
+        background: var(--surface);
+        border: 1.5px solid var(--border2);
+        color: var(--text-muted);
+        font-size: 13px;
+        border-radius: var(--radius-sm);
+        height: 40px;
+        padding: 0 16px;
+        cursor: pointer;
+        transition: all .2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        font-family: 'Nunito', sans-serif;
+    }
+
+        .btn-reset:hover {
+            border-color: var(--rose);
+            color: var(--rose);
+        }
+
+    /* ── TABLE ── */
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+        .table-wrap::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .table-wrap::-webkit-scrollbar-track {
+            background: var(--surface2);
+            border-radius: 10px;
+        }
+
+        .table-wrap::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+    .led-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+        min-width: 1100px;
+    }
+
+        .led-table thead tr {
+            background: linear-gradient(90deg, var(--primary), #5b21b6);
+        }
+
+        .led-table thead th {
+            padding: 13px 14px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-bottom: none;
+            white-space: nowrap;
+            color: #fff;
+            font-family: 'Sora', sans-serif;
+        }
+
+            .led-table thead th.text-end {
+                text-align: right;
+            }
+
+            .led-table thead th.text-center {
+                text-align: center;
+            }
+
+        .led-table tbody tr {
+            transition: background .15s;
+        }
+
+            .led-table tbody tr:nth-child(even) {
+                background: var(--surface2);
+            }
+
+            .led-table tbody tr:hover {
+                background: var(--primary-lt);
+            }
+
+        .led-table tbody td {
+            padding: 12px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .led-table tbody td.text-end {
+                text-align: right;
+            }
+
+            .led-table tbody td.text-center {
+                text-align: center;
+            }
+
+    /* Cell styles */
+    .member-code {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary);
+        background: var(--primary-lt);
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid rgba(124,58,237,.2);
+        display: inline-block;
+    }
+
+    .member-name {
+        font-weight: 800;
+        color: var(--text);
+        font-size: 13px;
+    }
+
+    .date-val {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 700;
+    }
+
+    .voucher-val {
+        font-family: 'JetBrains Mono',monospace;
+        font-size: 11.5px;
+        color: var(--text-muted);
+        font-weight: 700;
+    }
+
+    .money {
+        font-family: 'Sora',sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .money-green {
+        color: var(--green);
+    }
+
+    .money-indigo {
+        color: var(--indigo);
+    }
+
+    .money-gray {
+        color: var(--text-muted);
+    }
+
+    .money-blue {
+        color: var(--sky);
+    }
+
+    .money-yellow {
+        color: var(--orange);
+    }
+
+    .money-red {
+        color: var(--rose);
+        font-size: 14px;
+    }
+
+    .mode-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 11px;
+        border-radius: 20px;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: .3px;
+        border: 1.5px solid;
+        font-family: 'Nunito', sans-serif;
+    }
+
+    .mb-cash {
+        background: var(--green-lt);
+        color: var(--green);
+        border-color: rgba(22,163,74,.3);
+    }
+
+    .mb-upi {
+        background: var(--sky-lt);
+        color: var(--sky);
+        border-color: rgba(2,132,199,.3);
+    }
+
+    .mb-bank {
+        background: var(--accent-lt);
+        color: #b45309;
+        border-color: rgba(245,158,11,.35);
+    }
+
+    .mb-cheque {
+        background: var(--indigo-lt);
+        color: var(--indigo);
+        border-color: rgba(67,56,202,.3);
+    }
+
+    .mb-default {
+        background: var(--surface2);
+        color: var(--text-muted);
+        border-color: var(--border2);
+    }
+
+    /* Sr No badge */
+    .sr-badge {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--indigo));
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Sora',sans-serif;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        transition: all .2s;
+        text-decoration: none;
+        border: 1.5px solid;
+    }
+
+    .ab-view {
+        background: var(--sky-lt);
+        color: var(--sky);
+        border-color: rgba(2,132,199,.3);
+    }
+
+        .ab-view:hover {
+            background: var(--sky);
+            color: #fff;
+            border-color: var(--sky);
+        }
+
+    .btn-report {
+        background: linear-gradient(135deg, var(--rose), #be123c);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 5px 13px;
+        font-size: 11.5px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all .2s;
+        font-family: 'Nunito', sans-serif;
+        box-shadow: 0 2px 8px rgba(225,29,72,.3);
+    }
+
+        .btn-report:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(225,29,72,.4);
+        }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 70px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--primary-lt), var(--accent-lt));
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            border: 3px dashed var(--border2);
+        }
+
+        .empty-state p {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: var(--text-2);
+        }
+
+        .empty-state small {
+            font-size: 12.5px;
+        }
+
+    /* Pagination */
+    .pag-bar {
+        background: var(--surface2);
+        border-top: 2px solid var(--border);
+        padding: 14px 24px;
+    }
+
+    .pag-info {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        font-weight: 700;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 18px;
+        display: inline-block;
+    }
+
+        .pag-info strong {
+            color: var(--primary);
+        }
+
+    .pagination .page-link {
+        background: var(--surface);
+        border: 1.5px solid var(--border2);
+        color: var(--text-muted);
+        border-radius: 8px !important;
+        margin: 0 2px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: all .2s;
+        font-family: 'Nunito',sans-serif;
+    }
+
+        .pagination .page-item.active .page-link,
+        .pagination .page-link:hover {
+            background: linear-gradient(135deg, var(--primary), var(--indigo));
+            border-color: var(--primary);
+            color: #fff;
+            font-weight: 800;
+        }
+
+    @@media (max-width:768px) {
+        .stat-pills {
+            gap: 8px;
+        }
+    }
+
+    .logo-icon {
+        font-size: 28px;
+        color: #0d6efd;
+    }
+
+    .menu-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+        .menu-link i {
+            font-size: 18px;
+        }
+
+    .pag-info {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: #6c757d;
+    }
+
+        .pag-info i {
+            color: #0d6efd;
+        }
+
+
+    .mode-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    /* Mode Colors */
+    .mb-cash {
+        background: #e6f7ee;
+        color: #28a745;
+    }
+
+    .mb-upi {
+        background: #e7f1ff;
+        color: #0d6efd;
+    }
+
+    .mb-bank {
+        background: #f3e8ff;
+        color: #6f42c1;
+    }
+
+    .mb-cheque {
+        background: #fff4e6;
+        color: #fd7e14;
+    }
+
+    .mb-default {
+        background: #f1f3f5;
+        color: #6c757d;
+    }
+</style>
+
+
+<div class="marquee-wrap">
+    <div class="marquee-track">
+        @for (int i = 0; i < 2; i++)
+        {
+            <span class="marquee-item">
+                <span class="dot"></span>
+                <i class="fas fa-university"></i> Thrift Society PVR Ltd. — Daily Wise Loan Ledger Transactions
+            </span>
+
+            <span class="marquee-item">
+                <span class="dot"></span>
+                <i class="fas fa-book"></i> All EMI payments are logged with voucher number for audit trail
+            </span>
+
+            <span class="marquee-item">
+                <span class="dot"></span>
+                <i class="fas fa-rupee-sign"></i> Principal, interest and penalty are recorded separately per transaction
+            </span>
+
+            <span class="marquee-item">
+                <span class="dot"></span>
+                <i class="fas fa-lock"></i> Ledger entries are immutable once saved — contact admin for corrections
+            </span>
+
+            <span class="marquee-item">
+                <span class="dot"></span>
+                <i class="fas fa-chart-line"></i> Use filters to search by member, loan ID, date range or payment mode
+            </span>
+
+            <span class="marquee-item">
+                <span class="dot"></span>
+                <i class="fas fa-phone"></i> Support: society@thriftpvr.in | +91-XXXXX-XXXXX
+            </span>
+        }
+    </div>
+</div>
+
+<div class="top-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="logo-wrap">
+            <div class="logo-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div>
+                <div class="society-name">Thrift Society PVR Ltd.</div>
+                <div class="society-tag">ERP Thrift Society — Daily Loan Ledger Transaction Register</div>
+            </div>
+        </div>
+        <div class="stat-pills">
+            <div class="stat-pill pill-purple">
+                <span class="val">@(Model?.Count() ?? 0)</span>
+                <span class="lbl">Records</span>
+            </div>
+            <div class="stat-pill pill-amber">
+                <span class="val">@ViewBag.CurrentPage / @ViewBag.TotalPages</span>
+                <span class="lbl">Page</span>
+            </div>
+            <div class="stat-pill pill-green">
+                <span class="val">₹@((Model?.Sum(x => x.LoanCr) ?? 0).ToString("N0"))</span>
+                <span class="lbl">Total Cr</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="breadcrumb-bar">
+    <a href="#" class="menu-link">
+        <i class="fas fa-home"></i>
+        <span>Dashboard</span>
+    </a>
+    <span class="sep">›</span>
+    <a href="#">Loan Management</a>
+    <span class="sep">›</span>
+    <span style="color:var(--text-2);">Loan Ledger Transactions</span>
+</div>
+
+<div class="container-fluid py-4 px-3 px-md-4">
+    <div class="main-card">
+
+      
+        <div class="page-title-bar">
+            <div>
+                <h4><i class="fas fa-file-invoice-dollar me-2"></i>Daily Wise Loan Ledger</h4>
+                <small style="color:var(--text-muted);font-weight:600;">Complete transaction history with principal, interest &amp; penalty breakdown</small>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <span style="font-size:12px;color:var(--text-muted);font-weight:700;">
+                    <i class="fas fa-clock me-1" style="color:var(--primary);"></i>
+                    @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")
+                </span>
+                <a asp-action="Index" class="btn-primary-grad">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </a>
+                <button id="toggleFilters" type="button" class="btn-outline-grad">
+                    <i class="fas fa-sliders"></i> Filters
+                </button>
+            </div>
+        </div>
+
+      
+        <div id="filterPanel" class="filter-panel">
+            <form method="get" asp-action="Index">
+                <div class="row g-2 align-items-end">
+                   <div class="col-md-2">
+    <label class="filter-label">
+        <i class="fas fa-search"></i> Search
+    </label>
+    <input name="searchString" value="@searchString" class="filter-input" placeholder="Name, code, voucher..." />
+</div>
+
+<div class="col-md-2">
+    <label class="filter-label">
+        <i class="fas fa-user"></i> Member Code
+    </label>
+    <input name="memberCode" value="@selectedMemberCode" class="filter-input" placeholder="Member Code" />
+</div>
+
+<div class="col-md-1">
+    <label class="filter-label">
+        <i class="fas fa-hashtag"></i> Loan ID
+    </label>
+    <input name="loanId" value="@loanIdFilter" type="number" class="filter-input" placeholder="Loan ID" />
+</div>
+
+<div class="col-md-2">
+    <label class="filter-label">
+        <i class="fas fa-calendar-alt"></i> From Date
+    </label>
+    <input name="fromDate" value="@fromDate" type="date" class="filter-input" />
+</div>
+
+<div class="col-md-2">
+    <label class="filter-label">
+        <i class="fas fa-calendar-alt"></i> To Date
+    </label>
+    <input name="toDate" value="@toDate" type="date" class="filter-input" />
+</div>
+
+<div class="col-md-1">
+    <label class="filter-label">
+        <i class="fas fa-credit-card"></i> Mode
+    </label>
+    <select name="mode" class="filter-select">
+        <option value="">All</option>
+        <option value="Cash" selected="@(selectedMode == "Cash" ? "selected" : null)">
+            <i class="fas fa-money-bill-wave"></i> Cash
+        </option>
+        <option value="UPI" selected="@(selectedMode == "UPI" ? "selected" : null)">
+            <i class="fas fa-mobile-alt"></i> UPI
+        </option>
+        <option value="BankTransfer" selected="@(selectedMode == "BankTransfer" ? "selected" : null)">
+            <i class="fas fa-university"></i> Bank
+        </option>
+        <option value="Cheque" selected="@(selectedMode == "Cheque" ? "selected" : null)">
+            <i class="fas fa-file-signature"></i> Cheque
+        </option>
+    </select>
+</div>
+                    <div class="col-md-1">
+                        <label class="filter-label">
+                            <i class="fas fa-list"></i> Page Size
+                        </label>
+                        <select name="pageSize" class="filter-select">
+                            <option value="10" selected="@(pageSize==10 ? "selected" : null)">10</option>
+                            <option value="25" selected="@(pageSize==25 ? "selected" : null)">25</option>
+                            <option value="50" selected="@(pageSize==50 ? "selected" : null)">50</option>
+                            <option value="100" selected="@(pageSize==100 ? "selected" : null)">100</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 d-flex gap-2 align-items-end">
+                        <button type="submit" class="btn-apply w-100">
+                            <i class="fas fa-search"></i> Apply
+                        </button>
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <a href="@Url.Action("Index")" class="btn-reset w-100 justify-content-center">
+                            <i class="fas fa-undo me-1"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+       
+        <div class="table-wrap">
+            <table class="led-table">
+                <thead>
+                    <tr>
+                        <th>Sr#</th>
+                        <th>Member Code</th>
+                        <th>Member Name</th>
+                        <th>Payment Date</th>
+                        <th>EMI Date</th>
+                        <th>Voucher No.</th>
+                        <th class="text-end">Loan (Cr)</th>
+                        <th class="text-end">Net Balance</th>
+                        <th class="text-end">Principal Bal</th>
+                        <th class="text-end">Principal</th>
+                        <th class="text-end">Interest</th>
+                        <th class="text-end">Penalty</th>
+                        <th class="text-center">Mode</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model?.Any() ?? true)
+                    {
+                        <tr>
+                            <td colspan="13">
+                                <div class="empty-state">
+                                    <div class="empty-icon">
+                                        <i class="fas fa-clipboard-list"></i>
+                                    </div>
+                                    <p>No Records Found</p>
+                                    <small>Try adjusting your filters or search terms.</small>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        int srNo = 1;
+                        foreach (var item in Model)
+                        {
+                            bool hasPenalty = (item.Penalty ?? 0m) > 0;
+                            string modeClass = (item.TransactionMode?.ToString()) switch
+                            {
+                                "Cash" => "mb-cash",
+                                "UPI" => "mb-upi",
+                                "BankTransfer" => "mb-bank",
+                                "Cheque" => "mb-cheque",
+                                _ => "mb-default"
+                            };
+                            string modeIconClass = (item.TransactionMode?.ToString()) switch
+                            {
+                                "Cash" => "fas fa-money-bill-wave",
+                                "UPI" => "fas fa-mobile-alt",
+                                "BankTransfer" => "fas fa-university",
+                                "Cheque" => "fas fa-file-signature",
+                                _ => "fas fa-credit-card"
+                            };
+                       
+                            <tr>
+                                <td><span class="sr-badge">@srNo</span></td>
+                                <td><span class="member-code">@item.Member?.MemberCode</span></td>
+                                <td><span class="member-name">@item.Member?.MemberFullName</span></td>
+                                <td>
+                                    <span class="date-val">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        @item.PaymentDate.ToString("dd MMM yyyy")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="date-val">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        @item.EMIDate?.ToString("dd MMM yyyy")
+                                    </span>
+                                </td>
+                                <td><span class="voucher-val">@item.VoucherNo</span></td>
+                                <td class="text-end"><span class="money money-green">₹@item.LoanCr.ToString("N2")</span></td>
+                                <td class="text-end"><span class="money money-indigo">₹@(item.Balance?.ToString("N2") ?? "0.00")</span></td>
+                                <td class="text-end"><span class="money money-gray">₹@(item.PrincipalBalance?.ToString("N2") ?? "0.00")</span></td>
+                                <td class="text-end"><span class="money money-blue">₹@(item.PrincipalPart?.ToString("N2") ?? "0.00")</span></td>
+                                <td class="text-end"><span class="money money-yellow">₹@(item.InterestPart?.ToString("N2") ?? "0.00")</span></td>
+                                <td class="text-end">
+                                    <span class="money @(hasPenalty ? "money-red" : "money-gray")">
+                                        ₹@(item.Penalty?.ToString("N2") ?? "0.00")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="mode-badge @modeClass">
+                                        <i class="@modeIconClass"></i>
+                                        @((item.TransactionMode?.ToString()) ?? "-")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center justify-content-center gap-1">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="action-btn ab-view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button type="button"
+                                                onclick="confirmReport('@Url.Action("LoanLedger", "MemberLoanLedgers", new { loanId = item.LoanId, memberCode = item.Member.MemberCode })')"
+                                                class="btn-report" title="Generate Report">
+                                            <i class="fas fa-chart-bar me-1"></i>Report
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            srNo++;
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+       
+        <div class="pag-bar d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <span class="pag-info">
+                <i class="fas fa-layer-group"></i>
+                Page <strong>@ViewBag.CurrentPage</strong> of <strong>@ViewBag.TotalPages</strong>
+                &nbsp;·&nbsp;
+                <i class="fas fa-list"></i>
+                @(Model?.Count() ?? 0) records shown
+            </span>
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    @if ((int?)ViewBag.CurrentPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = (int)ViewBag.CurrentPage - 1, searchString = searchString })">
+                                <i class="fas fa-chevron-left" style="font-size:10px;"></i>
+                            </a>
+                        </li>
+                    }
+                    @for (int i = 1; i <= (int)(ViewBag.TotalPages ?? 1); i++)
+                    {
+                        <li class="page-item @(i == (int)(ViewBag.CurrentPage ?? 1) ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { page = i, searchString = searchString })">@i</a>
+                        </li>
+                    }
+                    @if ((int?)ViewBag.CurrentPage < (int?)ViewBag.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = (int)ViewBag.CurrentPage + 1, searchString = searchString })">
+                                <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.getElementById('toggleFilters')?.addEventListener('click', function () {
+        const panel = document.getElementById('filterPanel');
+        if (!panel) return;
+        panel.classList.toggle('open');
+        const icon = this.querySelector('i');
+        if (panel.classList.contains('open')) {
+            icon.className = 'fas fa-times';
+            this.style.background = 'var(--primary)';
+            this.style.color = '#fff';
+        } else {
+            icon.className = 'fas fa-sliders';
+            this.style.background = 'var(--primary-lt)';
+            this.style.color = 'var(--primary)';
+        }
+    });
+
+    function confirmReport(url) {
+        Swal.fire({
+            background: '#fff',
+            color: '#0f172a',
+            title: '<span style="color:#7c3aed;font-family:Sora,sans-serif;font-weight:800;">Generate Loan Report?</span>',
+            html: '<p style="color:#64748b;font-size:14px;font-weight:600;">This will open the <strong style="color:#0f172a;">complete loan ledger report</strong> for this member.</p>',
+            icon: 'info',
+            iconColor: '#7c3aed',
+            showCancelButton: true,
+            confirmButtonText: '📊 Yes, Open Report',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#7c3aed',
+            cancelButtonColor: '#94a3b8',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    }
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model IEnumerable<ERP_Drift_Society.Models.Members_Model.MemberLoanLedger>
+
+@{
+    ViewData["Title"] = "Loan Ledger Transactions";
+    string searchString = ViewBag.SearchString ?? string.Empty;
+    string selectedMemberCode = ViewBag.FilterMemberCode ?? string.Empty;
+    string selectedMode = ViewBag.FilterMode ?? string.Empty;
+    string loanIdFilter = ViewBag.FilterLoanId ?? string.Empty;
+    string fromDate = ViewBag.FilterFromDate ?? string.Empty;
+    string toDate = ViewBag.FilterToDate ?? string.Empty;
+    int pageSize = (int?)(ViewBag.PageSize) ?? 10;
+}
+
+<div class="max-w-full xl:max-w-screen-2xl mx-auto p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b border-indigo-200 pb-4">
+        <h1 class="text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight flex items-center">
+            <i class="fas fa-file-invoice-dollar mr-3 text-indigo-600"></i>Daily Wise Loan Ledger
+            <span class="hidden sm:inline ml-2 text-indigo-500">Transactions</span>
+        </h1>
+
+        <div class="mt-4 sm:mt-0 flex gap-2">
+            <a asp-action="Index" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-sm text-sm flex items-center gap-2">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </a>
+            <button id="toggleFilters" type="button" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-sm">
+                <i class="fas fa-filter"></i> Filters
+            </button>
+        </div>
+    </div>
+
+    <form method="get" asp-action="Index" class="mb-6">
+        <div id="filterPanel" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end bg-white p-4 rounded-xl shadow border border-gray-100">
+            <div>
+                <label class="block text-xs font-medium text-gray-600">Search</label>
+                <input name="searchString" value="@searchString" placeholder="Member name, code or voucher"
+                       class="w-full px-3 py-2 rounded border focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-600">Member Code</label>
+                <input name="memberCode" value="@selectedMemberCode" placeholder="Member Code"
+                       class="w-full px-3 py-2 rounded border focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-600">Loan ID</label>
+                <input name="loanId" value="@loanIdFilter" type="number" placeholder="Loan Id"
+                       class="w-full px-3 py-2 rounded border focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-600">From</label>
+                <input name="fromDate" value="@fromDate" type="date"
+                       class="w-full px-3 py-2 rounded border focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-600">To</label>
+                <input name="toDate" value="@toDate" type="date"
+                       class="w-full px-3 py-2 rounded border focus:ring-indigo-500 focus:border-indigo-500" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-600">Mode</label>
+                <select name="mode" class="w-full px-3 py-2 rounded border focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">All</option>
+                    <option value="Cash" @@(selectedMode=="Cash" ? "selected" : "")>Cash</option>
+                    <option value="UPI" @@(selectedMode=="UPI" ? "selected" : "")>UPI</option>
+                    <option value="BankTransfer" @@(selectedMode=="BankTransfer" ? "selected" : "")>Bank Transfer</option>
+                    <option value="Cheque" @@(selectedMode=="Cheque" ? "selected" : "")>Cheque</option>
+                </select>
+            </div>
+
+            <div class="md:col-span-3 lg:col-span-2 flex gap-2">
+                <div class="flex-1">
+                    <label class="block text-xs font-medium text-gray-600">Page Size</label>
+                    <select name="pageSize" class="w-full px-3 py-2 rounded border">
+                        <option value="10" @@(pageSize==10 ? "selected" : "")>10</option>
+                        <option value="25" @@(pageSize==25 ? "selected" : "")>25</option>
+                        <option value="50" @@(pageSize==50 ? "selected" : "")>50</option>
+                        <option value="100" @@(pageSize==100 ? "selected" : "")>100</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2 items-end">
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded shadow">Apply</button>
+                    <a href="@Url.Action("Index")" class="px-4 py-2 bg-gray-200 rounded text-sm">Reset</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="overflow-x-auto shadow-2xl rounded-xl border border-gray-200 custom-scrollbar bg-white">
+        <table class="min-w-full divide-y divide-gray-200 table-auto">
+            <thead class="bg-gray-900 text-white sticky top-0 z-10">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Member Code</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Member Name</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Date</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Bill No.</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase">Loan (Cr)</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase">Net Balance</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase">Principal Bal</th>
+                    <th class="hidden lg:table-cell px-4 py-3 text-right text-xs font-semibold uppercase">Principal</th>
+                    <th class="hidden lg:table-cell px-4 py-3 text-right text-xs font-semibold uppercase">Interest</th>
+                    <th class="hidden xl:table-cell px-4 py-3 text-right text-xs font-semibold uppercase">Penalty</th>
+                    <th class="hidden sm:table-cell px-4 py-3 text-center text-xs font-semibold uppercase">Mode</th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold uppercase">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody class="bg-white divide-y divide-gray-100">
+                @if (!Model?.Any() ?? true)
+                {
+                    <tr>
+                        <td colspan="12" class="text-center py-8 text-gray-500">No records found.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr class="hover:bg-indigo-50 transition">
+                            <td class="px-4 py-3 text-sm text-gray-700">@item.Member?.MemberCode </td>
+                            <td class="px-4 py-3 text-sm font-semibold text-gray-900">@item.Member?.MemberFullName </td>
+                            <td class="px-4 py-3 text-sm text-gray-500">@item.PaymentDate.ToString("dd MMM yyyy")</td>
+                            <td class="px-4 py-3 text-sm text-gray-500 font-mono">@item.VoucherNo</td>
+                            <td class="px-4 py-3 text-sm text-right font-medium text-green-700 bg-green-50">₹@item.LoanCr.ToString("N2")</td>
+                            <td class="px-4 py-3 text-sm text-right font-extrabold text-indigo-800">₹@(item.Balance?.ToString("N2") ?? "0.00")</td>
+                            <td class="px-4 py-3 text-sm text-right text-gray-700">₹@(item.PrincipalBalance?.ToString("N2") ?? "0.00")</td>
+                            <td class="hidden lg:table-cell px-4 py-3 text-sm text-right text-blue-700">₹@(item.PrincipalPart?.ToString("N2") ?? "0.00")</td>
+                            <td class="hidden lg:table-cell px-4 py-3 text-sm text-right text-yellow-700">₹@(item.InterestPart?.ToString("N2") ?? "0.00")</td>
+                            <td class="hidden xl:table-cell px-4 py-3 text-sm text-right @( (item.Penalty ?? 0m) > 0 ? "text-red-700 font-bold" : "text-gray-500")">
+                                ₹@(item.Penalty?.ToString("N2") ?? "0.00")
+                            </td>
+                            <td class="hidden sm:table-cell px-4 py-3 text-center text-sm text-gray-700">
+                                <span class="inline-block px-2 py-1 rounded-full text-xs bg-gray-100">@((item.TransactionMode?.ToString()) ?? "-")</span>
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <a asp-action="Details" asp-route-id="@item.Id" title="View" class="p-2 rounded-full border hover:bg-gray-50">
+                                        <i class="fas fa-eye text-gray-600"></i>
+                                    </a>
+                                    <a href="javascript:void(0)"
+                                       onclick="confirmReport('@Url.Action("LoanLedger",
+                                               "MemberLoanLedgers",
+                                               new { loanId = item.LoanId })')"
+                                       title="Report"
+                                       class="px-3 py-1 rounded bg-red-500 text-white text-xs">
+                                        Report
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex justify-between items-center mt-6">
+        <div class="text-sm text-gray-600 bg-white px-4 py-2 rounded shadow-sm">
+            Showing Page @ViewBag.CurrentPage of @ViewBag.TotalPages
+        </div>
+
+        <nav class="inline-flex -space-x-px rounded" aria-label="Pagination">
+            @if ((int?)ViewBag.CurrentPage > 1)
+            {
+                <a href="@Url.Action("Index", new { page = (int)ViewBag.CurrentPage - 1, searchString = searchString })"
+                   class="px-3 py-2 bg-white border rounded-l hover:bg-indigo-50">Previous</a>
+            }
+
+            @for (int i = 1; i <= (int)(ViewBag.TotalPages ?? 1); i++)
+            {
+                if (i == (int)(ViewBag.CurrentPage ?? 1))
+                {
+                    <span class="px-3 py-2 bg-indigo-600 text-white font-semibold">@i</span>
+                }
+                else
+                {
+                    <a href="@Url.Action("Index", new { page = i, searchString = searchString })" class="px-3 py-2 bg-white border hover:bg-gray-100">@i</a>
+                }
+            }
+
+            @if ((int?)ViewBag.CurrentPage < (int?)ViewBag.TotalPages)
+            {
+                <a href="@Url.Action("Index", new { page = (int)ViewBag.CurrentPage + 1, searchString = searchString })"
+                   class="px-3 py-2 bg-white border rounded-r hover:bg-indigo-50">Next</a>
+            }
+        </nav>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.getElementById('toggleFilters')?.addEventListener('click', function () {
+        const panel = document.getElementById('filterPanel');
+        if (!panel) return;
+        panel.classList.toggle('hidden');
+    });
+</script>
+
+<style>
+    .custom-scrollbar::-webkit-scrollbar { height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #4f46e5; }
+</style>
+<script>
+    function confirmReport(url) {
+        Swal.fire({
+            title: 'Generate Member Report?',
+            text: 'This will open the complete loan report.',
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Go',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#6b7280'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    }
+</script>
+ *@

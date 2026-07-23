@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36908.2 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Thrift Society Management PVR LTD 2026", "Thrift Society Management PVR LTD 2026\Thrift Society Management PVR LTD 2026.csproj", "{C6D58822-322E-41E5-A251-15DEE55B8818}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C6D58822-322E-41E5-A251-15DEE55B8818}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C6D58822-322E-41E5-A251-15DEE55B8818}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C6D58822-322E-41E5-A251-15DEE55B8818}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C6D58822-322E-41E5-A251-15DEE55B8818}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4B645551-D13A-4042-B20B-383091942EEB}
+	EndGlobalSection
+EndGlobal

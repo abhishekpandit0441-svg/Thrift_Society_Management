@@ -1,0 +1,1471 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.CompulsoryDepositLedger
+
+@{
+    ViewData["Title"] = "Create Compulsory Deposit Entry";
+}
+
+
+
+<div class="cd-page">
+    <!-- HEADER -->
+    <div class="cd-header">
+        <div class="cd-header-left">
+            <div class="cd-icon-badge">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                          d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                </svg>
+            </div>
+            <div class="cd-title-group">
+                <h1>Compulsory Deposit Entry</h1>
+                <p>Create a new deposit transaction for a member</p>
+            </div>
+        </div>
+
+        <a asp-controller="Members"
+           asp-action="Ledger"
+           asp-route-memberId="@ViewBag.MemberId"
+           class="cd-back-btn">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                      d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to Ledger
+        </a>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="cd-card">
+        <form asp-action="Create" method="post" id="cdForm">
+
+            <!-- SECTION 1: MEMBER SELECTION -->
+            <div class="cd-section">
+                <div class="cd-section-label">01 — Member Account</div>
+
+                <div class="cd-grid">
+                    <div class="cd-field span-2">
+                        <label asp-for="MemberId">Member <span class="req">*</span></label>
+                        <select asp-for="MemberId"
+                                asp-items="ViewBag.Members"
+                                id="MemberId"
+                                disabled
+                                class="cd-input">
+                            <option value="">— Select Member —</option>
+                        </select>
+                        <input type="hidden" asp-for="MemberId" />
+                        <span asp-validation-for="MemberId" class="field-error"></span>
+                    </div>
+
+                    <!-- MEMBER DETAILS STRIP -->
+                    <div id="memberDetailsCard" class="member-details-strip" style="grid-column: span 2;">
+                        <h4>Member Details</h4>
+                        <div class="md-grid">
+                            <div class="md-item">
+                                <span>Member Code</span>
+                                <div id="mdCode">—</div>
+                            </div>
+                            <div class="md-item">
+                                <span>Full Name</span>
+                                <div id="mdName">—</div>
+                            </div>
+                            <div class="md-item">
+                                <span>Mobile</span>
+                                <div id="mdMobile">—</div>
+                            </div>
+                            <div class="md-item">
+                                <span>Father / Husband Name</span>
+                                <div id="mdFather">—</div>
+                            </div>
+                            <div class="md-item">
+                                <span>Aadhaar Number</span>
+                                <div id="mdAadharNumber">—</div>
+                            </div>
+                            <div class="md-item">
+                                <span>PAN Card</span>
+                                <div id="mdPanNumber">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: TRANSACTION DETAILS -->
+            <div class="cd-section">
+                <div class="cd-section-label">02 — Transaction Details</div>
+
+                <div class="cd-grid">
+                    <!-- Date -->
+                    <div class="cd-field">
+                        <label asp-for="Date">Transaction Date <span class="req">*</span></label>
+                        <input id="Date" asp-for="Date" type="date" class="cd-input" />
+                        <span asp-validation-for="Date" class="field-error"></span>
+                    </div>
+
+                    <!-- Balance -->
+                    <div class="cd-field">
+                        <label asp-for="Balance">Current Balance</label>
+                        <div class="cd-amount-wrap balance">
+                            <input id="Balance" asp-for="Balance" type="number" step="0.01"
+                                   readonly class="cd-input" />
+                        </div>
+                        <span id="currentWords" class="amount-words"></span>
+                    </div>
+
+                    <!-- Deposit -->
+                    <div class="cd-field">
+                        <label asp-for="Deposit">Deposit Amount <span class="req">*</span></label>
+                        <div class="cd-amount-wrap deposit">
+                            <span class="cd-amount-prefix">+</span>
+                            <input id="Deposit" asp-for="Deposit" type="number" step="0.01"
+                                   placeholder="0.00"
+                                   class="cd-input"
+                                   data-amount-input
+                                   data-amount-target="depositWords"
+                                   value="0" />
+                        </div>
+                        <span id="depositWords" class="amount-words"></span>
+                        <span asp-validation-for="Deposit" class="field-error"></span>
+                    </div>
+
+                    <!-- Withdraw -->
+                    <div class="cd-field">
+                        <label asp-for="Withdraw">Withdraw Amount</label>
+                        <div class="cd-amount-wrap withdraw">
+                            <span class="cd-amount-prefix">−</span>
+                            <input id="Withdraw" asp-for="Withdraw" type="number" step="0.01"
+                                   placeholder="0.00"
+                                   class="cd-input"
+                                   data-amount-input
+                                   data-amount-target="withdrawWords"
+                                   value="0" />
+                        </div>
+                        <span id="withdrawWords" class="amount-words"></span>
+                        <span asp-validation-for="Withdraw" class="field-error"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: REMARKS -->
+            <div class="cd-section">
+                <div class="cd-section-label">03 — Remarks &amp; Record</div>
+
+                <div class="cd-grid">
+                    <div class="cd-field span-2">
+                        <label asp-for="Particulars">Particulars / Remarks <span class="req">*</span></label>
+                        <textarea id="Particulars" asp-for="Particulars"
+                                  rows="3"
+                                  placeholder="Enter transaction details, purpose, or notes…"
+                                  class="cd-input"></textarea>
+                        <span asp-validation-for="Particulars" class="field-error"></span>
+                    </div>
+
+                    <div class="cd-field span-2">
+                        <label asp-for="CreatedBy">Recorded By</label>
+                        <input class="sh-input"
+                               value="@Model.CreatedBy - @Model.CreatedAt.ToString("dd-MM-yyyy hh:mm tt")"
+                               readonly />
+                        <span asp-validation-for="CreatedBy" class="field-error"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER ACTIONS -->
+            <div class="cd-footer">
+                <button type="reset" id="resetBtn" class="cd-btn-reset">Reset</button>
+                <button id="saveBtn" type="submit" class="cd-btn-save">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M5 13l4 4L19 7" />
+                    </svg>
+                    Save Entry
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+            let lastBalance = 0;
+
+            const memberSelect = $('#MemberId');
+            const depositEl   = $('#Deposit');
+            const withdrawEl  = $('#Withdraw');
+            const balanceEl   = $('#Balance');
+
+            function setBalance(val) {
+                balanceEl.val((Number(val) || 0).toFixed(2));
+            }
+
+            function computeBalance() {
+                const dep    = parseFloat(depositEl.val())  || 0;
+                const wit    = parseFloat(withdrawEl.val()) || 0;
+                const newBal = (Number(lastBalance) || 0) + dep - wit;
+                setBalance(newBal);
+            }
+
+            async function fetchLastBalance(memberId) {
+                lastBalance = 0;
+                setBalance(0);
+                if (!memberId) return;
+                try {
+                    const url  = '@Url.Action("GetLastCompulsoryBalance", "CompulsoryDepositLedgers")' + '?memberId=' + memberId;
+                    const res  = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data.success) {
+                        lastBalance = parseFloat(data.lastBalance) || 0;
+                        setBalance(lastBalance);
+                        computeBalance();
+                    }
+                } catch (e) { console.error('Balance fetch failed', e); }
+            }
+
+            async function fetchMemberDetails(memberId) {
+                if (!memberId) {
+                    $('#memberDetailsCard').removeClass('visible').hide();
+                    return;
+                }
+                try {
+                    const url  = '@Url.Action("GetMemberDetails", "CompulsoryDepositLedgers")' + '?memberId=' + memberId;
+                    const res  = await fetch(url);
+                    const data = await res.json();
+                    if (data.success && data.member) {
+                        $('#mdCode').text(data.member.memberCode          || '—');
+                        $('#mdName').text(data.member.memberFullName      || '—');
+                        $('#mdMobile').text(data.member.mobileNumber      || '—');
+                        $('#mdFather').text(data.member.fatherOrHusbandName || '—');
+                        $('#mdAadharNumber').text(data.member.aadharNumber || '—');
+                        $('#mdPanNumber').text(data.member.panCardNumber  || '—');
+                        $('#memberDetailsCard').show();
+                    } else {
+                        $('#memberDetailsCard').hide();
+                    }
+                } catch (e) {
+                    console.error('Member details fetch failed', e);
+                    $('#memberDetailsCard').hide();
+                }
+            }
+
+            $(document).ready(function () {
+                $('#memberDetailsCard').hide();
+
+                const preSelected = memberSelect.val();
+                if (preSelected) {
+                    fetchLastBalance(preSelected);
+                    fetchMemberDetails(preSelected);
+                }
+
+                memberSelect.on('change', function () {
+                    const memberId = $(this).val();
+                    fetchLastBalance(memberId);
+                    fetchMemberDetails(memberId);
+                });
+
+                depositEl.on('input', computeBalance);
+                withdrawEl.on('input', computeBalance);
+            });
+        })();
+    </script>
+
+    <script>
+        document.getElementById('saveBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            const form = document.getElementById('cdForm');
+
+            let hasEmpty = false;
+            form.querySelectorAll('input:not([type="hidden"]):not([readonly]), textarea').forEach(el => {
+                if (!el.value || el.value.trim() === '') {
+                    hasEmpty = true;
+                    el.classList.add('error');
+                } else {
+                    el.classList.remove('error');
+                }
+            });
+
+            if (hasEmpty) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Fields Incomplete',
+                    text: 'Please fill in all required fields before saving.',
+                    confirmButtonText: 'Got it',
+                    buttonsStyling: false,
+                    customClass: {
+                        popup:         'rounded-xl shadow-xl',
+                        title:         'text-lg font-bold',
+                        confirmButton: 'px-6 py-2.5 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 focus:ring-4 mx-2'
+                    }
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Confirm Save',
+                html: `<div style="font-size:0.9rem;color:#4a5568">
+                            Are you sure you want to save this <b>Compulsory Deposit Entry</b>?<br/>
+                            <span style="color:#dc2626;font-weight:600">
+                                Please verify all amounts before proceeding.
+                            </span>
+                       </div>`,
+                icon: 'warning',
+                showCancelButton:   true,
+                confirmButtonText:  'Yes, Save Entry',
+                cancelButtonText:   'Cancel',
+                reverseButtons:     true,
+                focusCancel:        true,
+                buttonsStyling:     false,
+                customClass: {
+                    popup:         'rounded-xl shadow-xl',
+                    title:         'text-lg font-bold text-gray-800',
+                    confirmButton: 'px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 mx-2',
+                    cancelButton:  'px-6 py-2.5 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 mx-2'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) form.submit();
+            });
+        });
+    </script>
+}
+
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --ink: #0d1117;
+        --ink-muted: #4a5568;
+        --ink-faint: #8898aa;
+        --surface: #f7f9fc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --border-focus: #2b6cb0;
+        --accent: #1a56db;
+        --accent-hover: #1e429f;
+        --accent-glow: rgba(26,86,219,0.18);
+        --green: #0d9488;
+        --green-bg: #f0fdfa;
+        --green-border: #99f6e4;
+        --red: #dc2626;
+        --red-bg: #fff1f2;
+        --red-border: #fecdd3;
+        --gold: #b45309;
+        --gold-bg: #fffbeb;
+        --gold-border: #fcd34d;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+        --shadow-md: 0 4px 16px rgba(0,0,0,.07), 0 2px 6px rgba(0,0,0,.04);
+        --shadow-lg: 0 12px 40px rgba(0,0,0,.1), 0 4px 12px rgba(0,0,0,.06);
+        --radius: 14px;
+        --radius-sm: 8px;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background: var(--surface);
+        font-family: 'DM Sans', sans-serif;
+        color: var(--ink);
+    }
+
+    /* ─── PAGE WRAPPER ─── */
+    .cd-page {
+        max-width: 880px;
+        margin: 48px auto 80px;
+        padding: 0 20px;
+    }
+
+    /* ─── HEADER STRIP ─── */
+    .cd-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 32px;
+    }
+
+    .cd-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .cd-icon-badge {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #1a56db 0%, #1e429f 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(26,86,219,.35);
+        flex-shrink: 0;
+    }
+
+        .cd-icon-badge svg {
+            width: 22px;
+            height: 22px;
+            color: #fff;
+        }
+
+    .cd-title-group h1 {
+        font-family: 'Syne', sans-serif;
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+
+    .cd-title-group p {
+        font-size: 0.8rem;
+        color: var(--ink-faint);
+        margin-top: 2px;
+        font-weight: 400;
+    }
+
+    .cd-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: var(--radius-sm);
+        border: 1.5px solid rgba(26,86,219,.25);
+        background: rgba(26,86,219,.04);
+        transition: all 0.2s;
+        letter-spacing: 0.01em;
+    }
+
+        .cd-back-btn:hover {
+            background: rgba(26,86,219,.1);
+            border-color: var(--accent);
+            transform: translateX(-2px);
+        }
+
+        .cd-back-btn svg {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.2s;
+        }
+
+        .cd-back-btn:hover svg {
+            transform: translateX(-2px);
+        }
+
+    /* ─── MAIN CARD ─── */
+    .cd-card {
+        background: var(--card);
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+    }
+
+    /* ─── SECTION DIVIDERS ─── */
+    .cd-section {
+        padding: 28px 32px;
+        border-bottom: 1px solid var(--border);
+    }
+
+        .cd-section:last-child {
+            border-bottom: none;
+        }
+
+    .cd-section-label {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.68rem;
+        font-weight: 500;
+        color: var(--ink-faint);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .cd-section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+    /* ─── FORM GRID ─── */
+    .cd-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+        .cd-grid.full {
+            grid-template-columns: 1fr;
+        }
+
+    .span-2 {
+        grid-column: span 2;
+    }
+
+    /* ─── FIELD ─── */
+    .cd-field label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        margin-bottom: 7px;
+        letter-spacing: 0.02em;
+    }
+
+        .cd-field label .req {
+            color: var(--red);
+            margin-left: 2px;
+        }
+
+    /* ─── INPUTS ─── */
+    .cd-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.9rem;
+        color: var(--ink);
+        background: var(--card);
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        outline: none;
+        appearance: none;
+    }
+
+        .cd-input::placeholder {
+            color: var(--ink-faint);
+        }
+
+        .cd-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: #fafcff;
+        }
+
+        .cd-input:read-only,
+        .cd-input[disabled] {
+            background: var(--gold-bg);
+            border-color: var(--gold-border);
+            color: var(--gold);
+            cursor: not-allowed;
+            font-weight: 600;
+        }
+
+    textarea.cd-input {
+        resize: vertical;
+        min-height: 88px;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    select.cd-input {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234a5568' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+    }
+
+    /* ─── AMOUNT INPUTS ─── */
+    .cd-amount-wrap {
+        position: relative;
+    }
+
+    .cd-amount-prefix {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.85rem;
+        font-weight: 700;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .cd-amount-wrap .cd-input {
+        padding-left: 30px;
+        font-family: 'DM Mono', monospace;
+    }
+
+    .cd-amount-wrap.deposit .cd-amount-prefix {
+        color: var(--green);
+    }
+
+    .cd-amount-wrap.deposit .cd-input:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(13,148,136,.15);
+    }
+
+    .cd-amount-wrap.withdraw .cd-amount-prefix {
+        color: var(--red);
+    }
+
+    .cd-amount-wrap.withdraw .cd-input:focus {
+        border-color: var(--red);
+        box-shadow: 0 0 0 3px rgba(220,38,38,.12);
+    }
+
+    .cd-amount-wrap.balance .cd-input {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.95rem;
+    }
+
+    /* ─── AMOUNT-IN-WORDS ─── */
+    .amount-words {
+        margin-top: 5px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        font-style: italic;
+        color: #6366f1;
+        min-height: 16px;
+        transition: opacity 0.2s;
+    }
+
+    /* ─── VALIDATION ─── */
+    .field-error {
+        font-size: 0.72rem;
+        color: var(--red);
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    .cd-input.border-red-500,
+    .cd-input.error {
+        border-color: var(--red) !important;
+        box-shadow: 0 0 0 3px rgba(220,38,38,.1);
+    }
+
+    /* ─── MEMBER DETAILS CARD ─── */
+    .member-details-strip {
+        display: none;
+        grid-column: span 2;
+        background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+        border: 1.5px solid #bfdbfe;
+        border-radius: var(--radius);
+        padding: 20px 24px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .member-details-strip.visible {
+            display: block;
+        }
+
+        .member-details-strip::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent) 0%, #60a5fa 100%);
+            border-radius: 4px 0 0 4px;
+        }
+
+        .member-details-strip h4 {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: #1e40af;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+    .md-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+
+    .md-item span {
+        display: block;
+        font-size: 0.72rem;
+        color: #6b7280;
+        font-weight: 400;
+        margin-bottom: 2px;
+    }
+
+    .md-item div {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    /* ─── FOOTER ACTIONS ─── */
+    .cd-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 22px 32px;
+        background: #fafbfd;
+        border-top: 1px solid var(--border);
+    }
+
+    .cd-btn-reset {
+        padding: 10px 24px;
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--border);
+        background: white;
+        color: var(--ink-muted);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .cd-btn-reset:hover {
+            border-color: #cbd5e0;
+            background: var(--surface);
+            color: var(--ink);
+        }
+
+    .cd-btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 28px;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: linear-gradient(135deg, #1a56db 0%, #1e429f 100%);
+        color: white;
+        font-family: 'Syne', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 14px rgba(26,86,219,.4);
+        letter-spacing: 0.02em;
+    }
+
+        .cd-btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(26,86,219,.45);
+            background: linear-gradient(135deg, #1e429f 0%, #1a3a8f 100%);
+        }
+
+        .cd-btn-save:active {
+            transform: translateY(0);
+        }
+
+        .cd-btn-save svg {
+            width: 15px;
+            height: 15px;
+            opacity: 0.85;
+        }
+
+    /* ─── RESPONSIVE ─── */
+    @@media (max-width: 640px) {
+        .cd-page {
+            margin: 24px auto 60px;
+        }
+
+        .cd-section {
+            padding: 20px 18px;
+        }
+
+        .cd-footer {
+            padding: 18px;
+        }
+
+        .cd-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .span-2 {
+            grid-column: span 1;
+        }
+
+        .member-details-strip {
+            grid-column: span 1;
+        }
+
+        .md-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .cd-header {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Member_ShareMoney_Model.CompulsoryDepositLedger
+
+@{
+    ViewData["Title"] = "Create Compulsory Deposit Entry";
+}
+
+<div class="max-w-4xl mx-auto mt-8">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-800"> Compulsory Deposit Entry</h2>
+        <a asp-controller="Members"
+           asp-action="Ledger"
+           asp-route-memberId="@ViewBag.MemberId"
+           class="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center transition-colors">
+
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+
+            Back to Member Ledger
+        </a>
+
+
+
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <form asp-action="Create" method="post" class="p-6 md:p-8" id="cdForm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+           
+                <div class="md:col-span-2">
+                    <label asp-for="MemberId"
+                           class="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                        Member Account
+                    </label>
+
+
+                    <select asp-for="MemberId"
+                            asp-items="ViewBag.Members"
+                            id="MemberId"
+                            disabled
+                            class="w-full rounded-lg border-gray-300 shadow-sm p-3 bg-gray-100 cursor-not-allowed input-yellow">
+                        <option value="">-- Select Member --</option>
+                    </select>
+
+
+                    <input type="hidden" asp-for="MemberId" />
+
+                    <span asp-validation-for="MemberId"
+                          class="text-red-500 text-xs mt-1 font-medium"></span>
+                </div>
+
+                <!-- Member Details -->
+                <div id="memberDetailsCard" class="md:col-span-2 hidden">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                        <h4 class="text-sm font-bold text-blue-800 mb-3 uppercase">Member Details</h4>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-500">Member Code</span>
+                                <div id="mdCode" class="font-bold text-gray-800"></div>
+                            </div>
+
+                            <div>
+                                <span class="text-gray-500">Name</span>
+                                <div id="mdName" class="font-bold text-gray-800"></div>
+                            </div>
+
+                            <div>
+                                <span class="text-gray-500">Mobile</span>
+                                <div id="mdMobile" class="font-bold text-gray-800"></div>
+                            </div>
+
+                            <div>
+                                <span class="text-gray-500">Father Name</span>
+                                <div id="mdFather" class="font-bold text-gray-800"></div>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">AadharNumber</span>
+                                <div id="mdAadharNumber" class="font-bold text-gray-800"></div>
+                            </div>
+
+                            <div>
+                                <span class="text-gray-500">Pancard Number</span>
+                                <div id="mdPanNumber" class="font-bold text-gray-800"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div>
+                    <label asp-for="Date" class="block text-sm font-semibold text-gray-700 mb-1">Transaction Date</label>
+                    <input id="Date" asp-for="Date" type="date"
+                           class="w-full rounded-lg border-gray-300 border p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none" />
+                    <span asp-validation-for="Date" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Balance" class="block text-sm font-semibold text-gray-700 mb-1">Current Balance</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-500"></span>
+                        <input id="Balance" asp-for="Balance" type="number" step="0.01" readonly
+                               class="w-full rounded-lg border-gray-200 border bg-gray-100 p-2.5 pl-7 text-gray-600 cursor-not-allowed font-mono input-yellow"
+                               data-amount-target="currentWords" />
+                    </div>
+                    <span id="currentWords"
+                          class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Deposit" class="block text-sm font-semibold text-gray-700 mb-1">Deposit Amount</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-green-600 font-bold">+</span>
+                        <input id="Deposit" asp-for="Deposit" type="number" step="0.01" placeholder="0.00"
+                               class="w-full rounded-lg border-gray-300 border p-2.5 pl-7 focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all outline-none"
+                               data-amount-input
+                               data-amount-target="depositWords" value="0" />
+
+                        
+                    </div>
+                    <span id="depositWords"
+                          class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                    <span asp-validation-for="Deposit" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Withdraw" class="block text-sm font-semibold text-gray-700 mb-1">Withdraw Amount</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-red-600 font-bold">-</span>
+                        <input id="Withdraw" asp-for="Withdraw" type="number" step="0.01" placeholder="Amount Not Be Negative"
+                               class="w-full rounded-lg border-gray-300 border p-2.5 pl-7 focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none" 
+                               data-amount-input
+                               data-amount-target="withdrawWords" value="0" />
+
+                       
+                    </div>
+                    <span id="withdrawWords"
+                          class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                    <span asp-validation-for="Withdraw" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label asp-for="Particulars" class="block text-sm font-semibold text-gray-700 mb-1">Particulars / Remarks</label>
+                    <textarea id="Particulars" asp-for="Particulars" rows="3" placeholder="Enter transaction details..."
+                              class="w-full rounded-lg border-gray-300 border p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none"></textarea>
+                    <span asp-validation-for="Particulars" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label asp-for="CreatedBy" class="block text-sm font-semibold text-gray-700 mb-1">Recorded By</label>
+                    <input id="CreatedBy" asp-for="CreatedBy" value="Thrift Society Pvr Ltd New Delhi"
+                           class="w-full rounded-lg border-gray-300 border p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none input-yellow" />
+                    <span asp-validation-for="CreatedBy" class="text-red-500 text-xs mt-1"></span>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-end space-x-4">
+                <button type="reset" id="resetBtn" class="px-6 py-2.5 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors">
+                    Reset
+                </button>
+                <button id="saveBtn" type="submit"
+                        class="px-10 py-2.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 shadow-lg shadow-blue-500/30 transition-all transform active:scale-95">
+                    Save Entry
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+
+            let lastBalance = 0;
+
+            const memberSelect = $('#MemberId');
+            const depositEl = $('#Deposit');
+            const withdrawEl = $('#Withdraw');
+            const balanceEl = $('#Balance');
+
+            function setBalance(val) {
+                balanceEl.val((Number(val) || 0).toFixed(2));
+            }
+
+            function computeBalance() {
+                const dep = parseFloat(depositEl.val()) || 0;
+                const wit = parseFloat(withdrawEl.val()) || 0;
+                const newBal = (Number(lastBalance) || 0) + dep - wit;
+                setBalance(newBal);
+            }
+
+            async function fetchLastBalance(memberId) {
+
+                lastBalance = 0;
+                setBalance(0);
+
+                if (!memberId) return;
+
+                try {
+                    const url = '@Url.Action("GetLastCompulsoryBalance", "CompulsoryDepositLedgers")'
+                        + '?memberId=' + memberId;
+
+                    const res = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok) return;
+
+                    const data = await res.json();
+                    if (data.success) {
+                        lastBalance = parseFloat(data.lastBalance) || 0;
+                        setBalance(lastBalance);
+                        computeBalance();
+                    }
+                } catch (e) {
+                    console.error('Last CD balance fetch failed', e);
+                }
+            }
+
+            async function fetchMemberDetails(memberId) {
+
+                if (!memberId) {
+                    $('#memberDetailsCard').addClass('hidden');
+                    return;
+                }
+
+                try {
+                    const url = '@Url.Action("GetMemberDetails", "CompulsoryDepositLedgers")'
+                        + '?memberId=' + memberId;
+
+                    const res = await fetch(url);
+                    const data = await res.json();
+
+                    if (data.success && data.member) {
+
+                        $('#mdCode').text(data.member.memberCode || '');
+                        $('#mdName').text(data.member.memberFullName || '');
+                        $('#mdMobile').text(data.member.mobileNumber || '');
+                        $('#mdFather').text(data.member.fatherOrHusbandName || '');
+                        $('#mdAadharNumber').text(data.member.aadharNumber || '');
+                        $('#mdPanNumber').text(data.member.panCardNumber || '');
+
+                        $('#memberDetailsCard').removeClass('hidden');
+                    } else {
+                        $('#memberDetailsCard').addClass('hidden');
+                    }
+                } catch (e) {
+                    console.error('Member details fetch failed', e);
+                    $('#memberDetailsCard').addClass('hidden');
+                }
+            }
+
+            $(document).ready(function () {
+
+                const preSelected = memberSelect.val();
+                if (preSelected) {
+                    fetchLastBalance(preSelected);
+                    fetchMemberDetails(preSelected);
+                }
+
+                memberSelect.on('change', function () {
+                    const memberId = $(this).val();
+                    fetchLastBalance(memberId);
+                    fetchMemberDetails(memberId);
+                });
+
+                depositEl.on('input', computeBalance);
+                withdrawEl.on('input', computeBalance);
+
+            });
+
+        })();
+    </script>
+
+    <script>
+        document.getElementById("saveBtn").addEventListener("click", function (e) {
+            e.preventDefault();
+
+            const form = document.getElementById("cdForm");
+
+            // 🔴 EMPTY FIELD CHECK (input + textarea)
+            const emptyField = form.querySelector(
+                'input:not([type="hidden"]):not([readonly]), textarea'
+            );
+
+            let hasEmpty = false;
+
+            form.querySelectorAll(
+                'input:not([type="hidden"]):not([readonly]), textarea'
+            ).forEach(el => {
+                if (!el.value || el.value.trim() === "") {
+                    hasEmpty = true;
+                    el.classList.add("border-red-500");
+                } else {
+                    el.classList.remove("border-red-500");
+                }
+            });
+
+            if (hasEmpty) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Error',
+                    text: 'Please fill all required fields before saving.'
+                });
+                return;
+            }
+
+            // ✅ CONFIRMATION POPUP
+            Swal.fire({
+                title: 'Confirm Save',
+                html: `
+                    <div class="text-sm text-gray-600">
+                        Are you sure you want to save this <b>Compulsory Deposit Entry</b>?
+                        <br/>
+                        <span class="text-red-500 font-semibold">
+                            Please verify amounts before saving.
+                        </span>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Save Entry',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+                focusCancel: true,
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl',
+                    title: 'text-lg font-bold text-gray-800',
+                    confirmButton: 'px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 mx-2',
+                    cancelButton: 'px-6 py-2.5 bg-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-300 mx-2'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    </script>
+
+
+}
+
+<style>
+    .input-yellow {
+        background-color: #fff3cd !important; /* light yellow */
+        border: 1px solid #ffc107 !important; /* bootstrap yellow */
+        color: #664d03;
+        font-weight: 600;
+    }
+
+        .input-yellow:read-only {
+            background-color: #fff3cd !important;
+            cursor: not-allowed;
+        }
+</style>
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+            const memberSelect = document.getElementById('MemberId');
+            const depositEl = document.getElementById('Deposit');
+            const withdrawEl = document.getElementById('Withdraw');
+            const balanceEl = document.getElementById('Balance');
+            const dateEl = document.getElementById('Date');
+            const form = document.getElementById('cdForm');
+
+            let lastBalance = 0;
+
+            async function fetchLastBalance(memberId) {
+                lastBalance = 0;
+                updateBalance(lastBalance);
+                if (!memberId) return;
+                try {
+                    const res = await fetch(`/CompulsoryDepositLedgers/GetLastCompulsoryBalance?memberId=${encodeURIComponent(memberId)}`, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data && data.success) {
+                        lastBalance = parseFloat(data.lastBalance) || 0;
+                        updateBalance(lastBalance);
+                        computeAndSetBalance();
+                    }
+                } catch (err) {
+                    console.error('Failed to fetch last balance', err);
+                }
+            }
+
+            function updateBalance(val) {
+                balanceEl.value = (parseFloat(val) || 0).toFixed(2);
+            }
+
+            function computeAndSetBalance() {
+                const dep = parseFloat(depositEl.value) || 0;
+                const wit = parseFloat(withdrawEl.value) || 0;
+                const newBal = (parseFloat(lastBalance) || 0) + dep - wit;
+                balanceEl.value = newBal.toFixed(2);
+            }
+
+            memberSelect?.addEventListener('change', function () {
+                fetchLastBalance(this.value);
+            });
+
+            depositEl?.addEventListener('input', computeAndSetBalance);
+            withdrawEl?.addEventListener('input', computeAndSetBalance);
+
+            // initial load if member pre-selected
+            document.addEventListener('DOMContentLoaded', function () {
+                if (memberSelect && memberSelect.value) {
+                    fetchLastBalance(memberSelect.value);
+                } else {
+                    updateBalance(0);
+                }
+            });
+
+            // optional: ensure Balance is recalculated just before submit
+            form?.addEventListener('submit', function (e) {
+                computeAndSetBalance();
+            });
+
+            // reset handler: clear inputs and reload balance for current member
+            document.getElementById('resetBtn')?.addEventListener('click', function () {
+                depositEl.value = '';
+                withdrawEl.value = '';
+                computeAndSetBalance();
+            });
+        })();
+    </script>
+    <script>
+        async function fetchMemberDetails(memberId) {
+            if (!memberId) {
+                $('#memberDetailsCard').addClass('hidden');
+                return;
+            }
+
+            try {
+                const url = '@Url.Action("GetMemberDetails", "CompulsoryDepositLedgers")';
+                const res = await fetch(url + '?memberId=' + memberId);
+                const data = await res.json();
+
+                if (data.success) {
+
+                    $('#mdCode').text(data.member.memberCode);
+                    $('#mdName').text(data.member.memberFullName);
+                    $('#mdMobile').text(data.member.mobileNumber);
+                    $('#mdFather').text(data.member.fatherOrHusbandName);
+                    $('#mdAadharNumber').text(data.member.aadharNumber);
+                    $('#mdPanNumber').text(data.member.panCardNumber);
+
+                    $('#memberDetailsCard').removeClass('hidden');
+                } else {
+                    $('#memberDetailsCard').addClass('hidden');
+                }
+            } catch (e) {
+                console.error('Error fetching member details', e);
+                $('#memberDetailsCard').addClass('hidden');
+            }
+        }
+    </script>
+
+} *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Member_ShareMoney_Model.CompulsoryDepositLedger
+
+@{
+    ViewData["Title"] = "Create Compulsory Deposit Entry";
+}
+
+<div class="max-w-4xl mx-auto mt-8">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">Create Compulsory Deposit Entry</h2>
+        <a asp-action="Index" class="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center transition-colors">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Back to List
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <form asp-action="Create" method="post" class="p-6 md:p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <div class="md:col-span-2">
+                    <label asp-for="MemberId" class="block text-sm font-semibold text-gray-700 mb-1">Member Account</label>
+                    <select asp-for="MemberId" asp-items="ViewBag.Members"
+                            class="w-full rounded-lg border-gray-300 border p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none bg-gray-50">
+                        <option value="">-- Select Member --</option>
+                    </select>
+                    <span asp-validation-for="MemberId" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Date" class="block text-sm font-semibold text-gray-700 mb-1">Transaction Date</label>
+                    <input asp-for="Date" type="date"
+                           class="w-full rounded-lg border-gray-300 border p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none" />
+                    <span asp-validation-for="Date" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Balance" class="block text-sm font-semibold text-gray-700 mb-1">Current Balance</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-500"></span>
+                        <input asp-for="Balance" type="number" step="0.01" 
+                               class="w-full rounded-lg border-gray-200 border bg-gray-100 p-2.5 pl-7 text-gray-600 cursor-not-allowed font-mono" />
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="Deposit" class="block text-sm font-semibold text-gray-700 mb-1">Deposit Amount</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-green-600 font-bold">+</span>
+                        <input asp-for="Deposit" type="number" step="0.01" placeholder="0.00"
+                               class="w-full rounded-lg border-gray-300 border p-2.5 pl-7 focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all outline-none" />
+                    </div>
+                    <span asp-validation-for="Deposit" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Withdraw" class="block text-sm font-semibold text-gray-700 mb-1">Withdraw Amount</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-red-600 font-bold">-</span>
+                        <input asp-for="Withdraw" type="number" step="0.01" placeholder="0.00"
+                               class="w-full rounded-lg border-gray-300 border p-2.5 pl-7 focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none" />
+                    </div>
+                    <span asp-validation-for="Withdraw" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label asp-for="Particulars" class="block text-sm font-semibold text-gray-700 mb-1">Particulars / Remarks</label>
+                    <textarea asp-for="Particulars" rows="3" placeholder="Enter transaction details..."
+                              class="w-full rounded-lg border-gray-300 border p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none"></textarea>
+                    <span asp-validation-for="Particulars" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label asp-for="CreatedBy" class="block text-sm font-semibold text-gray-700 mb-1">Recorded By</label>
+                    <input asp-for="CreatedBy" placeholder="Staff Name"
+                           class="w-full rounded-lg border-gray-300 border p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none" />
+                    <span asp-validation-for="CreatedBy" class="text-red-500 text-xs mt-1"></span>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-end space-x-4">
+                <button type="reset" class="px-6 py-2.5 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors">
+                    Reset
+                </button>
+                <button type="submit"
+                        class="px-10 py-2.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-4 focus:ring-blue-200 shadow-lg shadow-blue-500/30 transition-all transform active:scale-95">
+                    Save Entry
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+} *@

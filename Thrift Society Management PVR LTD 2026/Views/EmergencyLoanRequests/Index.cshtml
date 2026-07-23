@@ -1,0 +1,1203 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanRequest>
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan
+
+@{
+    ViewData["Title"] = "Emergency Loan Requests";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var total = Model.Count();
+    var pending = Model.Count(x => x.Status == LoanStatus.Pending);
+    var approved = Model.Count(x => x.Status == LoanStatus.Approved);
+    var rejected = Model.Count(x => x.Status == LoanStatus.Rejected);
+    var totalAmt = Model.Sum(x => x.LoanAmount);
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+        --navy: #0f172a;
+        --blue: #1d4ed8;
+        --indigo: #4338ca;
+        --green: #16a34a;
+        --amber: #d97706;
+        --rose: #e11d48;
+        --orange: #ea580c;
+        --teal: #0d9488;
+        --purple: #7c3aed;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --card: #ffffff;
+        --bg: #f5f3ff;
+        --r: 14px;
+        --sh: 0 4px 20px rgba(67,56,202,.1);
+    }
+
+    .elri * {
+        font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+        box-sizing: border-box;
+    }
+
+    /* ── Page ── */
+    .elri {
+        background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 40%, #fff1f2 100%);
+        min-height: 100vh;
+        padding: 26px 20px 52px;
+    }
+
+    /* ── Topbar ── */
+    .elri-top {
+        max-width: 1300px;
+        margin: 0 auto 22px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .elri-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .elri-title-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--rose), var(--orange));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 16px rgba(225,29,72,.3);
+        flex-shrink: 0;
+    }
+
+        .elri-title-icon svg {
+            width: 26px;
+            height: 26px;
+            stroke: #fff;
+        }
+
+    .elri-title-wrap h1 {
+        font-size: 24px;
+        font-weight: 900;
+        color: var(--navy);
+        line-height: 1.1;
+    }
+
+    .elri-title-wrap p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+        font-weight: 500;
+    }
+
+    .elri-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-new {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--rose), var(--orange));
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 11px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        box-shadow: 0 4px 14px rgba(225,29,72,.28);
+        transition: filter .18s, transform .15s;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+        .btn-new:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        .btn-new svg {
+            width: 15px;
+            height: 15px;
+        }
+
+    /* ── Summary cards ── */
+    .elri-summary {
+        max-width: 1300px;
+        margin: 0 auto 22px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px,1fr));
+        gap: 12px;
+    }
+
+    .sum-card {
+        border-radius: var(--r);
+        padding: 18px 20px;
+        color: #fff;
+        box-shadow: var(--sh);
+        position: relative;
+        overflow: hidden;
+        transition: transform .18s;
+    }
+
+        .sum-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .sum-card::before {
+            content: '';
+            position: absolute;
+            right: -16px;
+            top: -16px;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.1);
+        }
+
+        .sum-card h4 {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            opacity: .82;
+            margin-bottom: 5px;
+        }
+
+        .sum-card p {
+            font-size: 28px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .sum-card small {
+            font-size: 11px;
+            opacity: .72;
+            display: block;
+            margin-top: 3px;
+        }
+
+        .sum-card .sum-icon {
+            position: absolute;
+            right: 14px;
+            bottom: 12px;
+            opacity: .15;
+        }
+
+            .sum-card .sum-icon svg {
+                width: 40px;
+                height: 40px;
+                stroke: #fff;
+            }
+
+    /* ── Filters ── */
+    .elri-filters {
+        max-width: 1300px;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .ftab {
+        padding: 7px 16px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 2px solid var(--border);
+        background: var(--card);
+        color: var(--muted);
+        cursor: pointer;
+        transition: all .18s;
+        font-family: inherit;
+    }
+
+        .ftab:hover, .ftab.active {
+            background: var(--navy);
+            color: #fff;
+            border-color: var(--navy);
+        }
+
+        .ftab.f-pending {
+        }
+
+            .ftab.f-pending.active {
+                background: var(--amber);
+                border-color: var(--amber);
+            }
+
+        .ftab.f-approved {
+        }
+
+            .ftab.f-approved.active {
+                background: var(--green);
+                border-color: var(--green);
+            }
+
+        .ftab.f-rejected {
+        }
+
+            .ftab.f-rejected.active {
+                background: var(--rose);
+                border-color: var(--rose);
+            }
+
+    .elri-search {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        background: var(--card);
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+        .elri-search svg {
+            width: 15px;
+            height: 15px;
+            stroke: var(--muted);
+            margin: 0 10px;
+            flex-shrink: 0;
+        }
+
+        .elri-search input {
+            border: none;
+            outline: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--navy);
+            padding: 9px 12px 9px 0;
+            background: transparent;
+            width: 200px;
+            font-family: inherit;
+        }
+
+    /* ── Table card ── */
+    .elri-table-wrap {
+        max-width: 1300px;
+        margin: 0 auto;
+        background: var(--card);
+        border-radius: 16px;
+        box-shadow: 0 8px 36px rgba(67,56,202,.1), 0 2px 8px rgba(0,0,0,.04);
+        overflow: hidden;
+    }
+
+    .elri-table-head {
+        background: linear-gradient(135deg, var(--navy), #1e2d6e);
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+        .elri-table-head h3 {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+            .elri-table-head h3 svg {
+                width: 17px;
+                height: 17px;
+            }
+
+        .elri-table-head span {
+            color: rgba(255,255,255,.6);
+            font-size: 12px;
+        }
+
+    .elri-count-badge {
+        background: rgba(255,255,255,.15);
+        color: #fde68a;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 4px 12px;
+        border-radius: 99px;
+        letter-spacing: .04em;
+    }
+
+    table.elri-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        table.elri-tbl thead th {
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            padding: 12px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        table.elri-tbl tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background .15s;
+        }
+
+            table.elri-tbl tbody tr:hover {
+                background: #faf5ff;
+            }
+
+            table.elri-tbl tbody tr:last-child {
+                border: none;
+            }
+
+        table.elri-tbl td {
+            padding: 14px 18px;
+            vertical-align: middle;
+        }
+
+    /* ── Avatar ── */
+    .elri-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 800;
+        flex-shrink: 0;
+        border: 2px solid transparent;
+    }
+
+    /* ── Status badges ── */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        white-space: nowrap;
+    }
+
+        .badge svg {
+            width: 10px;
+            height: 10px;
+        }
+
+    .badge-pending {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+
+    .badge-approved {
+        background: #dcfce7;
+        color: #14532d;
+        border: 1px solid #86efac;
+    }
+
+    .badge-rejected {
+        background: #fee2e2;
+        color: #7f1d1d;
+        border: 1px solid #fca5a5;
+    }
+
+    .badge-default {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid var(--border);
+    }
+
+    /* ── Amount cell ── */
+    .amt-main {
+        font-size: 15px;
+        font-weight: 900;
+        color: var(--navy);
+    }
+
+    .amt-tags {
+        display: flex;
+        gap: 5px;
+        margin-top: 5px;
+        flex-wrap: wrap;
+    }
+
+    .amt-tag {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+        .amt-tag.int {
+            background: #dbeafe;
+            color: var(--blue);
+        }
+
+        .amt-tag.emi {
+            background: #ede9fe;
+            color: var(--purple);
+        }
+
+    /* ── Timeline cell ── */
+    .tl-req {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .tl-req svg {
+            width: 12px;
+            height: 12px;
+        }
+
+    .tl-by {
+        font-size: 11px;
+        color: var(--indigo);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 4px;
+    }
+
+        .tl-by svg {
+            width: 11px;
+            height: 11px;
+        }
+
+    /* ── Action buttons ── */
+    .act-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+    }
+
+    .act-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all .18s;
+        border: none;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+        .act-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .act-btn.edit {
+            background: #dbeafe;
+            color: var(--blue);
+        }
+
+            .act-btn.edit:hover {
+                background: var(--blue);
+                color: #fff;
+            }
+
+        .act-btn.details {
+            background: #ede9fe;
+            color: var(--purple);
+        }
+
+            .act-btn.details:hover {
+                background: var(--purple);
+                color: #fff;
+            }
+
+        .act-btn.apply {
+            width: auto;
+            padding: 0 14px;
+            gap: 6px;
+            background: linear-gradient(135deg,var(--amber),#f59e0b);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            box-shadow: 0 2px 8px rgba(217,119,6,.25);
+            display: inline-flex;
+            border-radius: 9px;
+            height: 34px;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+            .act-btn.apply:hover {
+                filter: brightness(1.08);
+                transform: translateY(-1px);
+            }
+
+            .act-btn.apply svg {
+                width: 13px;
+                height: 13px;
+            }
+
+    /* ── Empty state ── */
+    .empty-state {
+        max-width: 1300px;
+        margin: 0 auto;
+        background: var(--card);
+        border-radius: 16px;
+        padding: 72px 24px;
+        text-align: center;
+        box-shadow: var(--sh);
+    }
+
+    .empty-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: linear-gradient(135deg,#f3e8ff,#ede9fe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+    }
+
+        .empty-icon svg {
+            width: 32px;
+            height: 32px;
+            stroke: var(--purple);
+        }
+
+    .empty-state h3 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--navy);
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    /* ── Row animation ── */
+    .elri-row {
+        animation: fadeRow .3s ease both;
+    }
+
+    @@keyframes fadeRow {
+        from {
+            opacity: 0;
+            transform: translateY(8px)
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+    }
+
+    /* ── Pagination / footer ── */
+    .elri-footer {
+        max-width: 1300px;
+        margin: 14px auto 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+</style>
+
+<div class="elri">
+
+   
+    <div class="elri-top">
+        <div class="elri-title-wrap">
+            <div class="elri-title-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+            </div>
+            <div>
+                <h1>Emergency Loan Requests</h1>
+                <p>Process urgent financial assistance requests with oversight</p>
+            </div>
+        </div>
+       
+    </div>
+
+   
+    <div class="elri-summary">
+        <div class="sum-card" style="background:linear-gradient(135deg,#0f172a,#1e3a6e);">
+            <h4>Total Requests</h4><p>@total</p><small>All time</small>
+            <div class="sum-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg></div>
+        </div>
+        <div class="sum-card" style="background:linear-gradient(135deg,#d97706,#fbbf24);">
+            <h4>Pending</h4><p>@pending</p><small>Awaiting action</small>
+            <div class="sum-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg></div>
+        </div>
+        <div class="sum-card" style="background:linear-gradient(135deg,#16a34a,#22c55e);">
+            <h4>Approved</h4><p>@approved</p><small>Processed successfully</small>
+            <div class="sum-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg></div>
+        </div>
+        <div class="sum-card" style="background:linear-gradient(135deg,#e11d48,#fb7185);">
+            <h4>Rejected</h4><p>@rejected</p><small>Declined requests</small>
+            <div class="sum-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg></div>
+        </div>
+        <div class="sum-card" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">
+            <h4>Total Amount</h4>
+            <p style="font-size:18px;">₹@totalAmt.ToString("N0")</p>
+            <small>Across all requests</small>
+            <div class="sum-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg></div>
+        </div>
+    </div>
+
+   
+    @if (Model.Any())
+    {
+        <div class="elri-filters">
+            <div class="filter-tabs">
+                <button class="ftab active" onclick="filterRows('all',this)">All (@total)</button>
+                <button class="ftab f-pending" onclick="filterRows('Pending',this)"> Pending (@pending)</button>
+                <button class="ftab f-approved" onclick="filterRows('Approved',this)"> Approved (@approved)</button>
+                <button class="ftab f-rejected" onclick="filterRows('Rejected',this)"> Rejected (@rejected)</button>
+            </div>
+            <div class="elri-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                <input type="text" id="searchInput" placeholder="Search member, amount…" oninput="searchRows(this.value)" />
+            </div>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+       
+        <div class="empty-state">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="9" y1="13" x2="15" y2="13" /><line x1="9" y1="17" x2="12" y2="17" /></svg>
+            </div>
+            <h3>No Emergency Loan Requests</h3>
+            <p>No applications found. New requests will appear here.</p>
+        </div>
+    }
+    else
+    {
+       
+        <div class="elri-table-wrap">
+            <div class="elri-table-head">
+                <h3>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
+                    All Requests
+                </h3>
+                <span class="elri-count-badge">@total Records</span>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="elri-tbl" id="mainTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Member</th>
+                            <th>Loan Terms</th>
+                            <th>Status</th>
+                            <th>Timeline</th>
+                            <th>Reason</th>
+                            <th style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int rowNum = 1;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            var avatarBg = item.Status switch
+                            {
+                                LoanStatus.Approved => "linear-gradient(135deg,#16a34a,#22c55e)",
+                                LoanStatus.Pending => "linear-gradient(135deg,#d97706,#fbbf24)",
+                                LoanStatus.Rejected => "linear-gradient(135deg,#e11d48,#fb7185)",
+                                LoanStatus.Disbursed => "linear-gradient(135deg,#2563eb,#60a5fa)",
+                                LoanStatus.Active => "linear-gradient(135deg,#7c3aed,#a78bfa)",
+                                LoanStatus.Closed => "linear-gradient(135deg,#059669,#34d399)",
+                                LoanStatus.Defaulted => "linear-gradient(135deg,#991b1b,#ef4444)",
+                                _ => "linear-gradient(135deg,#64748b,#94a3b8)"
+                            };
+                            var badgeClass = item.Status switch
+                            {
+                                LoanStatus.Approved => "#14532d",
+                                LoanStatus.Pending => "#78350f",
+                                LoanStatus.Rejected => "#7f1d1d",
+                                LoanStatus.Disbursed => "#1e3a8a",
+                                LoanStatus.Active => "#4c1d95",
+                                LoanStatus.Closed => "#065f46",
+                                LoanStatus.Defaulted => "#7f1d1d",
+                                _ => "#1e293b"
+                            };
+                            var statusIcon = item.Status switch
+                            {
+                                LoanStatus.Approved => "#dcfce7",
+                                LoanStatus.Pending => "#fef3c7",
+                                LoanStatus.Rejected => "#fee2e2",
+                                LoanStatus.Disbursed => "#dbeafe",
+                                LoanStatus.Active => "#ede9fe",
+                                LoanStatus.Closed => "#d1fae5",
+                                LoanStatus.Defaulted => "#fee2e2",
+                                _ => "#f1f5f9"
+                            };
+                            var initials = string.IsNullOrEmpty(item.Member?.MemberFullName) ? "?" : item.Member.MemberFullName.Length > 1 ? item.Member.MemberFullName.Substring(0, 2).ToUpper() : item.Member.MemberFullName.Substring(0, 1).ToUpper();
+                            <tr class="elri-row" data-status="@item.Status" data-search="@((item.Member?.MemberFullName ?? "").ToLower()) @(item.LoanAmount) @(item.Status)" style="animation-delay:@((rowNum - 1) * 0.04)s">
+                                <td style="color:var(--muted);font-weight:700;font-size:12px;">@rowNum</td>
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:12px;">
+                                        <div class="elri-avatar" style="@avatarBg">@initials</div>
+                                        <div>
+                                            <div style="font-weight:800;color:var(--navy);font-size:13px;">@item.Member?.MemberFullName</div>
+                                            <div style="font-size:11px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:4px;">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                                                Leader #@item.RequestedLeaderId
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="amt-main">₹@item.LoanAmount.ToString("N2")</div>
+                                    <div class="amt-tags">
+                                        <span class="amt-tag int">@item.InterestRate% Int.</span>
+                                        <span class="amt-tag emi">@item.TotalEMIs EMIs</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge"
+                                          style="background:@statusIcon;color:@badgeClass;">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="tl-req">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                                        @item.RequestedAt.ToString("dd MMM yyyy")
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(item.ActionBy))
+                                    {
+                                        <div class="tl-by">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /><polyline points="16 11 18 13 22 9" /></svg>
+                                            @item.ActionBy
+                                        </div>
+                                    }
+                                </td>
+                                <td style="max-width:180px;">
+                                    <div style="font-size:12px;color:var(--muted);font-weight:500;
+                                                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+                                                        max-width:160px;"
+                                         title="@item.Reason">
+                                        @(string.IsNullOrEmpty(item.Reason) ? "—" : item.Reason.Length > 40 ? item.Reason.Substring(0, 40) + "…" : item.Reason)
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="act-row">
+                                        @if (item.Status == LoanStatus.Pending ||
+                                                                        item.Status == LoanStatus.Approved ||
+                                                                        item.Status == LoanStatus.Rejected)
+                                        {
+                                           
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="act-btn edit"
+                                               title="Edit">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                </svg>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                          
+                                            <span class="act-btn edit"
+                                                  title="@item.Status - Edit not allowed"
+                                                  style="opacity:0.4; cursor:not-allowed; pointer-events:none;">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                                </svg>
+                                            </span>
+                                        }
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="act-btn details" title="Details">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                                        </a>
+                                       @*  <button type="button" class="act-btn apply"
+                                                onclick="confirmEmergencyLoan(@item.MemberId)"
+                                                title="Apply New Emergency Loan">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+                                            Apply New
+                                        </button> *@
+                                    </div>
+                                </td>
+                            </tr>
+                            rowNum++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="elri-footer">
+            <span>Showing <strong id="visibleCount">@total</strong> of @total records</span>
+            <span>FY @(DateTime.Now.Month >= 4 ? DateTime.Now.Year : DateTime.Now.Year - 1)–@(DateTime.Now.Month >= 4 ? DateTime.Now.Year + 1 : DateTime.Now.Year)</span>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        /* ── Filter ── */
+        function filterRows(status, btn){
+            document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            const rows = document.querySelectorAll('#mainTable tbody tr');
+            let visible=0;
+            rows.forEach(r=>{
+                const match = status==='all' || r.dataset.status===status;
+                r.style.display = match ? '' : 'none';
+                if(match) visible++;
+            });
+            const vc=document.getElementById('visibleCount');
+            if(vc) vc.textContent=visible;
+        }
+
+        /* ── Search ── */
+        function searchRows(q){
+            const rows = document.querySelectorAll('#mainTable tbody tr');
+            let visible=0;
+            rows.forEach(r=>{
+                const match = r.dataset.search.includes(q.toLowerCase());
+                r.style.display = match ? '' : 'none';
+                if(match) visible++;
+            });
+            const vc=document.getElementById('visibleCount');
+            if(vc) vc.textContent=visible;
+        }
+
+        /* ── Success Toast ── */
+        document.addEventListener('DOMContentLoaded', function(){
+            @if (TempData["Success"] != null)
+            {
+                    <text>
+                    Swal.fire({
+                        icon:'success', title:'Action Successful',
+                        text:'@TempData["Success"]',
+                        confirmButtonColor:'#4338ca',
+                        timer:3500, timerProgressBar:true
+                    });
+                    </text>
+            }
+        });
+
+        /* ── Apply New ── */
+        function confirmEmergencyLoan(memberId){
+            fetch(`/EmergencyLoans/CheckActiveLoan?memberId=${memberId}`)
+                .then(r=>r.json())
+                .then(data=>{
+                    if(data.hasActiveLoan){
+                        Swal.fire({
+                            icon:'error',
+                            title:'Active Loan Exists',
+                            html:`
+                                <div style="font-size:13px;color:#4b5563;">
+                                    This member already has an <strong>active emergency loan</strong>.<br>
+                                    Please close the existing loan before applying a new one.
+                                </div>`,
+                            confirmButtonColor:'#dc2626',
+                            confirmButtonText:'Understood'
+                        });
+                        return;
+                    }
+
+                    Swal.fire({
+                        title:'<div style="font-size:19px;font-weight:900;color:#0f172a;">Terms & Conditions</div>',
+                        icon:'warning',
+                        width:520,
+                        html:`
+                            <div style="text-align:left;font-size:13px;font-family:inherit;">
+                                <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:10px;padding:14px 16px;margin-bottom:14px;">
+                                    <div style="display:flex;align-items:flex-start;gap:9px;margin-bottom:8px;">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" width="14" height="14" style="margin-top:2px;flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                        <span>Approved emergency loans <strong>cannot be cancelled</strong>.</span>
+                                    </div>
+                                    <div style="display:flex;align-items:flex-start;gap:9px;margin-bottom:8px;">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" width="14" height="14" style="margin-top:2px;flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                        <span>3% monthly penalty applies on <strong>late payments</strong>.</span>
+                                    </div>
+                                    <div style="display:flex;align-items:flex-start;gap:9px;">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" width="14" height="14" style="margin-top:2px;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        <span>Loan closes automatically on <strong>full settlement</strong>.</span>
+                                    </div>
+                                </div>
+                                <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:9px;cursor:pointer;">
+                                    <input type="checkbox" id="agreeCheck" style="width:16px;height:16px;accent-color:#7c3aed;cursor:pointer;" />
+                                    <span style="font-size:12px;font-weight:700;color:#0f172a;">I accept all terms and conditions</span>
+                                </label>
+                            </div>
+                        `,
+                        confirmButtonText:'⚡ Proceed to Application',
+                        cancelButtonText:'Cancel',
+                        showCancelButton:true,
+                        confirmButtonColor:'#e11d48',
+                        cancelButtonColor:'#64748b',
+                        preConfirm:()=>{
+                            if(!document.getElementById('agreeCheck').checked){
+                                Swal.showValidationMessage('Please accept the terms to continue');
+                                return false;
+                            }
+                            return true;
+                        }
+                    }).then(result=>{
+                        if(result.isConfirmed) window.location.href=`/EmergencyLoans/Create?memberId=${memberId}`;
+                    });
+                })
+                .catch(()=>{
+                    Swal.fire({icon:'error',title:'Error',text:'Could not check loan status. Please try again.',confirmButtonColor:'#dc2626'});
+                });
+        }
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanRequest>
+
+@{
+    ViewData["Title"] = "Emergency Loan Requests";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container mx-auto px-6 py-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">Emergency Loan Requests</h1>
+       
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="text-gray-500 text-center py-10">No Emergency Loan Requests found.</p>
+    }
+    else
+    {
+        <div class="overflow-x-auto bg-white rounded-lg shadow border border-gray-200">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Member Full Name</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Loan Amount (₹)</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Interest Rate (%)</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Total EMIs</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Reason</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Requested Leader</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Status</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Requested At</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Action At</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Action By</th>
+                        <th class="px-4 py-2 text-left text-sm font-semibold text-gray-700">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var item in Model)
+                    {
+                        // Row color based on loan status
+                        var rowClass = item.Status == "Approved"
+                        ? "bg-green-50 hover:bg-green-100 transition duration-150"
+                        : "hover:bg-gray-50 transition duration-150";
+
+                        <tr class="@rowClass">
+                            <td class="px-4 py-2 text-sm text-gray-600">@item.Member.MemberFullName</td>
+                            <td class="px-4 py-2 text-sm text-gray-700 font-medium">₹@item.LoanAmount</td>
+                            <td class="px-4 py-2 text-sm text-gray-700">@item.InterestRate</td>
+                            <td class="px-4 py-2 text-sm text-gray-700">@item.TotalEMIs</td>
+                            <td class="px-4 py-2 text-sm text-gray-700">@item.Reason</td>
+                            <td class="px-4 py-2 text-sm text-gray-700">@item.RequestedLeaderId</td>
+                            <td class="px-4 py-2 text-sm">
+                                @if (item.Status == "Pending")
+                                {
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-semibold">@item.Status</span>
+                                }
+                                else if (item.Status == "Approved")
+                                {
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-semibold">@item.Status</span>
+                                }
+                                else if (item.Status == "Rejected")
+                                {
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-semibold">@item.Status</span>
+                                }
+                                else
+                                {
+                                    <span class="text-gray-700">@item.Status</span>
+                                }
+                            </td>
+                            <td class="px-4 py-2 text-sm text-gray-600">@item.RequestedAt.ToString("dd-MMM-yyyy")</td>
+                            <td class="px-4 py-2 text-sm text-gray-600">@item.ActionAt?.ToString("dd-MMM-yyyy")</td>
+                            <td class="px-4 py-2 text-sm text-gray-600">@item.ActionBy</td>
+                            <td class="px-4 py-2 text-sm space-x-2">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="text-blue-600 hover:text-blue-800 font-medium">Edit</a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="text-indigo-600 hover:text-indigo-800 font-medium">Details</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="text-red-600 hover:text-red-800 font-medium">Delete</a>
+                                <a href="javascript:void(0)"
+                                   onclick="confirmEmergencyLoan(@item?.MemberId)"
+                                   class="bg-amber-500 text-white px-4 py-2 rounded shadow hover:bg-amber-600 transition">
+                                    Emergency Loan Apply
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: '@TempData["Success"]',
+                        confirmButtonColor: '#10b981',
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                    </text>
+            }
+        });
+    </script>
+   
+    <script>
+        function confirmEmergencyLoan(memberId) {
+
+
+            fetch(`/EmergencyLoans/CheckActiveLoan?memberId=${memberId}`)
+                .then(res => res.json())
+                .then(data => {
+
+                    if (data.hasActiveLoan) {
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Active Loan Exists',
+                            html: `
+                                <p class="text-sm">
+                                    This member already has an <b>active emergency loan</b>.
+                                </p>
+                                <p class="mt-2 text-danger">
+                                    Please close the existing loan before applying again.
+                                </p>
+                            `,
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#dc2626'
+                        });
+                        return;
+                    }
+
+
+                    Swal.fire({
+                        title: 'Emergency Loan Instructions',
+                        icon: 'warning',
+                        html: `
+                            <div style="text-align:left;font-size:14px">
+                                <b>Please read carefully before applying:</b>
+                                <ul style="margin-top:8px">
+                                    <li>Loan once approved <b>cannot be cancelled</b></li>
+                                    <li>EMI must be paid <b>on time</b></li>
+                                    <li>Late payment attracts <b>3% penalty per month</b></li>
+                                    <li>Loan amount & interest are <b>final</b></li>
+                                    <li>Loan auto-closes after <b>full payment</b></li>
+                                </ul>
+                                <hr/>
+                                <label style="display:flex;gap:6px;margin-top:10px">
+                                    <input type="checkbox" id="agreeCheck">
+                                    <span>I agree to all terms & conditions</span>
+                                </label>
+                            </div>
+                        `,
+                        confirmButtonText: 'Proceed to Apply',
+                        showCancelButton: true,
+                        cancelButtonText: 'Cancel',
+                        confirmButtonColor: '#d97706',
+                        focusConfirm: false,
+                        preConfirm: () => {
+                            if (!document.getElementById('agreeCheck').checked) {
+                                Swal.showValidationMessage(
+                                    'You must agree before proceeding'
+                                );
+                                return false;
+                            }
+                            return true;
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href =
+                                `/EmergencyLoans/Create?memberId=${memberId}`;
+                        }
+                    });
+
+                });
+        }
+    </script>
+
+}
+ *@

@@ -1,0 +1,443 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.OtherDepositLedger
+
+@{
+    ViewData["Title"] = "Create Other Deposit Entry";
+    var member = ViewBag.Member;
+    decimal lastBalance = ViewBag.LastBalance ?? 0m;
+}
+
+<div class="max-w-4xl mx-auto mt-8 px-4">
+
+    <div class="rounded-2xl p-5 mb-5 text-white d-flex justify-content-between align-items-center"
+         style="background: linear-gradient(135deg, #534AB7, #185FA5);">
+        <div>
+            <h2 class="fw-semibold fs-4 mb-1">Other Deposit Entry</h2>
+            <p class="mb-0 opacity-75 small">
+                Record deposit or withdrawal transactions for your member
+            </p>
+        </div>
+        <div class="rounded-circle d-flex align-items-center justify-content-center"
+             style="width:52px; height:52px; background:rgba(255,255,255,0.15); font-size:24px;">
+            💰
+        </div>
+    </div>
+  
+    @if (member != null)
+    {
+        <div class="flex items-center justify-between mb-5 bg-white p-4 rounded-2xl shadow">
+            <div class="flex items-center space-x-4">
+                <div class="h-20 w-20 rounded-2xl overflow-hidden shadow-lg">
+                    @if (!string.IsNullOrEmpty(member.PhotoPath))
+                    {
+                        <img src="@member.PhotoPath" class="h-full w-full object-cover" />
+                    }
+                    else
+                    {
+                        <div class="h-full w-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white">
+                            <span class="text-2xl font-bold">
+                                @member.MemberFullName.Substring(0, 1)
+                            </span>
+                        </div>
+                    }
+                </div>
+
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">@member.MemberFullName</h1>
+                    <div class="flex items-center mt-1 space-x-3">
+                        <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold">
+                            @member.MemberCode
+                        </span>
+                        <span class="text-sm text-gray-500">Other Deposit Ledger</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-right">
+                <div class="text-xs text-gray-500">Current Balance</div>
+                <div class="text-xl font-bold text-indigo-700">
+                    ₹ @lastBalance.ToString("N2")
+                </div>
+            </div>
+        </div>
+    }
+
+   
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+
+        <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white p-4 rounded-xl shadow">
+            <div class="text-xs opacity-80">Current Balance</div>
+            <div class="text-xl font-bold">₹ @lastBalance.ToString("N2")</div>
+        </div>
+
+        <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-xl shadow">
+            <div class="text-xs opacity-80">Deposit Entry</div>
+            <div class="text-sm font-semibold">Add Money 💰</div>
+        </div>
+
+        <div class="bg-gradient-to-r from-red-500 to-red-600 text-white p-4 rounded-xl shadow">
+            <div class="text-xs opacity-80">Withdraw Entry</div>
+            <div class="text-sm font-semibold">Remove Money 💸</div>
+        </div>
+
+    </div>
+
+ 
+    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 mb-4">
+        <marquee class="text-sm text-indigo-700 font-medium">
+            ⚠️ Please verify Deposit / Withdraw amounts carefully before saving. Balance auto-calculates.
+        </marquee>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3 mb-4">
+            <div class="text-sm text-red-700 font-semibold">
+                @TempData["ErrorMessage"]
+            </div>
+        </div>
+    }
+
+   
+    <form asp-action="Create" method="post" id="otherDepositForm"
+          class="space-y-4 bg-gradient-to-br from-white to-indigo-50 rounded-2xl shadow-lg p-6 border border-indigo-100">
+
+        <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm p-3 rounded-lg">
+            💡 <b>Note:</b> Deposit increases balance & Withdraw decreases it automatically.
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input asp-for="MemberId" type="hidden" />
+
+            <div>
+                <label asp-for="Date" class="block font-semibold text-gray-800">Date</label>
+                <input asp-for="Date" type="date"
+                       class="border rounded-lg px-3 py-2 w-full focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400" />
+                <span asp-validation-for="Date" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div>
+                <label asp-for="Deposit" class="block font-semibold text-gray-800">Deposit</label>
+                <input asp-for="Deposit" type="number" step="0.01" id="Deposit"
+                       class="border rounded-lg px-3 py-2 w-full focus:ring-2 focus:ring-green-300 focus:border-green-400" />
+                <span asp-validation-for="Deposit" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div>
+                <label asp-for="Withdraw" class="block font-semibold text-gray-800">Withdraw</label>
+                <input asp-for="Withdraw" type="number" step="0.01" id="Withdraw"
+                       class="border rounded-lg px-3 py-2 w-full focus:ring-2 focus:ring-red-300 focus:border-red-400" />
+                <span asp-validation-for="Withdraw" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div>
+                <label asp-for="Balance" class="block font-semibold text-gray-800">Balance</label>
+                <input asp-for="Balance" type="number" step="0.01" id="Balance"
+                       class="border rounded-lg px-3 py-2 w-full bg-gray-100 font-bold text-indigo-700 cursor-not-allowed shadow-inner"
+                       readonly />
+            </div>
+
+            <div class="md:col-span-2">
+                <label asp-for="Particulars" class="block font-semibold text-gray-800">Particulars</label>
+                <textarea asp-for="Particulars" rows="3"
+                          class="border rounded-lg px-3 py-2 w-full focus:ring-2 focus:ring-indigo-300"></textarea>
+                <span asp-validation-for="Particulars" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div class="md:col-span-2">
+                <label asp-for="CreatedBy" class="block font-semibold text-gray-800">Created By</label>
+                <input class="sh-input" 
+           value="@Model.CreatedBy - @Model.CreatedAt.ToString("dd-MM-yyyy hh:mm tt")" 
+           readonly />
+           <span asp-validation-for="CreatedBy" class="text-red-500 text-sm"></span>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mt-4">
+
+            <div class="flex gap-3">
+                <button type="submit"
+                        class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-6 py-2 rounded-lg hover:scale-105 transition font-semibold shadow-lg">
+                    💾 Save Entry
+                </button>
+
+                <a asp-controller="Members"
+                   asp-action="Ledger"
+                   asp-route-memberId="@ViewBag.MemberId"
+                   class="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center">
+                    ← Back to Ledger
+                </a>
+            </div>
+
+            <div class="text-sm text-gray-500">
+                Balance auto-updates live ⚡
+            </div>
+        </div>
+    </form>
+    
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" /> <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    
+    <script>
+        (function () {
+            let lastBalance = parseFloat('@lastBalance');
+
+            function setBalance() {
+                const deposit = parseFloat(document.getElementById("Deposit").value) || 0;
+                const withdraw = parseFloat(document.getElementById("Withdraw").value) || 0;
+                document.getElementById("Balance").value = (lastBalance + deposit - withdraw).toFixed(2);
+            }
+
+            document.getElementById("Deposit").addEventListener("input", setBalance);
+            document.getElementById("Withdraw").addEventListener("input", setBalance);
+
+            document.getElementById("otherDepositForm").addEventListener("submit", function (e) {
+                if (!this.checkValidity()) return;
+
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "Do you want to save this entry?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Save it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        this.submit();
+                    }
+                });
+            });
+        })();
+    </script>
+    
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Member_ShareMoney_Model.OtherDepositLedger
+
+@{
+    ViewData["Title"] = "Create Other Deposit Entry";
+    var member = ViewBag.Member;
+    decimal lastBalance = ViewBag.LastBalance ?? 0m;
+}
+
+<div class="max-w-3xl mx-auto mt-8 px-4">
+
+   
+    @if (member != null)
+    {
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center space-x-4">
+                <div class="h-20 w-20 rounded-2xl overflow-hidden shadow-lg">
+                    @if (!string.IsNullOrEmpty(member.PhotoPath))
+                    {
+                        <img src="@member.PhotoPath" class="h-full w-full object-cover" />
+                    }
+                    else
+                    {
+                        <div class="h-full w-full bg-gradient-to-br from-indigo-500 to-purple-600
+                                                flex items-center justify-center text-white">
+                            <span class="text-2xl font-bold">
+                                @member.MemberFullName.Substring(0, 1)
+                            </span>
+                        </div>
+                    }
+                </div>
+
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">
+                        @member.MemberFullName
+                    </h1>
+                    <div class="flex items-center mt-1 space-x-3">
+                        <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold">
+                            @member.MemberCode
+                        </span>
+                        <span class="text-sm text-gray-500">Other Deposit Ledger</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-right">
+                <div class="text-xs text-gray-500">Current Balance</div>
+                <div class="text-xl font-bold text-indigo-700">
+                    ₹ @lastBalance.ToString("N2")
+                </div>
+            </div>
+        </div>
+    }
+
+  
+    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 mb-4">
+        <marquee behavior="scroll" direction="left" scrollamount="6" class="text-sm text-indigo-700 font-medium">
+             Please verify Deposit / Withdraw amounts carefully before saving.
+            Only numeric values allowed. Balance will auto-calculate.
+        </marquee>
+    </div>
+
+  
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3 mb-4">
+            <div class="text-sm text-red-700 font-semibold">
+                @TempData["ErrorMessage"]
+            </div>
+        </div>
+    }
+
+
+   
+    <form asp-action="Create" method="post" id="otherDepositForm" class="space-y-4 bg-white rounded-2xl shadow p-6">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input asp-for="MemberId" type="hidden" />
+
+            <div>
+                <label asp-for="Date" class="block font-medium text-gray-700">Date</label>
+                <input asp-for="Date" type="date" class="border rounded px-3 py-2 w-full focus:ring-2 focus:ring-indigo-200" />
+                <span asp-validation-for="Date" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div>
+                <label asp-for="Deposit" class="block font-medium text-gray-700">Deposit</label>
+                <input asp-for="Deposit" type="number" step="0.01" id="Deposit"
+                       class="border rounded px-3 py-2 w-full focus:ring-2 focus:ring-green-200" />
+                <span asp-validation-for="Deposit" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div>
+                <label asp-for="Withdraw" class="block font-medium text-gray-700">Withdraw</label>
+                <input asp-for="Withdraw" type="number" step="0.01" id="Withdraw"
+                       class="border rounded px-3 py-2 w-full focus:ring-2 focus:ring-red-200" />
+                <span asp-validation-for="Withdraw" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div>
+                <label asp-for="Balance" class="block font-medium text-gray-700">Balance</label>
+                <input asp-for="Balance" type="number" step="0.01" id="Balance"
+                       class="border rounded px-3 py-2 w-full bg-gray-50 font-bold cursor-not-allowed" readonly />
+            </div>
+
+            <div class="md:col-span-2">
+                <label asp-for="Particulars" class="block font-medium text-gray-700">Particulars</label>
+                <textarea asp-for="Particulars" rows="3" class="border rounded px-3 py-2 w-full focus:ring-2 focus:ring-indigo-200"></textarea>
+                <span asp-validation-for="Particulars" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div class="md:col-span-2">
+                <label asp-for="CreatedBy" class="block font-medium text-gray-700">Created By</label>
+                <input asp-for="CreatedBy" class="border rounded px-3 py-2 w-full focus:ring-2 focus:ring-indigo-200" />
+                <span asp-validation-for="CreatedBy" class="text-red-500 text-sm"></span>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mt-4">
+            <div class="flex gap-3">
+                <button type="submit"
+                        class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 font-semibold shadow">
+                    Save
+                </button>
+
+                <a asp-controller="Members"
+                   asp-action="Ledger"
+                   asp-route-memberId="@ViewBag.MemberId"
+                   class="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Member Ledger
+                </a>
+            </div>
+
+            <div class="text-sm text-gray-500">
+                Tip: Balance auto-updates as you enter Deposit/Withdraw.
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+   
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        (function () {
+            let lastBalance = parseFloat('@lastBalance');
+
+            function setBalance() {
+                const deposit = parseFloat(document.getElementById("Deposit").value) || 0;
+                const withdraw = parseFloat(document.getElementById("Withdraw").value) || 0;
+                document.getElementById("Balance").value = (lastBalance + deposit - withdraw).toFixed(2);
+            }
+
+            document.getElementById("Deposit").addEventListener("input", setBalance);
+            document.getElementById("Withdraw").addEventListener("input", setBalance);
+
+           
+
+
+           
+            document.getElementById("otherDepositForm").addEventListener("submit", function (e) {
+
+               
+                if (!this.checkValidity()) {
+                    return;
+                }
+
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "Do you want to save this entry?",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Save it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        this.submit();
+                    }
+                });
+            });
+
+        })();
+    </script>
+} *@

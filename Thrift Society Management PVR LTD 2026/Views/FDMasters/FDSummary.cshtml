@@ -1,0 +1,133 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Helpers
+@{
+    var summary = ViewBag.FdSummary as IEnumerable<dynamic>;
+}
+
+<div class="p-6">
+    <div class="mb-4">
+        <marquee behavior="scroll" direction="left" scrollamount="5" class="text-white bg-blue-600 py-2 px-4 rounded">
+            Welcome! Here you can view all FDs of members. Click "View FD" to see details. 
+        </marquee>
+    </div>
+
+    <h1 class="text-2xl font-bold mb-4">FD Summary by Members</h1>
+
+    <div class="bg-white rounded shadow overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-2 text-left">Member</th>
+                    <th class="px-4 py-2 text-center">FD Count</th>
+                    <th class="px-4 py-2 text-right">Total Principal</th>
+                    <th class="px-4 py-2 text-right">Current Balance</th>
+                    <th class="px-4 py-2 text-right">Total Maturity</th>
+                    <th class="px-4 py-2"></th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-200">
+
+                @foreach (var x in summary)
+                {
+                    <tr class="bg-white">
+                        <td class="px-4 py-3 flex items-center gap-3">
+                            <img src="@(x.Photo ?? "/images/default-user.png")"
+                                 class="w-10 h-10 rounded-full border" />
+
+                            <div>
+                                <div class="font-semibold">@x.MemberName</div>
+                                <div class="text-xs text-gray-500">Code: @x.MemberCode</div>
+                            </div>
+                        </td>
+
+                        <td class="px-4 py-3 text-center">@x.FdCount</td>
+
+                        <td class="px-4 py-3 text-right font-bold">
+                            @CurrencyHelper.INR(x.TotalPrincipal)
+                        </td>
+
+                        <td class="px-4 py-3 text-right text-blue-600 font-bold">
+                            @CurrencyHelper.INR(x.TotalCurrentBalance)
+                        </td>
+
+                        <td class="px-4 py-3 text-right text-green-600 font-bold">
+                            @CurrencyHelper.INR(x.TotalMaturityAmount)
+                        </td>
+
+                        <td class="px-4 py-3 text-right">
+                            <button class="text-blue-600 font-semibold"
+                                    onclick="toggleFd(@x.MemberId)">
+                                View FD
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- FD DETAILS ROW -->
+                    <tr id="fd_row_@x.MemberId" style="display:none;">
+                        <td colspan="6" class="bg-gray-50 px-6 py-4">
+                            <div class="font-semibold mb-2">FD Details</div>
+
+                            <table class="min-w-full text-sm border border-gray-300">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="px-2 py-1">FD No</th>
+                                        <th class="px-2 py-1">Principal</th>
+                                        <th class="px-2 py-1">Rate</th>
+                                        <th class="px-2 py-1">Tenure</th>
+                                        <th class="px-2 py-1">Maturity</th>
+                                        <th class="px-2 py-1">Balance</th>
+                                        <th class="px-2 py-1">Status</th>
+                                        <th class="px-2 py-1"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    @foreach (var fd in x.FDs)
+                                    {
+                                        string badge = fd.Status.ToString() switch
+                                        {
+                                            "Active" => "bg-green-100 text-green-700",
+                                            "Matured" => "bg-yellow-100 text-yellow-700",
+                                            "Closed" => "bg-gray-200 text-gray-600",
+                                            _ => "bg-gray-100"
+                                        };
+
+                                        <tr class="border-t">
+                                            <td class="px-2 py-1">@fd.FDNumber</td>
+                                            <td class="px-2 py-1"> @CurrencyHelper.INR(fd.PrincipalAmount)</td>
+                                            <td class="px-2 py-1">@fd.InterestRate %</td>
+                                            <td class="px-2 py-1">@fd.TenureMonths months</td>
+                                            <td class="px-2 py-1">@CurrencyHelper.INR(fd.MaturityAmount)</td>
+                                            <td class="px-2 py-1">@CurrencyHelper.INR(fd.CurrentBalance)</td>
+
+                                            <td class="px-2 py-1">
+                                                <span class="px-2 py-1 rounded text-xs @badge">
+                                                    @fd.Status
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <a href="/FDMasters/Details/@fd.Id"
+                                                   class="text-blue-600 underline">View</a>
+                                            </td>
+                                        </tr>
+                                    }
+
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<script>
+    function toggleFd(id) {
+        let row = document.getElementById("fd_row_" + id);
+        row.style.display = row.style.display === "none" ? "" : "none";
+    }
+</script>

@@ -1,0 +1,423 @@
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model
+@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoan>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                colors: {
+                    'emerald-deep': '#064e3b',
+                    'emerald-mid': '#059669',
+                    'sky-accent': '#0ea5e9',
+                    'violet-accent': '#6366f1',
+                    'amber-warn': '#d97706',
+                },
+                boxShadow: {
+                    'glow-green': '0 0 30px rgba(5,150,105,0.25)',
+                    'glow-blue': '0 0 20px rgba(14,165,233,0.2)',
+                }
+            }
+        }
+    }
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
+
+@{
+    ViewData["Title"] = "Emergency Loans";
+    string search     = ViewBag.CurrentSearch    ?? "";
+    string memberCode = ViewBag.FilterMemberCode ?? "";
+    string fromDate   = ViewBag.FilterFromDate   ?? "";
+    string toDate     = ViewBag.FilterToDate     ?? "";
+    int pageNumber    = (int?)(ViewBag.PageNumber)  ?? 1;
+    int totalPages    = (int?)(ViewBag.TotalPages)  ?? 1;
+    int pageSize      = (int?)(ViewBag.PageSize)    ?? 10;
+    int pendingCount  = (int?)(ViewBag.PendingCount) ?? 0;
+
+    var pendingLoans  = ViewBag.PendingTransferLoans as IEnumerable<dynamic>
+                        ?? Enumerable.Empty<dynamic>();
+}
+
+<div class="font-sans max-w-8xl mx-auto p-6 md:p-10 min-h-screen bg-gray-50">
+
+    
+    @if (pendingCount > 0)
+    {
+        <div class="mb-6 bg-amber-50 border-l-4 border-amber-500 rounded-2xl shadow-md overflow-hidden" id="pendingAlertBox">
+            <div class="flex items-center justify-between px-6 py-4 bg-amber-100">
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-500 text-white rounded-full w-9 h-9 flex items-center justify-center shadow">
+                        <i class="fas fa-exclamation-triangle text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-amber-900 font-bold text-base leading-tight">
+                            @pendingCount Emergency Loan@(pendingCount > 1 ? "s" : "") — Bank Transfer Pending!
+                        </p>
+                        <p class="text-amber-700 text-xs">
+                            Yeh loans create ho gaye hain lekin member ko amount transfer nahi hua.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="togglePendingList()"
+                            class="text-xs bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
+                        <i class="fas fa-chevron-down" id="pendingChevron"></i>
+                        <span id="pendingToggleText">Detail Dekho</span>
+                    </button>
+                    <button onclick="document.getElementById('pendingAlertBox').remove()"
+                            class="text-amber-500 hover:text-amber-700 ml-1">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="pendingListTable" class="hidden px-6 py-4">
+                <div class="overflow-x-auto rounded-xl border border-amber-200">
+                    <table class="min-w-full text-sm bg-white">
+                        <thead class="bg-gray-800 text-white">
+                            <tr>
+                                <th class="px-4 py-2 text-left">Loan No</th>
+                                <th class="px-4 py-2 text-left">Member Code</th>
+                                <th class="px-4 py-2 text-left">Member Name</th>
+                                <th class="px-4 py-2 text-right">Loan Amount</th>
+                                <th class="px-4 py-2 text-center">Created On</th>
+                                <th class="px-4 py-2 text-center">Pending Days</th>
+                                <th class="px-4 py-2 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach (var p in pendingLoans)
+                            {
+                                bool isUrgent = p.PendingDays > 3;
+                                <tr class="@(isUrgent ? "bg-red-50" : "hover:bg-amber-50") transition">
+                                    <td class="px-4 py-2 font-bold text-indigo-700">#@p.LoanId</td>
+                                    <td class="px-4 py-2 font-semibold">@p.MemberCode</td>
+                                    <td class="px-4 py-2">@p.MemberName</td>
+                                    <td class="px-4 py-2 text-right font-bold text-gray-800">
+                                        ₹@(((decimal)p.LoanAmount).ToString("N2"))
+                                    </td>
+                                    <td class="px-4 py-2 text-center text-gray-500">
+                                        @(((DateTime)p.CreatedAt).ToString("dd MMM yyyy"))
+                                    </td>
+                                    <td class="px-4 py-2 text-center">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold
+                                              @(isUrgent ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700")">
+                                            <i class="fas fa-clock mr-1"></i> @p.PendingDays days
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-2 text-center">
+                                        <a asp-controller="BankTransactions"
+                                           asp-action="Create"
+                                           asp-route-emergencyLoanId="@p.LoanId"
+                                           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold
+                                                  bg-indigo-600 hover:bg-indigo-700 text-white shadow transition">
+                                            <i class="fas fa-paper-plane"></i> Transfer Karo
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    
+    <div class="bg-white shadow-2xl rounded-3xl overflow-hidden ring-2 ring-emerald-100 hover:shadow-glow-green transition duration-300">
+
+        
+        <div class="bg-gradient-to-r from-emerald-700 to-teal-500 text-white flex flex-col md:flex-row justify-between items-center px-8 py-6">
+            <h2 class="text-2xl md:text-3xl font-extrabold tracking-wide flex items-center gap-3">
+                <i class="fas fa-bolt text-emerald-100 bg-white/10 p-2 rounded-xl shadow-sm"></i>
+                Emergency Loan Records
+                <span class="text-sm font-normal text-emerald-100 ml-2">PVR LTD 2026</span>
+                @if (pendingCount > 0)
+                {
+                    <span class="ml-3 inline-flex items-center gap-1 px-3 py-1 rounded-full
+                             bg-amber-400 text-amber-900 text-sm font-bold shadow animate-pulse">
+                        <i class="fas fa-exclamation-triangle text-xs"></i>
+                        @pendingCount Pending
+                    </span>
+                }
+            </h2>
+            <div class="mt-4 md:mt-0 flex gap-3 items-center">
+              @*   <a asp-action="Create"
+                   class="bg-white text-emerald-700 px-4 py-2 rounded-lg shadow-sm hover:bg-emerald-50 flex items-center gap-2 text-sm font-semibold transition">
+                    <i class="fas fa-plus"></i> New Loan
+                </a> *@
+                <button id="toggleFilters"
+                        class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm transition">
+                    <i class="fas fa-filter"></i> Filters
+                </button>
+            </div>
+        </div>
+
+        
+        <form method="get" asp-action="Index" class="p-4 border-b border-gray-100 bg-gray-50">
+            <div id="filterPanel" class="hidden grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Search</label>
+                    <input name="search" value="@search" placeholder="Member name or code"
+                           class="block w-full px-3 py-2 rounded-lg border border-gray-200 focus:ring-emerald-500 focus:border-emerald-500 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Member Code</label>
+                    <input name="memberCode" value="@memberCode" placeholder="Member Code"
+                           class="block w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">From Date</label>
+                    <input name="fromDate" value="@fromDate" type="date"
+                           class="block w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">To Date</label>
+                    <input name="toDate" value="@toDate" type="date"
+                           class="block w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Page Size</label>
+                    <select name="pageSize" class="block w-full px-3 py-2 rounded-lg border border-gray-200 text-sm">
+                        <option value="10" selected="@(pageSize==10 ? "selected" : null)">10</option>
+                        <option value="25" selected="@(pageSize==25 ? "selected" : null)">25</option>
+                        <option value="50" selected="@(pageSize==50 ? "selected" : null)">50</option>
+                        <option value="100" selected="@(pageSize==100 ? "selected" : null)">100</option>
+                    </select>
+                </div>
+                <div class="md:col-span-6 flex justify-end gap-2 mt-1">
+                    <button type="submit"
+                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm flex items-center gap-2 text-sm transition">
+                        <i class="fas fa-search"></i> Apply
+                    </button>
+                    <a href="@Url.Action("Index","EmergencyLoans")"
+                       class="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition">
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+
+        
+        <div class="p-6 md:p-8 overflow-x-auto">
+            <table class="min-w-full text-sm table-auto border border-gray-200 rounded-lg overflow-hidden bg-white">
+                <thead class="bg-gray-900 text-white">
+                    <tr>
+                        <th class="px-4 py-3 text-left">Member</th>
+                        <th class="px-4 py-3 text-right">Loan Amount</th>
+                        <th class="px-4 py-3 text-right">Approved</th>
+                        <th class="px-4 py-3 text-center">Interest %</th>
+                        <th class="px-4 py-3 text-center">EMIs</th>
+                        <th class="px-4 py-3 text-right">Monthly EMI</th>
+                        <th class="px-4 py-3 text-right">Total Payable</th>
+                        <th class="px-4 py-3 text-center">Start</th>
+                        <th class="px-4 py-3 text-center">End</th>
+                        <th class="px-4 py-3 text-center">Status</th>
+                        <th class="px-4 py-3 text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-gray-700">
+                    @if (!Model?.Any() ?? true)
+                    {
+                        <tr>
+                            <td colspan="11" class="text-center py-12 text-gray-400 italic">
+                                <i class="fas fa-folder-open text-3xl mb-2 block text-gray-300"></i>
+                                No emergency loan records found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            bool transferPending = !item.BankTransactions
+                                .Any(t => !t.IsDeleted && t.EmergencyLoanId == item.Id
+                                       && t.TransactionType == TransactionType.Debit)
+                                && !item.IsClosed;
+
+                            <tr class="@(transferPending ? "bg-amber-50 hover:bg-amber-100" : "hover:bg-emerald-50") transition">
+
+                            
+                                <td class="px-4 py-3">
+                                    <div class="font-semibold text-gray-800">@item.Member?.MemberFullName</div>
+                                    <div class="text-xs text-gray-400">@item.Member?.MemberCode</div>
+                                </td>
+
+                                
+                                <td class="px-4 py-3 text-right font-bold
+                                    @(!transferPending ? "text-emerald-700" : "text-red-600")"
+                                    title="@(!transferPending ? "Bank Transfer Done ✅" : "Bank Transfer Pending ⚠️")">
+                                    ₹@item.LoanAmount.ToString("N2")
+                                    @if (transferPending)
+                                    {
+                                        <i class="fas fa-exclamation-circle text-amber-500 ml-1 text-xs"></i>
+                                    }
+                                </td>
+
+                                
+                                <td class="px-4 py-3 text-right font-semibold text-emerald-600">
+                                    ₹@(item.ApprovedAmount?.ToString("N2") ?? "—")
+                                </td>
+
+                                
+                                <td class="px-4 py-3 text-center">@item.InterestRate %</td>
+
+                                
+                                <td class="px-4 py-3 text-center font-medium">@item.TotalEMIs</td>
+
+                                
+                                <td class="px-4 py-3 text-right font-bold text-sky-600">
+                                    ₹@item.MonthlyEMI.ToString("N2")
+                                </td>
+
+                                
+                                <td class="px-4 py-3 text-right font-bold text-violet-600">
+                                    ₹@item.TotalPayable.ToString("N2")
+                                </td>
+
+                                    
+                                <td class="px-4 py-3 text-center text-gray-500 text-xs">
+                                    @item.StartDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                
+                                <td class="px-4 py-3 text-center text-gray-500 text-xs">
+                                    @item.EndDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                
+                                <td class="px-4 py-3 text-center">
+                                    <div class="flex flex-col items-center gap-1">
+                                        @if (item.IsClosed)
+                                        {
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold">
+                                                <i class="fas fa-lock mr-1"></i> Closed
+                                            </span>
+                                        }
+                                        else if (item.IsActive)
+                                        {
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">
+                                                <i class="fas fa-check-circle mr-1"></i> Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
+                                                <i class="fas fa-stop-circle mr-1"></i> Inactive
+                                            </span>
+                                        }
+                                        @if (transferPending)
+                                        {
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-semibold">
+                                                <i class="fas fa-clock mr-1 text-xs"></i> Transfer Pending
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+
+                                
+                                <td class="px-4 py-3 text-center">
+                                    <div class="flex justify-center items-center gap-1 flex-wrap">
+
+                                        <a asp-action="Details" asp-route-id="@item.Id"
+                                           class="p-2 rounded-full hover:bg-gray-100 transition" title="View Details">
+                                            <i class="fas fa-info-circle text-sky-600"></i>
+                                        </a>
+
+                                       @*  <a asp-action="Edit" asp-route-id="@item.Id"
+                                           class="p-2 rounded-full hover:bg-gray-100 transition" title="Edit">
+                                            <i class="fas fa-pen text-yellow-500"></i>
+                                        </a> *@
+
+                                        @if (transferPending)
+                                        {
+                                            <a asp-controller="BankTransactions"
+                                               asp-action="Create"
+                                               asp-route-emergencyLoanId="@item.Id"
+                                               class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold
+                                                      bg-amber-500 hover:bg-amber-600 text-white shadow transition">
+                                                <i class="fas fa-paper-plane"></i> Transfer
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-emerald-600 text-xs font-semibold">
+                                                <i class="fas fa-check-circle"></i> Transfer Done
+                                            </span>
+                                        }
+
+                                      @*   <a asp-action="Delete" asp-route-id="@item.Id"
+                                           class="p-2 rounded-full hover:bg-red-50 transition" title="Delete"
+                                           onclick="return confirm('Are you sure?')">
+                                            <i class="fas fa-trash text-red-500"></i>
+                                        </a> *@
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    
+    <div class="flex items-center justify-between mt-5">
+        <div class="text-sm text-gray-500">
+            Page <span class="font-semibold text-gray-700">@pageNumber</span> of
+            <span class="font-semibold text-gray-700">@totalPages</span>
+        </div>
+        <nav class="inline-flex items-center gap-2">
+            @if (pageNumber > 1)
+            {
+                <a class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg hover:bg-emerald-50 text-sm transition"
+                   href="@Url.Action("Index", new { search, memberCode, fromDate, toDate, pageNumber = pageNumber - 1, pageSize })">
+                    <i class="fa fa-chevron-left text-xs"></i> Previous
+                </a>
+            }
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                if (i == pageNumber)
+                {
+                    <span class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-sm font-semibold">@i</span>
+                }
+                else
+                {
+                    <a class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 text-sm transition"
+                       href="@Url.Action("Index", new { search, memberCode, fromDate, toDate, pageNumber = i, pageSize })">@i</a>
+                }
+            }
+            @if (pageNumber < totalPages)
+            {
+                <a class="px-3 py-1.5 bg-white border border-gray-200 rounded-lg hover:bg-emerald-50 text-sm transition"
+                   href="@Url.Action("Index", new { search, memberCode, fromDate, toDate, pageNumber = pageNumber + 1, pageSize })">
+                    Next <i class="fa fa-chevron-right text-xs"></i>
+                </a>
+            }
+        </nav>
+    </div>
+</div>
+
+<script>
+    document.getElementById('toggleFilters')?.addEventListener('click', function () {
+        const panel = document.getElementById('filterPanel');
+        panel?.classList.toggle('hidden');
+    });
+
+    function togglePendingList() {
+        const table   = document.getElementById('pendingListTable');
+        const chevron = document.getElementById('pendingChevron');
+        const btnText = document.getElementById('pendingToggleText');
+        if (!table) return;
+        table.classList.toggle('hidden');
+        const isHidden = table.classList.contains('hidden');
+        chevron.className   = isHidden ? 'fas fa-chevron-down' : 'fas fa-chevron-up';
+        btnText.textContent = isHidden ? 'Detail Dekho' : 'Band Karo';
+    }
+</script>

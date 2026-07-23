@@ -1,0 +1,458 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanLedger>
+
+@{
+    ViewData["Title"] = "Emergency Loan Ledger";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>@ViewData["Title"]</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Sora',sans-serif;}
+:root{
+  --bg:#f0f3f8;--surface:#ffffff;--border:#e2e8f0;--border-soft:#f1f5f9;
+  --text-primary:#1e293b;--text-secondary:#64748b;--text-muted:#94a3b8;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-border:#86efac;
+  --blue:#1d4ed8;--blue-bg:#eff6ff;--blue-border:#93c5fd;
+  --red:#dc2626;--red-bg:#fef2f2;--red-border:#fca5a5;
+  --amber:#b45309;--amber-bg:#fffbeb;--amber-border:#fcd34d;
+  --accent:#6366f1;
+}
+html,body{height:100%;background:var(--bg);}
+.mono{font-family:'JetBrains Mono',monospace;}
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+    
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:50;}
+.header-left .breadcrumb{font-size:9px;color:var(--text-muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:2px;}
+.header-left .title{font-size:15px;font-weight:700;color:var(--text-primary);}
+.header-right{display:flex;gap:8px;align-items:center;}
+.btn{padding:6px 14px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--text-secondary);transition:all .15s;display:flex;align-items:center;gap:5px;text-decoration:none;}
+.btn:hover{background:var(--surface);color:var(--text-primary);}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-primary:hover{background:#4f46e5;border-color:#4f46e5;color:#fff;}
+
+    
+.filter-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0;}
+.filter-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);font-weight:600;white-space:nowrap;}
+.filter-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.filter-input,.filter-select{height:32px;padding:0 10px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-family:'Sora',sans-serif;color:var(--text-primary);background:var(--bg);outline:none;transition:border .15s;}
+.filter-input:focus,.filter-select:focus{border-color:var(--accent);background:#fff;}
+.filter-input.search{width:200px;}
+.filter-input.date{width:130px;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.filter-select{padding-right:26px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;min-width:120px;}
+.filter-divider{width:1px;height:20px;background:var(--border);margin:0 4px;}
+.clear-btn{height:32px;padding:0 10px;border:1px dashed var(--border);border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text-muted);background:transparent;transition:all .15s;}
+.clear-btn:hover{border-color:var(--red);color:var(--red);}
+.results-count{margin-left:auto;font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+
+    
+.summary-bar{padding:14px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex-shrink:0;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;box-shadow:0 1px 3px rgba(0,0,0,.04);display:flex;align-items:center;gap:12px;}
+.card-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.card-body .lbl{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);font-weight:600;margin-bottom:4px;}
+.card-body .val{font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+
+    
+.table-wrapper{flex:1;overflow:hidden;padding:0 24px 16px;display:flex;flex-direction:column;min-height:0;}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.04);overflow:hidden;display:flex;flex-direction:column;height:100%;}
+.table-scroll{overflow-y:auto;flex:1;}
+.table-scroll::-webkit-scrollbar{width:5px;}
+.table-scroll::-webkit-scrollbar-thumb{background:#e2e8f0;border-radius:10px;}
+table{width:100%;border-collapse:collapse;min-width:1200px;}
+thead th{background:#f8fafc;padding:9px 14px;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-secondary);font-weight:700;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;white-space:nowrap;cursor:pointer;user-select:none;}
+thead th:hover{color:var(--accent);}
+thead th.sorted{color:var(--accent);}
+tbody tr{border-bottom:1px solid var(--border-soft);transition:background .12s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#f8fafc;}
+td{padding:10px 14px;font-size:12.5px;color:#334155;vertical-align:middle;}
+.member-info{display:flex;align-items:center;gap:8px;}
+.avatar{width:30px;height:30px;background:#f1f5f9;border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#64748b;flex-shrink:0;}
+.member-name{font-weight:600;font-size:12.5px;}
+.member-code{font-size:9px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;}
+.badge{padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;display:inline-block;}
+.badge-green{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green);}
+.badge-red{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red);}
+.badge-yellow{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber);}
+.badge-blue{background:var(--blue-bg);border:1px solid var(--blue-border);color:var(--blue);}
+.text-green{color:var(--green);font-weight:700;}
+.text-blue{color:var(--blue);font-weight:700;}
+.text-red{color:var(--red);font-weight:700;}
+.muted{color:var(--text-muted);}
+.action-btn{padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:5px;font-size:10px;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all .12s;text-decoration:none;}
+.action-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+.empty{text-align:center;padding:60px;color:var(--text-muted);}
+.empty .ico{font-size:32px;margin-bottom:10px;}
+
+    
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--border-soft);flex-shrink:0;}
+.page-info{font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;}
+.page-btns{display:flex;gap:4px;}
+.page-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:6px;background:transparent;font-size:11px;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:center;}
+.page-btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff;}
+.page-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.page-btn:disabled{opacity:.35;cursor:default;}
+
+    
+.active-filters{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:0 24px 10px;}
+.chip{display:flex;align-items:center;gap:5px;padding:3px 8px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:20px;font-size:10px;font-weight:600;color:var(--blue);}
+.chip-close{cursor:pointer;opacity:.7;}
+.chip-close:hover{opacity:1;}
+</style>
+</head>
+<body>
+<div class="app">
+
+    
+<div class="header">
+  <div class="header-left">
+    <div class="breadcrumb">Emergency Loans › Ledger</div>
+    <div class="title">Emergency Loan Ledger</div>
+  </div>
+  <div class="header-right">
+    <button class="btn" onclick="exportCSV()">⬇ Export CSV</button>
+    
+  </div>
+</div>
+
+    
+<div class="filter-bar">
+  <span class="filter-label">Filters</span>
+  <div class="filter-group">
+    <input class="filter-input search" type="text" id="searchInput" placeholder="🔍  Search member, loan ID…" oninput="applyFilters()"/>
+  </div>
+  <div class="filter-divider"></div>
+  <div class="filter-group">
+    <span style="font-size:11px;color:var(--text-muted);">From</span>
+    <input class="filter-input date" type="date" id="dateFrom" onchange="applyFilters()"/>
+    <span style="font-size:11px;color:var(--text-muted);">To</span>
+    <input class="filter-input date" type="date" id="dateTo" onchange="applyFilters()"/>
+  </div>
+  <div class="filter-divider"></div>
+  <div class="filter-group">
+    <select class="filter-select" id="paymentFilter" onchange="applyFilters()">
+      <option value="">All Payment Modes</option>
+      <option>Cash</option>
+      <option>UPI</option>
+      <option>Cheque</option>
+      <option>NEFT</option>
+      <option>RTGS</option>
+    </select>
+    <select class="filter-select" id="typeFilter" onchange="applyFilters()">
+      <option value="">All Entry Types</option>
+      <option value="credit">Credit Only</option>
+      <option value="debit">Debit Only</option>
+      <option value="penalty">With Penalty</option>
+    </select>
+    <select class="filter-select" id="emiFilter" onchange="applyFilters()">
+      <option value="">All EMI #</option>
+    </select>
+  </div>
+  <div class="filter-divider"></div>
+  <button class="clear-btn" onclick="clearFilters()">✕ Clear</button>
+  <span class="results-count" id="resultsCount"></span>
+</div>
+
+    
+<div class="active-filters" id="activeFilters"></div>
+
+    
+<div class="summary-bar">
+  <div class="card">
+    <div class="card-icon" style="background:#f1f5f9;">📋</div>
+    <div class="card-body"><div class="lbl">Filtered Entries</div><div class="val" style="color:var(--text-primary);" id="statCount">0</div></div>
+  </div>
+  <div class="card">
+    <div class="card-icon" style="background:var(--green-bg);">💰</div>
+    <div class="card-body"><div class="lbl">Total Credit</div><div class="val text-green" id="statCredit">₹0.00</div></div>
+  </div>
+  <div class="card">
+    <div class="card-icon" style="background:var(--blue-bg);">📤</div>
+    <div class="card-body"><div class="lbl">Total Debit</div><div class="val text-blue" id="statDebit">₹0.00</div></div>
+  </div>
+  <div class="card">
+    <div class="card-icon" style="background:var(--red-bg);">⚠️</div>
+    <div class="card-body"><div class="lbl">Total Penalty</div><div class="val text-red" id="statPenalty">₹0.00</div></div>
+  </div>
+</div>
+
+    
+<div class="table-wrapper">
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('id')">  # <span id="arr-id">↕</span></th>
+            <th>Member</th>
+            <th onclick="sortBy('loanId')">Loan ID <span id="arr-loanId">↕</span></th>
+            <th>EMI #</th>
+            <th onclick="sortBy('dueDate')">Due Date <span id="arr-dueDate">↕</span></th>
+            <th onclick="sortBy('date')">Date <span id="arr-date">↕</span></th>
+            <th onclick="sortBy('debit')">Debit <span id="arr-debit">↕</span></th>
+            <th onclick="sortBy('credit')">Credit <span id="arr-credit">↕</span></th>
+            <th onclick="sortBy('penalty')">Penalty <span id="arr-penalty">↕</span></th>
+            <th onclick="sortBy('balance')">Balance <span id="arr-balance">↕</span></th>
+            <th>Payment Mode</th>
+            <th>Particulars</th>
+            <th>Created By</th>
+            <th onclick="sortBy('createdAt')">Created At <span id="arr-createdAt">↕</span></th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <div class="page-info" id="pageInfo"></div>
+      <div class="page-btns" id="pageBtns"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+
+<script>
+  
+  const RAW = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(r => new {
+      id          = r.Id,
+      memberName  = r.Member != null ? r.Member.MemberFullName : "N/A",
+      memberCode  = r.Member != null ? r.Member.MemberCode : "",
+      loanId      = r.EmergencyLoanId,
+      emiNumber   = r.EmiNumber,
+      dueDate     = r.DueDate.HasValue ? r.DueDate.Value.ToString("yyyy-MM-dd") : (string)null,
+      date        = r.Date.ToString("yyyy-MM-dd"),
+      debit       = r.Debit,
+      credit      = r.Credit,
+      penalty     = r.Penalty,
+      balance     = r.Balance,
+      paymentMode = r.PaymentMode ?? "",
+      particulars = r.Particulars ?? "",
+      createdBy   = r.CreatedBy ?? "Admin",
+      createdAt   = r.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+  })));
+
+ 
+  RAW.forEach(r => {
+    r.date      = new Date(r.date);
+    r.dueDate   = r.dueDate ? new Date(r.dueDate) : null;
+    r.createdAt = new Date(r.createdAt);
+  });
+
+  
+  let filtered = [...RAW];
+  let sortCol = 'id', sortDir = 1;
+  let page = 1;
+  const PAGE_SIZE = 15;
+
+ 
+  const emiNums = [...new Set(RAW.map(r => r.emiNumber).filter(Boolean))].sort((a,b)=>a-b);
+  const emiSel  = document.getElementById('emiFilter');
+  emiNums.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = 'EMI ' + n;
+    emiSel.appendChild(o);
+  });
+
+ 
+  function fmt(d) {
+    if (!d) return '—';
+    return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  }
+  function fmtM(n) {
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  }
+
+  
+  function applyFilters() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const fromVal = document.getElementById('dateFrom').value;
+    const toVal   = document.getElementById('dateTo').value;
+    const from    = fromVal ? new Date(fromVal) : null;
+    const to      = toVal   ? new Date(toVal)   : null;
+    const pm      = document.getElementById('paymentFilter').value;
+    const tp      = document.getElementById('typeFilter').value;
+    const emi     = document.getElementById('emiFilter').value;
+
+    filtered = RAW.filter(r => {
+      if (search && !r.memberName.toLowerCase().includes(search)
+                 && !String(r.loanId).includes(search)
+                 && !r.memberCode.toLowerCase().includes(search)
+                 && !r.particulars.toLowerCase().includes(search)) return false;
+      if (from && r.date < from) return false;
+      if (to) { const t = new Date(to); t.setHours(23,59,59); if (r.date > t) return false; }
+      if (pm  && r.paymentMode !== pm)  return false;
+      if (tp === 'credit'  && r.credit  <= 0) return false;
+      if (tp === 'debit'   && r.debit   <= 0) return false;
+      if (tp === 'penalty' && r.penalty <= 0) return false;
+      if (emi && r.emiNumber != emi) return false;
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      let av = a[sortCol], bv = b[sortCol];
+      if (av instanceof Date) av = av.getTime();
+      if (bv instanceof Date) bv = bv.getTime();
+      if (typeof av === 'string') av = av.toLowerCase();
+      if (typeof bv === 'string') bv = bv.toLowerCase();
+      return av < bv ? -sortDir : av > bv ? sortDir : 0;
+    });
+
+    page = 1;
+    renderStats();
+    renderChips();
+    renderTable();
+  }
+
+  function clearFilters() {
+    ['searchInput','dateFrom','dateTo'].forEach(id => document.getElementById(id).value = '');
+    ['paymentFilter','typeFilter','emiFilter'].forEach(id => document.getElementById(id).value = '');
+    applyFilters();
+  }
+
+    
+  const SORT_COLS = ['id','loanId','dueDate','date','debit','credit','penalty','balance','createdAt'];
+  function sortBy(col) {
+    if (sortCol === col) sortDir *= -1;
+    else { sortCol = col; sortDir = 1; }
+    SORT_COLS.forEach(c => {
+      const a = document.getElementById('arr-' + c);
+      if (a) a.textContent = c === col ? (sortDir === 1 ? '↑' : '↓') : '↕';
+    });
+    document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+    const arrEl = document.getElementById('arr-' + col);
+    if (arrEl) arrEl.closest('th').classList.add('sorted');
+    applyFilters();
+  }
+
+    
+  function renderStats() {
+    document.getElementById('statCount').textContent   = filtered.length;
+    document.getElementById('statCredit').textContent  = fmtM(filtered.reduce((s,r)=>s+r.credit,0));
+    document.getElementById('statDebit').textContent   = fmtM(filtered.reduce((s,r)=>s+r.debit,0));
+    document.getElementById('statPenalty').textContent = fmtM(filtered.reduce((s,r)=>s+r.penalty,0));
+    document.getElementById('resultsCount').textContent = filtered.length + ' records';
+  }
+
+    
+  function renderChips() {
+    const c = document.getElementById('activeFilters');
+    c.innerHTML = '';
+    const chips = [
+      { id:'searchInput',    label: v => `Search: "${v}"` },
+      { id:'dateFrom',       label: v => `From: ${v}` },
+      { id:'dateTo',         label: v => `To: ${v}` },
+      { id:'paymentFilter',  label: v => `Mode: ${v}` },
+      { id:'typeFilter',     label: v => `Type: ${v}` },
+      { id:'emiFilter',      label: v => `EMI: ${v}` },
+    ];
+    chips.forEach(({ id, label }) => {
+      const val = document.getElementById(id).value;
+      if (!val) return;
+      const d = document.createElement('div');
+      d.className = 'chip';
+      d.innerHTML = `${label(val)} <span class="chip-close">✕</span>`;
+      d.querySelector('.chip-close').onclick = () => {
+        document.getElementById(id).value = '';
+        applyFilters();
+      };
+      c.appendChild(d);
+    });
+  }
+
+ 
+  function renderTable() {
+    const tbody  = document.getElementById('tableBody');
+    const total  = filtered.length;
+    const pages  = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (page > pages) page = pages;
+    const start  = (page - 1) * PAGE_SIZE;
+    const slice  = filtered.slice(start, start + PAGE_SIZE);
+
+    if (slice.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="15"><div class="empty"><div class="ico">📋</div><p>No ledger entries match your filters.</p></div></td></tr>`;
+    } else {
+      tbody.innerHTML = slice.map(r => `
+        <tr>
+          <td class="mono" style="color:var(--text-muted);">${r.id}</td>
+          <td>
+            <div class="member-info">
+              <div class="avatar">${r.memberName[0] || '?'}</div>
+              <div><div class="member-name">${r.memberName}</div><div class="member-code">${r.memberCode}</div></div>
+            </div>
+          </td>
+          <td class="mono" style="color:#475569;">#${r.loanId}</td>
+          <td>${r.emiNumber ? `<span class="badge badge-blue">EMI ${r.emiNumber}</span>` : '<span class="muted">—</span>'}</td>
+          <td class="mono" style="font-size:11px;">${fmt(r.dueDate)}</td>
+          <td class="mono" style="font-size:11px;">${fmt(r.date)}</td>
+          <td class="mono ${r.debit  > 0 ? 'text-blue'  : ''}">${r.debit  > 0 ? fmtM(r.debit)  : '<span class="muted">—</span>'}</td>
+          <td class="mono ${r.credit > 0 ? 'text-green' : ''}">${r.credit > 0 ? fmtM(r.credit) : '<span class="muted">—</span>'}</td>
+          <td class="mono ${r.penalty> 0 ? 'text-red'  : ''}">${r.penalty > 0 ? fmtM(r.penalty): '<span class="muted">—</span>'}</td>
+          <td class="mono" style="font-weight:700;color:var(--text-primary);">${fmtM(r.balance)}</td>
+          <td>${r.paymentMode ? `<span class="badge badge-yellow">${r.paymentMode}</span>` : '<span class="muted">—</span>'}</td>
+          <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:#475569;">${r.particulars}</td>
+          <td style="font-size:11.5px;color:#475569;">${r.createdBy}</td>
+          <td class="mono" style="font-size:10px;color:var(--text-muted);">
+            ${fmt(r.createdAt)}<br/>
+            <span style="font-size:9px;">${r.createdAt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
+          </td>
+          <td><a href="/EmergencyLoanLedgers/Details/${r.id}" class="action-btn">View</a></td>
+        </tr>
+      `).join('');
+    }
+
+    
+    document.getElementById('pageInfo').textContent =
+      `Showing ${Math.min(start+1,total)}–${Math.min(start+PAGE_SIZE,total)} of ${total}`;
+
+    const pb = document.getElementById('pageBtns');
+    pb.innerHTML = '';
+    const addBtn = (label, pg, disabled, active) => {
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (active ? ' active' : '');
+      b.textContent = label;
+      b.disabled = disabled;
+      b.onclick = () => { page = pg; renderTable(); };
+      pb.appendChild(b);
+    };
+    addBtn('‹', page-1, page===1, false);
+    for (let p2 = 1; p2 <= pages; p2++) {
+      if (pages <= 7 || p2 === 1 || p2 === pages || Math.abs(p2-page) <= 1) {
+        addBtn(p2, p2, false, p2===page);
+      } else if (Math.abs(p2-page) === 2) {
+        const sp = document.createElement('span');
+        sp.style.cssText = 'padding:0 4px;color:var(--text-muted);font-size:12px;align-self:center;';
+        sp.textContent = '…';
+        pb.appendChild(sp);
+      }
+    }
+    addBtn('›', page+1, page===pages, false);
+  }
+
+ 
+  function exportCSV() {
+    const headers = ['ID','Member','Code','Loan ID','EMI #','Due Date','Date','Debit','Credit','Penalty','Balance','Payment Mode','Particulars','Created By','Created At'];
+    const rows = filtered.map(r => [
+      r.id, r.memberName, r.memberCode, r.loanId,
+      r.emiNumber || '', fmt(r.dueDate), fmt(r.date),
+      r.debit, r.credit, r.penalty, r.balance,
+      r.paymentMode, r.particulars, r.createdBy, fmt(r.createdAt)
+    ]);
+    const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'emergency_loan_ledger.csv';
+    a.click();
+  }
+
+  // ── INIT ─────────────────────────────────────────────────────────────────────
+  applyFilters();
+</script>
+</body>
+</html>

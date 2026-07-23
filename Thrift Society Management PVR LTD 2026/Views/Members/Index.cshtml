@@ -1,0 +1,147 @@
+﻿@* @model IEnumerable<ERP_Drift_Society.Views.Admins.Member>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="container mx-auto p-4 sm:p-6 bg-gray-50 min-h-screen">
+    <h2 class="text-3xl font-extrabold text-gray-800 mb-6 border-b-2 border-indigo-500 pb-2">
+        Manage Members 
+    </h2>
+
+    <div class="bg-white shadow-lg rounded-xl p-5 mb-8">
+        <h3 class="text-xl font-semibold text-indigo-600 mb-4">Add New Member</h3>
+        <form asp-action="Create" method="post" class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <input type="text" name="MemberId" class="col-span-1 md:col-span-2 lg:col-span-1 p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="Member ID" required />
+            <input type="text" name="MemberName" class="col-span-1 md:col-span-2 lg:col-span-1 p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="Member Name" required />
+            <input type="number" name="MemberAge" class="p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="Age" required />
+
+            <div class="col-span-1 md:col-span-4 lg:col-span-2 flex items-center space-x-4 bg-gray-50 p-2 rounded-lg border border-gray-300">
+                <label class="text-gray-600 font-medium">Gender:</label>
+                <div class="flex items-center space-x-2">
+                    <input class="form-radio text-indigo-600 h-4 w-4" type="radio" name="MemberGender" value="Male" id="genderMale" required>
+                    <label class="text-sm text-gray-700" for="genderMale">Male</label>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input class="form-radio text-indigo-600 h-4 w-4" type="radio" name="MemberGender" value="Female" id="genderFemale" required>
+                    <label class="text-sm text-gray-700" for="genderFemale">Female</label>
+                </div>
+            </div>
+
+            <input type="text" name="MemberType" class="col-span-1 md:col-span-2 lg:col-span-1 p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="Member Type" required />
+            <input type="text" name="MemberDescription" class="col-span-1 md:col-span-2 lg:col-span-2 p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="Member Description" required />
+            <input type="text" name="MemberRole" class="col-span-1 p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="Member Role" required />
+
+            <div class="col-span-1">
+                <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition duration-150 shadow-md">
+                    + Add New Member
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <form asp-action="Index" method="get" class="flex mb-8">
+        <input type="text" name="searchString" class="flex-grow p-3 border border-gray-300 rounded-l-lg focus:ring-indigo-500 focus:border-indigo-500 shadow-sm" placeholder="Search by Name/ID..." />
+        <button type="submit" class="bg-blue-500 text-white font-semibold py-3 px-6 rounded-r-lg hover:bg-blue-600 transition duration-150 shadow-md">
+            Search Members 
+        </button>
+    </form>
+
+    <div class="bg-white shadow-xl rounded-xl overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">ID</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Member ID</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Gender</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Age</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Type</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Description</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Role</th>
+                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @foreach (var item in Model)
+                {
+                    <tr class="hover:bg-gray-50 transition duration-100">
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">@item.Id</td>
+                        <td class="px-4 py-4 whitespace-nowrap font-medium text-sm text-gray-900">@item.MemberId</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">@item.MemberName</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">@item.MemberGender</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">@item.MemberAge</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">@item.MemberType</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">@item.MemberDescription</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">@item.MemberRole</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                            <button class="text-amber-600 hover:text-amber-800 py-1 px-3 border border-amber-500 rounded-lg hover:bg-amber-50 transition duration-150" data-bs-toggle="modal" data-bs-target="#editModal-@item.Id">
+                                Edit
+                            </button>
+
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="text-red-600 hover:text-red-800 py-1 px-3 border border-red-500 rounded-lg hover:bg-red-50 transition duration-150">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="editModal-@item.Id" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form asp-action="Edit" method="post">
+                                    <div class="modal-header bg-indigo-500 text-white p-4 rounded-t-lg">
+                                        <h5 class="modal-title text-xl font-bold">Update Member</h5>
+                                        <button type="button" class="text-white hover:text-gray-200" data-bs-dismiss="modal">&times;</button>
+                                    </div>
+                                    <div class="modal-body p-6">
+                                        <input type="hidden" name="Id" value="@item.Id" />
+                                        <div class="mb-4">
+                                            <label class="block text-gray-700 font-medium mb-1">Member Name</label>
+                                            <input type="text" name="MemberName" value="@item.MemberName" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" />
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label class="block text-gray-700 font-medium mb-2">Gender:</label>
+                                            <div class="flex space-x-4">
+                                                <div class="flex items-center space-x-2">
+                                                    <input class="form-radio text-indigo-600 h-4 w-4" type="radio" name="MemberGender" value="Male" id="editGenderMale-@item.Id" @(item.MemberGender == "Male" ? "checked" : "") required>
+                                                    <label class="text-sm text-gray-700" for="editGenderMale-@item.Id">Male</label>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <input class="form-radio text-indigo-600 h-4 w-4" type="radio" name="MemberGender" value="Female" id="editGenderFemale-@item.Id" @(item.MemberGender == "Female" ? "checked" : "") required>
+                                                    <label class="text-sm text-gray-700" for="editGenderFemale-@item.Id">Female</label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label class="block text-gray-700 font-medium mb-1">Age</label>
+                                            <input type="number" name="MemberAge" value="@item.MemberAge" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" />
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="block text-gray-700 font-medium mb-1">Member Type</label>
+                                            <input type="text" name="MemberType" value="@item.MemberType" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" />
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="block text-gray-700 font-medium mb-1">Member Description</label>
+                                            <input type="text" name="MemberDescription" value="@item.MemberDescription" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" />
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="block text-gray-700 font-medium mb-1">Role</label>
+                                            <input type="text" name="MemberRole" value="@item.MemberRole" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" />
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer flex justify-end space-x-3 p-4 bg-gray-100 rounded-b-lg">
+                                        <button type="submit" class="bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600 transition duration-150 shadow-md">
+                                            Update
+                                        </button>
+                                        <button type="button" class="bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg hover:bg-gray-500 transition duration-150" data-bs-dismiss="modal">
+                                            Close
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div> *@

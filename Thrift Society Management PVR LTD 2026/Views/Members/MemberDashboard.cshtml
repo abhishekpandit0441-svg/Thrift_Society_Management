@@ -1,0 +1,3143 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model
+@using static iTextSharp.text.pdf.AcroFields
+
+@{
+    ViewData["Title"] = "Member Dashboard";
+    var member = ViewBag.Member as Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.Member;
+    var recentLedger = ViewBag.RecentLedger as List<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>;
+    var recentTransactions = ViewBag.RecentTransactions as List<Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction>;
+    var anyLoan = member?.LoanMasters?.FirstOrDefault();
+}
+<link href="~/css/aichatbotmemberdeshboard.css" rel="stylesheet" />
+
+<div class="max-w-7xl mx-auto mt-6 px-4 pb-10">
+
+    
+    <div class="w-full animate-gradient text-white py-4 rounded-2xl shadow-2xl mb-8 overflow-hidden relative fade-in-up">
+        <div class="absolute inset-0 bg-black opacity-10"></div>
+        <marquee behavior="scroll" direction="left" scrollamount="8"
+                 class="font-bold tracking-wide text-lg relative z-10 px-4">
+             Welcome to Your Member Dashboard — View Loan Details, EMI Schedule, Ledger,
+            Profile & More | Stay Responsible, Stay Updated | Thrift Society Welcomes You! 
+        </marquee>
+    </div>
+
+  
+    <div class="glass-card p-8 rounded-3xl shadow-2xl mb-8 border border-gray-100 fade-in-up" style="animation-delay: 0.1s;">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+
+            
+            <div class="flex items-center gap-8">
+                <div class="relative w-40 h-40 icon-float">
+                        
+                    <div class="circle-container absolute inset-0">
+                        <div class="circle-text">
+                            @{
+                                var txt = "THRIFT SOCIETY ";
+                                for (int i = 0; i < txt.Length; i++)
+                                {
+                                    <span style="transform: rotate(@(i * (360 / txt.Length))deg) translate(-50%, -50%);">
+                                        @txt[i]
+                                    </span>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                   
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full flex items-center justify-center">
+                        <div class="absolute inset-0 rounded-full bg-gradient-to-r from-yellow-300 to-amber-400 opacity-70 blur-3xl animate-pulse"></div>
+                        <img src="~/images/logosociety.png"
+                             alt="Society Logo"
+                             class="relative w-24 h-24 rounded-full object-cover shadow-2xl ring-4 ring-white" />
+                    </div>
+                </div>
+            </div>
+
+           
+            <div class="flex items-center gap-6 flex-1 lg:justify-end">
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full blur-md opacity-50"></div>
+                    <img src="@(!string.IsNullOrEmpty(member?.PhotoPath) ? Url.Content(member.PhotoPath) : "/images/default-user.png")"
+                         alt="Member Photo"
+                         class="relative w-24 h-24 rounded-full object-cover border-4 border-white shadow-2xl" />
+                </div>
+
+                <div class="text-left lg:text-right">
+                    <h2 class="text-3xl font-black bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent flex items-center gap-3 mb-2">
+                        <a asp-action="MemberBankDetails"
+                           asp-controller="Members"
+                           asp-route-id="@member.Id"
+                           class="hover:underline cursor-pointer transition-all">
+                            @member?.MemberFullName
+                        </a>
+
+                        @if (member?.IsActive == true)
+                        {
+                            <span class="status-badge inline-flex items-center px-4 py-1.5 bg-gradient-to-r from-green-400 to-emerald-500 text-white text-xs font-black rounded-full shadow-lg">
+                                <span class="w-2 h-2 bg-white rounded-full mr-2 animate-pulse"></span>
+                                ACTIVE
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-badge inline-flex items-center px-4 py-1.5 bg-gradient-to-r from-red-400 to-rose-500 text-white text-xs font-black rounded-full shadow-lg">
+                                <span class="w-2 h-2 bg-white rounded-full mr-2"></span>
+                                INACTIVE
+                            </span>
+                        }
+                    </h2>
+
+                    <div class="space-y-1.5">
+                        <p class="text-sm font-semibold text-gray-700">
+                            <span class="text-indigo-600"> Member Code:</span>
+                            <span class="ml-2 px-3 py-1 bg-indigo-50 text-indigo-800 rounded-lg font-mono">@member?.MemberCode</span>
+                        </p>
+                        <p class="text-sm font-semibold text-gray-700">
+                            <span class="text-indigo-600"> Mobile:</span>
+                            <span class="ml-2 px-3 py-1 bg-blue-50 text-blue-800 rounded-lg font-mono">@member?.MobileNumber</span>
+                        </p>
+                        <p class="text-sm font-semibold text-gray-700">
+                            <span class="text-indigo-600"> Aadhar:</span>
+                            <span class="ml-2 px-3 py-1 bg-purple-50 text-purple-800 rounded-lg font-mono">@member?.AadharNumber</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <div class="glass-card p-8 rounded-3xl shadow-xl mb-8 border border-gray-100 fade-in-up" style="animation-delay: 0.2s;">
+        <h3 class="section-header text-2xl font-black text-gray-800 mb-6"> Quick Actions</h3>
+
+        <div class="flex flex-wrap gap-3">
+
+            @{
+                var hasActiveLoan = member?.LoanMasters?.Any(l => l.IsClosed == false) ?? false;
+                var activeLoan = member?.LoanMasters?.FirstOrDefault(l => l.IsClosed == false);
+            }
+
+            @if (ViewBag.BankAccountId != null)
+            {
+                if (!hasActiveLoan)
+                {
+                    <a href="javascript:void(0);" onclick="confirmEditBankAccount(@ViewBag.BankAccountId)"
+                       class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                        <i class="fas fa-edit"></i> New Loan Apply To Edit A/C Info
+                    </a>
+                }
+                else
+                {
+                    <button type="button"
+                            onclick="showEditBlocked(@(activeLoan?.Id ?? 0))"
+                            class="inline-flex items-center gap-2 bg-gray-400 text-white font-bold px-5 py-3 rounded-xl shadow-lg cursor-not-allowed opacity-60">
+                        <i class="fas fa-lock"></i> New Loan Apply To Edit A/C Info
+                    </button>
+                }
+            }
+            else
+            {
+                <span class="text-gray-500 italic px-4 py-3">Bank Account not added yet</span>
+            }
+            <script>
+
+                function showEditBlocked(loanId) {
+                    const loanText = (loanId && loanId > 0) ? `Loan #${loanId}` : "an active loan";
+                    Swal.fire({
+                        icon: "warning",
+                        title: "Cannot Edit Bank Account",
+                        html: `This member has ${loanText}.<br/>You cannot edit bank account details until the loan is closed.`,
+                        showCancelButton: true,
+                        confirmButtonText: "View Loan",
+                        cancelButtonText: "OK",
+                        confirmButtonColor: "#2563eb"
+                    }).then(result => {
+                        if (result.isConfirmed && loanId && loanId > 0) {
+                            window.location.href = `/LoanMasters/LoanDetails?id=${loanId}`;
+                        }
+                    });
+                }
+            </script>
+            <a href="javascript:void(0)" onclick="openLedgere()"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-file-invoice"></i> View PayEMI History
+            </a>
+
+            <a href="#" id="openPendingById"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-clock"></i> View Pending EMIs
+            </a>
+
+            <a href="javascript:void(0);" onclick="confirmCreate(event)"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-plus-circle"></i> Apply For New Loan
+            </a>
+
+            <a href="/FDMasters/FDSummary/@member.Id"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-vault"></i> View FD Summary
+            </a>
+
+            <button onclick="openLoanPopup('@member.MemberCode')"
+                    class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-money-check-alt"></i> Loan & Bank Transaction
+            </button>
+
+           @*  @if (member.LoanMasters.Any())
+            {
+                <button onclick="openLoanPopup()"
+                        class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                    <i class="fas fa-money-check-alt"></i> Loan & Bank Transaction
+                </button>
+            } *@
+
+            @{
+                var fdToShow = member?.FDMasters?.FirstOrDefault();
+            }
+
+
+            @if (fdToShow != null)
+            {
+                <button type="button" onclick="showFDPopup(@member.Id)"
+                        class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                    <i class="fas fa-book-open"></i> View FD Ledger
+                </button>
+            }
+            else
+            {
+                <button type="button"
+                        class="inline-flex items-center gap-2 bg-gray-300 text-gray-600 font-bold px-5 py-3 rounded-xl shadow cursor-not-allowed opacity-60"
+                        disabled>
+                    <i class="fas fa-book-open"></i> View FD Ledger
+                </button>
+            }
+
+            <button type="button" onclick="confirmOpenFD()"
+                    class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-folder-plus"></i> Open FD A/C
+            </button>
+
+            <a href="javascript:void(0)" onclick="handleBankAccount('@Url.Action("AddBankAccount", "BankAccounts", new { memberId = member?.Id })', '@member?.HasBankAccount')"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-university"></i> Bank Account
+            </a>
+
+            <a href="/Members/GetAllMember"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-gray-500 to-slate-600 hover:from-gray-600 hover:to-slate-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-arrow-left"></i> Back to Members
+            </a>
+
+
+            @if (anyLoan != null)
+            {
+                <button onclick="openLedger('@anyLoan?.Id','@member.MemberCode')"
+                        class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                    <i class="fas fa-book"></i> View Loan Ledger
+                </button>
+            }
+
+           @*  @if (anyLoan != null)
+            {
+                <button onclick="openLedger('@anyLoan?.Id')"
+                        class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                    <i class="fas fa-book"></i> View Loan Ledger
+                </button>
+            } *@
+
+            <a asp-controller="Members" asp-action="DownloadMemberProfilePdf" asp-route-memberId="@member?.Id"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fa-solid fa-file-pdf"></i> Download Profile PDF
+            </a>
+
+           @*  @if (anyLoan != null)
+            {
+                <a asp-controller="MemberLoanLedgers" asp-action="PayFlexibleEMI" asp-route-loanId="@(anyLoan.Id)"
+                   class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                    <i class="fas fa-hand-holding-usd"></i> Pay Flexible EMI
+                </a>
+            } *@
+
+            <a asp-controller="MemberLoanLedgers" asp-action="DownloadLoanLedgerPdf" asp-route-memberId="@member?.Id"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-file-pdf"></i> Download PDF LoanLedger
+            </a>
+
+            <button id="btnAddShare"
+                    class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-plus-circle"></i> Add New Share Entry
+            </button>
+
+            <a asp-controller="CompulsoryDepositLedgers" asp-action="Create" asp-route-memberId="@member?.Id"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-600 hover:to-teal-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-coins"></i> Add Compulsory Deposit
+            </a>
+
+            <a asp-controller="Members" asp-action="Ledger" asp-route-memberId="@(member?.Id)"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-chart-line"></i> View Share Ledger
+            </a>
+
+            <a href="javascript:void(0)" onclick="confirmEmergencyLoan(@member?.Id)"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-exclamation-triangle"></i> Emergency Loan Apply
+            </a>
+
+            <a asp-controller="EmergencyLoanLedgers" asp-action="Create" asp-route-memberId="@member.Id"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-wallet"></i> Emergency Loan Ledger
+            </a>
+
+            @if (member != null && member.Id > 0)
+            {
+                <a asp-controller="EmergencyLoans" asp-action="EmergencyLoanLedger" asp-route-memberId="@member.Id"
+                   class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                    <i class="bi bi-wallet2"></i> View Emergency Ledger
+                </a>
+            }
+
+            <a asp-controller="ShareLedgers" asp-action="Bond" asp-route-memberId="@member.Id" target="_blank"
+               class="action-btn inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg">
+                <i class="fas fa-certificate"></i> View Bond
+            </a>
+        </div>
+    </div>
+
+  
+    <div class="mb-10 fade-in-up" style="animation-delay: 0.3s;">
+        <h3 class="section-header text-3xl font-black text-gray-800 mb-6"> Financial Overview</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+            <div class="stat-card p-6 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-blue-100">Total Loans</p>
+                        <i class="fas fa-hand-holding-usd text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-5xl font-black">@ViewBag.TotalLoans</h3>
+                    <p class="text-xs text-blue-200 mt-2">All time count</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-emerald-500 to-teal-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-emerald-100">Active Loans</p>
+                        <i class="fas fa-check-circle text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-5xl font-black">@ViewBag.TotalActiveLoans</h3>
+                    <p class="text-xs text-emerald-200 mt-2">Currently active</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-amber-500 to-orange-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-amber-100">Current Loan Amount</p>
+                        <i class="fas fa-rupee-sign text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-3xl font-black">₹@ViewBag.TotalLoanAmount.ToString("N2")</h3>
+                    <p class="text-xs text-amber-200 mt-2">Outstanding balance</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-green-500 to-emerald-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-green-100">Loan Received</p>
+                        <i class="fas fa-download text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-3xl font-black">₹@String.Format("{0:N2}", ViewBag.TotalLoanCredit)</h3>
+                    <p class="text-xs text-green-200 mt-2">Total credited</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-purple-500 to-violet-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-purple-100">Bank Accounts</p>
+                        <i class="fas fa-university text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-5xl font-black">@ViewBag.TotalBankAccounts</h3>
+                    <p class="text-xs text-purple-200 mt-2">Linked accounts</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-blue-600 to-indigo-800 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-blue-100">Total Loan Taken</p>
+                        <i class="fas fa-money-bill-wave text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-3xl font-black">₹@ViewBag.TotalLoanTaken.ToString("N2")</h3>
+                    <p class="text-xs text-blue-200 mt-2">Lifetime amount</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-red-500 to-rose-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-red-100">Emergency Loan</p>
+                        <i class="fas fa-exclamation-circle text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-3xl font-black">₹@ViewBag.TotalEmergencyLoan.ToString("N2")</h3>
+                    <p class="text-xs text-red-200 mt-2">Total emergency</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-orange-500 to-amber-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-orange-100">Current Emergency</p>
+                        <i class="fas fa-fire text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-3xl font-black">₹@ViewBag.CurrentEmergencyLoan.ToString("N2")</h3>
+                    <p class="text-xs text-orange-200 mt-2">Outstanding</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-cyan-500 to-blue-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-cyan-100">Share Balance</p>
+                        <i class="fas fa-share-alt text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-3xl font-black">₹ @ViewBag.ShareBalance</h3>
+                    <p class="text-xs text-cyan-200 mt-2">Current shares</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-teal-500 to-green-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-teal-100">Compulsory Deposit</p>
+                        <i class="fas fa-piggy-bank text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-3xl font-black">₹ @ViewBag.CompulsoryBalance</h3>
+                    <p class="text-xs text-teal-200 mt-2">Mandatory savings</p>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 bg-gradient-to-br from-violet-500 to-purple-700 rounded-2xl shadow-xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-violet-100">Other Deposit</p>
+                        <i class="fas fa-wallet text-3xl opacity-30"></i>
+                    </div>
+                    <h3 class="text-3xl font-black">₹ @ViewBag.OtherDepositBalance</h3>
+                    <p class="text-xs text-violet-200 mt-2">Additional funds</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    @* All your existing JavaScript functions *@
+    <script>
+        function showEditBlocked(loanId) {
+            const loanText = (loanId && loanId > 0) ? `Loan #${loanId}` : "an active loan";
+            Swal.fire({
+                icon: "warning",
+                title: "Cannot Edit Bank Account",
+                html: `This member has ${loanText}.<br/>You cannot edit bank account details until the loan is closed.`,
+                showCancelButton: true,
+                confirmButtonText: "View Loan",
+                cancelButtonText: "OK",
+                confirmButtonColor: "#2563eb"
+            }).then(result => {
+                if (result.isConfirmed && loanId && loanId > 0) {
+                    window.location.href = `/LoanMasters/LoanDetails?id=${loanId}`;
+                }
+            });
+        }
+
+        function openLedgere() {
+            Swal.fire({
+                title: "Enter Loan ID",
+                input: "number",
+                inputPlaceholder: "Enter Loan ID",
+                showCancelButton: true,
+                confirmButtonText: "Open EMI History",
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                inputValidator: (value) => {
+                    if (!value) {
+                        return "Loan ID is required!";
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let loanId = result.value;
+                    window.location.href = "/MemberLoanLedgers/EMISchedule?loanId=" + loanId;
+                }
+            });
+        }
+
+        document.getElementById("openPendingById").addEventListener("click", function (e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Enter Loan ID',
+                input: 'number',
+                inputLabel: 'Please enter loan number to view pending EMIs',
+                inputPlaceholder: 'Enter Loan ID...',
+                showCancelButton: true,
+                confirmButtonText: 'View Pending',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#4f46e5',
+                background: '#fff',
+            }).then((result) => {
+                if (result.isConfirmed && result.value) {
+                    const id = result.value;
+                    if (!isNaN(id)) {
+                        window.location.href = '/MemberLoanLedgers/Pending?loanId=' + encodeURIComponent(id);
+                    } else {
+                        Swal.fire('Invalid ID', 'Please enter a valid loan number.', 'error');
+                    }
+                }
+            });
+        });
+
+        function confirmCreate(event) {
+            event.preventDefault();
+            let memberId = "@(member?.Id ?? 0)";
+            if(memberId == 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Select Member',
+                    text: 'Please select a member before creating a loan.'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Choose EMI Type',
+                html: `
+                    <div style="font-size: 15px; color: #374151;">
+                        Which type of EMI do you want to create for this member?<br><br>
+                        <button id="monthlyBtn" class="swal2-confirm swal2-styled" style="margin-right:10px;">Monthly EMI</button>
+                        <button id="flexibleBtn" class="swal2-cancel swal2-styled">Flexible EMI</button>
+                    </div>
+                `,
+                showConfirmButton: false,
+                showCancelButton: false,
+                background: 'linear-gradient(145deg, #ffffff, #f0f4ff)',
+                color: '#111827',
+                customClass: {
+                    popup: 'rounded-3xl shadow-2xl border border-blue-100 p-4',
+                    title: 'text-lg font-bold text-blue-700'
+                }
+            });
+
+            $(document).on('click', '#monthlyBtn', function() {
+                window.location.href = '/LoanMasterRequests/Create?memberId=' + memberId + '&loanType=Monthly';
+            });
+
+            $(document).on('click', '#flexibleBtn', function() {
+                window.location.href = '/LoanMasterRequests/FlexibleLoan?memberId=' + memberId;
+            });
+        }
+                function openLoanPopup(memberCode) {
+            Swal.fire({
+                title: 'Enter Loan ID',
+                input: 'number',
+                inputLabel: 'Loan ID',
+                inputPlaceholder: 'Enter Loan ID',
+                inputAttributes: { min: 1 },
+                showCancelButton: true,
+                confirmButtonText: 'Open',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#7c3aed',
+                inputValidator: (value) => {
+                    if (!value || value <= 0) {
+                        return 'Please enter a valid Loan ID';
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const loanId = result.value;
+
+                    window.location.href =
+                        `/BankTransactions/LoanAndTransactionDetails?id=${loanId}&memberCode=${memberCode}`;
+                }
+            });
+        }
+
+        //    function openLoanPopup() {
+        //     Swal.fire({
+        //         title: 'Enter Loan ID',
+        //         input: 'number',
+        //         inputLabel: 'Loan ID',
+        //         inputPlaceholder: 'Enter Loan ID',
+        //         inputAttributes: { min: 1 },
+        //         showCancelButton: true,
+        //         confirmButtonText: 'Open',
+        //         cancelButtonText: 'Cancel',
+        //         confirmButtonColor: '#7c3aed',
+        //         inputValidator: (value) => {
+        //             if (!value || value <= 0) {
+        //                 return 'Please enter a valid Loan ID';
+        //             }
+        //         }
+        //     }).then((result) => {
+        //         if (result.isConfirmed) {
+        //             const loanId = result.value;
+        //             window.location.href = `/BankTransactions/LoanAndTransactionDetails?id=${loanId}`;
+        //         }
+        //     });
+        // }
+
+        async function showFDPopup(memberId) {
+            const res = await fetch(`/Members/GetMemberFDs?memberId=${memberId}`);
+            const fds = await res.json();
+
+            if (!fds || fds.length === 0) {
+                Swal.fire("No FD account found for this member");
+                return;
+            }
+
+            if (fds.length === 1) {
+                window.location.href = `/FDMasters/Ledger/${fds[0].id}`;
+                return;
+            }
+
+            let html = fds.map(x => `<option value="${x.id}">${x.display}</option>`).join('');
+            Swal.fire({
+                title: "Select FD",
+                html: `<select id="fdSelect" class="swal2-select">${html}</select>`,
+                showCancelButton: true,
+                confirmButtonText: "Go",
+                preConfirm: () => document.getElementById("fdSelect").value
+            }).then(r => {
+                if (r.isConfirmed) {
+                    window.location.href = `/FDMasters/Ledger/${r.value}`;
+                }
+            });
+        }
+
+        function confirmOpenFD() {
+            Swal.fire({
+                title: 'Open New FD Account',
+                html: `
+                    <div style="font-size: 15px; color: #374151;">
+                        Are you sure you want to <b>open a new FD account</b> for this member?<br><br>
+                        <i style="color:#6b7280;">This will take you to the FD creation page.</i>
+                    </div>
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Open FD',
+                cancelButtonText: 'Cancel',
+                background: 'linear-gradient(145deg, #ffffff, #f0f4ff)',
+                color: '#111827',
+                confirmButtonColor: '#2563eb',
+                cancelButtonColor: '#6b7280',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let memberId = "@member?.Id";
+                    window.location.href = '/FDRequests/Create?memberId=' + memberId;
+                }
+            });
+        }
+
+        function handleBankAccount(addUrl, hasAccount) {
+            if (hasAccount === 'True') {
+                Swal.fire({
+                    title: '<strong>Account Already Linked</strong>',
+                    icon: 'info',
+                    html: `
+                        <div class="text-slate-600">
+                            This member is already associated with a bank record.
+                            <br><small class="text-indigo-500 font-bold italic">Duplicate entries are not allowed.</small>
+                        </div>
+                    `,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    focusConfirm: false,
+                    confirmButtonText: 'Update Records',
+                    cancelButtonText: 'Dismiss',
+                    confirmButtonColor: '#4338ca',
+                    cancelButtonColor: '#94a3b8',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const editUrl = addUrl.replace('AddBankAccount', 'Edit');
+                        window.location.href = editUrl;
+                    }
+                });
+            } else {
+                window.location.href = addUrl;
+            }
+        }
+
+        function openLedger(defaultLoanId, memberCode) {
+
+            if (defaultLoanId === "null" || defaultLoanId === null) {
+                defaultLoanId = "";
+            }
+
+            Swal.fire({
+                title: "Enter Loan ID",
+                input: "number",
+                inputValue: defaultLoanId,
+                inputPlaceholder: "Enter Loan ID",
+                showCancelButton: true,
+                confirmButtonColor: "#2563eb",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Open Ledger"
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    let loanId = result.value;
+
+                    if (!loanId || loanId <= 0) {
+                        Swal.fire("Invalid Loan ID", "Please enter a valid Loan ID.", "warning");
+                        return;
+                    }
+
+                    window.location.href =
+                        `/MemberLoanLedgers/LoanLedger?loanId=${loanId}&memberCode=${memberCode}`;
+                }
+            });
+        }
+
+
+        document.getElementById('btnAddShare').addEventListener('click', function() {
+            const memberId = '@member?.Id';
+            Swal.fire({
+                title: '<span class="text-2xl font-black text-gray-800">Confirm Share Entry</span>',
+                html: `
+                    <div class="mt-4 p-4 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-500 font-medium">Billing Fund</span>
+                            <span class="font-bold text-gray-800">₹200.00</span>
+                        </div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-500 font-medium">Membership Amount</span>
+                            <span class="font-bold text-gray-800">₹100.00</span>
+                        </div>
+                        <div class="border-t border-gray-200 my-2 pt-2 flex justify-between">
+                            <span class="font-bold text-gray-900 uppercase tracking-tight">Total Payable</span>
+                            <span class="font-black text-emerald-600 text-lg">₹300.00</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex items-center justify-center space-x-2">
+                        <input type="checkbox" id="chkConfirm" class="w-5 h-5 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500 cursor-pointer">
+                        <label for="chkConfirm" class="text-sm font-semibold text-gray-600 cursor-pointer select-none">
+                            I have verified the amounts
+                        </label>
+                    </div>
+                `,
+                icon: 'info',
+                iconColor: '#059669',
+                showCancelButton: true,
+                confirmButtonText: 'Confirm & Proceed',
+                cancelButtonText: 'Go Back',
+                reverseButtons: true,
+                buttonsStyling: false,
+                customClass: {
+                    confirmButton: 'bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3 rounded-xl font-bold ml-3 transition-all opacity-50 cursor-not-allowed',
+                    cancelButton: 'bg-gray-100 hover:bg-gray-200 text-gray-600 px-8 py-3 rounded-xl font-bold transition-all',
+                    popup: 'rounded-3xl'
+                },
+                didOpen: () => {
+                    const swalConfirm = Swal.getConfirmButton();
+                    const checkbox = document.getElementById('chkConfirm');
+                    checkbox.addEventListener('change', function() {
+                        if (this.checked) {
+                            swalConfirm.disabled = false;
+                            swalConfirm.classList.remove('opacity-50', 'cursor-not-allowed');
+                        } else {
+                            swalConfirm.disabled = true;
+                            swalConfirm.classList.add('opacity-50', 'cursor-not-allowed');
+                        }
+                    });
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `/ShareLedgers/Create1?memberId=${memberId}`;
+                }
+            });
+        });
+
+        function confirmEmergencyLoan(memberId) {
+            fetch(`/EmergencyLoans/CheckActiveLoan?memberId=${memberId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.hasActiveLoan) {
+                        Swal.fire({
+                            icon: 'Sorry',
+                            title: 'Active Loan Exists',
+                            html: `
+                                <p class="text-sm">
+                                    This member already has an <b>active emergency loan</b>.
+                                </p>
+                                <p class="mt-2 text-danger">
+                                    Please close the existing loan before applying again.
+                                </p>
+                            `,
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#dc2626'
+                        });
+                        return;
+                    }
+
+                    Swal.fire({
+                        title: 'Emergency Loan Instructions',
+                        icon: 'warning',
+                        html: `
+                            <div style="text-align:left;font-size:14px">
+                                <b>Please read carefully before applying:</b>
+                                <ul style="margin-top:8px">
+                                    <li>Loan once approved <b>cannot be cancelled</b></li>
+                                    <li>EMI must be paid <b>on time</b></li>
+                                    <li>Late payment attracts <b>3% penalty per month</b></li>
+                                    <li>Loan amount & interest are <b>final</b></li>
+                                    <li>Loan auto-closes after <b>full payment</b></li>
+                                </ul>
+                                <hr/>
+                                <label style="display:flex;gap:6px;margin-top:10px">
+                                    <input type="checkbox" id="agreeCheck">
+                                    <span>I agree to all terms & conditions</span>
+                                </label>
+                            </div>
+                        `,
+                        confirmButtonText: 'Proceed to Apply',
+                        showCancelButton: true,
+                        cancelButtonText: 'Cancel',
+                        confirmButtonColor: '#d97706',
+                        focusConfirm: false,
+                        preConfirm: () => {
+                            if (!document.getElementById('agreeCheck').checked) {
+                                Swal.showValidationMessage('You must agree before proceeding');
+                                return false;
+                            }
+                            return true;
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = `/EmergencyLoanRequests/Create?memberId=${memberId}`;
+                        }
+                    });
+                });
+        }
+
+        function confirmEditBankAccount(id) {
+            Swal.fire({
+                title: 'Edit Bank Account?',
+                html: `
+                    <div style="font-size:16px; color:#374151;">
+                        Are you sure you want to <b>edit this bank account</b>?<br><br>
+                        <i style="color:#6b7280;">Click OK to continue or Cancel to stop.</i>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'OK, Edit',
+                cancelButtonText: 'Cancel',
+                background: 'linear-gradient(145deg, #ffffff, #f0f4ff)',
+                color: '#111827',
+                confirmButtonColor: '#2563eb',
+                cancelButtonColor: '#6b7280',
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/BankAccounts/Edit/' + id;
+                }
+            });
+        }
+    </script>
+
+   
+
+
+
+</div>
+
+@if (member?.FDMasters != null && member.FDMasters.Any())
+{
+    var allFDs = member.FDMasters.OrderByDescending(x => x.StartDate).ToList();
+    var topFDs = allFDs.Take(5).ToList();
+    bool hasMoreRecords = allFDs.Count > 5;
+
+    <div class="glass-card rounded-3xl shadow-2xl overflow-hidden mb-10 border border-gray-100 fade-in-up" style="animation-delay: 0.4s;">
+        
+        <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-amber-50 to-orange-50">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h3 class="section-header text-2xl font-black text-gray-800 flex items-center gap-3">
+                        <span class="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl flex items-center justify-center shadow-lg">
+                            <i class="fas fa-vault text-xl"></i>
+                        </span>
+                        Fixed Deposit (FD) Details
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-2 font-semibold uppercase tracking-wider ml-15">Recent Activity</p>
+                </div>
+
+                <div class="px-4 py-2 bg-white border-2 border-amber-200 rounded-full shadow-md">
+                    <span class="text-sm font-bold text-gray-700">
+                        Showing <span class="text-amber-600">@topFDs.Count</span> 
+                        <span class="text-gray-300 mx-1">/</span> 
+                        <span class="text-gray-500">@allFDs.Count</span> Records
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full table-modern">
+                <thead class="bg-gradient-to-r from-amber-100 to-orange-100">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">FD Number</th>
+                        <th class="px-6 py-4 text-right text-xs font-black text-amber-800 uppercase tracking-wider">Amount</th>
+                        <th class="px-6 py-4 text-center text-xs font-black text-amber-800 uppercase tracking-wider">ROI %</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Duration</th>
+                        <th class="px-6 py-4 text-right text-xs font-black text-amber-800 uppercase tracking-wider">Maturity</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Maturity Date</th>
+                        <th class="px-6 py-4 text-center text-xs font-black text-amber-800 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-center text-xs font-black text-amber-800 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody class="bg-white divide-y divide-gray-100">
+                    @foreach (var fd in topFDs)
+                    {
+                        <tr class="transition-all duration-200">
+                            <td class="px-6 py-4">
+                                <a asp-controller="FDMasters" asp-action="Details" asp-route-id="@fd.Id"
+                                   class="font-bold text-blue-600 hover:text-blue-800 text-sm transition-colors">
+                                    @fd.FDNumber
+                                </a>
+                                <div class="text-[10px] text-gray-400 font-mono mt-1">ID: #@fd.Id</div>
+                            </td>
+
+                            <td class="px-6 py-4 text-right">
+                                <span class="font-black text-gray-800 text-sm">₹@fd.PrincipalAmount.ToString("N2")</span>
+                            </td>
+
+                            <td class="px-6 py-4 text-center">
+                                <span class="inline-flex items-center px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-black">
+                                    @fd.InterestRate.ToString("N1")%
+                                </span>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <span class="text-gray-700 text-sm font-semibold">@fd.TenureMonths</span>
+                                <span class="text-xs text-gray-400 ml-1">Months</span>
+                            </td>
+
+                            <td class="px-6 py-4 text-right">
+                                <span class="text-green-600 font-black text-sm">
+                                    @(fd.MaturityAmount.HasValue ? "₹" + fd.MaturityAmount.Value.ToString("N2") : "—")
+                                </span>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <span class="text-gray-600 text-sm font-medium">@fd.MaturityDate?.ToString("dd MMM yyyy")</span>
+                            </td>
+
+                            <td class="px-6 py-4 text-center">
+                                @switch (fd.Status)
+                                {
+                                    case Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDStatus.Active:
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-300">
+                                            <span class="w-2 h-2 rounded-full bg-green-500 mr-2 animate-pulse"></span> Active
+                                        </span>
+                                        break;
+                                    case Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDStatus.Matured:
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-300">
+                                            <span class="w-2 h-2 rounded-full bg-amber-500 mr-2"></span> Matured
+                                        </span>
+                                        break;
+                                    case Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDStatus.Closed:
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300">
+                                            <span class="w-2 h-2 rounded-full bg-red-600 mr-2"></span> Closed
+                                        </span>
+                                        break;
+                                    default:
+                                        <span class="px-3 py-1 text-xs font-bold bg-blue-100 text-blue-800 rounded-full">@fd.Status</span>
+                                        break;
+                                }
+                            </td>
+
+                            <td class="px-6 py-4 text-center">
+                                @if (fd.Status == Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDStatus.Matured)
+                                {
+                                    <a asp-controller="FDWithdrawalRequests" asp-action="Create" asp-route-memberId="@fd.MemberId" asp-route-fdMasterId="@fd.Id"
+                                       class="inline-flex items-center justify-center w-10 h-10 text-amber-600 hover:bg-amber-50 rounded-xl transition-all border-2 border-transparent hover:border-amber-200 group"
+                                       title="Withdraw Funds">
+                                        <i class="fas fa-hand-holding-dollar text-lg group-hover:scale-110 transition-transform"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center justify-center w-10 h-10 text-gray-400 cursor-not-allowed" title="FD Already Closed">
+                                        <i class="fas fa-check-circle text-lg"></i>
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (hasMoreRecords)
+        {
+            <div class="p-6 bg-gradient-to-r from-amber-50 to-orange-50 border-t border-gray-100 flex justify-end">
+                <a asp-controller="FDMasters" asp-action="Index" asp-route-memberId="@member.Id"
+                   class="action-btn inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-sm font-black rounded-xl shadow-lg">
+                    View All Records
+                    <i class="fas fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="glass-card rounded-3xl p-12 text-center mb-10 border-2 border-dashed border-gray-200 fade-in-up" style="animation-delay: 0.4s;">
+        <div class="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto shadow-inner mb-4">
+            <i class="fas fa-folder-open text-gray-400 text-3xl"></i>
+        </div>
+        <h4 class="text-gray-800 font-black text-xl mb-2">No FD Records Found</h4>
+        <p class="text-gray-500 text-sm max-w-md mx-auto">There are currently no fixed deposit records available for this member.</p>
+    </div>
+}
+
+@* Loan Details Section - Enhanced *@
+<div class="glass-card rounded-3xl shadow-2xl overflow-hidden mb-10 border border-gray-100 fade-in-up" style="animation-delay: 0.5s;">
+
+    <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <div class="flex justify-between items-center">
+            <h3 class="section-header text-2xl font-black text-gray-800 flex items-center gap-3">
+                <span class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-hand-holding-usd text-xl"></i>
+                </span>
+                Loan Details
+            </h3>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full table-modern">
+            <thead class="bg-gradient-to-r from-blue-100 to-indigo-100">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-black text-blue-800 uppercase tracking-wider">Loan ID</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-blue-800 uppercase tracking-wider">Amount</th>
+                    <th class="px-6 py-4 text-center text-xs font-black text-blue-800 uppercase tracking-wider">Interest %</th>
+                    <th class="px-6 py-4 text-center text-xs font-black text-blue-800 uppercase tracking-wider">Duration</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-blue-800 uppercase tracking-wider">Monthly EMI</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-blue-800 uppercase tracking-wider">Total Interest</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-blue-800 uppercase tracking-wider">Total Payable</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-red-700 uppercase tracking-wider">Balance</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-blue-800 uppercase tracking-wider">Start Date</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-blue-800 uppercase tracking-wider">End Date</th>
+                    <th class="px-6 py-4 text-center text-xs font-black text-blue-800 uppercase tracking-wider">Status</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+                @if (ViewBag.LoanList != null && ViewBag.LoanList.Count > 0)
+                {
+                    foreach (var loan in ViewBag.LoanList)
+                    {
+                        <tr class="transition-all duration-200">
+                            <td class="px-6 py-4">
+                                <span class="font-black text-blue-700 text-sm">Loan #@loan.Id</span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="font-black text-gray-900 text-sm">₹@loan.LoanAmount.ToString("N2")</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-black">
+                                    @loan.InterestRate.ToString("N2")%
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-gray-700 text-sm font-semibold">@loan.DurationMonths</span>
+                                <span class="text-xs text-gray-400 ml-1">mo</span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="font-black text-gray-900 text-sm">₹@loan.MonthlyEMI.ToString("N2")</span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="text-amber-700 font-bold text-sm">₹@loan.TotalInterest.ToString("N2")</span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="text-blue-800 font-black text-sm">₹@loan.TotalPayable.ToString("N2")</span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                @{
+                                    decimal remaining = Math.Max(0, loan.TotalPayable - loan.TotalPaid);
+                                    string badgeClass = remaining == 0
+                                    ? "bg-green-100 text-green-700 border-green-300"
+                                    : "bg-red-100 text-red-700 border-red-300";
+                                }
+                                <span class="inline-flex items-center px-4 py-1.5 rounded-full font-black text-sm border-2 @badgeClass">
+                                    ₹@remaining.ToString("N2")
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-gray-600 text-sm font-medium">@loan.StartDate.ToString("dd-MMM-yyyy")</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-gray-600 text-sm font-medium">@loan.EndDate?.ToString("dd-MMM-yyyy")</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                @if (loan.IsClosed)
+                                {
+                                    <span class="inline-flex items-center px-3 py-1 bg-red-100 text-red-700 text-xs font-black rounded-full border border-red-300">
+                                        <span class="w-2 h-2 rounded-full bg-red-600 mr-2"></span>
+                                        Closed
+                                    </span>
+                                }
+                                else if (loan.IsActive)
+                                {
+                                    <span class="inline-flex items-center px-3 py-1 bg-green-100 text-green-700 text-xs font-black rounded-full border border-green-300">
+                                        <span class="w-2 h-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center px-3 py-1 bg-gray-100 text-gray-700 text-xs font-black rounded-full border border-gray-300">
+                                        <span class="w-2 h-2 rounded-full bg-gray-500 mr-2"></span>
+                                        Inactive
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="11" class="text-center py-12 text-gray-400 italic">No active loans found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="space-y-8">
+    @if (ViewBag.EmergencyLoanSummaries != null && ((IEnumerable<dynamic>)ViewBag.EmergencyLoanSummaries).Any())
+ {
+    <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+        <div class="p-6 border-b border-slate-50 bg-gradient-to-r from-blue-50/50 to-transparent flex justify-between items-center">
+            <h3 class="text-xl font-bold text-slate-800 flex items-center">
+                <span class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-lg shadow-blue-200 me-3">
+                    <i class="bi bi-shield-lock"></i>
+                </span>
+                Emergency Loans
+            </h3>
+        </div>
+
+        <div class="overflow-x-auto px-2 pb-4">
+            <table class="min-w-full">
+                <thead>
+                    <tr class="text-[11px] font-black text-slate-400 uppercase tracking-[0.1em]">
+                        <th class="px-6 py-4 text-left text-xs font-black text-blue-800 uppercase tracking-wider">Loan Amount</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-blue-800 uppercase tracking-wider">Monthly EMI</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-blue-800 uppercase tracking-wider">Total Payble</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-red-700 uppercase tracking-wider">Remaining</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-blue-800 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                    @if (ViewBag.EmergencyLoanSummaries != null && ((IEnumerable<dynamic>)ViewBag.EmergencyLoanSummaries).Any())
+                    {
+                        @foreach (var loan in ViewBag.EmergencyLoanSummaries)
+                        {
+                            <tr class="group hover:bg-blue-50/40 transition-all duration-200">
+                                <td class="px-6 py-4">
+                                    <span class="text-sm font-bold text-slate-900">₹@loan.LoanAmount.ToString("N2")</span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-slate-600 font-medium">₹@loan.MonthlyEMI.ToString("N2")</td>
+                                <td class="px-6 py-4 text-sm text-slate-600 font-medium">₹@loan.TotalPayable.ToString("N2")</td>
+                                <td class="px-6 py-4">
+                                    <span class="text-sm font-black text-red-600 bg-red-50 px-2 py-1 rounded-md">₹@loan.Remaining.ToString("N2")</span>
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    @if (loan.IsClosed)
+                                    {
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 uppercase tracking-wider border border-slate-200">Closed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 uppercase tracking-wider border border-emerald-200">Active</span>
+                                    }
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <a asp-controller="EmergencyLoans" asp-action="Details" asp-route-id="@loan.LoanId"
+                                           class="px-3 py-1.5 text-xs font-bold text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-all border border-blue-100 hover:border-blue-600">
+                                            Details
+                                        </a>
+                                        <a asp-controller="EmergencyLoans" asp-action="EMISchedule" asp-route-id="@loan.LoanId"
+                                           class="px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-800 hover:text-white rounded-lg transition-all border border-slate-100 hover:border-slate-800">
+                                            Schedule
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="5" class="text-center py-12 text-slate-400 italic text-sm">No Emergency Loans Found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-xl shadow-amber-200/40 border border-amber-100 overflow-hidden">
+        <div class="p-6 border-b border-amber-50 bg-amber-50/30 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-amber-900 flex items-center">
+                <span class="w-10 h-10 bg-amber-500 text-white rounded-xl flex items-center justify-center shadow-lg shadow-amber-200 me-3">
+                    <i class="bi bi-calendar-check"></i>
+                </span>
+                Upcoming Payments
+            </h3>
+            <span class="animate-pulse flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-[10px] font-black uppercase tracking-widest">
+                <span class="w-1.5 h-1.5 bg-amber-600 rounded-full"></span> Action Required
+            </span>
+        </div>
+
+        <div class="overflow-x-auto px-2 pb-4">
+            <table class="min-w-full">
+                <thead>
+                    <tr class="text-[11px] font-black text-amber-800/40 uppercase tracking-[0.1em]">
+                        <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Description</th>
+                        <th class ="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">
+                            Due Date</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">EMI</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Penalty</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Total Payable</th>
+                        <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-amber-50">
+                    @if (ViewBag.EmergencyUpcomingPayments != null && ((IEnumerable<dynamic>)ViewBag.EmergencyUpcomingPayments).Any())
+                    {
+                        @foreach (var item in ViewBag.EmergencyUpcomingPayments)
+                        {
+                            bool hasPenalty = item.Penalty > 0;
+                            <tr class="group transition-all duration-200 @(hasPenalty ? "bg-red-50/50 hover:bg-red-50" : "hover:bg-amber-50/50")">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="font-bold text-slate-900 text-sm">@item.LoanType</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="text-xs font-mono font-bold text-slate-600 bg-white border border-slate-100 px-2 py-1 rounded shadow-sm">
+                                        @item.DueDate.ToString("dd-MMM-yyyy")
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right font-medium text-slate-700 text-sm">₹@String.Format("{0:N2}", item.MonthlyEMI)</td>
+                                <td class="px-6 py-4 text-right text-sm">
+                                    @if (hasPenalty)
+                                    {
+                                        <span class="text-red-600 font-black">+₹@String.Format("{0:N2}", item.Penalty)</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-slate-300">0.00</span>
+                                    }
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <span class="text-base font-black @(hasPenalty ? "text-red-700" : "text-amber-800")">
+                                        ₹@item.TotalDue.ToString("N2")
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <a asp-controller="EmergencyLoanLedgers" asp-action="Create" asp-route-memberId="@member.Id"
+                                       class="inline-block bg-slate-900 hover:bg-black text-white px-5 py-2 rounded-xl text-[11px] font-black tracking-widest transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-slate-200">
+                                        PAY NOW
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-16">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-4">
+                                        <i class="bi bi-check2-circle text-3xl"></i>
+                                    </div>
+                                    <p class="text-slate-400 font-bold uppercase tracking-widest text-xs">All Dues Cleared</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    }
+</div>
+
+@* Recent Bank Transactions - Enhanced *@
+<div class="glass-card rounded-3xl shadow-2xl overflow-hidden mb-10 border border-gray-100 fade-in-up" style="animation-delay: 0.6s;">
+    
+    <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-green-50 to-emerald-50">
+        <div class="flex justify-between items-center">
+            <h3 class="section-header text-2xl font-black text-gray-800 flex items-center gap-3">
+                <span class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-money-bill-wave text-xl"></i>
+                </span>
+                Recent Bank Transactions
+            </h3>
+            <a href="/BankTransactions/Index?memberId=@member?.Id"
+               class="text-green-600 hover:text-green-800 font-bold text-sm flex items-center gap-2 transition-colors">
+                View All <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full table-modern">
+            <thead class="bg-gradient-to-r from-green-100 to-emerald-100">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-black text-green-800 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-green-800 uppercase tracking-wider">Type</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-green-800 uppercase tracking-wider">Amount</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-green-800 uppercase tracking-wider">Mode</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-green-800 uppercase tracking-wider">Description</th>
+                    <th class="px-6 py-4 text-center text-xs font-black text-green-800 uppercase tracking-wider">PDF</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+                @if (recentTransactions?.Any() == true)
+                {
+                    foreach (var t in recentTransactions)
+                    {
+                        <tr class="transition-all duration-200">
+                            <td class="px-6 py-4">
+                                <span class="text-gray-600 text-sm font-medium">@t.TransactionDate.ToString("dd-MMM-yyyy")</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-bold">
+                                    @t.TransactionType
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="font-black text-gray-900 text-sm">₹@t.Amount</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-gray-700 text-sm font-semibold">@t.TransactionMode</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-gray-600 text-sm">@t.Description</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <a asp-controller="BankTransactions" asp-action="DownloadLoanBankDetailsPdf" 
+                                   asp-route-loanId="@t.LoanId" asp-route-transactionId="@t.BankTransactionId"
+                                   class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white text-xs font-bold rounded-lg shadow-md transition-all transform hover:scale-105">
+                                    <i class="fas fa-file-pdf"></i> Download
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-12 text-gray-400 italic">No transactions found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* Upcoming EMI Payments - Enhanced *@
+@* <div class="glass-card rounded-3xl shadow-2xl overflow-hidden mb-10 border border-gray-100 fade-in-up" style="animation-delay: 0.7s;">
+    
+    <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-amber-50 to-yellow-50">
+        <div class="flex justify-between items-center">
+            <h3 class="section-header text-2xl font-black text-gray-800 flex items-center gap-3">
+                <span class="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl flex items-center justify-center shadow-lg animate-pulse">
+                    <i class="fas fa-calendar-check text-xl"></i>
+                </span>
+                Upcoming EMI Payments
+            </h3>
+            <div class="flex justify-between items-center mb-4">
+              
+                <a href="/LoanMasters/EMISchedule?loanId=@ViewBag.Loan?.Id&memberId=@ViewBag.Member?.Id"
+                   class="text-green-600 hover:text-green-800 font-bold text-sm flex items-center gap-2 transition-colors">
+                    View All EMI Shedule <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full table-modern">
+            <thead class="bg-gradient-to-r from-amber-100 to-orange-100">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Loan</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Start Date</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">End Date</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-amber-800 uppercase tracking-wider">Monthly EMI</th>
+                    <th class="px-6 py-4 text-left text-xs font-black text-amber-800 uppercase tracking-wider">Due Date</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-red-700 uppercase tracking-wider">Penalty</th>
+                    <th class="px-6 py-4 text-right text-xs font-black text-red-800 uppercase tracking-wider">Total Due</th>
+                    <th class="px-6 py-4 text-center text-xs font-black text-amber-800 uppercase tracking-wider">Action</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+                @if (ViewBag.UpcomingPayments != null && ViewBag.UpcomingPayments.Count > 0)
+                {
+                    foreach (var p in ViewBag.UpcomingPayments)
+                    {
+                        <tr class="transition-all duration-200">
+                            <td class="px-6 py-4">
+                                <span class="font-black text-gray-900 text-sm">@p.LoanName</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-gray-600 text-sm font-medium">@Convert.ToDateTime(p.StartDate).ToString("dd-MMM-yyyy")</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-gray-600 text-sm font-medium">@(p.EndDate != null ? Convert.ToDateTime(p.EndDate).ToString("dd-MMM-yyyy") : "---")</span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="font-black text-gray-900 text-sm">₹@String.Format("{0:N2}", p.MonthlyEMI)</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-3 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-bold border border-amber-300">
+                                    @p.DueDate.ToString("dd-MMM-yyyy")
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="font-black text-red-600 text-sm">₹@String.Format("{0:N2}", p.FinalUpcoming)</span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="relative inline-flex items-center">
+                                    <span class="absolute inset-0 bg-red-500/20 blur-md rounded-full animate-pulse"></span>
+                                    <span class="relative z-10 font-black text-base text-red-600 flex items-center gap-2">
+                                        <span class="relative flex h-3 w-3">
+                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                            <span class="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
+                                        </span>
+                                        ₹@p.TotalUpcomingAmount.ToString("N2")
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <form method="get" asp-controller="MemberLoanLedgers" asp-action="PartialEMIPay">
+                                    <input type="hidden" name="loanId" value="@p.Id" />
+                                    <button type="submit" 
+                                            class="action-btn inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-xs font-black rounded-xl shadow-lg">
+                                        <i class="fas fa-check-circle"></i> Pay Now
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-12">
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-4">
+                                    <i class="fas fa-check-circle text-3xl"></i>
+                                </div>
+                                <p class="text-gray-400 font-bold uppercase tracking-widest text-sm">No Upcoming EMIs</p>
+                                <p class="text-gray-500 text-xs mt-1">All payments are up to date</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div> *@
+@* ─────────────────────────────────────────────────────────────
+   _UpcomingEMIPayments.cshtml  — Partial View
+   Drop-in replacement for the existing Upcoming EMI section
+   Matches the IBM Plex / dark fintech aesthetic from MemberLedger
+   ───────────────────────────────────────────────────────────── *@
+
+<style>
+    :root {
+        --emi-card: #1c2333;
+        --emi-surface: #161b24;
+        --emi-border: #262f3e;
+        --emi-border-b: #2e3a50;
+        --emi-amber: #f59e0b;
+        --emi-amber-d: rgba(245,158,11,.12);
+        --emi-amber-m: rgba(245,158,11,.3);
+        --emi-red: #f43f5e;
+        --emi-red-d: rgba(244,63,94,.10);
+        --emi-red-m: rgba(244,63,94,.28);
+        --emi-green: #10b981;
+        --emi-green-d: rgba(16,185,129,.10);
+        --emi-green-m: rgba(16,185,129,.28);
+        --emi-teal: #00b896;
+        --emi-text: #e2e8f0;
+        --emi-text-m: #94a3b8;
+        --emi-text-s: #4a5568;
+        --emi-mono: 'IBM Plex Mono', monospace;
+        --emi-sans: 'IBM Plex Sans', sans-serif;
+    }
+
+    /* ── WIDGET SHELL ── */
+    .emi-widget {
+        background: var(--emi-card);
+        border: 1px solid var(--emi-border);
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    /* ── HEADER ── */
+    .emi-head {
+        padding: 20px 28px;
+        background: var(--emi-surface);
+        border-bottom: 1px solid var(--emi-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .emi-head-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .emi-head-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #92400e, #b45309);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: #fff;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(245,158,11,.3);
+        position: relative;
+    }
+
+        .emi-head-icon::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+        }
+
+    .emi-head-title h3 {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.35rem;
+        letter-spacing: .05em;
+        color: var(--emi-text);
+    }
+
+    .emi-head-title p {
+        font-family: var(--emi-mono);
+        font-size: .65rem;
+        color: var(--emi-text-s);
+        letter-spacing: .06em;
+        margin-top: 1px;
+    }
+
+    .emi-view-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--emi-mono);
+        font-size: .7rem;
+        font-weight: 600;
+        color: var(--emi-teal);
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(0,184,150,.3);
+        background: rgba(0,184,150,.06);
+        transition: all .2s;
+        letter-spacing: .04em;
+        white-space: nowrap;
+    }
+
+        .emi-view-all:hover {
+            background: rgba(0,184,150,.14);
+            border-color: var(--emi-teal);
+            color: var(--emi-teal);
+        }
+
+        .emi-view-all i {
+            font-size: .65rem;
+            transition: transform .2s;
+        }
+
+        .emi-view-all:hover i {
+            transform: translateX(3px);
+        }
+
+    /* ── TABLE ── */
+    .emi-table-wrap {
+        overflow-x: auto;
+    }
+
+    .emi-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+    }
+
+        .emi-table thead tr {
+            background: rgba(0,0,0,.2);
+        }
+
+        .emi-table th {
+            padding: 11px 20px;
+            font-family: var(--emi-mono);
+            font-size: .6rem;
+            font-weight: 600;
+            color: var(--emi-text-s);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--emi-border);
+            white-space: nowrap;
+        }
+
+            .emi-table th.r {
+                text-align: right;
+            }
+
+            .emi-table th.c {
+                text-align: center;
+            }
+
+        .emi-table tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,.03);
+            transition: background .15s;
+        }
+
+            .emi-table tbody tr:hover {
+                background: rgba(245,158,11,.03);
+            }
+
+        .emi-table td {
+            padding: 14px 20px;
+            vertical-align: middle;
+        }
+
+    /* LOAN TAG */
+    .emi-loan-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--emi-mono);
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--emi-amber);
+        background: var(--emi-amber-d);
+        border: 1px solid var(--emi-amber-m);
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+    /* DATE */
+    .emi-date-val {
+        font-family: var(--emi-mono);
+        font-size: .8rem;
+        font-weight: 500;
+        color: var(--emi-text-m);
+    }
+
+    /* DUE DATE BADGE */
+    .emi-due-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: var(--emi-mono);
+        font-size: .75rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+    .due-overdue {
+        background: var(--emi-red-d);
+        border: 1px solid var(--emi-red-m);
+        color: var(--emi-red);
+    }
+
+    .due-soon {
+        background: var(--emi-amber-d);
+        border: 1px solid var(--emi-amber-m);
+        color: var(--emi-amber);
+    }
+
+    .due-ok {
+        background: var(--emi-green-d);
+        border: 1px solid var(--emi-green-m);
+        color: var(--emi-green);
+    }
+
+    .emi-due-sub {
+        font-family: var(--emi-mono);
+        font-size: .6rem;
+        margin-top: 3px;
+    }
+
+    .due-overdue-sub {
+        color: var(--emi-red);
+    }
+
+    .due-soon-sub {
+        color: var(--emi-amber);
+    }
+
+    .due-ok-sub {
+        color: var(--emi-green);
+    }
+
+    /* EMI AMOUNT */
+    .emi-amount-val {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.15rem;
+        letter-spacing: .03em;
+        color: var(--emi-text);
+    }
+
+    .emi-mini-prog {
+        width: 100%;
+        height: 3px;
+        background: rgba(255,255,255,.05);
+        border-radius: 100px;
+        margin-top: 5px;
+        overflow: hidden;
+    }
+
+    .emi-mini-fill {
+        height: 100%;
+        border-radius: 100px;
+        background: linear-gradient(90deg, var(--emi-amber), var(--emi-green));
+    }
+
+    /* PENALTY */
+    .emi-penalty-nil {
+        font-family: var(--emi-mono);
+        font-size: .78rem;
+        color: var(--emi-text-s);
+    }
+
+    .emi-penalty-val {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-family: var(--emi-mono);
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--emi-red);
+        background: var(--emi-red-d);
+        border: 1px solid var(--emi-red-m);
+        padding: 3px 8px;
+        border-radius: 5px;
+    }
+
+    /* TOTAL DUE */
+    .emi-total-cell {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+
+    .emi-total-amt {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.2rem;
+        letter-spacing: .03em;
+    }
+
+    .total-overdue {
+        color: var(--emi-red);
+    }
+
+    .total-normal {
+        color: var(--emi-amber);
+    }
+
+    .total-ok {
+        color: var(--emi-green);
+    }
+
+    /* PULSE DOT */
+    .emi-pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        position: relative;
+    }
+
+        .emi-pulse::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            animation: emiPulse 1.8s ease-in-out infinite;
+        }
+
+    .pulse-red {
+        background: var(--emi-red);
+    }
+
+        .pulse-red::after {
+            box-shadow: 0 0 0 4px rgba(244,63,94,.2);
+        }
+
+    .pulse-amber {
+        background: var(--emi-amber);
+    }
+
+        .pulse-amber::after {
+            box-shadow: 0 0 0 4px rgba(245,158,11,.2);
+        }
+
+    .pulse-green {
+        background: var(--emi-green);
+    }
+
+        .pulse-green::after {
+            box-shadow: 0 0 0 4px rgba(16,185,129,.2);
+        }
+
+    @@keyframes emiPulse {
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0;
+        }
+    }
+
+    /* PAY BUTTON */
+    .emi-pay-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        border-radius: 8px;
+        border: none;
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: .85rem;
+        letter-spacing: .06em;
+        cursor: pointer;
+        transition: all .2s;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .pay-normal {
+        background: linear-gradient(135deg, var(--emi-amber), #d97706);
+        color: #000;
+        box-shadow: 0 4px 10px rgba(245,158,11,.3);
+    }
+
+        .pay-normal:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(245,158,11,.4);
+            color: #000;
+        }
+
+    .pay-overdue {
+        background: linear-gradient(135deg, var(--emi-red), #be123c);
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(244,63,94,.3);
+    }
+
+        .pay-overdue:hover {
+            transform: translateY(-1px);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(244,63,94,.4);
+        }
+
+    /* EMPTY STATE */
+    .emi-empty {
+        padding: 56px 20px;
+        text-align: center;
+    }
+
+    .emi-empty-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--emi-green-d);
+        border: 1px solid var(--emi-green-m);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        color: var(--emi-green);
+        margin: 0 auto 14px;
+    }
+
+    .emi-empty h4 {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.2rem;
+        letter-spacing: .06em;
+        color: var(--emi-green);
+        margin-bottom: 4px;
+    }
+
+    .emi-empty p {
+        font-family: var(--emi-mono);
+        font-size: .72rem;
+        color: var(--emi-text-s);
+    }
+
+    /* SUMMARY FOOTER */
+    .emi-summary {
+        padding: 13px 28px;
+        background: rgba(0,0,0,.15);
+        border-top: 1px solid var(--emi-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .emi-sum-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--emi-mono);
+        font-size: .68rem;
+        font-weight: 500;
+        color: var(--emi-text-m);
+    }
+
+        .emi-sum-chip .val {
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: .68rem;
+            font-weight: 700;
+        }
+
+    .val-count {
+        background: var(--emi-amber-d);
+        color: var(--emi-amber);
+        border: 1px solid var(--emi-amber-m);
+    }
+
+    .val-total {
+        background: var(--emi-red-d);
+        color: var(--emi-red);
+        border: 1px solid var(--emi-red-m);
+    }
+
+    .val-warn {
+        background: var(--emi-red-d);
+        color: var(--emi-red);
+        border: 1px solid var(--emi-red-m);
+    }
+</style>
+
+@{
+    var upcomingPayments = ViewBag.UpcomingPayments as IEnumerable<dynamic>;
+    int emiCount = upcomingPayments?.Count() ?? 0;
+    decimal totalDue = 0m;
+    int overdueCount = 0;
+
+    if (upcomingPayments != null)
+    {
+        foreach (var p in upcomingPayments)
+        {
+            totalDue += (decimal)p.TotalUpcomingAmount;
+            if (DateTime.Now.Date > (DateTime)p.DueDate)
+                overdueCount++;
+        }
+    }
+}
+
+<div class="emi-widget">
+
+   
+    <div class="emi-head">
+        <div class="emi-head-left">
+            <div class="emi-head-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="emi-head-title">
+                <h3>Upcoming EMI Payments</h3>
+                <p>Active loan installments &amp; overdue penalties</p>
+            </div>
+        </div>
+        <a href="/LoanMasters/EMISchedule?loanId=@ViewBag.Loan?.Id&memberId=@ViewBag.Member?.Id"
+           class="emi-view-all">
+            View Full Schedule <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+  
+    <div class="emi-table-wrap">
+        <table class="emi-table">
+            <thead>
+                <tr>
+                    <th>Loan</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th class="r">Monthly EMI</th>
+                    <th>Due Date</th>
+                    <th class="r">Penalty</th>
+                    <th class="r">Total Due</th>
+                    <th class="c">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (upcomingPayments != null && upcomingPayments.Any())
+                {
+                    foreach (var p in upcomingPayments)
+                    {
+                        DateTime dueDate = (DateTime)p.DueDate;
+                        decimal monthlyEMI = (decimal)p.MonthlyEMI;
+                        decimal penalty = (decimal)p.FinalUpcoming;
+                        decimal totalAmt = (decimal)p.TotalUpcomingAmount;
+
+                        bool isOverdue = DateTime.Now.Date > dueDate.Date;
+                        int daysDiff = (DateTime.Now.Date - dueDate.Date).Days; // positive = overdue, negative = future
+
+                        string dueBadgeClass = isOverdue ? "due-overdue" : (daysDiff > -7 ? "due-soon" : "due-ok");
+                        string dueSubClass = isOverdue ? "due-overdue-sub" : (daysDiff > -7 ? "due-soon-sub" : "due-ok-sub");
+                        string dueIcon = isOverdue ? "bi-exclamation-circle" : (daysDiff > -7 ? "bi-clock" : "bi-check-circle");
+                        string dueSub = isOverdue
+                        ? $"{Math.Abs(daysDiff)} days overdue"
+                        : (Math.Abs(daysDiff) == 0 ? "Due today!" : $"Due in {Math.Abs(daysDiff)} days");
+
+                        string totalClass = isOverdue ? "total-overdue" : (daysDiff > -7 ? "total-normal" : "total-ok");
+                        string pulseClass = isOverdue ? "pulse-red" : (daysDiff > -7 ? "pulse-amber" : "pulse-green");
+                        string btnClass = isOverdue ? "pay-overdue" : "pay-normal";
+                        string btnIcon = isOverdue ? "bi-exclamation-circle-fill" : "bi-check-circle-fill";
+
+                        // EMI progress (approximate based on date)
+                        DateTime startDate = (DateTime)p.StartDate;
+                        DateTime? endDate = p.EndDate != null ? (DateTime?)Convert.ToDateTime(p.EndDate) : null;
+                        double totalDays = endDate.HasValue ? (endDate.Value - startDate).TotalDays : 730;
+                        double elapsedDays = (DateTime.Now - startDate).TotalDays;
+                        double progressPct = totalDays > 0 ? Math.Min(100, Math.Max(0, elapsedDays / totalDays * 100)) : 0;
+
+                        <tr>
+                            <td>
+                                <div class="emi-loan-tag">
+                                    <i class="bi bi-briefcase"></i>
+                                    @p.LoanName
+                                </div>
+                            </td>
+                            <td>
+                                <span class="emi-date-val">
+                                    @Convert.ToDateTime(p.StartDate).ToString("dd MMM yyyy")
+                                </span>
+                            </td>
+                            <td>
+                                <span class="emi-date-val">
+                                    @(p.EndDate != null ? Convert.ToDateTime(p.EndDate).ToString("dd MMM yyyy") : "—")
+                                </span>
+                            </td>
+                            <td style="text-align:right">
+                                <span class="emi-amount-val">₹@monthlyEMI.ToString("N0")</span>
+                                <div class="emi-mini-prog">
+                                    <div class="emi-mini-fill" style="width:@progressPct.ToString("F0")%"></div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="emi-due-badge @dueBadgeClass">
+                                    <i class="bi @dueIcon"></i>
+                                    @dueDate.ToString("dd MMM yyyy")
+                                </span>
+                                <div class="emi-due-sub @dueSubClass">@dueSub</div>
+                            </td>
+                            <td style="text-align:right">
+                                @if (penalty > 0)
+                                {
+                                    <span class="emi-penalty-val">
+                                        <i class="bi bi-lightning-charge"></i>
+                                        ₹@penalty.ToString("N2")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="emi-penalty-nil">—</span>
+                                }
+                            </td>
+                            <td style="text-align:right">
+                                <div class="emi-total-cell">
+                                    <span class="emi-pulse @pulseClass"></span>
+                                    <span class="emi-total-amt @totalClass">₹@totalAmt.ToString("N2")</span>
+                                </div>
+                            </td>
+                            <td style="text-align:center">
+                                <form method="get"
+                                      asp-controller="MemberLoanLedgers"
+                                      asp-action="PartialEMIPay"
+                                      style="display:inline">
+                                    <input type="hidden" name="loanId" value="@p.Id" />
+                                    <button type="submit" class="emi-pay-btn @btnClass">
+                                        <i class="bi @btnIcon"></i> Pay Now
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8">
+                            <div class="emi-empty">
+                                <div class="emi-empty-icon">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </div>
+                                <h4>All Payments Up To Date</h4>
+                                <p>No upcoming EMIs pending right now</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+   
+    @if (emiCount > 0)
+    {
+        <div class="emi-summary">
+            <div class="emi-sum-chip">
+                <i class="bi bi-list-check"></i>
+                Active EMIs: <span class="val val-count">@emiCount loans</span>
+            </div>
+            <div class="emi-sum-chip">
+                <i class="bi bi-wallet2"></i>
+                Total Due: <span class="val val-total">₹@totalDue.ToString("N2")</span>
+            </div>
+            @if (overdueCount > 0)
+            {
+                <div class="emi-sum-chip" style="color:var(--emi-red)">
+                    <i class="bi bi-alarm"></i>
+                    <span class="val val-warn">@overdueCount overdue</span> — pay immediately
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@* Add EMI alert script at the bottom *@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        let upcoming = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.UpcomingPayments));
+        let paidToday = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.PaidToday));
+        paidToday = paidToday || [];
+        let alreadyPaid = paidToday.length > 0;
+
+        if (alreadyPaid) {
+            let msg = `
+                <h3 style='font-weight:600;'>EMI Payment Status</h3>
+                <p style='color:#10b981;font-weight:600;margin-top:10px;'>
+                    ✅ Your EMI has already been paid today!
+                </p>
+                <hr/>
+            `;
+
+            paidToday.forEach(x => {
+                msg += `
+                    <div style='margin-top:10px;text-align:left;'>
+                        <b>Loan ID:</b> ${x.LoanId}<br/>
+                        <b>Paid Amount:</b> ₹${x.TotalPaidAmount}<br/>
+                        <b>Paid Date:</b> ${new Date(x.PaymentDate).toLocaleDateString()}
+                        <hr/>
+                    </div>
+                `;
+            });
+
+            Swal.fire({
+                title: "Payment Successful",
+                html: msg,
+                icon: "success",
+                confirmButtonText: "OK",
+                confirmButtonColor: "#10b981",
+                width: 500
+            });
+            return;
+        }
+
+        let dueToday = upcoming.filter(x => {
+            let due = new Date(x.DueDate);
+            due.setHours(0, 0, 0, 0);
+            return due.getTime() === today.getTime();
+        });
+
+        if (dueToday.length === 0) return;
+
+        let member = "@ViewBag.Member.MemberFullName";
+        let message = `<h3 style='font-weight:600;'>Hello, ${member}!</h3>`;
+        message += `<p style='margin-bottom:8px;color:#d9534f;font-weight:600;'>⚠️ Your EMI is due today.</p>`;
+        message += "<hr/><h4 style='font-weight:600;margin-top:10px;'>Today's EMI Details</h4>";
+
+        dueToday.forEach(x => {
+            message += `
+                <div style='margin-top:10px; text-align:left;'>
+                    <b>Loan ID:</b> ${x.Id}<br/>
+                    <b>Due Date:</b> ${new Date(x.DueDate).toLocaleDateString()}<br/>
+                    <b>EMI:</b> ₹${x.MonthlyEMI}<br/>
+                    <b>Penalty:</b> ₹${x.FinalUpcoming}<br/>
+                    <b>Total Due:</b> ₹${x.TotalUpcomingAmount}
+                    <hr/>
+                </div>
+            `;
+        });
+
+        Swal.fire({
+            title: "EMI Due Today",
+            html: message,
+            icon: "warning",
+            width: 600,
+            confirmButtonText: "Pay Now",
+            confirmButtonColor: "#f59e0b"
+        });
+    });
+</script>
+
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        let upcoming = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.UpcomingPayments));
+        let paidToday = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.PaidToday));
+        paidToday = paidToday || [];
+        let alreadyPaid = paidToday.length > 0;
+
+        if (alreadyPaid) {
+
+            let msg = `
+                <h3 style='font-weight:600;'>EMI Payment Status</h3>
+                <p style='color:#10b981;font-weight:600;margin-top:10px;'>
+                     Your EMI has already been paid today!
+                </p>
+                <hr/>
+            `;
+
+            paidToday.forEach(x => {
+                msg += `
+                    <div style='margin-top:10px;text-align:left;'>
+                        <b>Loan ID:</b> ${x.LoanId}<br/>
+                        <b>Paid Amount:</b> ₹${x.TotalPaidAmount}<br/>
+                        <b>Paid Date:</b> ${new Date(x.PaymentDate).toLocaleDateString()}
+                        <hr/>
+                    </div>
+                `;
+            });
+
+            Swal.fire({
+                title: "Payment Successful",
+                html: msg,
+                icon: "success",
+                confirmButtonText: "OK",
+                confirmButtonColor: "#10b981",
+                width: 500
+            });
+
+            return;
+        }
+
+        // --- Now check EMI due today ---
+
+        let dueToday = upcoming.filter(x => {
+            let due = new Date(x.DueDate);
+            due.setHours(0, 0, 0, 0);
+            return due.getTime() === today.getTime();
+        });
+
+        if (dueToday.length === 0) return;
+
+        let member = "@ViewBag.Member.MemberFullName";
+        let message = `<h3 style='font-weight:600;'>Hello, ${member}!</h3>`;
+        message += `<p style='margin-bottom:8px;color:#d9534f;font-weight:600;'>Your EMI is due today.</p>`;
+        message += "<hr/><h4 style='font-weight:600;margin-top:10px;'>Today's EMI Details</h4>";
+
+        dueToday.forEach(x => {
+            message += `
+                <div style='margin-top:10px; text-align:left;'>
+                    <b>Loan ID:</b> ${x.Id}<br/>
+                    <b>Due Date:</b> ${new Date(x.DueDate).toLocaleDateString()}<br/>
+                    <b>EMI:</b> ₹${x.MonthlyEMI}<br/>
+                    <b>Penalty:</b> ₹${x.FinalUpcoming}<br/>
+                    <b>Total Due:</b> ₹${x.TotalUpcomingAmount}
+                    <hr/>
+                </div>
+            `;
+        });
+
+        Swal.fire({
+            title: "EMI Due Today",
+            html: message,
+            icon: "warning",
+            width: 600,
+            confirmButtonText: "Pay Now",
+            confirmButtonColor: "#f59e0b"
+        });
+
+    });
+</script>
+@if (ViewBag.PendingLoanTransfers != null && ViewBag.PendingLoanTransfers.Count > 0)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let tableRows = `
+            @foreach (var loan in ViewBag.PendingLoanTransfers)
+            {
+                    <text>
+                    <tr>
+                        <td>@loan.LoanId</td>
+                        <td>@loan.MemberCode - @loan.MemberName</td>
+                        <td class="amount">₹@loan.LoanAmount</td>
+                        <td><a href="/BankTransactions/CreateForLoan?loanId=@loan.LoanId" class="resume-btn">Resume</a></td>
+                    </tr>
+                    </text>
+            }
+            `;
+            Swal.fire({
+                icon: 'warning',
+                title: '',
+                width: 660,
+                padding: 0,
+                showConfirmButton: false,
+                html: `
+                <style>
+                  .swal-loan-header { background: linear-gradient(135deg,#f43f5e,#fb923c,#facc15); padding:1.2rem; text-align:center; border-radius:12px 12px 0 0; }
+                  .swal-loan-header h2 { color:#fff; font-size:20px; font-weight:700; margin:4px 0 0; }
+                  .marquee-bar { background:linear-gradient(90deg,#7c3aed,#2563eb,#059669,#d97706,#dc2626,#7c3aed); background-size:300% 100%; animation:gshift 4s linear infinite; overflow:hidden; padding:6px 0; }
+                  @@keyframes gshift { 0%{background-position:0%} 100%{background-position:300%} }
+                  .marquee-track { display:flex; white-space:nowrap; animation:mscroll 18s linear infinite; }
+                  .marquee-track span { color:#fff; font-size:12px; font-weight:600; padding:0 2rem; }
+                  @@keyframes mscroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+                  .loan-table { width:100%; border-collapse:collapse; font-size:13px; }
+                  .loan-table thead tr { background:linear-gradient(90deg,#ef4444,#f97316); }
+                  .loan-table thead th { color:#fff; padding:8px 10px; text-align:left; }
+                  .loan-table tbody tr:nth-child(even) { background:#fff5f5; }
+                  .loan-table tbody td { padding:7px 10px; border-bottom:1px solid #fecaca; }
+                  .amount { font-weight:700; color:#b91c1c; }
+                  .resume-btn { background:linear-gradient(90deg,#dc2626,#f97316); color:#fff; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; text-decoration:none; }
+                  .warn-note { background:#fff7ed; border-left:4px solid #f97316; padding:8px 12px; font-size:13px; color:#9a3412; font-weight:600; border-radius:0 6px 6px 0; margin:12px 0 4px; }
+                  .close-loan-btn { background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; border:none; padding:10px 36px; border-radius:25px; font-size:14px; font-weight:700; cursor:pointer; margin:10px 0; }
+                </style>
+                <div class="swal-loan-header"><span style="font-size:34px">⚠️</span><h2>Pending Loan Transfers</h2></div>
+                <div class="marquee-bar"><div class="marquee-track">
+                  <span> URGENT: Complete pending bank transfers to keep ledger accurate!</span>
+                  <span> Loan disbursement incomplete — action required immediately!</span>
+                  <span> URGENT: Complete pending bank transfers to keep ledger accurate!</span>
+                  <span> Loan disbursement incomplete — action required immediately!</span>
+                </div></div>
+                <div style="max-height:220px;overflow-y:auto;margin:12px;border:1.5px solid #fca5a5;border-radius:10px;">
+                  <table class="loan-table"><thead><tr><th>Loan ID</th><th>Member</th><th>Amount</th><th>Action</th></tr></thead>
+                  <tbody>${tableRows}</tbody></table>
+                </div>
+                <p class="warn-note" style="margin:0 12px 8px"> Please complete the bank transfer to keep ledger accurate.</p>
+                <button class="close-loan-btn" onclick="Swal.close()">✓ Close</button>
+                `
+            });
+        });
+    </script>
+}
+
+
+
+
+<style>
+    @@keyframes gradientMove {
+        0% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    @@keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .animate-gradient {
+        background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+        background-size: 400% 400%;
+        animation: gradientMove 15s ease infinite;
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .stat-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+    .action-btn {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .action-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+    .circle-container {
+        position: relative;
+        width: 160px;
+        height: 0px;
+    }
+
+    .circle-text span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform-origin: 0 80px;
+        font-size: 13px;
+        font-weight: 900;
+        color: #1e40af;
+        letter-spacing: 2px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-badge {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    .section-header {
+        position: relative;
+        padding-left: 20px;
+    }
+
+        .section-header::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 70%;
+            background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+            border-radius: 2px;
+        }
+
+    .table-modern tbody tr {
+        transition: all 0.2s ease;
+    }
+
+        .table-modern tbody tr:hover {
+            background: linear-gradient(90deg, #eff6ff 0%, #fef3c7 100%);
+            transform: translateX(4px);
+        }
+
+    .scroll-smooth {
+        scroll-behavior: smooth;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+        border-radius: 10px;
+    }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #2563eb, #7c3aed);
+        }
+
+    .icon-float {
+        animation: floatIcon 3s ease-in-out infinite;
+    }
+
+    @@keyframes floatIcon {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+</style>
+@if (TempData["Error"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: '😟 Oops...',
+            text: '⚠️ @TempData["Error"]',
+            confirmButtonColor: '#e11d48'
+        });
+    </script>
+}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        var successMsg = '@TempData["SuccessMessage"]';
+        if (successMsg) {
+            Swal.fire({
+                icon: 'success',
+                title: '😎 Success',
+                text: '😎 ' + successMsg,
+                confirmButtonColor: '#f59e0b',
+                confirmButtonText: '👍 OK'
+            });
+        }
+
+        var errorMsg = '@TempData["ErrorMessage"]';
+        if (errorMsg) {
+            Swal.fire({
+                icon: 'error',
+                title: '😟 Sorry',
+                text: '🚫 ' + errorMsg,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'Close ❎'
+            });
+        }
+
+    });
+</script>
+@* ── AI CHATBOT ────────────────────────────────────────────────────────────── *@
+
+
+@* FAB BUTTON *@
+<button class="cb-fab" onclick="cbToggle()" id="cbFab" title="Ask Assistant">
+  🤖
+  <div class="cb-badge" id="cbBadge">1</div>
+</button>
+
+@* CHAT WINDOW *@
+<div class="cb-window" id="cbWindow">
+
+  <div class="cb-header">
+    <div class="cb-avatar">🤖</div>
+    <div class="cb-header-info">
+      <div class="cb-name">Society Assistant</div>
+      <div class="cb-status"><div class="cb-dot"></div> Online</div>
+    </div>
+    <div class="cb-header-actions" style="display: flex; gap: 6px; margin-left: auto;">
+      <button class="cb-minimize" onclick="cbClearChat()" title="Clear Chat" style="background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.85); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: all .2s; margin-right: 2px;">🧹</button>
+      <button class="cb-close" onclick="cbToggle()" style="background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.85); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: all .2s;">✕</button>
+    </div>
+  </div>
+
+  <div class="cb-chips">
+    <div class="cb-chip" onclick="cbAsk('loan details')">📋 Loan Details</div>
+    <div class="cb-chip" onclick="cbAsk('emi schedule')">📅 EMI Schedule</div>
+    <div class="cb-chip" onclick="cbAsk('balance')">💰 Balance</div>
+    <div class="cb-chip" onclick="cbAsk('upcoming payments')">⏰ Upcoming</div>
+    <div class="cb-chip" onclick="cbAsk('penalty')">⚠️ Penalty</div>
+  </div>
+
+  <div class="cb-messages" id="cbMessages"></div>
+
+  <div class="cb-input-row">
+    <input class="cb-input" id="cbInput" type="text"
+           placeholder="Ask about loans, EMI, balance..."
+           onkeydown="if(event.key==='Enter') cbSend()" />
+    <button class="cb-send" onclick="cbSend()">➤</button>
+  </div>
+</div>
+
+<script>
+// -- MEMBER DATA FROM VIEWBAG --------------------------------------------------
+const CB_DATA = {
+  member: {
+    id:         @(ViewBag.Member?.Id ?? 0),
+    name:       "@(ViewBag.Member?.MemberFullName ?? "Member")",
+    code:       "@(ViewBag.Member?.MemberCode ?? "")",
+    phone:      "@(ViewBag.Member?.MobileNumber ?? "")",
+  },
+  finance: {
+    shareBalance:      @((ViewBag.ShareBalance     as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+    compulsoryBalance: @((ViewBag.CompulsoryBalance as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+    otherDeposit:      @((ViewBag.OtherDepositBalance as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+    totalLoanAmount:   @((ViewBag.TotalLoanAmount  as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+    totalPayable:      @((ViewBag.TotalPayable      as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+    totalLoanCredit:   @((ViewBag.TotalLoanCredit   as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+    totalOutstanding:  @((ViewBag.TotalOutstanding  as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+    totalEmergency:    @((ViewBag.TotalEmergencyLoan   as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+    currentEmergency:  @((ViewBag.CurrentEmergencyLoan as decimal? ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture)),
+  },
+  loans: (@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.LoanList)) || []).map(l => ({
+    id            : l.Id,
+    amount        : l.LoanAmount,
+    monthlyEmi    : l.MonthlyEMI,
+    totalPayable  : l.TotalPayable,
+    totalPaid     : l.TotalPaid,
+    remaining     : l.RemainingBalance,
+    isClosed      : l.IsClosed,
+    startDate     : l.StartDate,
+    endDate       : l.EndDate
+  })),
+  emergencyLoans: (@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.EmergencyLoanSummaries)) || []).map(l => ({
+    id            : l.LoanId,
+    amount        : l.LoanAmount,
+    monthlyEmi    : l.MonthlyEMI,
+    totalPayable  : l.TotalPayable,
+    totalPaid     : l.PaidAmount,
+    remaining     : l.Remaining,
+    isClosed      : l.IsClosed,
+    startDate     : l.StartDate,
+    endDate       : l.EndDate
+  })),
+  upcoming: (@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.UpcomingPayments)) || []),
+  emergencyUpcoming: (@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.EmergencyUpcomingPayments)) || [])
+};
+
+// -- FORMATTER FUNCTION --------------------------------------------------------
+const fmt = (v) => {
+  if (v === undefined || v === null || isNaN(v)) return '₹0';
+  return '₹' + parseFloat(v).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+};
+
+// -- RESPONSE ROUTER WITH SIMPLE NLP KEYWORD SCORING ---------------------------
+function cbRespond(q) {
+  const query = q.toLowerCase().trim();
+  const d = CB_DATA;
+  const name = d.member.name.split(' ')[0];
+
+  // Define intents and keywords
+  const intents = [
+    {
+      name: 'help',
+      keywords: ['help', 'options', 'menu', 'guide', 'assistant', 'madad', 'what', 'features', 'list', 'cheez', 'kaam', 'use', 'help menu', 'saty', 'kya kar', 'help me', 'menu card'],
+      response: () => getHelpResponse()
+    },
+    {
+      name: 'greet',
+      keywords: ['hi', 'hello', 'hey', 'namaste', 'hii', 'helo', 'ram ram', 'pranam', 'good morning', 'gm', 'good afternoon', 'good evening', 'hola', 'suno', 'bhai', 'welcome', 'greet'],
+      response: () => getGreetingResponse(name)
+    },
+    {
+      name: 'emi_schedule',
+      keywords: ['emi schedule', 'schedule', 'installment', 'emi list', 'emi date', 'payment schedule', 'emi chart', 'emi link', 'date', 'link', 'kist', 'installment date', 'chart'],
+      response: () => getEMIScheduleResponse(d)
+    },
+    {
+      name: 'upcoming_payments',
+      keywords: ['upcoming', 'due', 'next payment', 'next emi', 'kab dena', 'due date', 'next due', 'payment date', 'baki emi', 'emi due', 'due emi', 'bina payment', 'overdue', 'agla', 'agli', 'payment list', 'dues'],
+      response: () => getUpcomingPaymentsResponse(d)
+    },
+    {
+      name: 'penalty',
+      keywords: ['penalty', 'late', 'fine', 'extra charge', 'charge', 'panalty', 'penality', 'jurmana', 'late charge', 'late fee'],
+      response: () => getPenaltyResponse(d)
+    },
+    {
+      name: 'outstanding',
+      keywords: ['outstanding', 'remaining', 'kitna bacha', 'total due', 'outstanding balance', 'dena hai', 'baki', 'due loan', 'kitna dena', 'outstanding amount', 'udhaar', 'total outstanding'],
+      response: () => getOutstandingResponse(d)
+    },
+    {
+      name: 'emergency_loan',
+      keywords: ['emergency', 'emergency loan', 'emg', 'emergancy', 'emergensy', 'emergency status', 'medical loan'],
+      response: () => getEmergencyLoanResponse(d)
+    },
+    {
+      name: 'normal_loan',
+      keywords: ['normal loan', 'loan list', 'loan details', 'my loan', 'loan amount', 'loans', 'loan', 'normal', 'personal loan', 'loan check'],
+      response: () => getNormalLoanResponse(d)
+    },
+    {
+      name: 'balance',
+      keywords: ['balance', 'deposit', 'saving', 'share', 'compulsory', 'other', 'paisa', 'rupay', 'account', 'fd', 'balance summary', 'saving account', 'paise', 'amount', 'ledger', 'balance check'],
+      response: () => getBalanceResponse(d)
+    },
+    {
+      name: 'member_info',
+      keywords: ['member', 'profile', 'info', 'code', 'details', 'phone', 'mobile', 'naam', 'name', 'apna', 'about me', 'my details'],
+      response: () => getMemberInfoResponse(d)
+    }
+  ];
+
+  // Score calculation: check matches
+  let bestIntent = null;
+  let maxScore = 0;
+
+  intents.forEach(intent => {
+    let score = 0;
+    intent.keywords.forEach(keyword => {
+      if (query === keyword) {
+        score += 15; // Exact match gets high priority
+      } else if (query.includes(keyword)) {
+        score += keyword.split(' ').length * 2.5; // Multi-word keyword matches get more score
+      }
+    });
+
+    if (score > maxScore) {
+      maxScore = score;
+      bestIntent = intent;
+    }
+  });
+
+  // Threshold: if score > 0, use the matched intent
+  if (bestIntent && maxScore > 0) {
+    return bestIntent.response();
+  }
+
+  // If no keyword match, try fallback defaults
+  return getFallbackResponse();
+}
+
+// -- INTENT RESPONSES GENERATORS -----------------------------------------------
+
+function getGreetingResponse(name) {
+  return `Namaste <b>${name} ji</b>! 🙏<br>
+  Main aapka <b>Society Assistant</b> hoon. Main aapke loans, outstanding amount, EMI dates, aur balance check karne me help kar sakta hoon.<br><br>
+  💡 <b>Neeche diye gaye buttons par click karke poochein:</b>
+  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+    <button onclick="cbAsk('balance')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">💰 Check Balance</button>
+    <button onclick="cbAsk('loan details')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">📋 My Loans</button>
+    <button onclick="cbAsk('upcoming payments')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">⏰ Next EMI Date</button>
+  </div>`;
+}
+
+function getHelpResponse() {
+  return `🤖 <b>Society Assistant Help Menu:</b><br>
+  Aap mujhse in sabhi topics ke baare me pooch sakte hain:<br><br>
+  📋 <b>loan details</b> — Normal active & closed loans status<br>
+  🚨 <b>emergency loan</b> — Emergency loan status & dues<br>
+  📅 <b>emi schedule</b> — EMI schedule links & details<br>
+  💰 <b>balance</b> — Share, Compulsory & Other deposit balance<br>
+  ⏰ <b>upcoming payments</b> — Due dates & next installment amount<br>
+  ⚠️ <b>penalty</b> — Late payment charges / penalties<br>
+  📈 <b>outstanding</b> — Total remaining loan amount<br>
+  👤 <b>member info</b> — Profile & contact information<br><br>
+  💡 <i>Tip: Aap "due date kab h" ya "baki balance" jise Hinglish/Hindi me bhi pooch sakte hain!</i>`;
+}
+
+function getEMIScheduleResponse(d) {
+  let links = '';
+  if (d.loans && d.loans.length > 0) {
+    links += '<b>Normal Loans:</b><br>';
+    links += d.loans.map(l => `🔗 <a href="/LoanMasters/EMISchedule?loanId=${l.id}&memberId=${d.member.id}" target="_blank" style="color:var(--cb-accent);font-weight:600;text-decoration:none;">View Loan #${l.id} Schedule (${fmt(l.amount)})</a>`).join('<br>');
+  }
+  if (d.emergencyLoans && d.emergencyLoans.length > 0) {
+    if (links) links += '<br><br>';
+    links += '<b>Emergency Loans:</b><br>';
+    links += d.emergencyLoans.map(l => `🔗 <a href="/LoanMasters/EMISchedule?loanId=${l.id}&memberId=${d.member.id}" target="_blank" style="color:var(--cb-accent);font-weight:600;text-decoration:none;">View Emergency #${l.id} Schedule (${fmt(l.amount)})</a>`).join('<br>');
+  }
+  if (!links) {
+    return `📅 <b>EMI Schedule</b><br>Aapka koi active loan nahi hai jiska schedule dikhaya ja sake.`;
+  }
+  return `📅 <b>EMI Schedule Links</b><br>Neeche diye gaye link par click karke schedule dekhein (new tab me khulega):<br><br>${links}`;
+}
+
+function getUpcomingPaymentsResponse(d) {
+  const all = [
+    ...(d.upcoming || []),
+    ...(d.emergencyUpcoming || [])
+  ];
+  if (all.length === 0) {
+    return `⏰ <b>Upcoming Payments</b><br>Aapka abhi koi payment due nahi hai! Sab clear hai. 👍`;
+  }
+
+  let rows = all.map(p => {
+    const due      = p.DueDate || p.dueDate;
+    const emi      = p.MonthlyEMI || p.monthlyEMI || p.RemainingEMI || 0;
+    const penalty  = p.Penalty || p.penalty || 0;
+    const total    = p.TotalUpcomingAmount || p.TotalDue || p.totalDue || (parseFloat(emi) + parseFloat(penalty));
+    const type     = p.LoanType || p.loanName || 'Normal Loan';
+    const dueDate  = due ? new Date(due).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric'}) : '—';
+    const isLate   = due && new Date(due) < new Date();
+    return `<tr style="border-bottom:1.5px solid var(--cb-border-lt);">
+      <td style="padding: 8px;"><b>${type}</b></td>
+      <td style="padding: 8px;">${dueDate} ${isLate ? '<br><span style="background:#fee2e2; color:#dc2626; padding:2px 6px; border-radius:10px; font-size:9.5px; font-weight:700;">Overdue</span>' : ''}</td>
+      <td style="padding: 8px;">${fmt(emi)}</td>
+      <td style="padding: 8px; color:${penalty > 0 ? '#dc2626' : 'var(--cb-text)'}">${penalty > 0 ? fmt(penalty) : '—'}</td>
+      <td style="padding: 8px;"><b>${fmt(total)}</b></td>
+    </tr>`;
+  }).join('');
+
+  return `⏰ <b>Upcoming Payments / Next Due</b>
+  <div style="overflow-x:auto; margin-top:8px;">
+    <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:left;">
+      <thead>
+        <tr style="background:var(--cb-surface2); border-bottom:2px solid var(--cb-border);">
+          <th style="padding: 8px;">Type</th>
+          <th style="padding: 8px;">Due Date</th>
+          <th style="padding: 8px;">EMI</th>
+          <th style="padding: 8px;">Penalty</th>
+          <th style="padding: 8px;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function getPenaltyResponse(d) {
+  const all = [...(d.upcoming || []), ...(d.emergencyUpcoming || [])];
+  const withPenalty = all.filter(p => (p.Penalty || p.penalty || 0) > 0);
+  if (withPenalty.length === 0) {
+    return `✅ <b>Penalty/Fine Status</b><br>Aap par abhi koi penalty/fine pending nahi hai! Aap time par payments kar rahe hain. 🎉`;
+  }
+
+  let rows = withPenalty.map(p => {
+    const penalty = p.Penalty || p.penalty || 0;
+    const due     = p.DueDate || p.dueDate;
+    const dueDate = due ? new Date(due).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+    return `<tr style="border-bottom:1.5px solid var(--cb-border-lt);">
+      <td style="padding: 8px;"><b>${p.LoanType || p.loanName || 'Normal Loan'}</b></td>
+      <td style="padding: 8px;">${dueDate}</td>
+      <td style="padding: 8px;"><span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:10px; font-weight:700;">${fmt(penalty)}</span></td>
+    </tr>`;
+  }).join('');
+
+  return `⚠️ <b>Pending Penalties</b>
+  <div style="overflow-x:auto; margin-top:8px;">
+    <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:left;">
+      <thead>
+        <tr style="background:var(--cb-surface2); border-bottom:2px solid var(--cb-border);">
+          <th style="padding: 8px;">Loan Type</th>
+          <th style="padding: 8px;">Due Date</th>
+          <th style="padding: 8px;">Penalty</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>
+  </div>
+  <br><small style="color:var(--cb-muted);">* Note: Late payment penalty is calculated at 3% of monthly EMI per month.</small>`;
+}
+
+function getOutstandingResponse(d) {
+  return `📈 <b>Outstanding Loan Summary</b><br>
+  <div style="background: var(--cb-surface); border: 1.5px solid var(--cb-border); border-radius: 12px; padding: 12px; margin-top: 8px;">
+    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cb-border-lt);">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Normal Loan Outstanding</span>
+      <span style="font-size: 13px; font-weight: 700; color: #dc2626;">${fmt(d.finance.totalOutstanding)}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cb-border-lt);">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Emergency Loan Outstanding</span>
+      <span style="font-size: 13px; font-weight: 700; color: #8b5cf6;">${fmt(d.finance.currentEmergency)}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding: 6px 0 0 0;">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Total Paid Amount (Normal)</span>
+      <span style="font-size: 13px; font-weight: 700; color: #16a34a;">${fmt(d.finance.totalLoanCredit)}</span>
+    </div>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+    <button onclick="cbAsk('emi schedule')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">📅 View EMI Schedule</button>
+  </div>`;
+}
+
+function getEmergencyLoanResponse(d) {
+  if (!d.emergencyLoans || d.emergencyLoans.length === 0) {
+    return `🚨 <b>Emergency Loan Status</b><br>Aapka koi active emergency loan nahi hai.`;
+  }
+  let rows = d.emergencyLoans.map(l => `
+    <tr style="border-bottom:1.5px solid var(--cb-border-lt);">
+      <td style="padding: 8px;">#${l.id}</td>
+      <td style="padding: 8px;">${fmt(l.amount)}</td>
+      <td style="padding: 8px;">${fmt(l.monthlyEmi)}</td>
+      <td style="padding: 8px;">${fmt(l.remaining)}</td>
+      <td style="padding: 8px;"><span style="background:${l.isClosed ? '#dcfce7; color:#15803d;' : '#dbeafe; color:#1d4ed8;'} padding:2px 6px; border-radius:10px; font-weight:700;">${l.isClosed ? 'Closed' : 'Active'}</span></td>
+    </tr>`).join('');
+  return `🚨 <b>Emergency Loans</b>
+  <div style="overflow-x:auto; margin-top:8px;">
+    <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:left;">
+      <thead>
+        <tr style="background:var(--cb-surface2); border-bottom:2px solid var(--cb-border);">
+          <th style="padding: 8px;">#</th>
+          <th style="padding: 8px;">Amount</th>
+          <th style="padding: 8px;">EMI</th>
+          <th style="padding: 8px;">Remaining</th>
+          <th style="padding: 8px;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>
+  </div>
+  <div style="background: var(--cb-surface); border: 1px solid var(--cb-border); border-radius: 8px; padding: 10px; margin-top: 8px; font-size:11px;">
+    Total Emergency Taken: <b>${fmt(d.finance.totalEmergency)}</b><br>
+    Current Outstanding: <b>${fmt(d.finance.currentEmergency)}</b>
+  </div>`;
+}
+
+function getNormalLoanResponse(d) {
+  if (!d.loans || d.loans.length === 0) {
+    return `📋 <b>Normal Loan Status</b><br>Aapka koi active normal loan nahi hai.`;
+  }
+  let rows = d.loans.map(l => `
+    <tr style="border-bottom:1.5px solid var(--cb-border-lt);">
+      <td style="padding: 8px;">#${l.id}</td>
+      <td style="padding: 8px;">${fmt(l.amount)}</td>
+      <td style="padding: 8px;">${fmt(l.monthlyEmi)}</td>
+      <td style="padding: 8px;">${fmt(l.remaining)}</td>
+      <td style="padding: 8px;"><span style="background:${l.isClosed ? '#dcfce7; color:#15803d;' : '#dbeafe; color:#1d4ed8;'} padding:2px 6px; border-radius:10px; font-weight:700;">${l.isClosed ? 'Closed' : 'Active'}</span></td>
+    </tr>`).join('');
+  return `📋 <b>Normal Loans (${d.loans.length})</b>
+  <div style="overflow-x:auto; margin-top:8px;">
+    <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:left;">
+      <thead>
+        <tr style="background:var(--cb-surface2); border-bottom:2px solid var(--cb-border);">
+          <th style="padding: 8px;">#</th>
+          <th style="padding: 8px;">Amount</th>
+          <th style="padding: 8px;">EMI</th>
+          <th style="padding: 8px;">Remaining</th>
+          <th style="padding: 8px;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function getBalanceResponse(d) {
+  return `💰 <b>Balance Summary</b><br>
+  <div style="background: var(--cb-surface); border: 1.5px solid var(--cb-border); border-radius: 12px; padding: 12px; margin-top: 8px;">
+    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cb-border-lt);">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Share Balance</span>
+      <span style="font-size: 13px; font-weight: 700; color: #16a34a;">${fmt(d.finance.shareBalance)}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cb-border-lt);">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Compulsory Deposit</span>
+      <span style="font-size: 13px; font-weight: 700; color: #8b5cf6;">${fmt(d.finance.compulsoryBalance)}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cb-border-lt);">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Other Deposit</span>
+      <span style="font-size: 13px; font-weight: 700; color: #2563eb;">${fmt(d.finance.otherDeposit)}</span>
+    </div>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+    <button onclick="cbAsk('outstanding')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">📈 Check Outstanding</button>
+  </div>`;
+}
+
+function getMemberInfoResponse(d) {
+  return `👤 <b>Member Profile</b>
+  <div style="background: var(--cb-surface); border: 1.5px solid var(--cb-border); border-radius: 12px; padding: 12px; margin-top: 8px;">
+    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cb-border-lt);">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Name</span>
+      <span style="font-size: 13px; font-weight: 700; color: var(--cb-text);">${d.member.name}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cb-border-lt);">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Member Code</span>
+      <span style="font-size: 13px; font-weight: 700; color: #2563eb;">${d.member.code}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cb-border-lt);">
+      <span style="color: var(--cb-text2); font-size: 12px; font-weight: 500;">Phone Number</span>
+      <span style="font-size: 13px; font-weight: 700; color: var(--cb-text);">${d.member.phone || '—'}</span>
+    </div>
+  </div>`;
+}
+
+function getFallbackResponse() {
+  return `🤔 <b>Mujhe samajh nahi aaya...</b><br>
+  Kripya in topics me se poochhein ya neeche diye gaye links par click karein:<br>
+  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+    <button onclick="cbAsk('loan details')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">📋 Loan Details</button>
+    <button onclick="cbAsk('balance')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">💰 Account Balance</button>
+    <button onclick="cbAsk('upcoming payments')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">⏰ Next EMI Date</button>
+    <button onclick="cbAsk('help')" class="cb-chip" style="cursor:pointer; background:var(--cb-accent-lt); color:var(--cb-accent); border:1.5px solid rgba(99,102,241,0.15); border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;">❓ Help Menu</button>
+  </div>`;
+}
+
+// -- UI FUNCTIONS -------------------------------------------------------------
+let cbOpen = false;
+
+function cbToggle() {
+  cbOpen = !cbOpen;
+  document.getElementById('cbWindow').classList.toggle('open', cbOpen);
+  document.getElementById('cbBadge').style.display = cbOpen ? 'none' : 'flex';
+  if (cbOpen) document.getElementById('cbInput').focus();
+}
+
+function cbClearChat() {
+  const msgs = document.getElementById('cbMessages');
+  msgs.innerHTML = '';
+  const name = CB_DATA.member.name.split(' ')[0];
+  const allUpcoming = [...(CB_DATA.upcoming || []), ...(CB_DATA.emergencyUpcoming || [])];
+  const overdue = allUpcoming.filter(p => {
+    const due = p.DueDate || p.dueDate;
+    return due && new Date(due) < new Date();
+  });
+
+  let welcome = `Namaste <b>${name} ji</b>! 🙏 I am your society assistant.<br><br>`;
+  if (overdue.length > 0) {
+    welcome += `⚠️ <b>${overdue.length} overdue payment(s)</b>. Type "Upcoming Payments" for details.<br><br>`;
+  }
+  welcome += `What do you want to know? Type <b>help</b> for options.`;
+  cbAddMsg(welcome, 'bot');
+}
+
+function cbAddMsg(html, type) {
+  const msgs = document.getElementById('cbMessages');
+  const div  = document.createElement('div');
+  div.className = `cb-msg ${type}`;
+  div.innerHTML = `
+    <div class="cb-msg-avatar">${type === 'user' ? '👤' : '🤖'}</div>
+    <div class="cb-bubble">${html}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function cbTyping() {
+  const msgs = document.getElementById('cbMessages');
+  const div  = document.createElement('div');
+  div.className = 'cb-msg bot'; div.id = 'cbTyping';
+  div.innerHTML = `
+    <div class="cb-msg-avatar">🤖</div>
+    <div class="cb-bubble"><div class="cb-typing"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function cbRemoveTyping() {
+  const t = document.getElementById('cbTyping');
+  if (t) t.remove();
+}
+
+function cbSend() {
+  const input = document.getElementById('cbInput');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  cbAddMsg(q, 'user');
+  cbTyping();
+  setTimeout(() => {
+    cbRemoveTyping();
+    cbAddMsg(cbRespond(q), 'bot');
+  }, 600);
+}
+
+function cbAsk(q) {
+  cbAddMsg(q, 'user');
+  cbTyping();
+  setTimeout(() => {
+    cbRemoveTyping();
+    cbAddMsg(cbRespond(q), 'bot');
+  }, 500);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const name = CB_DATA.member.name.split(' ')[0];
+  const allUpcoming = [...(CB_DATA.upcoming || []), ...(CB_DATA.emergencyUpcoming || [])];
+  const overdue = allUpcoming.filter(p => {
+    const due = p.DueDate || p.dueDate;
+    return due && new Date(due) < new Date();
+  });
+
+  let welcome = `Namaste <b>${name} ji</b>! 🙏 I am your society assistant.<br><br>`;
+
+  if (overdue.length > 0)
+    welcome += `⚠️ <b>${overdue.length} overdue payment(s)</b>. Type "Upcoming Payments" for details.<br><br>`;
+
+  welcome += `What do you want to know? Type <b>help</b> for options.`;
+  cbAddMsg(welcome, 'bot');
+});
+</script>

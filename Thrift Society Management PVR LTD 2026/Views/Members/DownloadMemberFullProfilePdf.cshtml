@@ -1,0 +1,769 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberBankViewModel
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Member_Model
+@{
+    Layout = null;
+    var m = Model.Member;
+
+    string StatusText = m.IsDeleted ? "Deleted" : m.IsActive ? "Active Member" : "Inactive";
+    string StatusColor = m.IsDeleted ? "#dc2626" : m.IsActive ? "#16a34a" : "#d97706";
+    string StatusBg = m.IsDeleted ? "#fef2f2" : m.IsActive ? "#dcfce7" : "#fef9c3";
+    string StatusBdr = m.IsDeleted ? "#fca5a5" : m.IsActive ? "#86efac" : "#fcd34d";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Member Profile – @m.MemberFullName</title>
+<style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:'Segoe UI',Tahoma,sans-serif;
+    font-size:9.5pt;
+    color:#1a1f2e;
+    background:#fff;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+}
+
+.banner{display:table;width:100%;background:#0f172a;}
+.banner-bar{display:table-cell;width:7px;background:linear-gradient(180deg,#6366f1 0%,#3b82f6 50%,#0d9488 100%);}
+.banner-l{display:table-cell;padding:13px 18px;vertical-align:middle;}
+.banner-r{display:table-cell;padding:13px 18px;vertical-align:middle;text-align:right;}
+.banner-org{font-size:15pt;font-weight:800;color:#fff;letter-spacing:.4px;}
+.banner-sub{font-size:7.5pt;color:#64748b;margin-top:2px;letter-spacing:1.2px;text-transform:uppercase;}
+.banner-meta{font-size:7.5pt;color:#64748b;letter-spacing:.3px;}
+.banner-date{font-size:8.5pt;font-weight:700;color:#94a3b8;margin-top:3px;}
+
+
+.mcard{display:table;width:100%;background:#f8fafc;border-bottom:2px solid #e2e8f0;}
+.mcard-l{display:table-cell;padding:15px 18px;vertical-align:middle;width:78%;}
+.mcard-r{display:table-cell;padding:12px 18px;vertical-align:middle;text-align:right;width:22%;}
+.mname{font-size:17pt;font-weight:800;color:#0f172a;letter-spacing:-.3px;line-height:1.2;}
+.mcode{font-size:9pt;font-weight:700;color:#6366f1;font-family:'Courier New',monospace;margin-top:3px;letter-spacing:.4px;}
+.mmeta{margin-top:7px;display:table;border-spacing:0;}
+.mchip{display:table-cell;padding:2px 12px 2px 0;font-size:8pt;color:#64748b;}
+.mchip b{color:#334155;}
+.sbadge{
+    display:inline-block;font-size:7.5pt;font-weight:800;padding:3px 11px;
+    border-radius:20px;border:1.5px solid;text-transform:uppercase;letter-spacing:.4px;
+}
+.photo-frame{border:2.5px solid #e2e8f0;border-radius:8px;padding:3px;background:#fff;display:inline-block;}
+.mphoto{width:96px;height:114px;object-fit:cover;border-radius:5px;display:block;}
+.no-photo{
+    width:96px;height:114px;background:linear-gradient(135deg,#eef2ff,#e0f2fe);
+    border-radius:5px;display:table-cell;text-align:center;vertical-align:middle;
+    font-size:28pt;color:#a5b4fc;
+}
+
+
+.stats{display:table;width:100%;border-spacing:0;padding:0 16px;background:#fff;border-bottom:1px solid #e2e8f0;}
+.stat{display:table-cell;text-align:center;padding:9px 4px;border-right:1px solid #e2e8f0;}
+.stat:last-child{border-right:none;}
+.stat-n{font-size:13pt;font-weight:800;line-height:1;margin-bottom:2px;}
+.stat-l{font-size:7pt;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:#94a3b8;}
+
+/* ═══════════════════════════════════════════════════════
+   SECTION HEADER
+═══════════════════════════════════════════════════════ */
+.sh{display:table;width:100%;background:#f1f5f9;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin-top:13px;}
+.sh-bar{display:table-cell;width:5px;}
+.sh-txt{display:table-cell;padding:7px 13px;vertical-align:middle;}
+.sh-title{font-size:9pt;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:1px;}
+
+.ig{display:table;width:100%;border-spacing:0;padding:2px 16px 4px;}
+.ir{display:table-row;}
+.ic{
+    display:table-cell;padding:6px 8px 6px 0;
+    border-bottom:1px solid #f1f5f9;vertical-align:top;width:50%;
+}
+.ic:nth-child(2){padding-left:16px;border-left:1px solid #f1f5f9;}
+.ic.full{width:100%;}
+.lbl{font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#94a3b8;margin-bottom:1px;}
+.val{font-size:9pt;font-weight:600;color:#1e293b;line-height:1.4;}
+.vg{color:#16a34a!important;font-weight:700;}
+.vb{color:#1d4ed8!important;font-weight:700;}
+.vi{color:#6366f1!important;font-weight:700;}
+.vr{color:#dc2626!important;font-weight:700;}
+.va{color:#d97706!important;font-weight:700;}
+.vm{font-family:'Courier New',monospace;letter-spacing:.4px;font-size:8.5pt;}
+
+
+.tw{padding:0 14px 10px;margin-top:1px;}
+table.dt{width:100%;border-collapse:collapse;font-size:8pt;}
+table.dt thead tr{background:#0f172a;}
+table.dt th{
+    color:#e2e8f0;padding:6px 8px;font-size:7pt;font-weight:700;
+    text-transform:uppercase;letter-spacing:.7px;text-align:left;border:none;
+    white-space:nowrap;
+}
+table.dt td{
+    padding:6px 8px;border-bottom:1px solid #f1f5f9;
+    color:#334155;vertical-align:middle;
+}
+table.dt tbody tr:last-child td{border-bottom:none;}
+table.dt tbody tr:nth-child(even){background:#f8fafc;}
+.tr{text-align:right;}
+.tc{text-align:center;}
+.tm{font-family:'Courier New',monospace;font-size:7.5pt;}
+.tb{font-weight:700;color:#0f172a;}
+.tg{color:#16a34a;font-weight:700;}
+.tr2{color:#dc2626;font-weight:700;}
+.ta{color:#d97706;font-weight:700;}
+.tbl{color:#1d4ed8;font-weight:700;}
+.tnum{color:#94a3b8;font-weight:700;}
+
+/* badge inside table */
+.bx{
+    display:inline-block;font-size:7pt;font-weight:700;
+    padding:1px 7px;border-radius:10px;border:1px solid;white-space:nowrap;
+}
+.bx-g{color:#16a34a;background:#dcfce7;border-color:#86efac;}
+.bx-r{color:#dc2626;background:#fee2e2;border-color:#fca5a5;}
+.bx-a{color:#d97706;background:#fef9c3;border-color:#fcd34d;}
+.bx-b{color:#1d4ed8;background:#dbeafe;border-color:#93c5fd;}
+.bx-i{color:#6366f1;background:#eef2ff;border-color:#a5b4fc;}
+.bx-t{color:#0d9488;background:#ccfbf1;border-color:#5eead4;}
+
+.empty-r td{text-align:center;color:#94a3b8;font-style:italic;padding:12px;background:#f8fafc;}
+
+
+.gg{display:table;width:100%;border-spacing:8px;padding:4px 10px 10px;}
+.gc{display:table-cell;vertical-align:top;width:50%;}
+.gcard{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;}
+.gtype{
+    font-size:7pt;font-weight:800;text-transform:uppercase;
+    letter-spacing:.7px;display:inline-block;padding:2px 8px;
+    border-radius:10px;margin-bottom:7px;
+}
+.grow{display:table;width:100%;font-size:8pt;padding:2px 0;}
+.glbl{display:table-cell;font-weight:700;color:#64748b;width:58px;}
+.gval{display:table-cell;color:#1e293b;font-weight:500;}
+
+.audit{
+    margin-top:16px;padding:7px 16px;background:#f8fafc;
+    border-top:1px solid #e2e8f0;font-size:7.5pt;color:#94a3b8;text-align:center;
+}
+.audit b{color:#64748b;}
+.footer{
+    background:#0f172a;color:#475569;text-align:center;
+    padding:9px 18px;font-size:7pt;margin-top:0;
+}
+.footer b{color:#94a3b8;}
+
+.no-break{page-break-inside:avoid;}
+</style>
+</head>
+<body>
+
+
+<div class="banner">
+    <div class="banner-bar"></div>
+    <div class="banner-l">
+            <div class="banner-org"> Thrift Society Management  </div>
+        <div class="banner-sub">Member Full Profile Report</div>
+    </div>
+    <div class="banner-r">
+        <div class="banner-meta">CONFIDENTIAL DOCUMENT</div>
+        <div class="banner-date">@DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</div>
+    </div>
+</div>
+
+
+<div class="mcard">
+    <div class="mcard-l">
+        <div class="mname">@m.MemberFullName</div>
+        <div class="mcode">@m.MemberCode</div>
+        <div class="mmeta">
+            <div class="mchip"><b>Joined:</b> @m.JoinDate.ToString("dd MMM yyyy")</div>
+            <div class="mchip">
+                <span class="sbadge" style="color:@StatusColor;background:@StatusBg;border-color:@StatusBdr;">
+                    @StatusText
+                </span>
+            </div>
+            @if (m.CompletedAt.HasValue)
+            {
+                <div class="mchip"><b>Completed:</b> @m.CompletedAt.Value.ToString("dd MMM yyyy")</div>
+            }
+        </div>
+    </div>
+    <div class="mcard-r">
+        <div class="photo-frame">
+            @if (!string.IsNullOrEmpty(m.PhotoPath))
+            {
+                    <img class="mphoto" src="@($"{ViewBag.BaseUrl}{Url.Content(m.PhotoPath)}")" alt="@m.MemberFullName" />
+            }
+            else
+            {
+                <div class="no-photo">&#128100;</div>
+            }
+        </div>
+    </div>
+</div>
+
+
+<div class="stats">
+    <div class="stat">
+        <div class="stat-n" style="color:#6366f1;">@m.BankAccounts.Count</div>
+        <div class="stat-l">Banks</div>
+    </div>
+    <div class="stat">
+        <div class="stat-n" style="color:#7c3aed;">@m.FDMasters.Count</div>
+        <div class="stat-l">Fixed Deposits</div>
+    </div>
+    <div class="stat">
+        <div class="stat-n" style="color:#dc2626;">@m.LoanMasters.Count</div>
+        <div class="stat-l">Loans</div>
+    </div>
+    <div class="stat">
+        <div class="stat-n" style="color:#d97706;">@m.EmergencyLoans.Count</div>
+        <div class="stat-l">Emrg. Loans</div>
+    </div>
+    <div class="stat">
+        <div class="stat-n" style="color:#0d9488;">@m.ShareLedgers.Count</div>
+        <div class="stat-l">Share Entries</div>
+    </div>
+    <div class="stat">
+        <div class="stat-n" style="color:#0284c7;">@m.CompulsoryDepositLedgers.Count</div>
+        <div class="stat-l">Comp. Deposits</div>
+    </div>
+    <div class="stat">
+        <div class="stat-n" style="color:#ea580c;">@m.OtherDepositLedgers.Count</div>
+        <div class="stat-l">Other Deposits</div>
+    </div>
+    <div class="stat">
+        <div class="stat-n" style="color:#16a34a;">@m.SecurityCheques.Count</div>
+        <div class="stat-l">Cheques</div>
+    </div>
+    <div class="stat">
+        <div class="stat-n" style="color:#64748b;">@m.Guarantors.Count</div>
+        <div class="stat-l">Guarantors</div>
+    </div>
+</div>
+
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#6366f1;"></div><div class="sh-txt"><div class="sh-title">&#9432; Personal &amp; Contact Details</div></div></div>
+<div class="ig">
+    <div class="ir">
+        <div class="ic"><div class="lbl">Father / Husband</div><div class="val">@m.FatherOrHusbandName</div></div>
+        <div class="ic"><div class="lbl">Date of Birth</div><div class="val">@m.DateOfBirth?.ToString("dd MMM yyyy")</div></div>
+    </div>
+    <div class="ir">
+        <div class="ic"><div class="lbl">Gender</div><div class="val">@m.Gender</div></div>
+        <div class="ic"><div class="lbl">Education</div><div class="val">@m.Education</div></div>
+    </div>
+    <div class="ir">
+        <div class="ic"><div class="lbl">Occupation</div><div class="val">@m.Occupation</div></div>
+        <div class="ic"><div class="lbl">Post / Designation</div><div class="val">@m.Post</div></div>
+    </div>
+    <div class="ir">
+        <div class="ic"><div class="lbl">Monthly Income</div><div class="val vg">@m.MonthlyIncome</div></div>
+        <div class="ic"><div class="lbl">Mobile Number</div><div class="val vb">@m.MobileNumber</div></div>
+    </div>
+    <div class="ir">
+        <div class="ic"><div class="lbl">Landline / Phone</div><div class="val">@m.Phone</div></div>
+        <div class="ic"><div class="lbl">Email Address</div><div class="val">@m.Email</div></div>
+    </div>
+    <div class="ir">
+        <div class="ic"><div class="lbl">Aadhaar Number</div><div class="val vm">@m.AadharNumber</div></div>
+        <div class="ic"><div class="lbl">PAN Card</div><div class="val vm">@m.PanCardNumber</div></div>
+    </div>
+    <div class="ir">
+        <div class="ic"><div class="lbl">Residential Address</div><div class="val">@m.Address, @m.State – @m.PinCode</div></div>
+        <div class="ic"><div class="lbl">Occupation Address</div><div class="val">@m.OccupationAddress</div></div>
+    </div>
+</div>
+</div>
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#0d9488;"></div><div class="sh-txt"><div class="sh-title">&#9632; Property Details</div></div></div>
+<div class="ig">
+    <div class="ir">
+        <div class="ic"><div class="lbl">Property Type</div><div class="val">@m.Property_Type</div></div>
+        <div class="ic"><div class="lbl">Current Market Value</div><div class="val vg">@m.CurrentValue</div></div>
+    </div>
+    <div class="ir">
+        <div class="ic full"><div class="lbl">Property Details</div><div class="val">@m.PropertyDetails</div></div>
+    </div>
+</div>
+</div>
+
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#ea580c;"></div><div class="sh-txt"><div class="sh-title">&#9829; Successor / Nominee</div></div></div>
+<div class="ig">
+    <div class="ir">
+        <div class="ic"><div class="lbl">Nominee Name</div><div class="val">@m.NameOfSuccessor</div></div>
+        <div class="ic"><div class="lbl">Age</div><div class="val">@m.AgeOfSuccessor</div></div>
+    </div>
+    <div class="ir">
+        <div class="ic"><div class="lbl">Relationship</div><div class="val">@m.Relationship</div></div>
+        <div class="ic"><div class="lbl">Nominee Address</div><div class="val">@m.AddressOfSuccessor</div></div>
+    </div>
+</div>
+</div>
+
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#0284c7;"></div><div class="sh-txt"><div class="sh-title">&#9962; Registered Bank Accounts</div></div></div>
+<div class="tw">
+<table class="dt">
+    <thead><tr>
+        <th>#</th><th>Bank Name</th><th>Account Number</th><th>IFSC</th>
+        <th>Branch</th><th class="tr">Opening Bal.</th><th class="tr">Current Bal.</th>
+        <th class="tr">Pay Loan Amt.</th><th class="tc">Status</th>
+    </tr></thead>
+    <tbody>
+    @if (m.BankAccounts.Any())
+    {
+        int i=1;
+        foreach(var b in m.BankAccounts)
+        {
+            <tr>
+                <td class="tnum">@i</td>
+                <td class="tb">@b.BankName</td>
+                <td class="tm">@b.AccountNumber</td>
+                <td class="tm">@b.IFSC</td>
+                <td>@b.Branch</td>
+                <td class="tr">₹@b.OpeningBalance?.ToString("N2")</td>
+                <td class="tr tg">₹@b.CurrentBalance.ToString("N2")</td>
+                <td class="tr tbl">₹@b.PayLoanAmount.ToString("N2")</td>
+                <td class="tc">
+                    @if(b.IsActive){<span class="bx bx-g">Active</span>}
+                    else{<span class="bx bx-r">Inactive</span>}
+                </td>
+            </tr>
+            i++;
+        }
+    }
+    else{<tr class="empty-r"><td colspan="9">No bank accounts found</td></tr>}
+    </tbody>
+</table>
+</div>
+</div>
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#7c3aed;"></div><div class="sh-txt"><div class="sh-title">&#9679; Fixed Deposits (FD)</div></div></div>
+<div class="tw">
+<table class="dt">
+    <thead><tr>
+        <th>#</th><th>FD Number</th><th class="tr">Principal</th>
+        <th class="tr">Maturity Amt.</th><th class="tc">Rate %</th>
+        <th>Start Date</th><th>Maturity Date</th><th class="tc">Status</th>
+    </tr></thead>
+    <tbody>
+    @if (m.FDMasters.Any())
+    {
+        int i=1;
+        foreach(var fd in m.FDMasters)
+        {
+            <tr>
+                <td class="tnum">@i</td>
+                <td class="tm tb">@fd.FDNumber</td>
+                <td class="tr">₹@fd.PrincipalAmount.ToString("N2")</td>
+                <td class="tr tg">₹@fd.MaturityAmount?.ToString("N2")</td>
+                <td class="tc">@fd.InterestRate%</td>
+                <td>@fd.StartDate.ToString("dd-MMM-yyyy")</td>
+                <td>@fd.MaturityDate?.ToString("dd-MMM-yyyy")</td>
+                                <td class="tc">
+                                    @{
+                                        var s = fd.Status.ToString().ToLowerInvariant();
+                                    }
+                                    @if (s == "active")
+                                    {
+                                        <span class="bx bx-g">@fd.Status</span>
+                                    }
+                                    else if (s == "matured")
+                                    {
+
+                                        <span class="bx bx-b">@fd.Status</span>
+                                    }
+                                    else if (s == "closed")
+                                    {
+
+                                        <span class="bx bx-r">@fd.Status</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="bx bx-a">@fd.Status</span>
+                                    }
+                                </td>
+            </tr>
+            i++;
+        }
+    }
+    else{<tr class="empty-r"><td colspan="8">No fixed deposits found</td></tr>}
+    </tbody>
+</table>
+</div>
+</div>
+
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#dc2626;"></div><div class="sh-txt"><div class="sh-title">&#9670; Loan Accounts</div></div></div>
+<div class="tw">
+<table class="dt">
+    <thead><tr>
+        <th>#</th><th>Loan Number</th><th class="tr">Loan Amount</th>
+        <th class="tc">Rate %</th><th>Type</th>
+        <th>Start Date</th><th>Due Date</th><th class="tc">Status</th>
+    </tr></thead>
+    <tbody>
+    @if (m.LoanMasters.Any())
+    {
+        int i=1;
+        foreach(var ln in m.LoanMasters)
+        {
+            <tr>
+                <td class="tnum">@i</td>
+                <td class="tm tb">@ln.ActualLoan</td>
+                <td class="tr tr2">₹@ln.LoanAmount.ToString("N2")</td>
+                <td class="tc">@ln.InterestRate%</td>
+                <td>@ln.LoanType</td>
+                <td>@ln.StartDate.ToString("dd-MMM-yyyy")</td>
+                <td>@ln.CreatedAt.ToString("dd-MMM-yyyy")</td>
+                                <td class="tc">
+                                    @{
+                                        var lt = ln.LoanType;
+                                    }
+                                    @if (lt == Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanType.Monthly)
+                                    {
+                                        <span class="bx bx-r">Monthly</span>
+                                    }
+                                    else if (lt == Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanType.Flexible)
+                                    {
+
+                                        <span class="bx bx-g">Flexible</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="bx bx-a">@((ln.LoanType?.ToString()) ?? "—")</span>
+                                    }
+                                </td>
+            </tr>
+            i++;
+        }
+    }
+    else{<tr class="empty-r"><td colspan="8">No loans found</td></tr>}
+    </tbody>
+</table>
+</div>
+</div>
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#d97706;"></div><div class="sh-txt"><div class="sh-title">&#9888; Emergency Loans</div></div></div>
+<div class="tw">
+<table class="dt">
+    <thead><tr>
+        <th>#</th><th>Loan Number</th><th class="tr">Amount</th>
+        <th class="tc">Rate %</th><th>Start Date</th><th class="tc">Status</th>
+    </tr></thead>
+    <tbody>
+    @if (m.EmergencyLoans.Any())
+    {
+        int i=1;
+        foreach(var el in m.EmergencyLoans)
+        {
+            <tr>
+                <td class="tnum">@i</td>
+                <td class="tm tb">@el.Id</td>
+                <td class="tr ta">₹@el.LoanAmount.ToString("N2")</td>
+                <td class="tc">@el.InterestRate%</td>
+                <td>@el.StartDate.ToString("dd-MMM-yyyy")</td>
+                                <td class="tc">
+                                    @if (el.IsClosed)
+                                    {
+                                        <span class="bx bx-r">Closed</span>
+                                    }
+                                    else if (el.IsActive)
+                                    {
+
+                                        <span class="bx bx-g">Active</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="bx bx-a">Inactive</span>
+                                    }
+                                </td>
+            </tr>
+            i++;
+        }
+    }
+    else{<tr class="empty-r"><td colspan="6">No emergency loans found</td></tr>}
+    </tbody>
+</table>
+</div>
+</div>
+
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#0d9488;"></div><div class="sh-txt"><div class="sh-title">&#9679; Share Ledger</div></div></div>
+<div class="tw">
+<table class="dt">
+    <thead><tr>
+        <th>#</th><th>Date</th><th>Transaction Type</th>
+        <th class="tr">Amount (&#8377;)</th><th class="tr">Shares</th><th>Remarks</th>
+    </tr></thead>
+    <tbody>
+    @if (m.ShareLedgers.Any())
+    {
+        int i=1;
+        foreach(var sh in m.ShareLedgers)
+        {
+                            <tr>
+                                <td class="tnum">@i</td>
+
+                                <td>@sh.Date.ToString("dd-MMM-yyyy")</td>
+
+                                <td class="tr tg">
+                                    @(sh.Debit > 0 ? "₹" + sh.Debit.ToString("N2") : "-")
+                                </td>
+
+                                <td class="tr tg">
+                                    @(sh.Credit > 0 ? "₹" + sh.Credit.ToString("N2") : "-")
+                                </td>
+
+                                <td class="tr tb">
+                                    ₹@sh.Balance.ToString("N2")
+                                </td>
+
+                                <td>@sh.Particulars</td>
+                            </tr>
+            i++;
+        }
+    }
+    else{<tr class="empty-r"><td colspan="6">No share ledger entries</td></tr>}
+    </tbody>
+</table>
+</div>
+</div>
+
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#0284c7;"></div><div class="sh-txt"><div class="sh-title">&#9654; Compulsory Deposit Ledger</div></div></div>
+<div class="tw">
+<table class="dt">
+    <thead><tr>
+        <th>#</th><th>Date</th><th>Transaction Type</th>
+        <th class="tr">Amount (&#8377;)</th><th>Remarks</th>
+    </tr></thead>
+    <tbody>
+    @if (m.CompulsoryDepositLedgers.Any())
+    {
+        int i=1;
+        foreach(var cd in m.CompulsoryDepositLedgers)
+        {
+                            <tr>
+
+                                <td class="tnum">@i</td>
+
+                                <td>@cd.Date.ToString("dd-MMM-yyyy")</td>
+
+                                <td class="tr tg">
+                                    @(cd.Deposit > 0 ? "₹" + cd.Deposit.ToString("N2") : "-")
+                                </td>
+
+                                <td class="tr tg">
+                                    @(cd.Withdraw > 0 ? "₹" + cd.Withdraw.ToString("N2") : "-")
+                                </td>
+
+                                <td class="tr tb">
+                                    ₹@cd.Balance.ToString("N2")
+                                </td>
+
+                                <td>@cd.Particulars</td>
+
+                            </tr>
+
+            i++;
+        }
+    }
+    else{<tr class="empty-r"><td colspan="5">No compulsory deposit entries</td></tr>}
+    </tbody>
+</table>
+</div>
+</div>
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#ea580c;"></div><div class="sh-txt"><div class="sh-title">&#9654; Other Deposit Ledger</div></div></div>
+<div class="tw">
+<table class="dt">
+    <thead><tr>
+        <th>#</th><th>Date</th><th>Transaction Type</th>
+        <th class="tr">Amount (&#8377;)</th><th>Remarks</th>
+    </tr></thead>
+    <tbody>
+    @if (m.OtherDepositLedgers.Any())
+    {
+        int i=1;
+        foreach(var od in m.OtherDepositLedgers)
+        {
+                            <tr>
+
+                                <td class="tnum">@i</td>
+
+                                <td>@od.Date.ToString("dd-MMM-yyyy")</td>
+
+                                <td class="tr tg">
+                                    @(od.Deposit > 0 ? "₹" + od.Deposit.ToString("N2") : "-")
+                                </td>
+
+                                <td class="tr tg">
+                                    @(od.Withdraw > 0 ? "₹" + od.Withdraw.ToString("N2") : "-")
+                                </td>
+
+                                <td class="tr tb">
+                                    ₹@od.Balance.ToString("N2")
+                                </td>
+
+                                <td>@od.Particulars</td>
+
+                            </tr>
+
+            i++;
+        }
+    }
+    else{<tr class="empty-r"><td colspan="5">No other deposit entries</td></tr>}
+    </tbody>
+</table>
+</div>
+</div>
+
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#16a34a;"></div><div class="sh-txt"><div class="sh-title">&#10003; Security Cheques</div></div></div>
+<div class="tw">
+<table class="dt">
+    <thead><tr>
+        <th>#</th><th>Cheque No.</th><th>Bank Name</th><th>Branch</th>
+        <th class="tr">Amount (&#8377;)</th><th>Date</th><th class="tc">Status</th>
+    </tr></thead>
+    <tbody>
+    @if (m.SecurityCheques.Any())
+    {
+        int i=1;
+        foreach(var ch in m.SecurityCheques)
+        {
+            <tr>
+                <td class="tnum">@i</td>
+                <td class="tm tb">@ch.ChequeNumber</td>
+                <td>@ch.BankName</td>
+                <td>@ch.BranchName</td>
+                <td class="tr tg">₹@ch.ChequeAmount.ToString("N0")</td>
+                <td>@ch.ChequeDate.ToString("dd-MMM-yyyy")</td>
+                <td class="tc">
+                    @if(ch.Status=="Received"){<span class="bx bx-g">Received</span>}
+                    else if(ch.Status=="Used"){<span class="bx bx-r">Used</span>}
+                    else if(ch.Status=="Returned"){<span class="bx bx-b">Returned</span>}
+                    else{<span class="bx bx-a">@ch.Status</span>}
+                </td>
+            </tr>
+            i++;
+        }
+    }
+    else{<tr class="empty-r"><td colspan="7">No security cheques found</td></tr>}
+    </tbody>
+</table>
+</div>
+</div>
+
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#6366f1;"></div><div class="sh-txt"><div class="sh-title">&#9673; Guarantors</div></div></div>
+@if (m.Guarantors != null && m.Guarantors.Any())
+{
+    <div class="gg">
+        @foreach(var g in m.Guarantors)
+        {
+            <div class="gc">
+                <div class="gcard">
+                    @if(g.IsMemberOfSociety)
+                    {<span class="gtype" style="color:#16a34a;background:#dcfce7;border:1px solid #86efac;">&#10003; Society Member</span>}
+                    else
+                    {<span class="gtype" style="color:#d97706;background:#fef9c3;border:1px solid #fcd34d;">&#10010; External</span>}
+
+                    @if(g.IsMemberOfSociety && g.GuarantorMember != null)
+                    {
+                        <div class="grow"><div class="glbl">Name</div><div class="gval">@g.GuarantorMember.MemberFullName</div></div>
+                        <div class="grow"><div class="glbl">Code</div><div class="gval" style="color:#6366f1;font-weight:700;font-family:'Courier New',monospace;">@g.GuarantorMember.MemberCode</div></div>
+                        <div class="grow"><div class="glbl">Mobile</div><div class="gval">@g.GuarantorMember.MobileNumber</div></div>
+                        <div class="grow"><div class="glbl">Aadhaar</div><div class="gval" style="font-family:'Courier New',monospace;">@g.GuarantorMember.AadharNumber</div></div>
+                        <div class="grow"><div class="glbl">Address</div><div class="gval">@g.GuarantorMember.Address</div></div>
+                    }
+                    else
+                    {
+                        <div class="grow"><div class="glbl">Name</div><div class="gval">@g.GuarantorName</div></div>
+                        <div class="grow"><div class="glbl">Relation</div><div class="gval">@g.RelationWithMember</div></div>
+                        <div class="grow"><div class="glbl">Mobile</div><div class="gval">@g.MobileNumber</div></div>
+                        <div class="grow"><div class="glbl">Aadhaar</div><div class="gval" style="font-family:'Courier New',monospace;">@g.AadharNumber</div></div>
+                        <div class="grow"><div class="glbl">Address</div><div class="gval">@g.Address</div></div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="tw"><div style="text-align:center;color:#94a3b8;font-style:italic;padding:12px;background:#f8fafc;border-radius:6px;">No guarantors found</div></div>
+}
+</div>
+
+<div class="no-break">
+<div class="sh"><div class="sh-bar" style="background:#64748b;"></div><div class="sh-txt"><div class="sh-title">&#9872; Onboarding Step Status</div></div></div>
+<div class="ig">
+    <div class="ir">
+        <div class="ic">
+            <div class="lbl">Member Registration</div>
+            <div class="val">
+                @if(m.IsMemberCreated){<span class="bx bx-g">&#10003; Completed</span>}
+                else{<span class="bx bx-a">Pending</span>}
+            </div>
+        </div>
+        <div class="ic">
+            <div class="lbl">Bank Account Added</div>
+            <div class="val">
+                @if(m.HasBankAccount){<span class="bx bx-g">&#10003; Completed</span>}
+                else{<span class="bx bx-a">Pending</span>}
+            </div>
+        </div>
+    </div>
+    <div class="ir">
+        <div class="ic">
+            <div class="lbl">Security Cheques Added</div>
+            <div class="val">
+                @if(m.HasSecurityCheques){<span class="bx bx-g">&#10003; Completed</span>}
+                else{<span class="bx bx-a">Pending</span>}
+            </div>
+        </div>
+        <div class="ic">
+            <div class="lbl">Profile Completed At</div>
+            <div class="val">@(m.CompletedAt?.ToString("dd MMM yyyy, hh:mm tt") ?? "—")</div>
+        </div>
+    </div>
+</div>
+</div>
+
+
+<div class="audit">
+    Record Created: <b>@m.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</b>
+    &nbsp;|&nbsp;
+    Last Updated: <b>@(m.UpdatedAt?.ToString("dd MMM yyyy, hh:mm tt") ?? "Not updated yet")</b>
+</div>
+
+
+<div class="footer">
+    This document is <b>confidential</b> and for internal use only.
+    &nbsp;|&nbsp; Member: <b>@m.MemberFullName</b>
+    &nbsp;|&nbsp; Code: <b>@m.MemberCode</b>
+    &nbsp;|&nbsp; &copy; @DateTime.Now.Year Drift Society ERP
+</div>
+
+</body>
+</html>

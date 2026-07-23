@@ -1,0 +1,823 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.ShareLedger
+
+@{
+    ViewData["Title"] = "Create Share Ledger Entry";
+}
+
+<div class="max-w-4xl mx-auto mt-8 px-4">
+    <nav class="flex mb-4" aria-label="Breadcrumb">
+        <a asp-action="Index" class="text-sm font-medium text-gray-500 hover:text-blue-600 flex items-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            Back to Share Ledger
+        </a>
+    </nav>
+
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-700 to-indigo-800 px-8 py-6">
+            <h2 class="text-2xl font-bold text-white">Create Share Ledger Entry</h2>
+            <p class="text-blue-100 text-sm mt-1">Record new share capital transactions and adjust member equity.</p>
+        </div>
+
+        <div class="md:col-span-2">
+            <div class="bg-amber-50 border border-amber-300 rounded-lg px-4 py-2">
+                <marquee behavior="scroll"
+                         direction="left"
+                         scrollamount="5"
+                         class="text-sm font-semibold text-amber-800">
+                     Please verify Member Name, Code, Aadhaar & PAN carefully before creating Share Ledger entry.
+                    Wrong entry may affect member balance permanently.
+                </marquee>
+            </div>
+        </div>
+
+
+
+
+        <form asp-action="Create" method="post" class="p-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+
+          
+                <div class="md:col-span-2">
+                    <label asp-for="MemberId"
+                           class="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                        Member Account
+                    </label>
+
+                  
+                    <select asp-for="MemberId"
+                            asp-items="ViewBag.Members"
+                            id="MemberId"
+                            disabled
+                            class="w-full rounded-lg border-gray-300 shadow-sm p-3 bg-gray-100 cursor-not-allowed">
+                        <option value="">-- Select Member --</option>
+                    </select>
+
+                
+                    <input type="hidden" asp-for="MemberId" />
+
+                    <span asp-validation-for="MemberId"
+                          class="text-red-500 text-xs mt-1 font-medium"></span>
+                </div>
+
+
+                <div id="memberDetailsCard" class="md:col-span-2 hidden transition-all duration-500 ease-in-out">
+                    <div class="bg-white border border-indigo-100 rounded-2xl shadow-sm overflow-hidden">
+                        <div class="bg-indigo-50/50 px-5 py-3 border-b border-indigo-100 flex items-center justify-between">
+
+                            <div class="flex items-center gap-3">
+                                
+                                <img src="@ViewBag.Member.PhotoPath"
+                                     class="h-12 w-12 rounded-full border-2 border-indigo-300 shadow object-cover"
+                                     alt="Member Photo" />
+
+                                <div>
+                                    <h4 class="font-bold text-indigo-900 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                        </svg>
+                                        Verified Member Details
+                                    </h4>
+
+                                    <span class="badge @(ViewBag.Member.IsActive ? "bg-success" : "bg-danger")">
+                                        @(ViewBag.Member.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </div>
+                            </div>
+
+                            <span class="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-2 py-1 rounded-full uppercase tracking-wider">
+                                KYC Profile
+                            </span>
+
+                        </div>
+
+
+                        <div class="p-5">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium text-gray-500 uppercase tracking-tight">Member Code</span>
+                                    <span id="mdCode" class="text-sm font-bold text-gray-800 mt-0.5">—</span>
+                                </div>
+
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium text-gray-500 uppercase tracking-tight">Full Name</span>
+                                    <span id="mdName" class="text-sm font-bold text-gray-800 mt-0.5">—</span>
+                                </div>
+
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium text-gray-500 uppercase tracking-tight">Mobile Number</span>
+                                    <span id="mdMobile" class="text-sm font-bold text-gray-800 mt-0.5">—</span>
+                                </div>
+
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-medium text-gray-500 uppercase tracking-tight">Guardian/Father Name</span>
+                                    <span id="mdFather" class="text-sm font-semibold text-gray-700 mt-0.5">—</span>
+                                </div>
+
+                                <div class="flex flex-col border-l-2 border-indigo-500 pl-3">
+                                    <span class="text-xs font-medium text-gray-500 uppercase tracking-tight">Aadhaar Card</span>
+                                    <span id="mdAadharNumber" class="text-sm font-mono font-semibold text-gray-700 mt-0.5">—</span>
+                                </div>
+
+                                <div class="flex flex-col border-l-2 border-orange-500 pl-3">
+                                    <span class="text-xs font-medium text-gray-500 uppercase tracking-tight">PAN Number</span>
+                                    <span id="mdPanNumber" class="text-sm font-mono font-semibold text-gray-700 mt-0.5">—</span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+
+                <div>
+                    <label asp-for="Date" class="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">Transaction Date</label>
+                    <input asp-for="Date" type="date"
+                           class="w-full rounded-lg border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 p-3" />
+                    <span asp-validation-for="Date" class="text-red-500 text-xs mt-1 font-medium"></span>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                        Share Status
+                    </label>
+
+                   
+                    <select asp-for="Status"
+                            asp-items="ViewBag.ShareStatuses"
+                            disabled
+                            class="w-full rounded-lg border-gray-300 bg-gray-100 shadow-sm p-3 cursor-not-allowed">
+                    </select>
+
+                   
+                    <input type="hidden" asp-for="Status" />
+                </div>
+
+
+                <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold text-red-600 mb-1 uppercase tracking-wide">
+                            Debit (-)
+                            <span class="ml-1 text-[10px] text-gray-400 normal-case">(auto calculated)</span>
+                        </label>
+
+                        <div class="relative">
+                          
+                            <span class="absolute left-3 top-2.5 text-gray-400">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+
+                            <input asp-for="Debit"
+                                   type="text"
+                                   value="0.00"
+                                   readonly
+                                   tabindex="-1"
+                                   class="w-full rounded-lg
+                      bg-gray-100 text-gray-600
+                      border border-dashed border-gray-300
+                      pl-9 p-2
+                      font-mono text-right
+                      cursor-not-allowed
+                      select-none
+                      focus:outline-none focus:ring-0 input-yellow" />
+                        </div>
+
+                        <p class="text-[10px] text-gray-400 mt-1 italic">
+                            This value is system generated
+                        </p>
+                    </div>
+
+
+                    <div>
+                        <label asp-for="Credit" class="block text-xs font-bold text-green-600 mb-1 uppercase">Please Enter Your Share Money (+)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-gray-400"></span>
+                            <input asp-for="Credit" type="number"  placeholder="Enter Your Share Money" id="Credit"
+                                   class="w-full rounded-lg border-gray-300 pl-7 p-2 focus:ring-green-500 focus:border-green-500 font-mono input-yellow" data-amount-input
+                                   data-amount-target="monthlyIncomeWords" value="@((Model.Credit != 0) ? Model.Credit.ToString() : "")" />
+
+                            <span id="monthlyIncomeWords"
+                                  class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                        </div>
+                        <span asp-validation-for="Credit" class="text-red-500 text-[10px] mt-1 italic"></span>
+                    </div>
+                    <div>
+                        <label asp-for="InterestRateApplied" class="block text-xs font-bold text-purple-600 mb-1 uppercase">
+                           Please Enter Interest Rate (%)
+                        </label>
+                        <input asp-for="InterestRateApplied" type="number" placeholder="Enter Your Interest Rate" id="InterestRateApplied"
+                               class="w-full rounded-lg border-gray-300 p-2 font-mono input-yellow" value="@((Model.InterestRateApplied != 0) ? Model.Credit.ToString() : "")" />
+                    </div>
+
+                    <div>
+                        <label asp-for="LastComputedInterestAmount" class="block text-xs font-bold text-purple-600 mb-1 uppercase">
+                            Interest (₹)
+                        </label>
+                        <input asp-for="LastComputedInterestAmount" type="number"  placeholder="Auto"
+                               id="InterestAmount"
+                               class="w-full rounded-lg border-gray-300 p-2 font-mono bg-gray-100 input-yellow" 
+                               readonly />
+                        <script>
+                            function calculateInterest() {
+
+                                const credit = parseFloat($('#Credit').val()) || 0;
+                                const rate = parseFloat($('#InterestRateApplied').val()) || 0;
+
+                                if (credit <= 0 || rate <= 0) {
+                                    $('#InterestAmount').val('0.00');
+                                    return;
+                                } 
+                                
+                                const today = new Date();
+
+                                // Financial Year End (31 March)
+                                let fyEndYear = (today.getMonth() + 1) >= 4
+                                    ? today.getFullYear() + 1
+                                    : today.getFullYear();
+
+                                const fyEnd = new Date(fyEndYear, 2, 31); // Month is 0-based (2 = March)                   
+                                const diffTime = fyEnd - today;
+                                let days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                if (days < 0) days = 0;                            
+                                const interest = ((credit * rate * days) / 36500).toFixed(2);
+
+                                $('#InterestAmount').val(interest);
+                            }
+
+                            $('#Credit, #InterestRateApplied').on('input', function () {
+                                calculateInterest();
+                            });
+                        </script>
+
+
+                    </div>
+
+
+                    <div>
+                        <label asp-for="Balance" class="block text-xs font-bold text-blue-700 mb-1 uppercase">Running Balance</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-gray-400"></span>
+                            <input asp-for="Balance" type="number" step="0.01" placeholder="Auto" id="Balance"
+                                   class="w-full rounded-lg border-blue-200 bg-blue-50 pl-7 p-2 text-blue-900 font-bold font-mono outline-none input-yellow" />
+                        </div>
+                        <span asp-validation-for="Balance" class="text-red-500 text-[10px] mt-1 italic"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold">Particulars</label>
+                    <textarea asp-for="Particulars"
+                              id="Particulars"
+                              class="w-full rounded-lg border-gray-300 p-3"
+                              rows="3"></textarea>
+
+                    <script>
+                        function updateParticulars() {
+
+                            const memberName =
+                                $('#MemberId option:selected').text() || 'Member';
+
+                            const credit = parseFloat($('#Credit').val()) || 0;
+                            const debit = parseFloat($('#Debit').val()) || 0;
+                            const rate = parseFloat($('#InterestRateApplied').val()) || 0;
+
+                            const dateVal = $('#Date').val();
+                            const txnDate = dateVal ? new Date(dateVal) : new Date();
+
+                            const year = txnDate.getMonth() >= 3
+                                ? txnDate.getFullYear() + 1
+                                : txnDate.getFullYear();
+
+                            const txnType = credit > 0 ? 'Share Deposit' : 'Share Withdraw';
+                            const amount = credit > 0 ? credit : debit;
+
+                            const formattedDate =
+                                txnDate.toLocaleDateString('en-GB');
+
+                            const particulars =
+                                `${txnType} | Member Name: ${memberName} | ` +
+                                `Share Amount: ₹${amount.toFixed(2)} | ` +
+                                `Interest: ${rate}% | ` +
+                                `FY: ${year - 1}-${year} | ` +
+                                `Date: ${formattedDate}`;
+
+                            $('#Particulars').val(particulars);
+                        }
+
+                       
+                        $('#MemberId, #Credit, #Debit, #InterestRateApplied, #Date')
+                            .on('input change', updateParticulars);
+                    </script>
+
+                </div>
+
+
+                <div class="md:col-span-2">
+                    <label asp-for="CreatedBy"
+                           class="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                        Authorized By
+                    </label>
+
+                    <input asp-for="CreatedBy"
+                           value="Thrift Society Pvr Ltd New Delhi"
+                           data-display="Thrift Society, PVR Ltd, New Delhi"
+                           onfocus="this.value=this.dataset.display"
+                           readonly
+                           class="w-full rounded-lg border-gray-300 bg-gray-100 shadow-sm p-3 cursor-not-allowed" />
+
+                    <span asp-validation-for="CreatedBy"
+                          class="text-red-500 text-xs mt-1 font-medium"></span>
+                </div>
+
+            </div>
+
+            <div class="flex items-center justify-end gap-4 mt-10 pt-6 border-t border-gray-100">
+                <button type="reset" class="px-6 py-3 text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors uppercase">
+                    Clear Form
+                </button>
+                <button type="button" id="btnConfirmSubmit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-10 py-3 rounded-lg font-bold shadow-lg shadow-blue-200 transition-all transform active:scale-95 uppercase tracking-wider text-sm">
+                    Confirm & Create Entry
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        (function () {
+
+            let lastBalance = 0;
+
+            function setBalanceValue(val) {
+                const n = Number(val) || 0;
+                $('#Balance').val(n.toFixed(2));
+            }
+
+            function computeRunningBalance() {
+                const debit = parseFloat($('#Debit').val()) || 0;
+                const credit = parseFloat($('#Credit').val()) || 0;
+                const newBalance = (Number(lastBalance) || 0) - debit + credit;
+                setBalanceValue(newBalance);
+            }
+
+            async function fetchLastBalance(memberId) {
+                lastBalance = 0;
+                setBalanceValue(0);
+
+                if (!memberId) return;
+
+                try {
+                    const url = '@Url.Action("GetLastBalance", "ShareLedgers")';
+                    const res = await fetch(url + '?memberId=' + memberId, { cache: 'no-store' });
+
+                    if (!res.ok) return;
+
+                    const data = await res.json();
+                    lastBalance = parseFloat(data.lastBalance ?? data ?? 0) || 0;
+
+                    setBalanceValue(lastBalance);
+                    computeRunningBalance();
+                } catch (err) {
+                    console.error('Last balance fetch failed', err);
+                }
+            }
+
+            async function fetchMemberDetails(memberId) {
+
+                if (!memberId) {
+                    $('#memberDetailsCard').addClass('hidden');
+                    return;
+                }
+
+                try {
+                    const url = '@Url.Action("GetMemberDetails", "ShareLedgers")'
+                        + '?memberId=' + memberId;
+
+                    const res = await fetch(url);
+                    const data = await res.json();
+
+                    if (data.success && data.member) {
+
+                        $('#mdCode').text(data.member.memberCode || '');
+                        $('#mdName').text(data.member.memberFullName || '');
+                        $('#mdMobile').text(data.member.mobileNumber || '');
+                        $('#mdFather').text(data.member.fatherOrHusbandName || '');
+                        $('#mdAadharNumber').text(data.member.aadharNumber || '');
+                        $('#mdPanNumber').text(data.member.panCardNumber || '');
+
+                        $('#memberDetailsCard').removeClass('hidden');
+                    } else {
+                        $('#memberDetailsCard').addClass('hidden');
+                    }
+                }
+                catch (e) {
+                    console.error('Member details fetch failed', e);
+                    $('#memberDetailsCard').addClass('hidden');
+                }
+            }
+
+            $(document).ready(function () {
+
+                const preSelected = $('#MemberId').val();
+                if (preSelected) {
+                    fetchLastBalance(preSelected);
+                    fetchMemberDetails(preSelected);
+                }
+
+                $('#MemberId').on('change', function () {
+                    const memberId = $(this).val();
+                    fetchLastBalance(memberId);
+                    fetchMemberDetails(memberId);
+                });
+
+                $('#Debit, #Credit').on('input', function () {
+                    computeRunningBalance();
+                });
+            });
+
+        })();
+    </script>
+
+    
+
+
+    <script>
+        $('#btnConfirmSubmit').on('click', function (e) {
+            e.preventDefault();
+
+            const memberId = $('#MemberId').val();
+            const memberName = $('#mdName').text() || '-';
+            const memberCode = $('#mdCode').text() || '-';
+
+            const date = $('#Date').val();
+            const status = $('#Status option:selected').text();
+            const debit = parseFloat($('#Debit').val()) || 0;
+            const credit = parseFloat($('#Credit').val()) || 0;
+            const balance = parseFloat($('#Balance').val()) || 0;
+            const particulars = $('#Particulars').val() || '-';
+            const createdBy = $('#CreatedBy').val() || '-';
+            const rate = parseFloat($('#InterestRateApplied').val()) || 0;
+
+
+         
+            if (!memberId) {
+                Swal.fire('Member Required', 'Please select member first', 'warning');
+                return;
+            }
+
+            if (!date) {
+                Swal.fire('Date Required', 'Please select date', 'warning');
+                return;
+            }
+
+            if (credit <= 0) {
+            Swal.fire('Invalid Share Amount', 'Credit amount must be greater than zero', 'warning');
+            return;
+            }
+
+           if (rate <= 0) {
+            Swal.fire('Invalid Interest Rate', 'Interest rate must be greater than zero', 'warning');
+             return;
+              }
+
+
+            if (balance < 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Negative Balance',
+                    text: 'Balance is going negative. Please verify entry carefully.'
+                });
+            }
+
+          
+            const html = `
+            <div style="text-align:left;font-size:14px">
+                <h6 style="color:#2563eb;font-weight:700">Member Info</h6>
+                <p><b>Member :</b> ${memberCode} - ${memberName}</p>
+
+                <hr/>
+                <h6 style="color:#16a34a;font-weight:700">Transaction</h6>
+                <p><b>Date :</b> ${date}</p>
+                <p><b>Status :</b> ${status}</p>
+                <p><b>Debit :</b> ₹ ${debit.toFixed(2)}</p>
+                <p><b>Credit :</b> ₹ ${credit.toFixed(2)}</p>
+                <p><b>Balance :</b> ₹ ${balance.toFixed(2)}</p>
+
+                <hr/>
+                <h6 style="color:#ca8a04;font-weight:700">Other Details</h6>
+                <p><b>Particulars :</b> ${particulars}</p>
+                <p><b>Authorized By :</b> ${createdBy}</p>
+
+                <hr/>
+                <label style="display:flex;align-items:center;gap:8px;margin-top:10px">
+                    <input type="checkbox" id="confirmCheck">
+                    <span style="font-weight:600">
+                        I confirm all details are correct and verified
+                    </span>
+                </label>
+
+                <p style="margin-top:10px;color:#dc2626;font-weight:600">
+                     Once submitted, this entry cannot be edited easily.
+                </p>
+            </div>`;
+
+          
+            Swal.fire({
+                title: 'Confirm Share Ledger Entry',
+                html: html,
+                icon: 'question',
+                width: 700,
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Submit Entry',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#16a34a',
+                cancelButtonColor: '#9ca3af',
+                reverseButtons: true,
+                preConfirm: () => {
+                    if (!document.getElementById('confirmCheck').checked) {
+                        Swal.showValidationMessage('Please tick confirmation checkbox');
+                        return false;
+                    }
+                    return true;
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                   $('form').trigger('submit');
+
+                }
+            });
+        });
+    </script>
+
+    <style>
+        .input-yellow {
+            background-color: #fff3cd !important; /* light yellow */
+            border: 1px solid #ffc107 !important; /* bootstrap yellow */
+            color: #664d03;
+            font-weight: 600;
+        }
+
+            .input-yellow:read-only {
+                background-color: #fff3cd !important;
+                cursor: not-allowed;
+            }
+    </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   @*  <script>
+                function computeInterest() {
+            const credit = parseFloat($('#Credit').val()) || 0;
+            const rate = parseFloat($('#InterestRateApplied').val()) || 0;
+            const fromDate = new Date($('#Date').val());
+
+            if (credit <= 0 || rate <= 0 || !fromDate) {
+                $('#InterestAmount').val('0.00');
+                return 0;
+            }
+
+            // Compute FY end dynamically (Apr 1 - Mar 31)
+            let fyEndYear = fromDate.getMonth() + 1 >= 4 ? fromDate.getFullYear() + 1 : fromDate.getFullYear();
+            let fyEnd = new Date(fyEndYear, 2, 31); // March 31
+
+            let days = Math.ceil((fyEnd - fromDate) / (1000 * 60 * 60 * 24));
+            if (days < 0) days = 0;
+
+            let interest = (credit * rate * days / 36500).toFixed(2);
+
+            $('#InterestAmount').val(interest);
+            return parseFloat(interest);
+        }
+
+        function computeRunningBalance() {
+            const debit = parseFloat($('#Debit').val()) || 0;
+            const credit = parseFloat($('#Credit').val()) || 0;
+            const interest = computeInterest();
+            const newBalance = (Number(lastBalance) || 0) - debit + credit + interest;
+            $('#Balance').val(newBalance.toFixed(2));
+        }
+
+        // Bind events
+        $('#Debit, #Credit, #InterestRateApplied, #Date').on('input change', function () {
+            computeRunningBalance();
+        });
+
+    </script> *@
+
+
+}
+<style>
+
+    .marquee-wrapper {
+        background-color: #fffbeb;
+        border: 1px solid #fbbf24;
+        border-radius: 8px;
+        padding: 8px 0;
+        overflow: hidden;
+    }
+
+    .marquee-text {
+        white-space: nowrap;
+        display: inline-block;
+        padding-left: 100%;
+        font-weight: 600;
+        color: #92400e;
+        animation: marquee 30s linear infinite;
+    }
+
+    @@keyframes marquee {
+        0%
+
+    {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-100%);
+    }
+
+    }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        (function () {
+            let lastBalance = 0;
+
+            function setBalanceValue(val) {
+                const n = Number(val) || 0;
+                $('#Balance').val(n.toFixed(2));
+            }
+
+            function computeRunningBalance() {
+                const debit = parseFloat($('#Debit').val()) || 0;
+                const credit = parseFloat($('#Credit').val()) || 0;
+                const newBalance = (Number(lastBalance) || 0) - debit + credit;
+                setBalanceValue(newBalance);
+            }
+
+            async function fetchLastBalance(memberId) {
+                lastBalance = 0;
+                setBalanceValue(0);
+                if (!memberId) return;
+
+                try {
+                    const url = '@Url.Action("GetLastBalance", "ShareLedgers")';
+                    const res = await fetch(url + '?memberId=' + encodeURIComponent(memberId), { cache: 'no-store', headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) {
+                        console.warn('GetLastBalance returned', res.status);
+                        return;
+                    }
+                    const data = await res.json();
+                    if (data && (data.success === true || data.hasOwnProperty('lastBalance'))) {
+                        lastBalance = parseFloat(data.lastBalance) || 0;
+                    } else if (typeof data === 'number') {
+                        // fallback if controller returns raw number
+                        lastBalance = parseFloat(data) || 0;
+                    } else {
+                        lastBalance = 0;
+                    }
+                    setBalanceValue(lastBalance);
+                    computeRunningBalance();
+                } catch (err) {
+                    console.error('Failed to fetch last balance', err);
+                }
+            }
+
+            // events
+            $(document).ready(function () {
+                // initial fetch if a member is preselected
+                const pre = $('#MemberId').val();
+                if (pre) fetchLastBalance(pre);
+
+                $('#MemberId').on('change', function () {
+                    const memberId = $(this).val();
+                    fetchLastBalance(memberId);
+                });
+
+                $('#Debit, #Credit').on('input', function () {
+                    computeRunningBalance();
+                });
+            });
+        })();
+    </script>
+
+    <script>
+               async function fetchMemberDetails(memberId) {
+            if (!memberId) {
+                $('#memberDetailsCard').addClass('hidden');
+                return;
+            }
+
+            const url = '/ShareLedgers/GetMemberDetails?memberId=' + memberId;
+
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.success && data.member) {
+
+                $('#mdCode').text(data.member.memberCode ?? '');
+                $('#mdName').text(data.member.memberFullName ?? '');
+                $('#mdMobile').text(data.member.mobileNumber ?? '');
+                $('#mdFather').text(data.member.fatherOrHusbandName ?? '');
+                $('#mdAadharNumber').text(data.member.aadharNumber ?? '');
+                $('#mdPanNumber').text(data.member.panCardNumber ?? '');
+
+                $('#memberDetailsCard').removeClass('hidden');
+            }
+        }
+
+    </script>
+
+} *@

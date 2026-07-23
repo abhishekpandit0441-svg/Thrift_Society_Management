@@ -1,0 +1,259 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankAccount>
+
+@{
+    ViewData["Title"] = "Bank Accounts Management";
+    var total = Model.Count();
+    var active = Model.Count(x => x.IsActive);
+    var inactive = Model.Count(x => !x.IsActive);
+}
+
+<style>
+
+    .desktop-card {
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid #e5e7eb;
+    }
+
+    .desktop-header {
+        background: #1e293b;
+        color: white;
+        border-radius: 8px;
+        padding: 18px;
+        margin-bottom: 20px;
+    }
+
+    .stat-box {
+        background: white;
+        border-radius: 8px;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .stat-number {
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    table tbody tr:hover {
+        background: #f1f5f9;
+    }
+
+</style>
+
+<div class="container-fluid p-4">
+
+    <!-- Header -->
+    <div class="desktop-header d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-0">
+                <i class="fa-solid fa-building-columns me-2"></i>
+                Bank Accounts Management
+            </h4>
+            <small>Manage and monitor all society bank accounts</small>
+        </div>
+
+        <div>
+            <span class="badge bg-success">@ViewData["Title"]</span>
+        </div>
+    </div>
+
+
+    <!-- Stats -->
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+            <div class="stat-box text-center">
+                <div class="stat-number text-primary">@total</div>
+                <div>Total Accounts</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-box text-center">
+                <div class="stat-number text-success">@active</div>
+                <div>Active Accounts</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-box text-center">
+                <div class="stat-number text-danger">@inactive</div>
+                <div>Inactive Accounts</div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Filters -->
+    
+    <div class="desktop-card p-3 mb-4">
+        <form method="get" asp-action="Index">
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        <i class="fa fa-search me-1 text-muted"></i> Search
+                    </label>
+                    <input type="text"
+                           name="searchString"
+                           value="@ViewBag.SearchString"
+                           class="form-control"
+                           placeholder="Account No / Name / IFSC / Member Code" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fa fa-building-columns me-1 text-muted"></i> Bank Name
+                    </label>
+                    <input type="text"
+                           name="bankName"
+                           value="@ViewBag.BankName"
+                           class="form-control"
+                           placeholder="e.g. SBI, HDFC" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">
+                        <i class="fa fa-circle-dot me-1 text-muted"></i> Status
+                    </label>
+                    <select name="status" class="form-select">
+                        <option value="" selected="@(string.IsNullOrEmpty(ViewBag.Status as string))">All</option>
+                        <option value="active" selected="@(ViewBag.Status == "active")">Active</option>
+                        <option value="inactive" selected="@(ViewBag.Status == "inactive")">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa fa-search me-1"></i> Filter
+                    </button>
+                </div>
+
+                <div class="col-md-1 d-flex align-items-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100" title="Clear filters">
+                        <i class="fa fa-times"></i>
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+
+    <!-- Table -->
+    <div class="desktop-card">
+
+        <div class="p-3 border-bottom">
+            <h5 class="mb-0">
+                <i class="fa fa-list"></i>
+                Bank Accounts List
+            </h5>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Account Name</th>
+                        <th>Passbook</th>
+                        <th>Bank</th>
+                        <th>Account No</th>
+                        <th>Loan Amount</th>
+                        <th>Charges</th>
+                        <th>Net Pay</th>
+                        <th>IFSC</th>
+                        <th>Status</th>
+                        <th width="120">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td class="fw-semibold text-primary">
+                                @item.AccountName
+                            </td>
+
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.BankPassbookImage))
+                                {
+                                    <img src="@item.BankPassbookImage"
+                                         style="width:45px;height:45px;border-radius:6px;">
+                                }
+                            </td>
+
+                            <td>@item.BankName</td>
+
+                            <td class="fw-bold">@item.AccountNumber</td>
+
+                            <td class="text-success fw-bold">
+                                ₹ @item.OpeningBalance?.ToString("N2")
+                            </td>
+
+                            <td class="text-danger fw-bold">
+                                ₹ @item.CurrentBalance.ToString("N2")
+                            </td>
+
+                            <td class="text-primary fw-bold">
+                                ₹ @item.PayLoanAmount.ToString("N2")
+                            </td>
+
+                            <td>@item.IFSC</td>
+
+                            <td>
+
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Inactive
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.BankAccountId"
+                                   class="btn btn-sm btn-dark">
+
+                                    <i class="fa fa-eye"></i>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center p-4 text-muted">
+                <i class="fa fa-database fa-2x mb-2"></i>
+                <p>No bank accounts available</p>
+            </div>
+        }
+
+    </div>
+
+</div>

@@ -1,0 +1,133 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDLedger
+
+@{
+    ViewData["Title"] = "FD Payment";
+}
+
+<div class="max-w-4xl mx-auto mt-8">
+
+
+    <h2 class="text-3xl font-bold text-gray-800 mb-2 flex items-center gap-2">
+         FD Payment
+    </h2>
+    <p class="text-gray-500 mb-6">Enter FD payment details below</p>
+
+    <div class="bg-white shadow-lg rounded-xl p-8 border border-gray-200">
+
+        <form asp-action="Payment" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <div asp-validation-summary="ModelOnly" class="text-red-600 md:col-span-2"></div>
+
+       
+            <div>
+                <label asp-for="FDMasterId" class="block font-semibold text-gray-700 mb-1"></label>
+                <select asp-for="FDMasterId" asp-items="ViewBag.FDMasterId"></select>
+            </div>
+
+
+            <div>
+                <label asp-for="EntryDate" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="EntryDate" type="date" class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-yellow-500 focus:border-yellow-500" />
+            </div>
+
+        
+            <div>
+                <label asp-for="CreditAmount" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="CreditAmount" class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500" />
+            </div>
+
+     
+            <div>
+                <label asp-for="DebitAmount" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="DebitAmount" class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-red-500 focus:border-red-500" />
+            </div>
+
+      
+            <div>
+                <label asp-for="BalanceBefore" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="BalanceBefore" class="w-full border-gray-300 rounded-lg shadow-sm" readonly />
+            </div>
+
+      
+            <div>
+                <label asp-for="BalanceAfter" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="BalanceAfter" class="w-full border-gray-300 rounded-lg shadow-sm" readonly />
+            </div>
+
+      
+            <div>
+                <label asp-for="TransactionReference" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="TransactionReference" class="w-full border-gray-300 rounded-lg shadow-sm" />
+            </div>
+
+            <div>
+                <label asp-for="CheckNumber" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="CheckNumber" class="w-full border-gray-300 rounded-lg shadow-sm" />
+            </div>
+
+            <div>
+                <label asp-for="TransactionType" class="block font-semibold text-gray-700 mb-1"></label>
+                <select asp-for="TransactionType" class="w-full border-gray-300 rounded-lg shadow-sm"></select>
+            </div>
+
+          
+            <div class="flex items-center space-x-2 mt-6">
+                <input asp-for="IsReversal" type="checkbox" class="h-5 w-5 text-yellow-600 rounded" />
+                <label asp-for="IsReversal" class="text-gray-700 font-medium"></label>
+            </div>
+
+      
+            <div>
+                <label asp-for="RelatedLedgerId" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="RelatedLedgerId" class="w-full border-gray-300 rounded-lg shadow-sm" />
+            </div>
+
+  
+            <div class="flex items-center space-x-2 mt-6">
+                <input asp-for="IsPosted" type="checkbox" class="h-5 w-5 text-yellow-600 rounded" />
+                <label asp-for="IsPosted" class="text-gray-700 font-medium"></label>
+            </div>
+
+            <div>
+                <label asp-for="PostedDate" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="PostedDate" class="w-full border-gray-300 rounded-lg shadow-sm" />
+            </div>
+
+            <div>
+                <label asp-for="PostedByUserId" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="PostedByUserId" class="w-full border-gray-300 rounded-lg shadow-sm" />
+            </div>
+
+            <div class="flex items-center space-x-2 mt-6">
+                <input asp-for="IsReconciled" type="checkbox" class="h-5 w-5 text-yellow-600 rounded" />
+                <label asp-for="IsReconciled" class="text-gray-700 font-medium"></label>
+            </div>
+
+    
+            <div>
+                <label asp-for="ReconciledDate" class="block font-semibold text-gray-700 mb-1"></label>
+                <input asp-for="ReconciledDate" class="w-full border-gray-300 rounded-lg shadow-sm" />
+            </div>
+
+            <div class="md:col-span-2">
+                <label asp-for="Remarks" class="block font-semibold text-gray-700 mb-1"></label>
+                <textarea asp-for="Remarks" class="w-full border-gray-300 rounded-lg shadow-sm h-20"></textarea>
+            </div>
+
+          
+            <div class="md:col-span-2 flex justify-end mt-4">
+                <button class="px-6 py-2 bg-yellow-500 text-white font-semibold rounded-lg shadow hover:bg-yellow-600 transition">
+                    Submit Payment
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <div class="mt-4">
+        <a asp-action="Index" class="text-blue-600 hover:underline">← Back to List</a>
+    </div>
+
+</div>

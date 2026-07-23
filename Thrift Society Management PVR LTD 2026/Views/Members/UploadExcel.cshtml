@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "Upload Members via Excel";
+}
+
+<div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 max-w-lg mx-auto mt-10">
+    <h2 class="text-2xl font-semibold text-blue-700 mb-4"> Upload Members Excel</h2>
+
+    <form asp-action="UploadExcel" enctype="multipart/form-data" method="post">
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-600 mb-2">Select Excel File (.xlsx)</label>
+            <input type="file" name="file" accept=".xlsx" required
+                   class="border border-gray-300 p-2 w-full rounded-lg focus:ring focus:ring-blue-200" />
+        </div>
+
+        <button type="submit"
+                class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">
+            Upload Now
+        </button>
+    </form>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="mt-4 text-green-600 font-semibold">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="mt-4 text-red-600 font-semibold">@TempData["Error"]</div>
+    }
+</div>

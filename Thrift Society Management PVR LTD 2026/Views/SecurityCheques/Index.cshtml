@@ -1,0 +1,73 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Security Cheques Summary";
+}
+
+<div class="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-900 flex items-center">
+                <i class="fa-solid fa-money-check-dollar mr-3 text-indigo-500"></i> Security Cheques Summary
+            </h1>
+          @*   <a asp-action="Create"
+               class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
+                <i class="fa-solid fa-plus-circle mr-2"></i> Add New Cheques
+            </a> *@
+        </div>
+
+        <div class="bg-white shadow-xl overflow-hidden sm:rounded-lg">
+            <div class="min-w-full overflow-x-auto">
+                @if (Model.Any())
+                {
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member Code</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member  (Aadhar)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Cheques</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Amount</th>
+                                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @foreach (var item in Model)
+                            {
+                                <tr class="hover:bg-gray-50 transition duration-150">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-indigo-600">
+                                        <span class="font-mono bg-indigo-50 px-2 py-1 rounded-md">@item.MemberCode</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        @item.FullName <span class="text-gray-500 text-xs">(@item.AadharNumber)</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                                        <i class="fa-solid fa-file-invoice mr-1 text-indigo-400"></i> @item.TotalCheques Cheques
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">
+                                        ₹ @item.TotalAmount.ToString("N0")
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                        <a asp-action="MemberCheques" asp-route-memberId="@item.MemberId"
+                                           class="text-indigo-600 hover:text-indigo-900 p-2 rounded-full hover:bg-indigo-50 transition duration-150" title="View All Cheques">
+                                            <i class="fa-solid fa-eye w-5 h-5"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="p-6 text-center text-gray-500 bg-white">
+                        <i class="fa-solid fa-inbox fa-3x mb-3 text-gray-300"></i>
+                        <p class="text-lg font-medium">No security cheques found.</p>
+                        <p class="text-sm">Click "Add New Cheques" to get started.</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>

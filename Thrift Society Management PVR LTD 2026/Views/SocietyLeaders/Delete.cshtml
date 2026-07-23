@@ -1,0 +1,84 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.SocietyLeader
+
+@{
+    ViewData["Title"] = "Delete Leader";
+}
+
+<h3 class="mb-4 text-danger">Confirm Deletion</h3>
+
+<div class="alert alert-danger shadow-sm border-2 border-danger" role="alert">
+    <h4 class="alert-heading">Are you absolutely sure you want to delete this record?</h4>
+    <p>Deleting **@Model.LeaderName** will permanently remove all associated data. This action cannot be undone.</p>
+    <hr>
+    <p class="mb-0 fw-bold">Please review the details below before proceeding.</p>
+</div>
+
+<div class="card shadow-lg mt-4">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">Leader Profile: @Model.LeaderName</h5>
+    </div>
+    <div class="card-body">
+
+        <dl class="row">
+
+            <h6 class="mt-2 text-primary border-bottom pb-1">Personal & Contact</h6>
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.LeaderName)</dt>
+            <dd class="col-sm-9 fw-bold">@Html.DisplayFor(model => model.LeaderName)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Designation)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.Designation)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.MobileNumber)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.MobileNumber)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Email)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.Email)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.AadharNumber)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.AadharNumber)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Address)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.Address)</dd>
+
+
+            <h6 class="mt-4 text-secondary border-bottom pb-1">Status & Joining</h6>
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.JoinedOn)</dt>
+            <dd class="col-sm-9">@(Model.JoinedOn.ToString("dd MMMM, yyyy"))</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IsActive)</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">Active</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Inactive</span>
+                }
+            </dd>
+
+            @if (Model.IsDeleted)
+            {
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IsDeleted)</dt>
+                <dd class="col-sm-9"><span class="badge bg-dark">Soft Deleted</span></dd>
+            }
+
+
+            <h6 class="mt-4 text-success border-bottom pb-1">Bank Information</h6>
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.BankName)</dt>
+            <dd class="col-sm-9">@Html.DisplayFor(model => model.BankName)</dd>
+
+            <dt class="col-sm-3">@Html.DisplayNameFor(model => model.AccountNumber)</dt>
+            <dd class="col-sm-9 fw-bold">@Html.DisplayFor(model => model.AccountNumber)</dd>
+
+        </dl>
+    </div>
+
+    <div class="card-footer bg-light border-0 text-end">
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="Id" />
+            <a asp-action="Index" class="btn btn-secondary me-2">❌ Cancel & Back to List</a>
+            <button type="submit" class="btn btn-danger"> Confirm DELETE</button>
+        </form>
+    </div>
+</div>

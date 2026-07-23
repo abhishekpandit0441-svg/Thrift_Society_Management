@@ -1,0 +1,478 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDWithdrawalRequest
+
+<div class="max-w-5xl mx-auto my-10 px-4">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div>
+            <div class="flex items-center gap-3 mb-1">
+                <span class="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Fixed Deposit</span>
+                <h2 class="text-3xl font-black text-slate-800 tracking-tight">Withdrawal <span class="text-indigo-600">Review</span></h2>
+            </div>
+            <p class="text-slate-500 text-sm font-medium">
+                <span class="bg-slate-100 px-2 py-1 rounded">ID: #@Model.Id</span>
+                <span class="mx-2 text-slate-300">|</span>
+                <i class="far fa-calendar-alt mr-1"></i> @DateTime.Now.ToString("dd MMM yyyy")
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="bg-amber-50 text-amber-700 px-4 py-2 rounded-xl text-xs font-bold border border-amber-200 flex items-center gap-2 shadow-sm">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                </span>
+                PENDING APPROVAL
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-[2rem] shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <div class="lg:col-span-8 p-8 border-r border-slate-50">
+
+                <div class="flex items-start gap-5 mb-10 p-5 bg-slate-50/50 rounded-2xl border border-slate-100">
+                    <div class="h-20 w-20 rounded-2xl shadow-inner overflow-hidden border-2 border-white ring-4 ring-slate-100/50 flex-shrink-0">
+                        @if (!string.IsNullOrEmpty(Model.Member?.PhotoPath))
+                        {
+                            <img class="h-full w-full object-cover" src="@Url.Content(Model.Member.PhotoPath)" />
+                        }
+                        else
+                        {
+                            <div class="h-full w-full bg-gradient-to-br from-slate-400 to-slate-600 flex items-center justify-center text-white">
+                                <i class="fas fa-user text-3xl"></i>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="flex-1">
+                        <h3 class="text-2xl font-black text-slate-800 mb-2">@Model.Member?.MemberFullName</h3>
+                        <div class="grid grid-cols-2 gap-x-8 gap-y-2">
+                            <div class="flex flex-col">
+                                <span class="text-[10px] uppercase text-slate-400 font-bold tracking-tighter">Member Code</span>
+                                <span class="text-sm font-bold text-slate-700">@Model.Member?.MemberCode</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[10px] uppercase text-slate-400 font-bold tracking-tighter">Phone</span>
+                                <span class="text-sm font-bold text-slate-700">@Model.Member?.MobileNumber</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[10px] uppercase text-slate-400 font-bold tracking-tighter">Email Address</span>
+                                <span class="text-sm font-bold text-slate-700">@Model.Member?.Email</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[10px] uppercase text-slate-400 font-bold tracking-tighter">Location</span>
+                                <span class="text-sm font-bold text-slate-700">@Model.Member?.State</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-indigo-500 mb-6">
+                    <span class="h-px w-8 bg-indigo-500"></span>
+                    Deposit Specifications
+                </h4>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+                    <div class="space-y-1">
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">FD Number</p>
+                        <p class="font-bold text-slate-800">#@Model.FDMaster?.FDNumber</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">ROI</p>
+                        <p class="font-bold text-slate-800">@Model.FDMaster?.InterestRate% <span class="text-[10px] text-slate-400">P.A.</span></p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Duration</p>
+                        <p class="font-bold text-slate-800">@Model.FDMaster?.TenureMonths Months</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Status</p>
+                        <span class="inline-block px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-[10px] font-black uppercase border border-indigo-100">
+                            @Model.FDMaster?.Status
+                        </span>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Principal</p>
+                        <p class="font-bold text-slate-800">₹@Model.FDMaster?.PrincipalAmount.ToString("N2")</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Maturity Date</p>
+                        <p class="font-bold text-slate-800">@Model.FDMaster?.MaturityDate?.ToString("dd MMM yyyy")</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-0 rounded-2xl border border-slate-200 overflow-hidden mb-8">
+                    <div class="p-5 border-r border-slate-100">
+                        <p class="text-[10px] uppercase font-black text-slate-400 mb-1">Requested</p>
+                        <p class="text-xl font-black text-slate-700">₹@Model.RequestAmount.ToString("N2")</p>
+                    </div>
+                    <div class="p-5 border-r border-slate-100 bg-rose-50/30">
+                        <p class="text-[10px] uppercase font-black text-rose-400 mb-1">Penalty</p>
+                        <p class="text-xl font-black text-rose-600">- ₹@Model.PenaltyAmount.ToString("N2")</p>
+                    </div>
+                    <div class="p-5 bg-emerald-500">
+                        <p class="text-[10px] uppercase font-black text-emerald-100 mb-1">Net Payout</p>
+                        <p class="text-2xl font-black text-white">₹@Model.NetPayout.ToString("N2")</p>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-900 text-white shadow-xl shadow-slate-200">
+                    <h5 class="text-[10px] font-black text-indigo-400 uppercase mb-4 tracking-widest flex items-center gap-2">
+                        <i class="fas fa-university"></i> Settlement Bank Details
+                    </h5>
+                    <div class="grid grid-cols-2 gap-y-4">
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">Bank Name</p>
+                            <p class="text-sm font-semibold italic text-slate-100">@Model.ToBankAccount?.BankName</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">Account Number</p>
+                            <p class="text-sm font-mono font-bold tracking-widest">@Model.ToBankAccount?.AccountNumber</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">Account Name</p>
+                            <p class="text-sm font-mono font-bold tracking-widest">@Model.ToBankAccount?.AccountName</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">IFSC Code</p>
+                            <p class="text-sm font-mono font-bold tracking-widest">@Model.ToBankAccount?.IFSC</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">Branch </p>
+                            <p class="text-sm font-mono font-bold tracking-widest">@Model.ToBankAccount?.Branch</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-slate-50/80 p-8 flex flex-col justify-between">
+                <div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8">
+                        <h5 class="text-xs font-black text-slate-800 uppercase mb-4 flex items-center gap-2">
+                            <i class="fas fa-info-circle text-indigo-500"></i> Review Checklist
+                        </h5>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <div class="mt-1 h-4 w-4 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-check text-[8px] text-indigo-600"></i>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-snug">Verify <strong>KYC Compliance</strong> before authorizing payout.</p>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="mt-1 h-4 w-4 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-check text-[8px] text-indigo-600"></i>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-snug">Penalty calculation follows <strong>Section 4.2</strong> of Policy.</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <button type="button" onclick="openApproveModal()"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-emerald-200 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-check-double"></i> APPROVE REQUEST
+                    </button>
+
+                    <div class="relative py-2 text-center">
+                        <span class="text-[10px] font-bold text-slate-300 uppercase tracking-widest bg-slate-50 px-4 relative z-10">Administrative Action</span>
+                        <div class="absolute top-1/2 left-0 w-full h-px bg-slate-200"></div>
+                    </div>
+
+                    <form asp-action="Reject" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <textarea name="remarks" required placeholder="State reason for rejection..."
+                                  class="w-full border border-slate-200 rounded-2xl p-4 text-xs mb-3 focus:ring-4 focus:ring-rose-100 focus:border-rose-300 outline-none transition-all resize-none" rows="3"></textarea>
+                        <button type="submit" class="w-full group bg-white hover:bg-rose-600 text-rose-600 hover:text-white border-2 border-rose-600 py-3 rounded-2xl font-black transition-all flex items-center justify-center gap-2">
+                            <i class="fas fa-times-circle group-hover:rotate-90 transition-transform"></i> REJECT REQUEST
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="approveModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl p-8 transform transition-all border border-white">
+        <div class="text-center mb-6">
+            <div class="h-16 w-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-lock text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-black text-slate-800">Final Confirmation</h3>
+            <p class="text-xs text-slate-500 mt-1 uppercase tracking-wider font-bold">Secure Administrative Approval</p>
+        </div>
+
+        <form asp-action="Approve" method="post" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div>
+                <label class="text-[10px] font-black text-slate-400 uppercase ml-2 mb-1 block">Admin Account ID</label>
+                <input name="accountId" required
+                       class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm focus:ring-4 focus:ring-indigo-100 focus:border-indigo-400 outline-none transition-all"
+                       placeholder="Admin Username">
+            </div>
+
+            <div>
+                <label class="text-[10px] font-black text-slate-400 uppercase ml-2 mb-1 block">Security Password</label>
+                <input type="password" name="password" required
+                       class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm focus:ring-4 focus:ring-indigo-100 focus:border-indigo-400 outline-none transition-all"
+                       placeholder="••••••••">
+            </div>
+
+            <div class="flex flex-col gap-3 pt-2">
+                <button type="submit"
+                        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-black shadow-lg shadow-emerald-100 transition-all">
+                    CONFIRM WITHDRAWAL
+                </button>
+                <button type="button" onclick="closeApproveModal()"
+                        class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 py-3 rounded-2xl font-bold transition-all">
+                    Dismiss
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+    function openApproveModal() {
+        document.getElementById('approveModal').classList.remove('hidden');
+        document.getElementById('approveModal').classList.add('flex');
+    }
+
+    function closeApproveModal() {
+        document.getElementById('approveModal').classList.add('hidden');
+        document.getElementById('approveModal').classList.remove('flex');
+    }
+</script>
+
+
+
+
+
+
+
+
+
+@* @model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDWithdrawalRequest
+
+<div class="max-w-4xl mx-auto my-10">
+    <div class="flex items-center justify-between mb-6 px-4">
+        <div>
+            <h2 class="text-3xl font-black text-slate-800 tracking-tight">FD Withdrawal <span class="text-indigo-600">Review</span></h2>
+            <p class="text-slate-500 text-sm font-medium">Request ID: #@Model.Id | Date: @DateTime.Now.ToString("dd MMM yyyy")</p>
+        </div>
+        <div class="bg-amber-100 text-amber-700 px-4 py-1.5 rounded-full text-xs font-bold border border-amber-200 animate-pulse">
+            PENDING APPROVAL
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3">
+
+            <div class="lg:col-span-2 p-8 border-r border-slate-50">
+                <div class="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100">
+                    <div class="h-16 w-16 rounded-2xl shadow-lg overflow-hidden border border-gray-200">
+                        @if (!string.IsNullOrEmpty(Model.Member?.PhotoPath))
+                        {
+                            <img src="@(!string.IsNullOrEmpty(Model.Member.PhotoPath)
+                                                                        ? Url.Content(Model.Member.PhotoPath)
+                                                                        : "/images/default-user.png")" />
+                        }
+                        else
+                        {
+                            <div class="h-full w-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white">
+                                <i class="fas fa-user-tie text-2xl"></i>
+                            </div>
+                        }
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">@Model.Member?.MemberFullName</h3>
+
+                        <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-slate-600 font-medium">
+                            <p>Member Code: <span class="text-slate-800 font-semibold">@Model.Member?.MemberCode</span></p>
+                            <p>Mobile: <span class="text-slate-800 font-semibold">@Model.Member?.MobileNumber</span></p>
+                            <p>Email: <span class="text-slate-800 font-semibold">@Model.Member?.Email</span></p>
+                            <p>City: <span class="text-slate-800 font-semibold">@Model.Member?.State</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
+                    FD Complete Details
+                </h4>
+
+                <div class="grid grid-cols-2 gap-y-5 gap-x-4 mb-8">
+
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">FD Number</p>
+                        <p class="font-bold text-slate-700">@Model.FDMaster?.FDNumber</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Principal Amount</p>
+                        <p class="font-black text-indigo-700">₹@Model.FDMaster?.PrincipalAmount.ToString("N2")</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Interest Rate</p>
+                        <p class="font-bold text-slate-700">@Model.FDMaster?.InterestRate % P.A.</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Tenure</p>
+                        <p class="font-bold text-slate-700">@Model.FDMaster?.TenureMonths Months</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Start Date</p>
+                        <p class="font-bold text-slate-700">@Model.FDMaster?.StartDate.ToString("dd MMM yyyy")</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Maturity Date</p>
+                        <p class="font-bold text-slate-700">@Model.FDMaster?.MaturityDate?.ToString("dd MMM yyyy")</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Maturity Amount</p>
+                        <p class="font-black text-emerald-600">₹@Model.FDMaster?.MaturityAmount?.ToString("N2")</p>
+                    </div>
+
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-bold">Current Status</p>
+                        <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">
+                            @Model.FDMaster?.Status
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 mb-8">
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <p class="text-[11px] uppercase font-bold text-slate-400">Requested Amount</p>
+                        <p class="text-xl font-black text-indigo-700">₹@Model.RequestAmount.ToString("N2")</p>
+                    </div>
+
+                    <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+                        <p class="text-[11px] uppercase font-bold text-red-400">Penalty Deduction</p>
+                        <p class="text-xl font-black text-red-600">
+                            ₹@Model.PenaltyAmount.ToString("N2")
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+                        <p class="text-[11px] uppercase font-bold text-emerald-500">Net Payable</p>
+                        <p class="text-xl font-black text-emerald-700">
+                            ₹@Model.NetPayout.ToString("N2")
+                        </p>
+                    </div>
+
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-6">
+                    <h5 class="text-xs font-black text-slate-800 uppercase mb-3 flex items-center gap-2">
+                        <i class="fas fa-university text-indigo-500"></i> Transfer Bank Details
+                    </h5>
+
+                    <div class="space-y-1 text-xs font-medium text-slate-600">
+                        <p>Bank: <span class="font-semibold text-slate-800">@Model.ToBankAccount?.BankName</span></p>
+                        <p>A/C No: <span class="font-semibold text-slate-800">@Model.ToBankAccount?.AccountNumber</span></p>
+                        <p>IFSC: <span class="font-semibold text-slate-800">@Model.ToBankAccount?.IFSC</span></p>
+                        <p>Holder: <span class="font-semibold text-slate-800">@Model.ToBankAccount?.AccountName</span></p>
+                    </div>
+                </div>
+
+            <div class="bg-slate-50/50 p-8">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-6">
+                    <h5 class="text-xs font-black text-slate-800 uppercase mb-3 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle text-amber-500"></i> Important Note
+                    </h5>
+                    <ul class="text-[11px] text-slate-500 space-y-2 leading-tight">
+                        <li class="flex gap-2"><i class="fas fa-chevron-right text-[8px] mt-1 text-indigo-400"></i> Check if KYC is updated before approval.</li>
+                        <li class="flex gap-2"><i class="fas fa-chevron-right text-[8px] mt-1 text-indigo-400"></i> Penalty is calculated on the principal amount.</li>
+                        <li class="flex gap-2"><i class="fas fa-chevron-right text-[8px] mt-1 text-indigo-400"></i> Funds will be credited to registered Bank A/C.</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-4">
+                    <button type="button" onclick="openApproveModal()"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-emerald-200 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-check-double"></i> APPROVE REQUEST
+                    </button>
+
+
+                    <div class="relative py-2">
+                        <div class="absolute inset-0 flex items-center"><span class="w-full border-t border-slate-200"></span></div>
+                        <div class="relative flex justify-center text-[10px] uppercase font-bold text-slate-400"><span class="bg-slate-50 px-2">OR</span></div>
+                    </div>
+
+                    <form asp-action="Reject" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <textarea name="remarks" required placeholder="Write rejection reason here..."
+                                  class="w-full border border-slate-200 rounded-xl p-3 text-xs mb-3 focus:ring-2 focus:ring-red-100 focus:border-red-300 outline-none transition-all" rows="2"></textarea>
+                        <button type="submit" class="w-full bg-white hover:bg-red-50 text-red-600 border-2 border-red-600 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                            <i class="fas fa-ban"></i> REJECT
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="approveModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6 animate-scale">
+
+        <h3 class="text-lg font-bold text-slate-800 mb-1"> Authorization Required</h3>
+        <p class="text-xs text-slate-500 mb-4">
+            Please enter your credentials to approve this request.
+        </p>
+
+        <form asp-action="Approve" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div class="mb-3">
+                <label class="text-xs font-semibold text-slate-600">Account ID</label>
+                <input name="accountId" required
+                       class="w-full border border-slate-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-emerald-200 outline-none">
+            </div>
+
+            <div class="mb-4">
+                <label class="text-xs font-semibold text-slate-600">Password</label>
+                <input type="password" name="password" required
+                       class="w-full border border-slate-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-emerald-200 outline-none">
+            </div>
+
+            <div class="flex gap-3">
+                <button type="button" onclick="closeApproveModal()"
+                        class="flex-1 bg-slate-100 hover:bg-slate-200 py-2.5 rounded-xl font-semibold">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-semibold">
+                    Confirm Approve
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+<script>
+    function openApproveModal() {
+        document.getElementById('approveModal').classList.remove('hidden');
+        document.getElementById('approveModal').classList.add('flex');
+    }
+
+    function closeApproveModal() {
+        document.getElementById('approveModal').classList.add('hidden');
+        document.getElementById('approveModal').classList.remove('flex');
+    }
+</script>
+ *@

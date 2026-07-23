@@ -1,0 +1,1127 @@
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Full Loan Settlement";
+    var loan = ViewBag.Loan as Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster;
+    decimal remaining = (decimal?)ViewBag.Remaining ?? 0m;
+    decimal totalPenalty = (decimal?)ViewBag.TotalPenalty ?? 0m;
+    decimal pendingPenalty = (decimal?)ViewBag.PendingPenalty ?? 0m;
+    decimal finalPayable = (decimal?)ViewBag.FinalPayable ?? 0m;
+    decimal remainingPrincipal = (decimal?)ViewBag.RemainingPrincipal ?? 0m;
+    decimal remainingInterest = (decimal?)ViewBag.RemainingInterest ?? 0m;
+    decimal totalPaid = (decimal?)ViewBag.TotalPaid ?? 0m;
+    decimal totalPayable = (decimal?)ViewBag.TotalPayable ?? 0m;
+    int paidEMIs = (int?)ViewBag.PaidEMIs ?? 0;
+    int totalEMIs = (int?)ViewBag.TotalEMIs ?? 0;
+
+    decimal progressPct = totalPayable > 0
+        ? Math.Min(100, Math.Round((totalPaid / totalPayable) * 100, 1))
+        : 0;
+
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="~/css/fullemipaymentview.css" rel="stylesheet" />
+</head>
+<body>
+
+
+    <div class="marquee-bar">
+        <div class="marquee-track">
+            <span>⚠️ Loan Settlement Portal</span>
+            <span class="marquee-sep">✦</span>
+            <span>यह कार्यवाही अपरिवर्तनीय है — सभी विवरण ध्यान से जाँचें</span>
+            <span class="marquee-sep">✦</span>
+            <span>Full EMI Settlement: Loan #@loan?.Id को permanently बंद किया जाएगा</span>
+            <span class="marquee-sep">✦</span>
+            <span>Settlement Amount: ₹@finalPayable.ToString("N2") (Principal + Interest + Penalty)</span>
+            <span class="marquee-sep">✦</span>
+            <span>Penalty Due: Outstanding amount clear करना अनिवार्य है</span>
+            <span class="marquee-sep">✦</span>
+            <span>Payment Mode: Cash / UPI / Bank Transfer / Cheque — कोई भी चुनें</span>
+            <span class="marquee-sep">✦</span>
+            <span>EMIs Paid: @paidEMIs / @totalEMIs &nbsp;|&nbsp; Remaining: @(totalEMIs - paidEMIs)</span>
+            <span class="marquee-sep">✦</span>
+            <span>For assistance contact your branch manager</span>
+            <span class="marquee-sep">✦</span>
+        </div>
+    </div>
+
+
+    <div class="page-header">
+        <div style="display:flex;align-items:center;gap:14px;">
+            <a asp-action="LoanDetails" asp-controller="LoanMasters" asp-route-id="@loan?.Id" class="back-btn">&#8592;</a>
+            <div>
+                <div class="breadcrumb">Loan Management &rsaquo; Settlement</div>
+                <div class="page-main-title"> Full Loan Settlement — EMI Closure</div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            @if (pendingPenalty > 0)
+            {
+                <span class="badge-red">
+                    <span class="dot-pulse"></span>
+                    Penalty Due
+                </span>
+            }
+            <span class="badge-yellow">Loan #@loan?.Id</span>
+        </div>
+    </div>
+
+  
+    <div class="main-layout">
+
+      
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+        
+            <div class="glass fade-up d1" style="padding:24px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+                  
+                    <div style="display:flex;align-items:center;gap:14px;">
+                        <div class="member-avatar">
+                            <img src="@(!string.IsNullOrEmpty(ViewBag.Loan?.Member?.PhotoPath)
+                                                                         ? Url.Content(ViewBag.Loan.Member.PhotoPath)
+                                                                         : Url.Content("~/images/default-user.png"))"
+                                 alt="Photo" />
+                        </div>
+                        <div>
+                            <div style="font-size:17px;font-weight:700;color:#475569;">@ViewBag.MemberName</div>
+                            <div class="mono" style="font-size:11px;color:#475569;margin-top:2px;">@ViewBag.MemberCode</div>
+                            <div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;">
+                                <span class="badge-yellow" style="font-size:10px;padding:3px 9px;border-radius:7px;">
+                                    @paidEMIs / @totalEMIs EMIs Paid
+                                </span>
+                                @if (paidEMIs < totalEMIs)
+                                {
+                                    <span class="badge-red" style="font-size:10px;padding:3px 9px;border-radius:7px;">
+                                        @(totalEMIs - paidEMIs) Pending
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                  
+                    <div style="text-align:right;">
+                        <div class="mono" style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Total Payable Now</div>
+                        <div class="amount-gradient mono" style="font-size:34px;line-height:1;">₹@finalPayable.ToString("N2")</div>
+                        <div style="font-size:10px;color:#475569;margin-top:5px;">Principal + Interest + Penalty</div>
+                    </div>
+                </div>
+
+            
+                <div style="margin-top:22px;">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:7px;" class="mono">
+                        <span>Paid ₹@totalPaid.ToString("N2")</span>
+                        <span style="color:#475569;font-weight:600;">@progressPct% Complete</span>
+                        <span>Total ₹@totalPayable.ToString("N2")</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressBar" style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+          
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:13px;" class="fade-up d2">
+                <div class="stat-card">
+                    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#475569;margin-bottom:8px;">Principal Left</div>
+                    <div class="mono" style="font-size:19px;font-weight:700;color:#60a5fa;">₹@remainingPrincipal.ToString("N2")</div>
+                    <div class="mono" style="font-size:10px;color:#334155;margin-top:4px;">of ₹@loan?.LoanAmount.ToString("N2")</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#475569;margin-bottom:8px;">Interest Left</div>
+                    <div class="mono" style="font-size:19px;font-weight:700;color:#facc15;">₹@remainingInterest.ToString("N2")</div>
+                    <div class="mono" style="font-size:10px;color:#334155;margin-top:4px;">@loan?.InterestRate% p.a.</div>
+                </div>
+                <div class="stat-card" style="border-color:rgba(239,68,68,0.2);">
+                    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#475569;margin-bottom:8px;">Penalty Due</div>
+                    <div class="mono" style="font-size:19px;font-weight:700;color:@(totalPenalty > 0 ? "#f87171" : "#4ade80");">₹@totalPenalty.ToString("N2")</div>
+                    <div class="mono" style="font-size:10px;color:#334155;margin-top:4px;">₹@loan?.PenaltyPerMonth.ToString("N2")/mo</div>
+                </div>
+                <div class="stat-card" style="border-color:rgba(251,146,60,0.25);background:rgba(251,146,60,0.05);">
+                    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#475569;margin-bottom:8px;">Net Payable</div>
+                    <div class="mono" style="font-size:19px;font-weight:700;color:#fb923c;">₹@finalPayable.ToString("N2")</div>
+                    <div style="margin-top:4px;"><span class="badge-green">Settlement</span></div>
+                </div>
+            </div>
+
+          
+            <div class="glass fade-up d3" style="padding:26px;">
+              
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px;">
+                    <div class="section-icon">
+                        <svg width="15" height="15" fill="none" stroke="#a5b4fc" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div style="font-size:14px;font-weight:700;color:#475569;">Payment Details</div>
+                        <div style="font-size:11px;color:#64748b;margin-top:1px;">Transaction info fill karein — loan close hoga</div>
+                    </div>
+                </div>
+
+                <form asp-action="FullEMIPayment" method="post" id="settlementForm">
+                    @Html.AntiForgeryToken()
+
+                 
+                    <input type="hidden" asp-for="LoanId" />
+                    <input type="hidden" asp-for="MemberId" />
+                    <input type="hidden" asp-for="EMINumber" />
+                    <input type="hidden" asp-for="InterestPart" />
+                    <input type="hidden" asp-for="PrincipalPart" />
+                    <input type="hidden" asp-for="Penalty" />
+                    <input type="hidden" asp-for="LoanCr" />
+                    <input type="hidden" asp-for="LoanDr" />
+                    <input type="hidden" asp-for="Balance" />
+                    <input type="hidden" asp-for="PrincipalBalance" />
+                    <input type="hidden" asp-for="InterestRate" />
+                    <input type="hidden" asp-for="TotalPaidAmount" />
+                    <input type="hidden" asp-for="Description" />
+                    <input type="hidden" asp-for="PayEMIAmount" value="@finalPayable" />
+
+                    <!-- Form Grid -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+                        <div>
+                            <label asp-for="EMIDate" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Payment Date</label>
+                            <input asp-for="EMIDate" type="date" value="@DateTime.Now.ToString("yyyy-MM-dd")" class="input-field" />
+                            <span asp-validation-for="EMIDate" style="color:#f87171;font-size:11px;margin-top:3px;display:block;"></span>
+                        </div>
+
+                        <div>
+                            <label class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Settlement Amount</label>
+                            <div class="amount-display-field">
+                                <span class="mono" style="font-size:14px;font-weight:700;color:#fb923c;">₹@finalPayable.ToString("N2")</span>
+                                <span class="badge-yellow" style="font-size:10px;padding:2px 8px;border-radius:6px;">Auto-calculated</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="VoucherNo" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Voucher No.</label>
+                            <input asp-for="VoucherNo" type="text" class="input-field" placeholder="Auto-generated" />
+                        </div>
+
+                        <div>
+                            <label asp-for="TransactionMode" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Payment Mode</label>
+                            <select asp-for="TransactionMode" class="input-field" id="paymentModeSelect" onchange="handleModeChange(this.value)">
+                                <option value="">-- Select Mode --</option>
+                                <option value="1">💵 Cash</option>
+                                <option value="2">📱 UPI</option>
+                                <option value="3">🏦 Bank Transfer</option>
+                                <option value="4">📋 Cheque</option>
+                            </select>
+                        </div>
+
+                        <div style="grid-column:1/-1;">
+                            <label asp-for="Remarks" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Remarks (Optional)</label>
+                            <input asp-for="Remarks" type="text" class="input-field" placeholder="Add a note..." />
+                        </div>
+                    </div>
+
+                    <!-- UPI Fields -->
+                    <div id="upiFields" style="display:none;margin-top:16px;">
+                        <hr class="divider" />
+                        <div class="mono" style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">📱 UPI Details</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                            <div>
+                                <label asp-for="UpiId" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">UPI ID</label>
+                                <input asp-for="UpiId" type="text" class="input-field" placeholder="example@upi" />
+                            </div>
+                            <div>
+                                <label asp-for="UpiReferenceNumber" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Reference No.</label>
+                                <input asp-for="UpiReferenceNumber" type="text" class="input-field" placeholder="UPI Txn ID" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Transfer Fields -->
+                    <div id="bankFields" style="display:none;margin-top:16px;">
+                        <hr class="divider" />
+                        <div class="mono" style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">🏦 Bank Transfer Details</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+                            <div>
+                                <label asp-for="BankName" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Bank Name</label>
+                                <input asp-for="BankName" type="text" class="input-field" placeholder="e.g. SBI" />
+                            </div>
+                            <div>
+                                <label asp-for="AccountNumber" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Account No.</label>
+                                <input asp-for="AccountNumber" type="text" class="input-field" placeholder="XXXX XXXX XXXX" />
+                            </div>
+                            <div>
+                                <label asp-for="IFSC" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">IFSC Code</label>
+                                <input asp-for="IFSC" type="text" class="input-field" placeholder="SBIN0001234" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cheque Fields -->
+                    <div id="chequeFields" style="display:none;margin-top:16px;">
+                        <hr class="divider" />
+                        <div class="mono" style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">📋 Cheque Details</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+                            <div>
+                                <label asp-for="ChequeNumber" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Cheque No.</label>
+                                <input asp-for="ChequeNumber" type="text" class="input-field" placeholder="000000" />
+                            </div>
+                            <div>
+                                <label asp-for="ChequeDate" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Cheque Date</label>
+                                <input asp-for="ChequeDate" type="date" class="input-field" />
+                            </div>
+                            <div>
+                                <label asp-for="IssuingBank" class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;display:block;margin-bottom:7px;">Issuing Bank</label>
+                                <input asp-for="IssuingBank" type="text" class="input-field" placeholder="Bank Name" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="divider" />
+
+                    <!-- Warning Box -->
+                    <div class="warning-box" style="margin-bottom:20px;">
+                        <svg width="18" height="18" fill="none" stroke="#a5b4fc" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <div style="font-size:12px;color:#475569;line-height:1.65;">
+                            <strong style="color:#475569;">Please Note:</strong>
+                            This action will <strong style="color:#dc2626;">permanently close</strong> the loan.
+                            Settlement amount <span class="mono" style="font-weight:700;color:#b45309;">₹@finalPayable.ToString("N2")</span>
+                            cannot be reversed once confirmed. Please verify all details before proceeding.
+                        </div>
+                    </div>
+                    <div class="glass fade-up d5" style="padding:20px;">
+                        <div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#94a3b8;margin-bottom:14px;">🕒 Record Info</div>
+                        <div class="meta-grid">
+                            <div class="meta-item">
+                                <div style="font-size:10px;color:#94a3b8;margin-bottom:4px;">Created At</div>
+                                <div class="mono" style="font-size:12px;font-weight:600;color:#475569;">
+                                    @loan?.CreatedAt.ToString("dd MMM yyyy")
+                                </div>
+                                <div class="mono" style="font-size:10px;color:#94a3b8;">
+                                    @loan?.CreatedAt.ToString("hh:mm tt")
+                                </div>
+                            </div>
+                            <div class="meta-item">
+                                <div style="font-size:10px;color:#94a3b8;margin-bottom:4px;">Created By</div>
+                                <div class="mono" style="font-size:12px;font-weight:600;color:#000000;">
+                                    @(loan?.CreatedBy ?? "Admin")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Action Buttons -->
+                    <div style="display:flex;gap:10px;">
+                        <a asp-action="LoanDetails" asp-controller="LoanMasters" asp-route-id="@loan?.Id" class="btn-cancel">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn-submit">
+                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Settle &amp; Close Loan — ₹@finalPayable.ToString("N2")
+                        </button>
+                    </div>
+
+                   
+                </form>
+            </div>
+
+        </div>
+      
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+            <!-- Loan Info -->
+            <div class="glass fade-up d2" style="padding:20px;">
+                <div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#000000;margin-bottom:14px;">📄 Loan Information</div>
+                <div class="meta-grid">
+                    <div class="meta-item">
+                        <div style="font-size:10px;color:#475569;margin-bottom:4px;">Loan Amount</div>
+                        <div class="mono" style="font-size:14px;font-weight:700;color:#475569;">₹@loan?.LoanAmount.ToString("N2")</div>
+                    </div>
+                    <div class="meta-item">
+                        <div style="font-size:10px;color:#475569;margin-bottom:4px;">Total Payable Amount</div>
+                        <div class="mono" style="font-size:14px;font-weight:700;color:#000000;">₹@loan?.TotalPayable.ToString("N2")</div>
+                    </div>
+                    <div class="meta-item">
+                        <div style="font-size:10px;color:#475569;margin-bottom:4px;">Interest Rate</div>
+                        <div class="mono" style="font-size:14px;font-weight:700;color:#475569;">@loan?.InterestRate% p.a.</div>
+                    </div>
+                    <div class="meta-item">
+                        <div style="font-size:10px;color:#475569;margin-bottom:4px;">Total EMIs</div>
+                        <div class="mono" style="font-size:14px;font-weight:700;color:#475569;">@totalEMIs Months</div>
+                    </div>
+                    <div class="meta-item">
+                        <div style="font-size:10px;color:#475569;margin-bottom:4px;">EMIs Paid</div>
+                        <div class="mono" style="font-size:14px;font-weight:700;color:#4ade80;">@paidEMIs / @totalEMIs</div>
+                    </div>
+                    <div class="meta-item">
+                        <div style="font-size:10px;color:#475569;margin-bottom:4px;">Penalty/Month</div>
+                        <div class="mono" style="font-size:14px;font-weight:700;color:#f87171;">₹@loan?.PenaltyPerMonth.ToString("N2")</div>
+                    </div>
+                    <div class="meta-item">
+                        <div style="font-size:10px;color:#475569;margin-bottom:4px;">Pending EMIs</div>
+                        <div class="mono" style="font-size:14px;font-weight:700;color:#fb923c;">@(totalEMIs - paidEMIs)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ledger Summary -->
+            <div class="glass fade-up d3" style="padding:20px;">
+                <div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#000000;margin-bottom:14px;">📊 Ledger Summary</div>
+                <div class="ledger-row">
+                    <span style="font-size:12px;color:#64748b;">Loan Amount</span>
+                    <span class="mono" style="font-size:13px;font-weight:700;color:#000000;">₹@loan?.LoanAmount.ToString("N2")</span>
+                </div>
+                <div class="ledger-row">
+                    <span style="font-size:12px;color:#64748b;">Total Paid So Far</span>
+                    <span class="mono" style="font-size:13px;font-weight:700;color:#4ade80;">₹@totalPaid.ToString("N2")</span>
+                </div>
+                <div class="ledger-row">
+                    <span style="font-size:12px;color:#64748b;">Remaining Principal</span>
+                    <span class="mono" style="font-size:13px;font-weight:700;color:#60a5fa;">₹@remainingPrincipal.ToString("N2")</span>
+                </div>
+                <div class="ledger-row">
+                    <span style="font-size:12px;color:#64748b;">Remaining Interest</span>
+                    <span class="mono" style="font-size:13px;font-weight:700;color:#facc15;">₹@remainingInterest.ToString("N2")</span>
+                </div>
+                <div class="ledger-row">
+                    <span style="font-size:12px;color:#64748b;">Total Penalty</span>
+                    <span class="mono" style="font-size:13px;font-weight:700;color:#f87171;">₹@totalPenalty.ToString("N2")</span>
+                </div>
+                <div class="ledger-row" style="border-top:1px solid rgba(251,146,60,0.25);padding-top:13px;margin-top:5px;">
+                    <span style="font-size:13px;font-weight:700;color:#fb923c;">Now Payable</span>
+                    <span class="mono" style="font-size:17px;font-weight:800;color:#fb923c;">₹@finalPayable.ToString("N2")</span>
+                </div>
+            </div>
+
+            <!-- Quick Tips -->
+            <div class="glass fade-up d4" style="padding:20px;">
+                <div class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#475569;margin-bottom:14px;">💡 Quick Tips</div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="display:flex;gap:10px;align-items:flex-start;">
+                        <span style="color:#6366f1;font-size:13px;flex-shrink:0;">→</span>
+                        <span style="font-size:12px;color:#94a3b8;line-height:1.5;">Payment mode select karne ke baad additional fields appear honge.</span>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:flex-start;">
+                        <span style="color:#6366f1;font-size:13px;flex-shrink:0;">→</span>
+                        <span style="font-size:12px;color:#94a3b8;line-height:1.5;">Settlement amount auto-calculated hai — yeh change nahi hogi.</span>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:flex-start;">
+                        <span style="color:#6366f1;font-size:13px;flex-shrink:0;">→</span>
+                        <span style="font-size:12px;color:#94a3b8;line-height:1.5;">Submit karne ke baad loan permanently closed ho jayega.</span>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:flex-start;">
+                        <span style="color:#f87171;font-size:13px;flex-shrink:0;">!</span>
+                        <span style="font-size:12px;color:#f87171;line-height:1.5;">Penalty amount include hai — payment date confirm karein.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- END SIDEBAR -->
+
+    </div><!-- END MAIN LAYOUT -->
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function handleModeChange(val) {
+            const upi = document.getElementById('upiFields');
+            const bank = document.getElementById('bankFields');
+            const cheque = document.getElementById('chequeFields');
+
+            [upi, bank, cheque].forEach(el => {
+                el.style.display = 'none';
+                el.querySelectorAll('input').forEach(i => i.removeAttribute('required'));
+            });
+
+            if (val === '2') {
+                upi.style.display = 'block';
+                upi.querySelectorAll('input').forEach(i => i.setAttribute('required', 'required'));
+            } else if (val === '3') {
+                bank.style.display = 'block';
+                bank.querySelectorAll('input').forEach(i => i.setAttribute('required', 'required'));
+            } else if (val === '4') {
+                cheque.style.display = 'block';
+                cheque.querySelectorAll('input').forEach(i => i.setAttribute('required', 'required'));
+            }
+        }
+
+        document.getElementById('settlementForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const form = this;
+
+            // Check payment mode selected
+            const paymentMode = document.getElementById('paymentModeSelect').value;
+            if (!paymentMode) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Payment Mode Required!',
+                    text: 'Please select a payment mode before submitting.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#1e293b'
+                });
+                return;
+            }
+
+            // Final confirmation dialog
+            Swal.fire({
+                icon: 'warning',
+                title: 'Close This Loan?',
+                html: `
+                    <div style="font-size:14px;color:#475569;line-height:1.7;">
+                        This action is <strong style="color:#dc2626;">permanent</strong> and cannot be undone.<br>
+                        Settlement Amount: <strong style="color:#1e293b;">₹@finalPayable.ToString("N2")</strong><br>
+                        Please verify all details before confirming.
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: '✓ Yes, Close Loan',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#1e293b',
+                cancelButtonColor: '#e2e8f0',
+                customClass: {
+                    cancelButton: 'swal-cancel-btn'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        title: 'Processing...',
+                        text: 'Loan settlement is in progress, please wait.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+                    form.submit();
+                }
+            });
+        });
+
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                document.getElementById('progressBar').style.width = '@progressPct%';
+            }, 300);
+        });
+    </script>
+
+    <style>
+        .swal-cancel-btn {
+            color: #64748b !important;
+        }
+    </style>
+
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+    }
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Full Loan Settlement";
+    var loan = ViewBag.Loan as ERP_Drift_Society.Models.Loan_Model.LoanMaster;
+    decimal remaining = ViewBag.Remaining;
+    decimal totalPenalty = ViewBag.TotalPenalty;
+    decimal pendingPenalty = ViewBag.PendingPenalty;
+    decimal finalPayable = ViewBag.FinalPayable;
+    decimal remainingPrincipal = ViewBag.RemainingPrincipal;
+    decimal remainingInterest = ViewBag.RemainingInterest;
+    decimal totalPaid = ViewBag.TotalPaid;
+    decimal totalPayable = ViewBag.TotalPayable;
+    int paidEMIs = ViewBag.PaidEMIs;
+    int totalEMIs = ViewBag.TotalEMIs;
+
+    decimal progressPct = totalPayable > 0
+        ? Math.Min(100, Math.Round((totalPaid / totalPayable) * 100, 1))
+        : 0;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Global Reset & Modern Font */
+        * {
+            font-family: 'Sora', 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Professional Background Gradient */
+        body {
+            background: #0f172a;
+            background-image: radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.1) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.1) 0px, transparent 50%);
+            color: #f1f5f9;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Soft Glassmorphism */
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-warm {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        /* Vibrant Gradients for Amounts */
+        .amount-display {
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        /* Progress Bar Animation */
+        .progress-bar {
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Modern Inputs */
+        .input-field {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+            .input-field:focus {
+                outline: none;
+                border-color: #6366f1;
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+                background: rgba(15, 23, 42, 0.8);
+            }
+
+        /* Primary CTA Button */
+        .submit-btn {
+            background: linear-gradient(135deg, #4f46e5, #3730a3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+        }
+
+            .submit-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 15px 25px -5px rgba(79, 70, 229, 0.5);
+                filter: brightness(1.1);
+            }
+
+            .submit-btn:active {
+                transform: translateY(0);
+            }
+
+        /* Stat Cards */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+            .stat-card:hover {
+                background: rgba(255, 255, 255, 0.06);
+                transform: translateY(-3px);
+            }
+
+        /* Helper Badges */
+        .badge-red {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #f87171;
+        }
+
+        .badge-green {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid #22c55e;
+            color: #4ade80;
+        }
+
+        .badge-yellow {
+            background: rgba(234, 179, 8, 0.15);
+            border: 1px solid #eab308;
+            color: #facc15;
+        }
+
+        /* Animations */
+        @@keyframes fadeUp {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        .fade-up {
+            animation: fadeUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+            opacity: 0;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+            opacity: 0;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+            opacity: 0;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s;
+            opacity: 0;
+        }
+
+        /* Divider */
+        .divider {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 p-4 md:p-8">
+
+    <!-- Top Bar -->
+    <div class="max-w-5xl mx-auto mb-8 fade-up">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a asp-action="LoanDetails" asp-controller="LoanMasters" asp-route-id="@loan?.Id"
+                   class="w-9 h-9 rounded-xl glass flex items-center justify-center hover:bg-white/10 transition-all">
+                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+                <div>
+                    <div class="text-xs text-slate-500 mono tracking-widest uppercase">Loan Settlement</div>
+                    <div class="text-slate-200 font-semibold">Full EMI Payment</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                @if (pendingPenalty > 0)
+                {
+                    <span class="badge-red px-3 py-1 rounded-full text-xs font-medium mono flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 bg-red-400 rounded-full animate-pulse inline-block"></span>
+                        Penalty Due
+                    </span>
+                }
+                <span class="badge-yellow px-3 py-1 rounded-full text-xs font-medium">
+                    Loan #@loan?.Id
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto space-y-5">
+
+        
+        <div class="glass card-glow rounded-2xl p-6 fade-up delay-1">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl glass-warm flex items-center justify-center text-xl font-bold text-orange-400">
+                        <img src="@(
+                             !string.IsNullOrEmpty(ViewBag.Loan?.Member?.PhotoPath)
+                             ? Url.Content(ViewBag.Loan.Member.PhotoPath)
+                             : Url.Content("~/images/default-user.png")
+        )"
+                             alt="Member Photo"
+                             style="width:100%; height:100%; object-fit:cover; border-radius:16px;" />
+                    </div>
+                    <div>
+                        <div class="text-lg font-semibold text-white">@ViewBag.MemberName</div>
+                        <div class="mono text-xs text-slate-500 mt-0.5">@ViewBag.MemberCode</div>
+                        <div class="mt-1.5 flex gap-2">
+                            <span class="badge-yellow px-2 py-0.5 rounded-md text-xs mono">
+                                @paidEMIs / @totalEMIs EMIs
+                            </span>
+                            @if (paidEMIs < totalEMIs)
+                            {
+                                <span class="badge-red px-2 py-0.5 rounded-md text-xs">
+                                    @(totalEMIs - paidEMIs) Pending
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="text-right">
+                    <div class="text-xs text-slate-500 uppercase tracking-widest mono mb-1">Total Payable Now</div>
+                    <div class="amount-display text-4xl font-bold mono">
+                        ₹@finalPayable.ToString("N2")
+                    </div>
+                    <div class="text-xs text-slate-500 mt-1">Principal + Interest + Penalty</div>
+                </div>
+            </div>
+
+            
+            <div class="mt-6">
+                <div class="flex justify-between text-xs text-slate-500 mb-2">
+                    <span class="mono">Paid ₹@totalPaid.ToString("N2")</span>
+                    <span class="mono font-medium text-slate-400">@progressPct% Complete</span>
+                    <span class="mono">Total ₹@totalPayable.ToString("N2")</span>
+                </div>
+                <div class="h-2 bg-white/5 rounded-full overflow-hidden">
+                    <div class="progress-bar h-full rounded-full" style="width: @progressPct%"></div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 fade-up delay-2">
+            <div class="stat-card rounded-xl p-4">
+                <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Principal Left</div>
+                <div class="mono text-xl font-semibold text-blue-400">₹@remainingPrincipal.ToString("N2")</div>
+                <div class="text-xs text-slate-600 mt-1 mono">of ₹@loan?.LoanAmount.ToString("N2")</div>
+            </div>
+            <div class="stat-card rounded-xl p-4">
+                <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Interest Left</div>
+                <div class="mono text-xl font-semibold text-yellow-400">₹@remainingInterest.ToString("N2")</div>
+                <div class="text-xs text-slate-600 mt-1 mono">@loan?.InterestRate% p.a.</div>
+            </div>
+            <div class="stat-card rounded-xl p-4 @(pendingPenalty > 0 ? "danger-glow" : "")">
+                <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Penalty Due</div>
+                <div class="mono text-xl font-semibold @(totalPenalty > 0 ? "text-red-400" : "text-green-400")">
+                    ₹@totalPenalty.ToString("N2")
+                </div>
+                <div class="text-xs text-slate-600 mt-1 mono">₹@loan?.PenaltyPerMonth.ToString("N2")/mo</div>
+            </div>
+            <div class="stat-card rounded-xl p-4" style="border-color: rgba(234,88,12,0.25); background: rgba(234,88,12,0.06)">
+                <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Net Payable</div>
+                <div class="mono text-xl font-semibold text-orange-400">₹@finalPayable.ToString("N2")</div>
+                <div class="text-xs text-slate-600 mt-1 badge-green inline-flex px-2 rounded text-xs">Settlement</div>
+            </div>
+        </div>
+
+        
+        <div class="glass card-glow rounded-2xl p-6 fade-up delay-3">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 rounded-lg glass-warm flex items-center justify-center">
+                    <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="font-semibold text-white">Payment Details</div>
+                    <div class="text-xs text-slate-500">Fill in transaction info to close the loan</div>
+                </div>
+            </div>
+
+            <form asp-action="FullEMIPayment" method="post">
+                @Html.AntiForgeryToken()
+
+                
+                <input type="hidden" asp-for="LoanId" />
+                <input type="hidden" asp-for="MemberId" />
+                <input type="hidden" asp-for="EMINumber" />
+                <input type="hidden" asp-for="InterestPart" />
+                <input type="hidden" asp-for="PrincipalPart" />
+                <input type="hidden" asp-for="Penalty" />
+                <input type="hidden" asp-for="LoanCr" />
+                <input type="hidden" asp-for="LoanDr" />
+                <input type="hidden" asp-for="Balance" />
+                <input type="hidden" asp-for="PrincipalBalance" />
+                <input type="hidden" asp-for="InterestRate" />
+                <input type="hidden" asp-for="TotalPaidAmount" />
+                <input type="hidden" asp-for="Description" />
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        
+                    <div>
+                        <label asp-for="EMIDate" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Payment Date</label>
+                        <input asp-for="EMIDate" type="date"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                               class="input-field w-full rounded-xl px-4 py-3 text-sm mono" />
+                        <span asp-validation-for="EMIDate" class="text-red-400 text-xs mt-1 block"></span>
+                    </div>
+
+                        
+                    <div>
+                        <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Settlement Amount</label>
+                        <div class="input-field rounded-xl px-4 py-3 mono text-orange-400 font-semibold text-sm flex items-center justify-between">
+                            <span>₹@finalPayable.ToString("N2")</span>
+                            <span class="text-xs text-slate-500 badge-yellow px-2 py-0.5 rounded-md">Auto-calculated</span>
+                        </div>
+                        <input type="hidden" asp-for="PayEMIAmount" value="@finalPayable" />
+                    </div>
+
+                    
+                    <div>
+                        <label asp-for="VoucherNo" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Voucher No.</label>
+                        <input asp-for="VoucherNo" type="text"
+                               class="input-field w-full rounded-xl px-4 py-3 text-sm mono"
+                               placeholder="Auto-generated" />
+                    </div>
+
+                  
+                    <div>
+                        <label asp-for="TransactionMode" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Payment Mode</label>
+                        <select asp-for="TransactionMode"
+                                class="input-field w-full rounded-xl px-4 py-3 text-sm"
+                                id="paymentModeSelect"
+                                onchange="handleModeChange(this.value)">
+                            <option value="">-- Select Mode --</option>
+                            <option value="1"> Cash</option>
+                            <option value="2"> UPI</option>
+                            <option value="3">Bank Transfer</option>
+                            <option value="4"> Cheque</option>
+                        </select>
+                    </div>
+
+                    
+                    <div class="md:col-span-2">
+                        <label asp-for="Remarks" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Remarks (Optional)</label>
+                        <input asp-for="Remarks" type="text"
+                               class="input-field w-full rounded-xl px-4 py-3 text-sm"
+                               placeholder="Add a note..." />
+                    </div>
+                </div>
+
+                <!-- UPI Fields -->
+                <div id="upiFields" class="hidden mt-5">
+                    <hr class="divider mb-5" />
+                    <div class="text-xs text-slate-500 uppercase tracking-widest mono mb-4 flex items-center gap-2">
+                        <span class="w-4 h-px bg-orange-500/50 inline-block"></span>UPI Details
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label asp-for="UpiId" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">UPI ID</label>
+                            <input asp-for="UpiId" type="text"
+                                   class="input-field w-full rounded-xl px-4 py-3 text-sm mono"
+                                   placeholder="example@upi" />
+                        </div>
+                        <div>
+                            <label asp-for="UpiReferenceNumber" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Reference No.</label>
+                            <input asp-for="UpiReferenceNumber" type="text"
+                                   class="input-field w-full rounded-xl px-4 py-3 text-sm mono"
+                                   placeholder="UPI Txn ID" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bank Transfer Fields -->
+                <div id="bankFields" class="hidden mt-5">
+                    <hr class="divider mb-5" />
+                    <div class="text-xs text-slate-500 uppercase tracking-widest mono mb-4 flex items-center gap-2">
+                        <span class="w-4 h-px bg-orange-500/50 inline-block"></span>Bank Transfer Details
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div>
+                            <label asp-for="BankName" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Bank Name</label>
+                            <input asp-for="BankName" type="text"
+                                   class="input-field w-full rounded-xl px-4 py-3 text-sm"
+                                   placeholder="e.g. SBI" />
+                        </div>
+                        <div>
+                            <label asp-for="AccountNumber" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Account No.</label>
+                            <input asp-for="AccountNumber" type="text"
+                                   class="input-field w-full rounded-xl px-4 py-3 text-sm mono"
+                                   placeholder="XXXX XXXX XXXX" />
+                        </div>
+                        <div>
+                            <label asp-for="IFSC" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">IFSC Code</label>
+                            <input asp-for="IFSC" type="text"
+                                   class="input-field w-full rounded-xl px-4 py-3 text-sm mono"
+                                   placeholder="SBIN0001234" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cheque Fields -->
+                <div id="chequeFields" class="hidden mt-5">
+                    <hr class="divider mb-5" />
+                    <div class="text-xs text-slate-500 uppercase tracking-widest mono mb-4 flex items-center gap-2">
+                        <span class="w-4 h-px bg-orange-500/50 inline-block"></span>Cheque Details
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div>
+                            <label asp-for="ChequeNumber" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Cheque No.</label>
+                            <input asp-for="ChequeNumber" type="text"
+                                   class="input-field w-full rounded-xl px-4 py-3 text-sm mono"
+                                   placeholder="000000" />
+                        </div>
+                        <div>
+                            <label asp-for="ChequeDate" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Cheque Date</label>
+                            <input asp-for="ChequeDate" type="date"
+                                   class="input-field w-full rounded-xl px-4 py-3 text-sm mono" />
+                        </div>
+                        <div>
+                            <label asp-for="IssuingBank" class="block text-xs text-slate-400 uppercase tracking-wider mb-2 mono">Issuing Bank</label>
+                            <input asp-for="IssuingBank" type="text"
+                                   class="input-field w-full rounded-xl px-4 py-3 text-sm"
+                                   placeholder="Bank Name" />
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="divider my-6" />
+
+                <!-- Warning Banner -->
+                <div class="glass-warm rounded-xl p-4 mb-6 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-orange-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div class="text-sm text-orange-200">
+                        <span class="font-semibold">Dhyan rakhein:</span>
+                        Yeh action loan ko permanently close kar dega.
+                        Settlement amount <span class="mono font-bold text-orange-300">₹@finalPayable.ToString("N2")</span> confirm karne ke baad wapas nahi hogi.
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col-reverse md:flex-row gap-3">
+                    <a asp-action="LoanDetails" asp-controller="LoanMasters" asp-route-id="@loan?.Id"
+                       class="flex-1 px-6 py-3 rounded-xl glass text-center text-sm text-slate-400 hover:text-slate-200 hover:bg-white/10 transition-all font-medium">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                            class="submit-btn flex-1 px-6 py-3 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M5 13l4 4L19 7" />
+                        </svg>
+                        Settle & Close Loan — ₹@finalPayable.ToString("N2")
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Ledger Summary Footer -->
+        <div class="glass rounded-2xl p-5 fade-up delay-4">
+            <div class="text-xs text-slate-500 uppercase tracking-widest mono mb-4">Ledger Summary</div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div>
+                    <div class="mono text-lg font-semibold text-white">₹@loan?.LoanAmount.ToString("N2")</div>
+                    <div class="text-xs text-slate-600 mt-1">Loan Amount</div>
+                </div>
+                <div>
+                    <div class="mono text-lg font-semibold text-green-400">₹@totalPaid.ToString("N2")</div>
+                    <div class="text-xs text-slate-600 mt-1">Total Paid</div>
+                </div>
+                <div>
+                    <div class="mono text-lg font-semibold text-yellow-400">₹@totalPenalty.ToString("N2")</div>
+                    <div class="text-xs text-slate-600 mt-1">Total Penalty</div>
+                </div>
+                <div>
+                    <div class="mono text-lg font-semibold text-orange-400">₹@finalPayable.ToString("N2")</div>
+                    <div class="text-xs text-slate-600 mt-1">Now Payable</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function handleModeChange(val) {
+            const upi = document.getElementById('upiFields');
+            const bank = document.getElementById('bankFields');
+            const cheque = document.getElementById('chequeFields');
+
+          
+            [upi, bank, cheque].forEach(el => {
+                el.classList.add('hidden');
+                el.querySelectorAll('input').forEach(input => {
+                    input.removeAttribute('required');
+                });
+            });
+
+         
+            if (val === '2') {
+                upi.classList.remove('hidden');
+                document.querySelector('[name="UpiId"]').setAttribute('required', 'required');
+                document.querySelector('[name="UpiReferenceNumber"]').setAttribute('required', 'required');
+            }
+            else if (val === '3') {
+                bank.classList.remove('hidden');
+                document.querySelector('[name="BankName"]').setAttribute('required', 'required');
+                document.querySelector('[name="AccountNumber"]').setAttribute('required', 'required');
+                document.querySelector('[name="IFSC"]').setAttribute('required', 'required');
+            }
+            else if (val === '4') {
+                cheque.classList.remove('hidden');
+                document.querySelector('[name="ChequeNumber"]').setAttribute('required', 'required');
+                document.querySelector('[name="ChequeDate"]').setAttribute('required', 'required');
+                document.querySelector('[name="IssuingBank"]').setAttribute('required', 'required');
+            }
+        }
+
+      
+        document.querySelector('form').onsubmit = function() {
+            if (!this.checkValidity()) {
+               alert("All required fields must be completed before submitting.");
+                return false;
+            }
+           return confirm("Are you sure you want to proceed? This will close the loan.");
+        };
+    </script>
+
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+    }
+</body>
+</html>
+ *@

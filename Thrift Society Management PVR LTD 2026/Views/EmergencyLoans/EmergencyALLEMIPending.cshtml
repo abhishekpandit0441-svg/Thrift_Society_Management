@@ -1,0 +1,129 @@
+﻿@model List<Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanLedgerVM>
+
+@{
+   
+    var membersPending = ViewBag.MembersPending as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    int totalCount = ViewBag.TotalPendingEmiCount ?? 0;
+    decimal totalAmount = ViewBag.TotalPendingEmiAmount ?? 0m;
+}
+
+<div class="p-6 bg-slate-50 min-h-screen">
+    <div class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-black">Emergency Loan — Pending EMIs</h1>
+            <p class="text-sm text-slate-600">Member-wise pending EMIs summary. Click a member to expand loans.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <div class="text-sm font-bold bg-rose-100 text-rose-700 px-4 py-2 rounded-full text-right">
+                <div>Total Pending EMI: <span class="font-semibold">@totalCount</span></div>
+                <div>Amount: <span class="font-semibold">₹@totalAmount:N2</span></div>
+            </div>
+
+            <input id="filterInput" type="search" placeholder="Search member..." class="px-3 py-2 border rounded-md" />
+            <button id="exportBtn" class="px-4 py-2 bg-sky-600 text-white rounded-md">Export CSV</button>
+        </div>
+    </div>
+
+    <div id="membersContainer" class="space-y-6">
+        @foreach (var member in membersPending)
+        {
+            <details class="bg-white rounded-2xl shadow border border-slate-200" data-member="@member.MemberName">
+                <summary class="px-5 py-4 border-b bg-slate-800 text-white rounded-t-2xl cursor-pointer flex justify-between items-center">
+                    <div>
+                        <h2 class="font-bold text-lg">@member.MemberName</h2>
+                        <p class="text-xs opacity-80">
+                            Pending: <span class="font-semibold text-rose-600">@member.TotalPendingCount</span> |
+                            <span class="font-semibold">₹@((decimal)member.TotalPendingAmount)</span>
+                        </p>
+                    </div>
+                    <div class="text-sm text-slate-200 opacity-90">
+                        <span class="mr-4">Loans: <strong>@((member.Loans as IEnumerable<dynamic>)?.Count() ?? 0)</strong></span>
+                        <span class="text-xs bg-slate-700 px-3 py-1 rounded-full">Expand</span>
+                    </div>
+                </summary>
+
+                <div class="overflow-x-auto p-4">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="p-3 text-left">Loan</th>
+                                <th class="p-3 text-right">Monthly EMI</th>
+                                <th class="p-3 text-center">Due</th>
+                                <th class="p-3 text-center">Paid</th>
+                                <th class="p-3 text-center text-rose-600">Pending</th>
+                                <th class="p-3 text-right text-rose-600">Pending Amt</th>
+                                <th class="p-3 text-center">Next Due</th>
+                                <th class="p-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var loan in member.Loans)
+                            {
+                                <tr class="border-t">
+                                    <td class="p-3">#@loan.LoanId</td>
+                                    <td class="p-3 text-right">₹@((decimal)loan.MonthlyEMI)</td>
+                                    <td class="p-3 text-center">@loan.DueCount</td>
+                                    <td class="p-3 text-center text-emerald-600">@loan.PaidCount</td>
+                                    <td class="p-3 text-center text-rose-600 font-bold">@loan.PendingCount</td>
+                                    <td class="p-3 text-right text-rose-600 font-bold">₹@((decimal)loan.PendingAmount)</td>
+                                    <td class="p-3 text-center">@loan.NextDueDate</td>
+                                    <td class="p-3 text-center">
+                                        <a class="text-sky-600 hover:underline" href="@Url.Action("Details", "EmergencyLoans", new { id = loan.LoanId })">View</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        }
+    </div>
+
+    @if (!membersPending.Any())
+    {
+        <div class="mt-10 text-center text-slate-500">
+            No pending EMIs found.
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const filterInput = document.getElementById('filterInput');
+            const membersContainer = document.getElementById('membersContainer');
+            const exportBtn = document.getElementById('exportBtn');
+
+            filterInput.addEventListener('input', function () {
+                const q = this.value.trim().toLowerCase();
+                Array.from(membersContainer.children).forEach(card => {
+                    const member = card.getAttribute('data-member') || '';
+                    card.style.display = member.toLowerCase().includes(q) ? '' : 'none';
+                });
+            });
+
+            exportBtn.addEventListener('click', function () {
+                const rows = [['MemberName','LoanId','MonthlyEMI','DueCount','PaidCount','PendingCount','PendingAmount','NextDueDate']];
+                Array.from(membersContainer.children).forEach(card => {
+                    const memberName = card.getAttribute('data-member') || '';
+                    const tbl = card.querySelector('table');
+                    if (!tbl) return;
+                    tbl.querySelectorAll('tbody tr').forEach(tr => {
+                        const cells = Array.from(tr.children).map(td => td.innerText.trim().replace('₹','').replace(/,/g,''));
+                        rows.push([memberName].concat(cells.slice(0,7)));
+                    });
+                });
+
+                const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'EmergencyLoans_Pending_EMIs.csv';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,97 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberBankViewModel>
+
+@{
+    ViewData["Title"] = "Society Members List";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <h1 class="text-primary fw-bold mb-0">
+            <i class="fa-solid fa-users-line me-2"></i> Society Members List
+        </h1>
+        <a asp-action="Create" class="btn btn-success btn-lg shadow-sm">
+            <i class="fa-solid fa-user-plus me-1"></i> Add New Member
+        </a>
+    </div>
+
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 20%;">@Html.DisplayNameFor(model => model.MemberFullName)</th>
+                            <th style="width: 15%;">Flat / Block</th>
+
+                            <th style="width: 15%;">@Html.DisplayNameFor(model => model.Phone)</th>
+                            <th style="width: 20%;">@Html.DisplayNameFor(model => model.Email)</th>
+                            <th style="width: 10%;" class="text-center">Type</th>
+
+                           @*  <th style="width: 10%;" class="text-end">@Html.DisplayNameFor(model => model.MaintenanceDue)</th> *@
+
+                            <th class="text-center" style="width: 100px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            // Determine class for MaintenanceDue: Green for positive balance, Red for due/negative balance
+                          @*   string balanceClass = item.MaintenanceDue >= 0 ? "text-success fw-bold" : "text-danger fw-bold"; *@
+
+                            <tr>
+                                <td class="fw-bold text-primary">
+                                    <i class="fa-solid fa-user me-1 text-muted"></i> @Html.DisplayFor(modelItem => item.MemberFullName)
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-secondary me-1">#@Html.DisplayFor(modelItem => item.Address)</span>
+                                    @Html.DisplayFor(modelItem => item.Address)
+                                </td>
+
+                                <td>
+                                    <i class="fa-solid fa-phone me-1 text-muted"></i> @Html.DisplayFor(modelItem => item.Phone)
+                                </td>
+
+                                <td class="small text-truncate" style="max-width: 150px;">
+                                    @Html.DisplayFor(modelItem => item.Email)
+                                </td>
+
+                               @*  <td class="text-center">
+                                    <span class="badge bg-info-subtle text-info border border-info px-2">@Html.DisplayFor(modelItem => item.MembershipType)</span>
+                                </td> *@
+
+                             @*    <td class="@balanceClass text-end">
+                                    ₹ @item.MaintenanceDue.ToString("N2")
+                                </td> *@
+
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.MemberId" class="btn btn-outline-primary" title="Edit">
+                                            <i class="fa-solid fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Details" asp-route-id="@item.MemberId" class="btn btn-outline-info" title="Details">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.MemberId" class="btn btn-outline-danger" title="Delete">
+                                            <i class="fa-solid fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="p-4 text-center text-muted">
+                    <i class="fa-solid fa-user-slash fa-3x mb-2"></i>
+                    <p class="mb-0">No members have been added to the society yet.</p>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

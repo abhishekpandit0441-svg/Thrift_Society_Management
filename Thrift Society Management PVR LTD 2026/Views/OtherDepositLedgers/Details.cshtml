@@ -1,0 +1,112 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.OtherDepositLedger
+
+@{
+    ViewData["Title"] = "Other Deposit Ledger Details";
+    var member = ViewBag.Member; 
+    var ledgers = ViewBag.Ledgers as List<Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.OtherDepositLedger>;
+}
+
+<div class="max-w-5xl mx-auto mt-8 px-4">
+
+  
+    <div class="flex items-center space-x-5 mb-6">
+        <div class="h-20 w-20 rounded-2xl overflow-hidden shadow-lg">
+            @if (!string.IsNullOrEmpty(member?.PhotoPath))
+            {
+                <img src="@member.PhotoPath" alt="@member?.MemberFullName" class="h-full w-full object-cover" />
+            }
+            else
+            {
+                <div class="h-full w-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white">
+                    <span class="text-2xl font-bold">@member?.MemberFullName.Substring(0,1)</span>
+                </div>
+            }
+        </div>
+        <div>
+            <h1 class="text-3xl font-black text-gray-900 tracking-tight">@member?.MemberFullName</h1>
+            <div class="flex items-center mt-1 space-x-3">
+                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold tracking-widest uppercase">@member?.MemberCode</span>
+                <span class="h-1 w-1 bg-gray-300 rounded-full"></span>
+                <span class="text-sm text-gray-500 font-medium">Other Deposit Ledger</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ledger Table -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+        
+        <div class="mb-6">
+            <marquee behavior="scroll" direction="left" class="bg-indigo-600 text-white py-2 px-4 rounded-lg text-sm font-semibold shadow">
+                Welcome to Thrift Society Loan Management System • Members can deposit and withdraw Other Deposit anytime • Please keep your Member Code safe for transactions • Contact society office for any assistance.
+            </marquee>
+        </div>
+
+        
+        <div class="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 rounded-2xl p-5 mb-6 shadow-sm">
+            <h2 class="text-lg font-bold text-indigo-700 mb-2">About Our Society</h2>
+
+            <p class="text-gray-600 text-sm leading-relaxed">
+                Thrift Society Loan Management System is designed to help members manage their deposits,
+                savings and financial records securely. Members can view their transaction history,
+                monitor their balances and track their financial activities in a transparent manner.
+                Our society focuses on financial growth, secure savings and easy loan management for all members.
+            </p>
+        </div>
+
+        <!-- Member Notice -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
+            <h3 class="font-semibold text-yellow-700 mb-1">Important Notice</h3>
+
+            <p class="text-sm text-gray-600">
+                Dear Member, please verify your deposit and withdrawal entries regularly.
+                If you notice any discrepancy in your ledger, kindly contact the society administrator immediately.
+            </p>
+        </div>
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deposit</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Withdraw</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Balance</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Particulars</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @if (ledgers != null && ledgers.Any())
+                {
+                    foreach (var l in ledgers.OrderByDescending(x => x.Date))
+                    {
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">@l.Date.ToString("dd-MMM-yyyy")</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-bold">@l.Deposit.ToString("N2")</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-bold">@l.Withdraw.ToString("N2")</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-700 font-bold">@l.Balance.ToString("N2")</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">@l.Particulars</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-400">No ledger entries found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: '@TempData["SuccessMessage"]',
+            timer: 2500,
+            showConfirmButton: false
+        });
+    </script>
+}

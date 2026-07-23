@@ -1,0 +1,82 @@
+﻿<div class="container my-6">
+    <div class="flex justify-between items-center">
+
+        <!-- STEP 1 -->
+        <div class="flex flex-col items-center text-center">
+            <div id="step1"
+                 class="step-circle @(ViewBag.StepFDSelected == true ? "active" : "")">
+                1
+            </div>
+            <span class="step-label">
+                Select / Mature FD
+            </span>
+        </div>
+
+        <div id="bar1" class="step-bar @(ViewBag.StepFDSelected == true ? "active" : "")"></div>
+
+        <!-- STEP 2 -->
+        <div class="flex flex-col items-center text-center">
+            <div id="step2"
+                 class="step-circle @(ViewBag.StepBankDone == true ? "active" : "")">
+                2
+            </div>
+            <span class="step-label">
+                Bank & Transaction Entry
+            </span>
+        </div>
+
+        <div id="bar2" class="step-bar @(ViewBag.StepBankDone == true ? "active" : "")"></div>
+
+        <!-- STEP 3 -->
+        <div class="flex flex-col items-center text-center">
+            <div id="step3"
+                 class="step-circle @(ViewBag.StepConfirmDone == true ? "active" : "")">
+                3
+            </div>
+            <span class="step-label">
+                Review & Confirm
+            </span>
+        </div>
+
+    </div>
+</div>
+<style>
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: white;
+        background-color: #d1d5db; 
+        transition: all .3s ease;
+    }
+
+        .step-circle.active {
+            background-color: #16a34a; 
+            box-shadow: 0 0 0 4px rgba(22,163,74,.15);
+        }
+
+    .step-bar {
+        flex: 1;
+        height: 4px;
+        background-color: #d1d5db;
+        margin: 0 8px;
+        border-radius: 9999px;
+        transition: all .3s ease;
+    }
+
+        .step-bar.active {
+            background-color: #16a34a;
+        }
+
+    .step-label {
+        margin-top: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #475569;
+        text-align: center;
+    }
+</style>

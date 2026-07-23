@@ -1,0 +1,180 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDLedger>
+@{
+    ViewData["Title"] = "FD Ledger";
+    var fd = ViewBag.FD as Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDMaster;
+    string creditStyle = "text-green-600 font-semibold";
+    string debitStyle = "text-red-600 font-semibold";
+}
+
+
+    <div class="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8 w-full max-w-[1400px] mx-auto">
+        <div class="p-6 md:p-8 bg-blue-600 text-white flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <img src="@fd.Member.PhotoPath"  /images/default-user.png" 
+                     @fd.Member.MemberCode
+                     class="w-16 h-16 rounded-full border-4 border-white shadow-lg object-cover" />
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-tight">FD Ledger — @fd?.FDNumber</h1>
+                    <p class="text-lg opacity-90 mt-1">
+                        @fd?.Member?.MemberFullName
+                        <span class="ml-2 px-2 py-0.5 bg-blue-700 rounded-full text-sm font-medium">
+                            Principal: ₹@((fd?.PrincipalAmount ?? 0m).ToString("N2"))
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex space-x-3">
+                <a 
+               href="/FDLedgers/Create?fdMasterId=@fd?.Id"
+                   class="px-4 py-2 bg-green-500 hover:bg-green-700 text-white rounded-lg shadow-md transition duration-150 ease-in-out font-medium flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    FD Top-Up Entry
+                </a>
+                <a asp-action="Details" asp-route-id="@fd?.Id"
+                   class="px-4 py-2 bg-white text-blue-600 hover:bg-gray-100 rounded-lg shadow-md transition duration-150 ease-in-out font-medium flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    FD Details
+                </a>
+            </div>
+        </div>
+
+     
+            <div class="overflow-x-auto shadow-lg rounded-lg border border-gray-200">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Credit</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Debit</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Balance Before</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Balance After</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ref / Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @if (!Model?.Any() ?? true)
+                        {
+                            <tr>
+                                <td colspan="7" class="p-10 text-center text-lg text-gray-500 italic">
+                                    <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                    No ledger entries found for this Fixed Deposit.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var l in Model.OrderByDescending(x => x.EntryDate)) 
+                            {
+                             
+                                bool isInterest = l.TransactionType.ToString().Contains("Interest");
+                                string rowClass = isInterest ? "hover:bg-yellow-50 bg-yellow-50/50" : "hover:bg-gray-50";
+
+                                <tr class="@rowClass transition duration-150 ease-in-out">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        @l.EntryDate.ToString("dd MMM yyyy")<br />
+                                        <span class="text-xs text-gray-500">@l.EntryDate.ToString("HH:mm")</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium @(isInterest ? "text-yellow-700" : "text-gray-700")">
+                                         @l.TransactionType.ToString()
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm @creditStyle">
+                                        ₹@l.CreditAmount.ToString("N2")
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm @debitStyle">
+                                        ₹@(l.DebitAmount > 0 ? l.DebitAmount.Value.ToString("N2") : "—")
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-500 hidden sm:table-cell">
+                                        ₹@l.BalanceBefore.ToString("N2")
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-base font-bold text-blue-600">
+                                        ₹@l.BalanceAfter.ToString("N2")
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500 max-w-xs whitespace-normal break-words">
+                                     <div class="font-medium text-gray-800">@l.TransactionReference</div>
+                                     <div class="text-xs text-gray-500 italic">@l.Remarks</div>
+                                   </td>
+
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+    </div>
+  
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model IEnumerable<ERP_Drift_Society.Models.FD_Master_Model.FDLedger>
+@{
+    ViewData["Title"] = "FD Ledger";
+    var fd = ViewBag.FD as ERP_Drift_Society.Models.FD_Master_Model.FDMaster;
+}
+
+<div class="max-w-4xl mx-auto p-6 bg-white rounded shadow">
+    <div class="flex items-center justify-between mb-4">
+        <img src="@fd?.Member?.PhotoPath ?? " /images/default-user.png""
+             alt="@fd?.Member?.MemberCode"
+             class="w-16 h-16 rounded-full border shadow" />
+
+
+        <div>
+            <h2 class="text-xl font-semibold">FD Ledger — @fd?.FDNumber</h2>
+            <div class="text-sm text-gray-600">@fd?.Member?.MemberFullName  — Principal: ₹@((fd?.PrincipalAmount ?? 0m).ToString("N2"))</div>
+        </div>
+        <div class="flex gap-2">
+            <a asp-controller="FDLedgers" asp-action="Create" asp-route-fdId="@fd?.Id" class="px-3 py-1 bg-green-600 text-white rounded">New Entry</a>
+            <a asp-action="Details" asp-route-id="@fd?.Id" class="px-3 py-1 bg-gray-100 rounded">FD Details</a>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full table-auto border-collapse">
+            <thead class="bg-gray-100 text-left">
+                <tr>
+                    <th class="px-3 py-2">Date</th>
+                    <th class="px-3 py-2">Type</th>
+                    <th class="px-3 py-2 text-right">Credit</th>
+                    <th class="px-3 py-2 text-right">Debit</th>
+                    <th class="px-3 py-2 text-right">Balance Before</th>
+                    <th class="px-3 py-2 text-right">Balance After</th>
+                    <th class="px-3 py-2">Ref / Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model?.Any() ?? true)
+                {
+                    <tr>
+                        <td colspan="7" class="p-6 text-center text-gray-500">No ledger entries found.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var l in Model)
+                    {
+                        <tr class="border-t">
+                            <td class="px-3 py-2">@l.EntryDate.ToString("dd-MMM-yyyy HH:mm")</td>
+                            <td class="px-3 py-2">@l.TransactionType.ToString()</td>
+                            <td class="px-3 py-2 text-right">₹@l.CreditAmount.ToString("N2")</td>
+                            <td class="px-3 py-2 text-right">₹@(l.DebitAmount?.ToString("N2") ?? "0.00")</td>
+                            <td class="px-3 py-2 text-right">₹@l.BalanceBefore.ToString("N2")</td>
+                            <td class="px-3 py-2 text-right">₹@l.BalanceAfter.ToString("N2")</td>
+                            <td class="px-3 py-2">@l.TransactionReference<br /><span class="text-sm text-gray-600">@l.Remarks</span></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div> *@

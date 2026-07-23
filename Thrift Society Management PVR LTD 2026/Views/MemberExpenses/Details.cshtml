@@ -1,0 +1,93 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberExpense
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<style>
+    .details-card {
+        background-color: #ffffff; /* White background */
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); /* Soft shadow */
+        padding: 25px;
+        margin-top: 20px;
+    }
+    /* Style the definition list terms for emphasis */
+    .details-card dt {
+        font-weight: 600; /* Slightly bolder labels */
+        color: #495057; /* Darker text for labels */
+    }
+    /* Style the definition list data for readability */
+    .details-card dd {
+        color: #343a40; /* Standard dark text for values */
+    }
+    /* Special styling for boolean (IsReimbursable) display */
+    .reimbursable-status {
+        font-weight: bold;
+    }
+</style>
+
+<h1 class="text-primary border-bottom border-primary pb-2 mb-4">Expense Details</h1>
+
+<div class="details-card">
+    <h4 class="text-secondary mb-3">Member Expense Record</h4>
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Amount)
+        </dt>
+        <dd class="col-sm-9">
+            <span class="text-success font-weight-bold">$@Html.DisplayFor(model => model.Amount)</span>
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.ExpenseDate)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ExpenseDate)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Notes)
+        </dt>
+        <dd class="col-sm-9">
+            <span class="@(string.IsNullOrEmpty(Model.Notes) ? "text-muted" : "")">
+                @Html.DisplayFor(model => model.Notes)
+            </span>
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.IsReimbursable)
+        </dt>
+        <dd class="col-sm-9">
+            @{
+              
+                string statusClass = Model.IsReimbursable ? "text-success" : "text-danger";
+                string statusText = Model.IsReimbursable ? "Yes (Reimbursable)" : "No (Not Reimbursable)";
+            }
+            <span class="reimbursable-status @statusClass">
+                @statusText
+            </span>
+        </dd>
+    </dl>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Edit" asp-route-id="@Model?.ExpenseId" class="btn btn-info">
+        <i class="fa fa-edit"></i> Edit
+    </a>
+    |
+    <a asp-action="Index" class="btn btn-secondary ml-2">
+        Back to List
+    </a>
+</div>

@@ -1,0 +1,209 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Office_Model.Employee
+
+@{
+    ViewData["Title"] = "Employee Profile";
+}
+<style>
+
+    .desktop-card {
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid #e5e7eb;
+    }
+
+    .desktop-header {
+        background: #1e293b;
+        color: white;
+        border-radius: 8px;
+        padding: 18px;
+        margin-bottom: 20px;
+    }
+
+    .stat-box {
+        background: white;
+        border-radius: 8px;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .stat-number {
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    table tbody tr:hover {
+        background: #f1f5f9;
+    }
+
+</style>
+<div class="container py-5">
+    <div class="desktop-header d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-0">
+                <i class="fa-solid fa-building-columns me-2"></i>
+                Thrift Socity Management 
+            </h4>
+            <small>Manage and monitor all society Employee Details</small>
+        </div>
+
+        <div>
+            <span class="badge bg-success">@ViewData["Title"]</span>
+        </div>
+    </div>
+
+    <h1 class="text-dark fw-bold mb-1">
+        Employee Profile
+    </h1>
+    <p class="text-muted mb-4">Detailed information and records for the employee.</p>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="row g-0">
+
+                    <div class="col-md-4 text-center bg-light p-4 d-flex flex-column align-items-center justify-content-center">
+
+                        <div class="mb-3">
+                            @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+                            {
+                                <img src="@Model.ProfileImagePath" alt="Employee Photo" class="img-fluid rounded-circle border border-4 border-white shadow-sm" style="width: 150px; height: 150px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center border border-4 border-white shadow-sm" style="width: 150px; height: 150px;">
+                                    <i class="fa-solid fa-user-circle fa-5x text-white-50"></i>
+                                </div>
+                            }
+                        </div>
+
+                        <h3 class="mb-1 text-primary fw-bolder">@Model.FullName</h3>
+                        <p class="text-secondary mb-3">@Model.Designation</p>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <span class="badge rounded-pill bg-success text-white px-3 py-2 fw-normal">
+                                <i class="fa-solid fa-briefcase me-1"></i> @Model.EmploymentType
+                            </span>
+                            <span class="badge rounded-pill bg-info text-dark px-3 py-2 fw-normal">
+                                <i class="fa-solid fa-sitemap me-1"></i> @Model.Department
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8 p-4 p-lg-5">
+
+                        <h5 class="text-info border-bottom pb-2 mb-3"><i class="fa-solid fa-id-card-clip me-2"></i> Personal & Contact</h5>
+
+                        <table class="table table-sm table-hover details-table">
+                            <tbody>
+                                <tr>
+                                    <th class="col-4"><i class="fa-solid fa-envelope text-primary me-2"></i> Email:</th>
+                                    <td><a href="mailto:@Model.Email">@Model.Email</a></td>
+                                </tr>
+                                <tr>
+                                    <th class="col-4"><i class="fa-solid fa-phone text-primary me-2"></i> Phone:</th>
+                                    <td><a href="tel:@Model.PhoneNumber">@Model.PhoneNumber</a></td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa-solid fa-calendar-day text-primary me-2"></i> Date of Birth:</th>
+                                    <td>@Model.DateOfBirth?.ToString("dd-MMM-yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa-solid fa-map-marker-alt text-primary me-2"></i> Address:</th>
+                                    <td>@Model.Address</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa-solid fa-map-marker-alt text-primary me-2"></i> State:</th>
+                                    <td>@Model.State?.StateName</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa-solid fa-map-marker-alt text-primary me-2"></i> City:</th>
+                                    <td>@Model.City?.CityName</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa-solid fa-check-circle text-primary me-2"></i> Status:</th>
+                                    <td>
+                                        @if (Model.IsActive)
+                                        {
+                                            <span class="badge bg-success"><i class="fa-solid fa-circle-dot me-1"></i> Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger"><i class="fa-solid fa-circle-dot me-1"></i> Inactive</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h5 class="text-info border-bottom pb-2 mb-3 mt-4"><i class="fa-solid fa-wallet me-2"></i> Employment & Payroll</h5>
+
+                        <table class="table table-sm table-hover details-table">
+                            <tbody>
+                                <tr>
+                                    <th class="col-4"><i class="fa-solid fa-sign-in-alt text-success me-2"></i> Date of Joining:</th>
+                                    <td>@Model.DateOfJoining.ToString("dd-MMM-yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa-solid fa-sack-dollar text-success me-2"></i> Base Salary:</th>
+                                    <td><span class="fw-bold">₹ @Model.BaseSalary.ToString("N2")</span></td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa-solid fa-plus-circle text-success me-2"></i> Allowances:</th>
+                                    <td>₹ @(Model.Allowances ?? 0)</td>
+                                </tr>
+                                <tr>
+                                    <th><i class="fa-solid fa-minus-circle text-danger me-2"></i> Deductions:</th>
+                                    <td>₹ @(Model.Deductions ?? 0)</td>
+                                </tr>
+                                <tr class="table-success fw-bold">
+                                    <th><i class="fa-solid fa-money-check-alt me-2"></i> Net Salary (Monthly):</th>
+                                    <td>₹ @Model.NetSalary.ToString("N2")</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h5 class="text-info border-bottom pb-2 mb-3 mt-4"><i class="fa-solid fa-bank me-2"></i> Bank Information</h5>
+
+                        <table class="table table-sm table-hover details-table">
+                            <tbody>
+                                <tr>
+                                    <th class="col-4">Bank Name:</th>
+                                    <td>@Model.BankName</td>
+                                </tr>
+                                <tr>
+                                    <th>Account No.:</th>
+                                    <td>@Model.AccountNumber</td>
+                                </tr>
+                                <tr>
+                                    <th>IFSC Code:</th>
+                                    <td>@Model.IFSCCode</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+
+                            <div class="text-sm text-muted">
+                                <small>
+                                    <i class="fa-solid fa-user-tag"></i> Created by: **@Model.CreatedBy** on @Model.CreatedAt.ToString("dd-MMM-yyyy")<br />
+                                    <i class="fa-solid fa-history"></i> Last Updated by: **@Model.UpdatedBy** on @Model.UpdatedAt?.ToString("dd-MMM-yyyy")
+                                </small>
+                            </div>
+
+                            <div>
+                                <a asp-action="ShowAllEmployee" class="btn btn-outline-secondary me-2">
+                                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                                </a>
+                                <a asp-action="UpdateEmployee" asp-route-id="@Model.EmployeeId" class="btn btn-primary">
+                                    <i class="fa-solid fa-edit me-1"></i> Update Employee
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

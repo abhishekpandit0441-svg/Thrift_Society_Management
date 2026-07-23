@@ -1,0 +1,1643 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction
+
+@{
+    ViewData["Title"] = "FD Withdraw to Bank";
+    ViewBag.StepFDSelected = true;
+    ViewBag.StepBankDone   = true;
+    ViewBag.StepConfirmDone = false;
+}
+
+@await Html.PartialAsync("_FDWithdrawBankAccountTransfer", Model)
+
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg:       #f0f2f8;
+    --surface:  #ffffff;
+    --surface2: #f7f8fc;
+    --border:   #e4e8f2;
+    --border2:  #d0d6e8;
+    --ink:      #111827;
+    --ink2:     #374151;
+    --muted:    #6b7280;
+    --dim:      #9ca3af;
+    --accent:   #3b5bdb;
+    --accentl:  #eef2ff;
+    --accentb:  #c5d0fa;
+    --green:    #0ca678;
+    --greenl:   #e6faf3;
+    --rose:     #e03131;
+    --rosel:    #fff0f0;
+    --roseb:    #fca5a5;
+    --amber:    #e67700;
+    --amberl:   #fff8e1;
+    --sky:      #0284c7;
+    --skyl:     #e0f4ff;
+    --teal:     #0d9488;
+    --teall:    #e6fffe;
+    --r:        12px;
+    --r-sm:     8px;
+    --r-lg:     18px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.fw-page {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+/* ── WARNING TICKER ── */
+.fw-ticker {
+    height: 36px;
+    background: var(--rose);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+.fw-ticker::before, .fw-ticker::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; width: 56px; z-index: 2; pointer-events: none;
+}
+.fw-ticker::before { left:  0; background: linear-gradient(to right, var(--rose), transparent); }
+.fw-ticker::after  { right: 0; background: linear-gradient(to left,  var(--rose), transparent); }
+.fw-ticker-track {
+    display: inline-flex;
+    animation: fwTick 32s linear infinite;
+    padding-left: 100%;
+    white-space: nowrap;
+}
+.fw-ticker-track:hover { animation-play-state: paused; }
+@@keyframes fwTick { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+.fw-ticker-item {
+    display: inline-flex; align-items: center; gap: 7px;
+    color: #fff; font-size: 12px; font-weight: 600; padding: 0 28px;
+}
+.fw-ticker-sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.45); flex-shrink: 0; }
+
+/* ── WRAP ── */
+.fw-wrap { max-width: 960px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+
+/* ── SOCIETY CARD ── */
+.fw-soc-card {
+    background: var(--greenl);
+    border: 1px solid #a7f3d0;
+    border-radius: var(--r-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    animation: fwUp .32s ease both;
+}
+.fw-soc-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: .75rem;
+}
+.fw-soc-head-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--green); display: flex; align-items: center; justify-content: center;
+}
+.fw-soc-head-icon svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 2.2; }
+.fw-soc-head-title { font-size: 13px; font-weight: 700; color: var(--green); }
+.fw-soc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+@@media (max-width: 680px) { .fw-soc-grid { grid-template-columns: 1fr 1fr; } }
+.fw-soc-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 2px; }
+.fw-soc-val { font-size: 13px; font-weight: 600; color: var(--ink); }
+
+/* ── MAIN CARD ── */
+.fw-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    animation: fwUp .32s ease .07s both;
+}
+.fw-card-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: .95rem 1.5rem;
+    background: linear-gradient(135deg, #fff0f0, #fee2e2);
+    border-bottom: 1px solid var(--roseb);
+}
+.fw-card-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--rose); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.fw-card-head-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.2; }
+.fw-card-head-title { font-size: 15px; font-weight: 700; color: var(--rose); }
+.fw-card-head-sub   { font-size: 11px; color: #b91c1c; margin-top: 1px; }
+
+/* ── WARNING ALERT ── */
+.fw-alert {
+    margin: 1.1rem 1.5rem 0;
+    background: var(--amberl);
+    border: 1px solid #fde68a;
+    border-radius: var(--r-sm);
+    padding: .75rem 1rem;
+    font-size: 12px; font-weight: 600; color: #78350f;
+    display: flex; align-items: flex-start; gap: 8px;
+    line-height: 1.5;
+}
+.fw-alert-ic { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── SECTION ── */
+.fw-sec-head {
+    display: flex; align-items: center; gap: 9px;
+    padding: .8rem 1.5rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    margin-top: 1.1rem;
+}
+.fw-sec-head:first-of-type { margin-top: 0; }
+.fw-sec-bar  { width: 3px; height: 24px; border-radius: 99px; flex-shrink: 0; }
+.fw-sec-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+.fw-sec-sub   { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+.fw-form-inner { padding: 1rem 1.5rem 0; }
+
+/* ── FIELDS ── */
+.fw-label {
+    display: block; font-size: 11px; font-weight: 600; color: var(--ink2);
+    margin-bottom: 5px; letter-spacing: .01em;
+}
+.fw-required { color: var(--rose); }
+
+.fw-input, .fw-select, .fw-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border2);
+    border-radius: var(--r-sm);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px; font-weight: 500; color: var(--ink2);
+    background: var(--surface);
+    transition: border-color .18s, box-shadow .18s, background .18s;
+    outline: none; -webkit-appearance: none; appearance: none;
+}
+.fw-input:focus, .fw-select:focus, .fw-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accentl);
+    background: #fff;
+}
+.fw-input:read-only, .fw-input:disabled {
+    background: var(--surface2); color: var(--muted); cursor: not-allowed; border-color: var(--border);
+}
+.fw-input.mono-green {
+    background: var(--greenl); border-color: #a7f3d0;
+    color: var(--green); font-family: 'DM Mono', monospace; font-weight: 500;
+}
+.fw-input.mono-red {
+    background: var(--rosel); border-color: var(--roseb);
+    color: var(--rose); font-family: 'DM Mono', monospace; font-weight: 500;
+}
+.fw-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%236b7280' d='M5 7L0 2h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer;
+}
+.fw-textarea { resize: vertical; min-height: 66px; }
+
+/* validation states */
+.fw-input.is-err, .fw-select.is-err { border-color: var(--rose) !important; background: #fff8f8 !important; box-shadow: 0 0 0 3px #fee2e2 !important; }
+.fw-input.is-ok,  .fw-select.is-ok  { border-color: var(--green) !important; background: var(--greenl) !important; }
+
+.fw-err-msg {
+    font-size: 11px; font-weight: 600; color: var(--rose);
+    margin-top: 4px; display: none; align-items: center; gap: 5px;
+}
+.fw-err-msg.show { display: flex; }
+.fw-ok-msg {
+    font-size: 11px; font-weight: 600; color: var(--green);
+    margin-top: 4px; display: none; align-items: center; gap: 5px;
+}
+.fw-ok-msg.show { display: flex; }
+
+.fw-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin-bottom: .9rem; }
+.fw-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .9rem; margin-bottom: .9rem; }
+.fw-grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: .9rem; margin-bottom: .9rem; }
+.fw-grid1 { margin-bottom: .9rem; }
+@@media (max-width: 600px) { .fw-grid2, .fw-grid3, .fw-grid4 { grid-template-columns: 1fr; } }
+
+/* payment mode sections */
+.fw-pay-sec { display: none; }
+.fw-pay-sec.active { display: block; animation: fwUp .22s ease; }
+.fw-pay-inner { padding: .85rem 1.5rem .5rem; }
+
+/* ── SUBMIT AREA ── */
+.fw-submit-area {
+    padding: 1rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+}
+.fw-btn-confirm {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 36px;
+    border-radius: var(--r); border: none; cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px; font-weight: 700;
+    background: var(--rose); color: #fff;
+    box-shadow: 0 4px 18px rgba(224,49,49,.35);
+    transition: all .2s;
+}
+.fw-btn-confirm:hover { background: #c92a2a; box-shadow: 0 6px 24px rgba(224,49,49,.45); transform: translateY(-1px); }
+.fw-btn-confirm svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2.5; }
+
+/* ── MODAL ── */
+.fw-modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 9998;
+    display: none; align-items: center; justify-content: center;
+}
+.fw-modal-backdrop.open { display: flex; animation: fwFade .2s ease; }
+.fw-modal {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    width: min(520px, 94vw);
+    overflow: hidden;
+    animation: fwSlide .22s ease;
+}
+.fw-modal-head {
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, #fff0f0, #fee2e2);
+    border-bottom: 1px solid var(--roseb);
+    display: flex; align-items: center; gap: 10px;
+}
+.fw-modal-head-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--rose); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.fw-modal-head-icon svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 2.5; }
+.fw-modal-title { font-size: 14px; font-weight: 700; color: var(--rose); }
+.fw-modal-close {
+    margin-left: auto; background: none; border: none; cursor: pointer;
+    width: 28px; height: 28px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 18px; line-height: 1;
+    transition: background .15s;
+}
+.fw-modal-close:hover { background: var(--rosel); }
+.fw-modal-body { padding: 1.25rem; }
+.fw-modal-warn {
+    background: var(--rosel); border: 1px solid var(--roseb); border-radius: 9px;
+    padding: .85rem 1rem; font-size: 12px; font-weight: 600; color: #9b1c1c;
+    margin-bottom: 1rem; line-height: 1.5;
+}
+.fw-modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1rem; }
+.fw-modal-box {
+    border-radius: 9px; padding: .85rem; border: 1px solid var(--border);
+}
+.fw-modal-box.blue { background: var(--accentl); border-color: var(--accentb); }
+.fw-modal-box.green { background: var(--greenl); border-color: #a7f3d0; }
+.fw-modal-box-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 6px; }
+.fw-modal-box-val { font-size: 13px; font-weight: 600; color: var(--ink2); }
+.fw-modal-box-amount { font-family: 'DM Mono', monospace; font-size: 1.3rem; font-weight: 500; color: var(--green); }
+.fw-modal-rows { display: flex; flex-direction: column; gap: 5px; margin-bottom: 1rem; }
+.fw-modal-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 5px; border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+.fw-modal-row:last-child { border-bottom: none; }
+.fw-modal-row-lbl { color: var(--muted); }
+.fw-modal-row-val { font-weight: 600; color: var(--ink2); }
+.fw-modal-footer {
+    padding: .85rem 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: .75rem;
+    background: var(--surface2);
+}
+.fw-modal-cancel {
+    padding: 9px 20px; border-radius: var(--r-sm);
+    border: 1px solid var(--border2); background: var(--surface);
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
+    color: var(--ink2); cursor: pointer; transition: all .15s;
+}
+.fw-modal-cancel:hover { background: var(--bg); }
+.fw-modal-submit {
+    padding: 9px 24px; border-radius: var(--r-sm); border: none;
+    background: var(--rose); color: #fff;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 3px 12px rgba(224,49,49,.3);
+    transition: all .18s; display: flex; align-items: center; gap: 7px;
+}
+.fw-modal-submit:hover { background: #c92a2a; }
+.fw-modal-submit svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 2.5; }
+
+/* spinner on submit */
+.fw-spinner {
+    width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff; border-radius: 50%; animation: fwSpin .7s linear infinite; display: none;
+}
+.fw-spinner.show { display: inline-block; }
+
+@@keyframes fwUp   { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+@@keyframes fwFade { from { opacity:0; } to { opacity:1; } }
+@@keyframes fwSlide { from { opacity:0; transform: translateY(14px) scale(.98); } to { opacity:1; transform: none; } }
+@@keyframes fwSpin  { to { transform: rotate(360deg); } }
+</style>
+
+<div class="fw-page">
+
+<!-- TICKER -->
+<div class="fw-ticker">
+    <div class="fw-ticker-track">
+        <span class="fw-ticker-item">🔴 FD Withdrawal is IRREVERSIBLE — verify all details before confirming <span class="fw-ticker-sep"></span></span>
+        <span class="fw-ticker-item">⚠️ Ensure correct bank account is selected for member transfer <span class="fw-ticker-sep"></span></span>
+        <span class="fw-ticker-item">🏦 Society: @ViewBag.SocietyName — Contact: @ViewBag.SocietyContact <span class="fw-ticker-sep"></span></span>
+        <span class="fw-ticker-item">🔒 Once confirmed, the FD will be permanently closed <span class="fw-ticker-sep"></span></span>
+        <span class="fw-ticker-item">📋 Double-check IFSC code and account number before proceeding <span class="fw-ticker-sep"></span></span>
+        <span class="fw-ticker-item">🔴 FD Withdrawal is IRREVERSIBLE — verify all details before confirming <span class="fw-ticker-sep"></span></span>
+        <span class="fw-ticker-item">⚠️ Ensure correct bank account is selected for member transfer <span class="fw-ticker-sep"></span></span>
+        <span class="fw-ticker-item">🏦 Society: @ViewBag.SocietyName — Contact: @ViewBag.SocietyContact <span class="fw-ticker-sep"></span></span>
+    </div>
+</div>
+
+<div class="fw-wrap">
+
+    <!-- SOCIETY INFO -->
+    <div class="fw-soc-card">
+        <div class="fw-soc-head">
+            <div class="fw-soc-head-icon">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <span class="fw-soc-head-title">Society Information</span>
+        </div>
+        <div class="fw-soc-grid">
+            <div><div class="fw-soc-lbl">Society Name</div><div class="fw-soc-val">@ViewBag.SocietyName</div></div>
+            <div><div class="fw-soc-lbl">Registration No</div><div class="fw-soc-val">@ViewBag.SocietyRegNo</div></div>
+            <div><div class="fw-soc-lbl">Branch</div><div class="fw-soc-val">@ViewBag.SocietyBranch</div></div>
+            <div><div class="fw-soc-lbl">Contact</div><div class="fw-soc-val">@ViewBag.SocietyContact</div></div>
+        </div>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="fw-card">
+
+        <!-- Card Header -->
+        <div class="fw-card-head">
+            <div class="fw-card-head-icon">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div>
+                <div class="fw-card-head-title">FD Withdraw — Bank Transfer</div>
+                <div class="fw-card-head-sub">This action is irreversible. Please verify all details carefully.</div>
+            </div>
+        </div>
+
+        <!-- Warning Alert -->
+        <div class="fw-alert">
+            <span class="fw-alert-ic">⚠️</span>
+            FD withdrawal is <strong>permanent and irreversible</strong>. Once submitted, the FD will be closed and the amount will be transferred to the selected bank account. Please verify all details before confirming.
+        </div>
+
+        <form asp-action="CreateFDWithdrawToBankTransaction" method="post" id="withdrawForm" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="MemberId" />
+            <input type="hidden" name="FDId"    value="@Model.FDId" />
+            <input type="hidden" name="LoanId"  value="" />
+            <div asp-validation-summary="ModelOnly" style="padding:.75rem 1.5rem;font-size:12px;color:var(--rose);"></div>
+
+            <!-- MEMBER INFO -->
+            <div class="fw-sec-head" style="margin-top:1rem;">
+                <div class="fw-sec-bar" style="background:var(--green);"></div>
+                <div><div class="fw-sec-title">Member Details</div><div class="fw-sec-sub">Auto-filled from FD record</div></div>
+            </div>
+            <div class="fw-form-inner">
+                <div class="fw-grid3">
+                    <div>
+                        <label class="fw-label">Member Name</label>
+                        <input class="fw-input" value="@Model.Member?.MemberFullName" readonly />
+                    </div>
+                    <div>
+                        <label class="fw-label">Member Code</label>
+                        <input class="fw-input" value="@Model.Member?.MemberCode" readonly />
+                    </div>
+                    <div>
+                        <label class="fw-label">Aadhar No</label>
+                        <input class="fw-input" value="@Model.Member?.AadharNumber" readonly />
+                    </div>
+                </div>
+            </div>
+
+            <!-- FD INFO -->
+            <div class="fw-sec-head">
+                <div class="fw-sec-bar" style="background:var(--amber);"></div>
+                <div><div class="fw-sec-title">FD Details</div><div class="fw-sec-sub">Fixed deposit being withdrawn</div></div>
+            </div>
+            <div class="fw-form-inner">
+                <div class="fw-grid3">
+                    <div>
+                        <label class="fw-label">FD Number</label>
+                        <input class="fw-input" value="@ViewBag.FDNo" readonly />
+                    </div>
+                    <div>
+                        <label class="fw-label">Transaction Type</label>
+                        <input class="fw-input mono-red" value="Debit (Withdraw)" readonly />
+                    </div>
+                    <div>
+                        <label asp-for="FDAmount" class="fw-label">Withdraw Amount</label>
+                        <input asp-for="FDAmount" class="fw-input mono-green" readonly />
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACCOUNT SELECTION -->
+            <div class="fw-sec-head">
+                <div class="fw-sec-bar" style="background:var(--accent);"></div>
+                <div><div class="fw-sec-title">Account Selection</div><div class="fw-sec-sub">Source and destination bank accounts</div></div>
+            </div>
+            <div class="fw-form-inner">
+                <div class="fw-grid2">
+                    <div>
+                        <label asp-for="FromBankAccountId" class="fw-label">Society Bank Account <span class="fw-required">*</span></label>
+                        <select asp-for="FromBankAccountId" asp-items="ViewBag.FromBankAccountId"
+                                class="fw-select" id="FromBankAccountId">
+                            <option value="">-- Select Society Account --</option>
+                        </select>
+                        <div class="fw-err-msg" id="err-FromBankAccountId">⚠ Please select society bank account</div>
+                        <div class="fw-ok-msg"  id="ok-FromBankAccountId">✓ Account selected</div>
+                        <span asp-validation-for="FromBankAccountId" class="fw-err-msg show"></span>
+                    </div>
+                    <div>
+                        <label asp-for="ToBankAccountId" class="fw-label">Member Bank Account <span class="fw-required">*</span></label>
+                        <select asp-for="ToBankAccountId" asp-items="ViewBag.ToBankAccountId"
+                                class="fw-select" id="ToBankAccountId">
+                            <option value="">-- Select Member Account --</option>
+                        </select>
+                        <div class="fw-err-msg" id="err-ToBankAccountId">⚠ Please select member bank account</div>
+                        <div class="fw-ok-msg"  id="ok-ToBankAccountId">✓ Account selected</div>
+                        <span asp-validation-for="ToBankAccountId" class="fw-err-msg show"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRANSACTION DETAILS -->
+            <div class="fw-sec-head">
+                <div class="fw-sec-bar" style="background:var(--teal);"></div>
+                <div><div class="fw-sec-title">Transaction Details</div><div class="fw-sec-sub">Mode and date of transfer</div></div>
+            </div>
+            <div class="fw-form-inner">
+                <div class="fw-grid2">
+                    <div>
+                        <label asp-for="TransactionMode" class="fw-label">Transaction Mode <span class="fw-required">*</span></label>
+                        <select asp-for="TransactionMode" class="fw-select" id="TransactionMode">
+                            <option value="">-- Select Mode --</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="BankTransfer">Bank Transfer</option>
+                        </select>
+                        <div class="fw-err-msg" id="err-TransactionMode">⚠ Please select a transaction mode</div>
+                        <div class="fw-ok-msg"  id="ok-TransactionMode">✓ Mode selected</div>
+                    </div>
+                    <div>
+                        <label asp-for="TransactionDate" class="fw-label">Transaction Date <span class="fw-required">*</span></label>
+                        <input asp-for="TransactionDate" type="date" class="fw-input" id="TransactionDate" />
+                        <div class="fw-err-msg" id="err-TransactionDate">⚠ Please select a transaction date</div>
+                        <div class="fw-ok-msg"  id="ok-TransactionDate">✓ Date selected</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPI SECTION -->
+            <div class="fw-pay-sec" id="upiSection">
+                <div class="fw-sec-head" style="background:var(--skyl);margin-top:0;">
+                    <div class="fw-sec-bar" style="background:var(--sky);"></div>
+                    <div><div class="fw-sec-title">UPI Details</div><div class="fw-sec-sub">Enter UPI ID and reference number</div></div>
+                </div>
+                <div class="fw-pay-inner">
+                    <div class="fw-grid2">
+                        <div>
+                            <label class="fw-label">UPI ID <span class="fw-required">*</span></label>
+                            <input asp-for="UpiId" class="fw-input" id="UpiId" placeholder="e.g. name@upi" />
+                            <div class="fw-err-msg" id="err-UpiId">⚠ Enter valid UPI ID (must contain @@)</div>
+                            <div class="fw-ok-msg"  id="ok-UpiId">✓ Valid UPI ID</div>
+                        </div>
+                        <div>
+                            <label class="fw-label">Reference Number <span class="fw-required">*</span></label>
+                            <input asp-for="UpiReferenceNumber" class="fw-input" id="UpiReferenceNumber" placeholder="Min 8 characters" />
+                            <div class="fw-err-msg" id="err-UpiReferenceNumber">⚠ Reference number must be at least 8 characters</div>
+                            <div class="fw-ok-msg"  id="ok-UpiReferenceNumber">✓ Valid reference</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHEQUE SECTION -->
+            <div class="fw-pay-sec" id="chequeSection">
+                <div class="fw-sec-head" style="background:var(--amberl);margin-top:0;">
+                    <div class="fw-sec-bar" style="background:var(--amber);"></div>
+                    <div><div class="fw-sec-title">Cheque Details</div><div class="fw-sec-sub">Cheque number, date and issuing bank</div></div>
+                </div>
+                <div class="fw-pay-inner">
+                    <div class="fw-grid3">
+                        <div>
+                            <label class="fw-label">Cheque Number <span class="fw-required">*</span></label>
+                            <input asp-for="ChequeNumber" class="fw-input" id="ChequeNumber" maxlength="6" placeholder="6-digit number" />
+                            <div class="fw-err-msg" id="err-ChequeNumber">⚠ Enter valid 6-digit cheque number</div>
+                            <div class="fw-ok-msg"  id="ok-ChequeNumber">✓ Valid cheque number</div>
+                        </div>
+                        <div>
+                            <label class="fw-label">Cheque Date <span class="fw-required">*</span></label>
+                            <input asp-for="ChequeDate" type="date" class="fw-input" id="ChequeDate" />
+                            <div class="fw-err-msg" id="err-ChequeDate">⚠ Please select cheque date</div>
+                            <div class="fw-ok-msg"  id="ok-ChequeDate">✓ Date selected</div>
+                        </div>
+                        <div>
+                            <label class="fw-label">Issuing Bank <span class="fw-required">*</span></label>
+                            <input asp-for="IssuingBank" class="fw-input" id="IssuingBank" placeholder="Bank name" />
+                            <div class="fw-err-msg" id="err-IssuingBank">⚠ Enter issuing bank name</div>
+                            <div class="fw-ok-msg"  id="ok-IssuingBank">✓ Bank name entered</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BANK TRANSFER SECTION -->
+            <div class="fw-pay-sec" id="bankSection">
+                <div class="fw-sec-head" style="background:var(--teall);margin-top:0;">
+                    <div class="fw-sec-bar" style="background:var(--teal);"></div>
+                    <div><div class="fw-sec-title">Bank Transfer Details</div><div class="fw-sec-sub">Destination bank account information</div></div>
+                </div>
+                <div class="fw-pay-inner">
+                    <div class="fw-grid3">
+                        <div>
+                            <label class="fw-label">Bank Name <span class="fw-required">*</span></label>
+                            <input asp-for="BankName" class="fw-input" id="BankName" placeholder="Enter bank name" />
+                            <div class="fw-err-msg" id="err-BankName">⚠ Enter bank name</div>
+                            <div class="fw-ok-msg"  id="ok-BankName">✓ Bank name entered</div>
+                        </div>
+                        <div>
+                            <label class="fw-label">Account Number <span class="fw-required">*</span></label>
+                            <input asp-for="AccountNumber" class="fw-input" id="AccountNumber" maxlength="18" placeholder="8–18 digits" />
+                            <div class="fw-err-msg" id="err-AccountNumber">⚠ Enter valid account number (8–18 digits)</div>
+                            <div class="fw-ok-msg"  id="ok-AccountNumber">✓ Valid account number</div>
+                        </div>
+                        <div>
+                            <label class="fw-label">IFSC Code <span class="fw-required">*</span></label>
+                            <input asp-for="IFSC" class="fw-input" id="IFSC" maxlength="11" placeholder="e.g. SBIN0001234" style="text-transform:uppercase;" />
+                            <div class="fw-err-msg" id="err-IFSC">⚠ Enter valid 11-char IFSC (e.g. SBIN0001234)</div>
+                            <div class="fw-ok-msg"  id="ok-IFSC">✓ Valid IFSC code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="fw-sec-head">
+                <div class="fw-sec-bar" style="background:var(--dim);"></div>
+                <div><div class="fw-sec-title">Additional Info</div><div class="fw-sec-sub">Auto-generated description</div></div>
+            </div>
+            <div class="fw-form-inner">
+                <div class="fw-grid1">
+                    <label asp-for="Description" class="fw-label">Description</label>
+                    <textarea asp-for="Description" class="fw-textarea" rows="2" placeholder="Auto-generated from transaction data..."></textarea>
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="fw-submit-area">
+                <button type="button" class="fw-btn-confirm" onclick="fwValidateAndOpen()">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    Confirm Withdraw
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+</div>
+
+<!-- ── CONFIRM MODAL ── -->
+<div class="fw-modal-backdrop" id="fwModalBackdrop">
+    <div class="fw-modal">
+        <div class="fw-modal-head">
+            <div class="fw-modal-head-icon">
+                <svg viewBox="0 0 24 24"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="fw-modal-title">Confirm FD Withdrawal</div>
+            <button class="fw-modal-close" onclick="fwCloseModal()">×</button>
+        </div>
+        <div class="fw-modal-body">
+            <div class="fw-modal-warn">
+                🔴 <strong>This action is permanent and irreversible.</strong> The FD will be closed and the amount will be credited to the selected bank account immediately.
+            </div>
+            <div class="fw-modal-grid">
+                <div class="fw-modal-box blue">
+                    <div class="fw-modal-box-lbl">Transfer Details</div>
+                    <div class="fw-modal-box-val" id="modal-from">—</div>
+                    <div class="fw-modal-box-val" style="margin-top:3px;" id="modal-to">—</div>
+                </div>
+                <div class="fw-modal-box green">
+                    <div class="fw-modal-box-lbl">Withdraw Amount</div>
+                    <div class="fw-modal-box-amount" id="modal-amount">—</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:3px;" id="modal-mode">—</div>
+                </div>
+            </div>
+            <div class="fw-modal-rows">
+                <div class="fw-modal-row"><span class="fw-modal-row-lbl">FD Number</span><span class="fw-modal-row-val" id="modal-fdno">—</span></div>
+                <div class="fw-modal-row"><span class="fw-modal-row-lbl">Member</span><span class="fw-modal-row-val" id="modal-member">—</span></div>
+                <div class="fw-modal-row"><span class="fw-modal-row-lbl">Transaction Date</span><span class="fw-modal-row-val" id="modal-date">—</span></div>
+                <div class="fw-modal-row" id="modal-extra-row" style="display:none;"><span class="fw-modal-row-lbl" id="modal-extra-lbl"></span><span class="fw-modal-row-val" id="modal-extra-val"></span></div>
+            </div>
+        </div>
+        <div class="fw-modal-footer">
+            <button class="fw-modal-cancel" onclick="fwCloseModal()">Cancel</button>
+            <button class="fw-modal-submit" id="fwSubmitBtn" onclick="fwDoSubmit()">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="fwSubmitText">Yes, Confirm Withdraw</span>
+                <span class="fw-spinner" id="fwSpinner"></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+ 
+    function fwEl(id)  { return document.getElementById(id); }
+    function fwVal(id) { return (fwEl(id)?.value || "").trim(); }
+    function fwText(id){ return fwEl(id)?.querySelector("option:checked")?.text || "—"; }
+
+    function fwSetErr(id, msg) {
+        var el  = fwEl(id);
+        var err = fwEl("err-" + id);
+        var ok  = fwEl("ok-"  + id);
+        if (el)  { el.classList.add("is-err"); el.classList.remove("is-ok"); }
+        if (err) { if (msg) err.textContent = "⚠ " + msg; err.classList.add("show"); }
+        if (ok)  ok.classList.remove("show");
+        return false;
+    }
+
+    function fwSetOk(id) {
+        var el  = fwEl(id);
+        var err = fwEl("err-" + id);
+        var ok  = fwEl("ok-"  + id);
+        if (el)  { el.classList.remove("is-err"); el.classList.add("is-ok"); }
+        if (err) err.classList.remove("show");
+        if (ok)  ok.classList.add("show");
+        return true;
+    }
+
+    function fwClear(id) {
+        var el  = fwEl(id);
+        var err = fwEl("err-" + id);
+        var ok  = fwEl("ok-"  + id);
+        if (el)  { el.classList.remove("is-err", "is-ok"); }
+        if (err) err.classList.remove("show");
+        if (ok)  ok.classList.remove("show");
+    }
+
+ 
+    var liveFields = [
+        "FromBankAccountId","ToBankAccountId","TransactionMode","TransactionDate",
+        "UpiId","UpiReferenceNumber","ChequeNumber","ChequeDate","IssuingBank",
+        "BankName","AccountNumber","IFSC"
+    ];
+
+    liveFields.forEach(function(id) {
+        var el = fwEl(id);
+        if (!el) return;
+        ["input","change"].forEach(function(ev) {
+            el.addEventListener(ev, function() { fwValidateField(id); });
+        });
+    });
+
+ 
+    function fwValidateField(id) {
+        var v    = fwVal(id);
+        var mode = fwVal("TransactionMode");
+
+        switch(id) {
+            case "FromBankAccountId":
+                return v ? fwSetOk(id) : fwClear(id);
+            case "ToBankAccountId":
+                return v ? fwSetOk(id) : fwClear(id);
+            case "TransactionMode":
+                return v ? fwSetOk(id) : fwClear(id);
+            case "TransactionDate":
+                return v ? fwSetOk(id) : fwClear(id);
+            case "UpiId":
+                if (mode !== "UPI") { fwClear(id); return true; }
+                return v && v.includes("@@") ? fwSetOk(id) : (v.length > 0 ? fwSetErr(id, "Must contain '@@' — e.g. name@upi") : fwClear(id));
+            case "UpiReferenceNumber":
+                if (mode !== "UPI") { fwClear(id); return true; }
+                return v.length >= 8 ? fwSetOk(id) : (v.length > 0 ? fwSetErr(id, "Minimum 8 characters required") : fwClear(id));
+            case "ChequeNumber":
+                if (mode !== "Cheque") { fwClear(id); return true; }
+                return /^\d{6}$/.test(v) ? fwSetOk(id) : (v.length > 0 ? fwSetErr(id, "Must be exactly 6 digits") : fwClear(id));
+            case "ChequeDate":
+                if (mode !== "Cheque") { fwClear(id); return true; }
+                return v ? fwSetOk(id) : fwClear(id);
+            case "IssuingBank":
+                if (mode !== "Cheque") { fwClear(id); return true; }
+                return v.length >= 3 ? fwSetOk(id) : (v.length > 0 ? fwSetErr(id, "Enter valid bank name") : fwClear(id));
+            case "BankName":
+                if (mode !== "BankTransfer") { fwClear(id); return true; }
+                return v.length >= 3 ? fwSetOk(id) : (v.length > 0 ? fwSetErr(id, "Enter valid bank name") : fwClear(id));
+            case "AccountNumber":
+                if (mode !== "BankTransfer") { fwClear(id); return true; }
+                return /^\d{8,18}$/.test(v) ? fwSetOk(id) : (v.length > 0 ? fwSetErr(id, "Must be 8–18 digits only") : fwClear(id));
+            case "IFSC":
+                if (mode !== "BankTransfer") { fwClear(id); return true; }
+                return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v.toUpperCase()) ? fwSetOk(id) : (v.length > 0 ? fwSetErr(id, "Format: 4 letters + 0 + 6 alphanumeric") : fwClear(id));
+        }
+        return true;
+    }
+
+  
+    fwEl("IFSC")?.addEventListener("input", function() { this.value = this.value.toUpperCase(); });
+
+   
+  
+  
+    fwEl("TransactionMode")?.addEventListener("change", function() {
+        var mode = this.value;
+        ["upiSection","chequeSection","bankSection"].forEach(function(s) {
+            fwEl(s)?.classList.remove("active");
+        });
+       
+        ["UpiId","UpiReferenceNumber","ChequeNumber","ChequeDate","IssuingBank","BankName","AccountNumber","IFSC"].forEach(fwClear);
+
+        if (mode === "UPI")          fwEl("upiSection")?.classList.add("active");
+        else if (mode === "Cheque")  fwEl("chequeSection")?.classList.add("active");
+        else if (mode === "BankTransfer") fwEl("bankSection")?.classList.add("active");
+    });
+
+
+    function fwValidateAndOpen() {
+        var ok   = true;
+        var mode = fwVal("TransactionMode");
+        var date = fwVal("TransactionDate");
+
+        // required base fields
+        if (!fwVal("FromBankAccountId")) { fwSetErr("FromBankAccountId", "Please select society bank account"); ok = false; } else fwSetOk("FromBankAccountId");
+        if (!fwVal("ToBankAccountId"))   { fwSetErr("ToBankAccountId",   "Please select member bank account");  ok = false; } else fwSetOk("ToBankAccountId");
+        if (!mode)                        { fwSetErr("TransactionMode",   "Please select a transaction mode");   ok = false; } else fwSetOk("TransactionMode");
+        if (!date)                        { fwSetErr("TransactionDate",   "Please select a transaction date");   ok = false; } else fwSetOk("TransactionDate");
+
+        // UPI
+        if (mode === "UPI") {
+            var uid  = fwVal("UpiId");
+            var uref = fwVal("UpiReferenceNumber");
+            if (!uid || !uid.includes("@@"))  { fwSetErr("UpiId",              "Valid UPI ID required (must contain @@)"); ok = false; } else fwSetOk("UpiId");
+            if (!uref || uref.length < 8)    { fwSetErr("UpiReferenceNumber", "Reference number min 8 characters");       ok = false; } else fwSetOk("UpiReferenceNumber");
+        }
+
+        // Cheque
+        if (mode === "Cheque") {
+            var cn = fwVal("ChequeNumber");
+            var cd = fwVal("ChequeDate");
+            var ib = fwVal("IssuingBank");
+            if (!cn || !/^\d{6}$/.test(cn)) { fwSetErr("ChequeNumber", "Must be exactly 6 digits");      ok = false; } else fwSetOk("ChequeNumber");
+            if (!cd)                          { fwSetErr("ChequeDate",   "Please select cheque date");     ok = false; } else fwSetOk("ChequeDate");
+            if (!ib || ib.length < 3)         { fwSetErr("IssuingBank",  "Enter valid issuing bank name"); ok = false; } else fwSetOk("IssuingBank");
+        }
+
+        // Bank Transfer
+        if (mode === "BankTransfer") {
+            var bn = fwVal("BankName");
+            var an = fwVal("AccountNumber");
+            var ic = fwVal("IFSC").toUpperCase();
+            if (!bn || bn.length < 3)                          { fwSetErr("BankName",      "Enter valid bank name");                        ok = false; } else fwSetOk("BankName");
+            if (!an || !/^\d{8,18}$/.test(an))                 { fwSetErr("AccountNumber", "Must be 8–18 digits only");                     ok = false; } else fwSetOk("AccountNumber");
+            if (!ic || !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ic))    { fwSetErr("IFSC",          "Format: 4 letters + 0 + 6 alphanumeric chars"); ok = false; } else fwSetOk("IFSC");
+        }
+
+        if (!ok) {
+            // scroll to first error
+            var first = document.querySelector(".is-err");
+            if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+
+        fwPopulateModal();
+        fwEl("fwModalBackdrop").classList.add("open");
+    }
+
+ 
+    function fwPopulateModal() {
+        var mode   = fwVal("TransactionMode");
+        var amount = fwEl("FDAmount")?.value || "—";
+        var date   = fwVal("TransactionDate");
+
+        fwEl("modal-from").textContent   = "From: " + fwText("FromBankAccountId");
+        fwEl("modal-to").textContent     = "To: "   + fwText("ToBankAccountId");
+        fwEl("modal-amount").textContent = "₹" + parseFloat(amount || 0).toLocaleString("en-IN", {minimumFractionDigits:2});
+        fwEl("modal-mode").textContent   = "Mode: " + mode;
+        fwEl("modal-fdno").textContent   = "@ViewBag.FDNo";
+        fwEl("modal-member").textContent = "@Model.Member?.MemberFullName";
+        fwEl("modal-date").textContent   = date;
+
+        var extraRow = fwEl("modal-extra-row");
+        var extraLbl = fwEl("modal-extra-lbl");
+        var extraVal = fwEl("modal-extra-val");
+        extraRow.style.display = "none";
+
+        if (mode === "UPI") {
+            extraRow.style.display = "flex";
+            extraLbl.textContent = "UPI ID";
+            extraVal.textContent = fwVal("UpiId") + " | Ref: " + fwVal("UpiReferenceNumber");
+        } else if (mode === "Cheque") {
+            extraRow.style.display = "flex";
+            extraLbl.textContent = "Cheque No.";
+            extraVal.textContent = fwVal("ChequeNumber") + " | " + fwVal("ChequeDate");
+        } else if (mode === "BankTransfer") {
+            extraRow.style.display = "flex";
+            extraLbl.textContent = "Bank / A/C";
+            var acc = fwVal("AccountNumber");
+            extraVal.textContent = fwVal("BankName") + " | ****" + acc.slice(-4) + " | IFSC: " + fwVal("IFSC").toUpperCase();
+        }
+    }
+
+    
+    function fwCloseModal() {
+        fwEl("fwModalBackdrop").classList.remove("open");
+    }
+
+ 
+    fwEl("fwModalBackdrop")?.addEventListener("click", function(e) {
+        if (e.target === this) fwCloseModal();
+    });
+
+   
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") fwCloseModal();
+    });
+
+    function fwDoSubmit() {
+        var btn     = fwEl("fwSubmitBtn");
+        var txt     = fwEl("fwSubmitText");
+        var spinner = fwEl("fwSpinner");
+        btn.disabled   = true;
+        txt.textContent = "Processing…";
+        spinner.classList.add("show");
+        document.getElementById("withdrawForm").submit();
+    }
+
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <text>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                        title: '😀 Success',
+                text: '@TempData["SuccessMessage"]',
+                icon: 'success',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#3b5bdb',
+            });
+        });
+        </text>
+    }
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction
+
+@{
+    ViewData["Title"] = "FD Withdraw to Bank";
+    ViewBag.StepFDSelected = true;
+    ViewBag.StepBankDone = true;
+    ViewBag.StepConfirmDone = false;
+}
+
+@await Html.PartialAsync("_FDWithdrawBankAccountTransfer", Model)
+
+
+<div class="container mt-3">
+    <div style="border-radius:12px;overflow:hidden;border:2px solid #fca5a5;box-shadow:0 0 0 3px #fee2e2;background:linear-gradient(135deg,#fff1f2,#fee2e2);">
+        <div style="height:5px;background:linear-gradient(90deg,#dc2626,#f97316,#facc15,#f97316,#dc2626);background-size:300% 100%;animation:mqs 3s linear infinite;"></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;overflow:hidden;">
+            <div style="width:34px;height:34px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#dc2626,#f97316);display:flex;align-items:center;justify-content:center;font-size:17px;animation:mqp 1.8s ease-in-out infinite;">⚠️</div>
+            <div style="flex:1;overflow:hidden;">
+                <div style="display:flex;white-space:nowrap;animation:mqsc 28s linear infinite;">
+                    <span style="font-size:13px;font-weight:700;color:#991b1b;padding:0 2.5rem;">
+                        🔴 FD Withdrawal is IRREVERSIBLE &nbsp;•&nbsp; Verify all details before confirming &nbsp;•&nbsp;
+                        Society: @ViewBag.SocietyName &nbsp;•&nbsp; Ensure correct bank account is selected &nbsp;•&nbsp;
+                        Contact society office for any assistance &nbsp;•&nbsp;
+                    </span>
+                    <span style="font-size:13px;font-weight:700;color:#991b1b;padding:0 2.5rem;">
+                        🔴 FD Withdrawal is IRREVERSIBLE &nbsp;•&nbsp; Verify all details before confirming &nbsp;•&nbsp;
+                        Society: @ViewBag.SocietyName &nbsp;•&nbsp; Ensure correct bank account is selected &nbsp;•&nbsp;
+                        Contact society office for any assistance &nbsp;•&nbsp;
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div style="height:4px;background:linear-gradient(90deg,#facc15,#f97316,#dc2626,#f97316,#facc15);background-size:300% 100%;animation:mqs 3s linear infinite reverse;"></div>
+    </div>
+</div>
+
+
+
+<div class="container mt-3">
+    <div class="card border-0 rounded-4 shadow-sm" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac !important;">
+        <div class="card-body py-3 px-4">
+            <h6 class="fw-bold text-success mb-3">
+                <i class="bi bi-building me-2"></i>Society Information
+            </h6>
+            <div class="row g-2">
+                <div class="col-md-3 col-6">
+                    <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;">Society Name</div>
+                    <div class="fw-bold text-dark" style="font-size:13px;">@ViewBag.SocietyName</div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;">Registration No</div>
+                    <div class="fw-bold text-dark" style="font-size:13px;">@ViewBag.SocietyRegNo</div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;">Branch</div>
+                    <div class="fw-bold text-dark" style="font-size:13px;">@ViewBag.SocietyBranch</div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;">Contact</div>
+                    <div class="fw-bold text-dark" style="font-size:13px;">@ViewBag.SocietyContact</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    @@keyframes mqs  { 0%   { background-position: 0%   } 100% { background-position: 300% } }
+    @@keyframes mqsc { from { transform: translateX(0)   } to   { transform: translateX(-50%) } }
+    @@keyframes mqp  { 0%,100% { transform: scale(1) }   50%  { transform: scale(1.12) } }
+
+    .field-error { border-color: #ef4444 !important; background-color: #fff8f8 !important; }
+    .field-ok    { border-color: #16a34a !important; }
+    .val-msg     { font-size: 11.5px; font-weight: 600; color: #ef4444; margin-top: 3px; display: none; }
+    .val-msg.show { display: block; }
+</style>
+
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-danger text-white rounded-top-4">
+            <h5 class="mb-0">
+                <i class="bi bi-cash-coin me-2"></i>
+                FD Withdraw – Bank Transfer
+            </h5>
+        </div>
+
+        <div class="card-body px-4 py-4">
+
+            <div class="alert alert-warning fw-semibold">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                FD withdrawal is irreversible. Please verify details carefully.
+            </div>
+
+            <form asp-action="CreateFDWithdrawToBankTransaction" method="post" id="withdrawForm" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="MemberId" />
+                <input type="hidden" name="FDId" value="@Model.FDId" />
+                <input type="hidden" name="LoanId" value="" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3 mb-3 bg-light rounded-3 p-3">
+                    <div class="col-md-12">
+                        <h6 class="fw-bold text-success">
+                            <i class="bi bi-bank me-2"></i>
+                            Member Bank Details
+                        </h6>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Member Name</label>
+                        <input class="form-control" value="@Model.Member?.MemberFullName" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Member Code</label>
+                        <input class="form-control" value="@Model.Member?.MemberCode" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Aadhar No</label>
+                        <input class="form-control" value="@Model.Member?.AadharNumber" readonly />
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">FD Number</label>
+                        <input class="form-control" value="@ViewBag.FDNo" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Transaction Type</label>
+                        <input class="form-control text-danger fw-bold" value="Debit (Withdraw)" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="FDAmount" class="form-label fw-bold">Withdraw Amount</label>
+                        <input asp-for="FDAmount" class="form-control fw-bold text-success" readonly />
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FromBankAccountId" class="form-label fw-semibold">Society Bank Account</label>
+                        <select asp-for="FromBankAccountId"
+                                asp-items="ViewBag.FromBankAccountId"
+                                class="form-select"
+                                id="FromBankAccountId">
+                            <option value="">-- Select Society Account --</option>
+                        </select>
+                        <div class="val-msg" id="err-FromBankAccountId">⚠ Please select society bank account</div>
+                        <span asp-validation-for="FromBankAccountId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ToBankAccountId" class="form-label fw-semibold">Member Bank Account</label>
+                        <select asp-for="ToBankAccountId"
+                                class="form-select input-yellow"
+                                asp-items="ViewBag.ToBankAccountId"
+                                id="ToBankAccountId">
+                            <option value="">-- Select Member Account --</option>
+                        </select>
+                        <div class="val-msg" id="err-ToBankAccountId">⚠ Please select member bank account</div>
+                        <span asp-validation-for="ToBankAccountId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="TransactionMode" class="form-label fw-semibold">Transaction Mode</label>
+                        <select asp-for="TransactionMode" class="form-select" id="TransactionMode">
+                            <option value="">-- Select Mode --</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="BankTransfer">Bank Transfer</option>
+                        </select>
+                        <div class="val-msg" id="err-TransactionMode">⚠ Please select transaction mode</div>
+                        <span asp-validation-for="TransactionMode" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TransactionDate" class="form-label fw-semibold">Transaction Date</label>
+                        <input asp-for="TransactionDate" type="date" class="form-control" id="TransactionDate" />
+                        <div class="val-msg" id="err-TransactionDate">⚠ Please select transaction date</div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+
+                    <div class="upi-section" style="display:none;">
+                        <h6 class="text-primary fw-bold">UPI Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <input asp-for="UpiId" class="form-control" placeholder="UPI ID" id="UpiId" />
+                                <div class="val-msg" id="err-UpiId"> Enter valid UPI ID (must contain)</div>
+                            </div>
+                            <div class="col-md-6">
+                                <input asp-for="UpiReferenceNumber" class="form-control" placeholder="Reference No." id="UpiReferenceNumber" />
+                                <div class="val-msg" id="err-UpiReferenceNumber"> Enter reference number (min 8 chars)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cheque-section" style="display:none;">
+                        <h6 class="text-primary fw-bold">Cheque Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input asp-for="ChequeNumber" class="form-control" placeholder="Cheque No" id="ChequeNumber" maxlength="6" />
+                                <div class="val-msg" id="err-ChequeNumber"> Enter valid 6-digit cheque number</div>
+                            </div>
+                            <div class="col-md-4">
+                                <input asp-for="ChequeDate" type="date" class="form-control" id="ChequeDate" />
+                                <div class="val-msg" id="err-ChequeDate"> Please select cheque date</div>
+                            </div>
+                            <div class="col-md-4">
+                                <input asp-for="IssuingBank" class="form-control" placeholder="Issuing Bank" id="IssuingBank" />
+                                <div class="val-msg" id="err-IssuingBank"> Enter issuing bank name</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bank-section" style="display:none;">
+                        <h6 class="text-primary fw-bold">Bank Transfer Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input asp-for="BankName" class="form-control" placeholder="Bank Name" id="BankName" />
+                                <div class="val-msg" id="err-BankName"> Enter bank name</div>
+                            </div>
+                            <div class="col-md-4">
+                                <input asp-for="AccountNumber" class="form-control" placeholder="Account Number" id="AccountNumber" maxlength="18" />
+                                <div class="val-msg" id="err-AccountNumber"> Enter valid account number (8–18 digits)</div>
+                            </div>
+                            <div class="col-md-4">
+                                <input asp-for="IFSC" class="form-control" placeholder="IFSC Code" id="IFSC" maxlength="11" />
+                                <div class="val-msg" id="err-IFSC"> Enter valid 11-char IFSC (e.g. SBIN0001234)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="text-center mt-4">
+                  
+                    <button type="button"
+                            class="btn btn-danger px-5 py-2 rounded-pill fw-bold"
+                            onclick="fdValidateAndOpen()">
+                        <i class="bi bi-check-circle me-2"></i> Confirm Withdraw
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+       
+        $("#TransactionMode").change(function () {
+            $(".upi-section,.cheque-section,.bank-section").hide();
+            const mode = $(this).val();
+            if (mode === "UPI")          $(".upi-section").show();
+            else if (mode === "Cheque")  $(".cheque-section").show();
+            else if (mode === "BankTransfer") $(".bank-section").show();
+        }).trigger("change");
+
+    
+        document.getElementById("IFSC").addEventListener("input", function () {
+            this.value = this.value.toUpperCase();
+        });
+
+       
+        function vErr(id) {
+            var el = document.getElementById(id);
+            var em = document.getElementById("err-" + id);
+            if (el) { el.classList.add("field-error"); el.classList.remove("field-ok"); }
+            if (em) em.classList.add("show");
+            return false;
+        }
+        function vOk(id) {
+            var el = document.getElementById(id);
+            var em = document.getElementById("err-" + id);
+            if (el) { el.classList.remove("field-error"); el.classList.add("field-ok"); }
+            if (em) em.classList.remove("show");
+            return true;
+        }
+
+      
+        ["FromBankAccountId","ToBankAccountId","TransactionMode","TransactionDate",
+         "UpiId","UpiReferenceNumber","ChequeNumber","ChequeDate","IssuingBank",
+         "BankName","AccountNumber","IFSC"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.addEventListener("input",  function () { vOk(id); });
+                el.addEventListener("change", function () { vOk(id); });
+            }
+        });
+
+       
+        function fdValidateAndOpen() {
+            var ok = true;
+            var mode = document.getElementById("TransactionMode").value;
+            var date = document.getElementById("TransactionDate").value;
+
+            if (!document.getElementById("FromBankAccountId").value) ok = vErr("FromBankAccountId"); else vOk("FromBankAccountId");
+            if (!document.getElementById("ToBankAccountId").value)   ok = vErr("ToBankAccountId");   else vOk("ToBankAccountId");
+            if (!mode) ok = vErr("TransactionMode"); else vOk("TransactionMode");
+            if (!date) ok = vErr("TransactionDate"); else vOk("TransactionDate");
+
+            if (mode === "UPI") {
+                var uid  = (document.getElementById("UpiId").value || "").trim();
+                var uref = (document.getElementById("UpiReferenceNumber").value || "").trim();
+                if (!uid || !uid.includes()) ok = vErr("UpiId");              else vOk("UpiId");
+                if (!uref || uref.length < 8)   ok = vErr("UpiReferenceNumber"); else vOk("UpiReferenceNumber");
+            }
+            if (mode === "Cheque") {
+                var cn = (document.getElementById("ChequeNumber").value || "").trim();
+                var cd = document.getElementById("ChequeDate").value;
+                var ib = (document.getElementById("IssuingBank").value || "").trim();
+                if (!cn || !/^\d{6}$/.test(cn)) ok = vErr("ChequeNumber"); else vOk("ChequeNumber");
+                if (!cd)                         ok = vErr("ChequeDate");   else vOk("ChequeDate");
+                if (!ib)                         ok = vErr("IssuingBank");  else vOk("IssuingBank");
+            }
+            if (mode === "BankTransfer") {
+                var bn = (document.getElementById("BankName").value || "").trim();
+                var an = (document.getElementById("AccountNumber").value || "").trim();
+                var ic = (document.getElementById("IFSC").value || "").trim();
+                if (!bn)                                          ok = vErr("BankName");      else vOk("BankName");
+                if (!an || !/^\d{8,18}$/.test(an))                ok = vErr("AccountNumber"); else vOk("AccountNumber");
+                if (!ic || !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ic))   ok = vErr("IFSC");          else vOk("IFSC");
+            }
+
+            if (ok) {
+                new bootstrap.Modal(document.getElementById("confirmWithdrawModal")).show();
+            } else {
+                var first = document.querySelector(".field-error");
+                if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }
+    </script>
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            Swal.fire({
+                title: ' 😀 Success',
+                text: '@TempData["SuccessMessage"]',
+                icon: 'success',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#2563eb',
+                background: '#f9fafb',
+                color: '#111827',
+            });
+        });
+    </script>
+}
+
+
+<div class="modal fade" id="confirmWithdrawModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header bg-danger text-white rounded-top-4">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirm FD Withdrawal
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="fw-semibold mb-2">
+                    Are you sure you want to withdraw this FD?
+                </p>
+                <p class="text-danger small">
+                     This action is <strong>irreversible</strong>.<br />
+                    The FD will be closed and the amount will be transferred to the selected bank account.
+                </p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold" form="withdrawForm">
+                    Yes, Confirm Withdraw
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Bank_Account_Model.BankTransaction
+
+@{
+    ViewData["Title"] = "FD Withdraw to Bank";
+    ViewBag.StepFDSelected = true;
+    ViewBag.StepBankDone = true;
+    ViewBag.StepConfirmDone = false;
+}
+
+@await Html.PartialAsync("_FDWithdrawBankAccountTransfer", Model)
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-danger text-white rounded-top-4">
+            <h5 class="mb-0">
+                <i class="bi bi-cash-coin me-2"></i>
+                FD Withdraw – Bank Transfer
+            </h5>
+        </div>
+
+        <div class="card-body px-4 py-4">
+
+            <div class="alert alert-warning fw-semibold">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                FD withdrawal is irreversible. Please verify details carefully.
+            </div>
+
+            <form asp-action="CreateFDWithdrawToBankTransaction" method="post" id="withdrawForm" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+               @*  <input type="hidden" asp-for="FDId" /> 
+                <input type="hidden" asp-for="MemberId" />
+                <input type="hidden" name="FDId" value="@Model.FDId" />
+                <input type="hidden" name="LoanId" value="" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+              
+                <div class="row g-3 mb-3 bg-light rounded-3 p-3">
+
+                    <div class="col-md-12">
+                        <h6 class="fw-bold text-success">
+                            <i class="bi bi-bank me-2"></i>
+                            Member Bank Details
+                        </h6>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Member Name</label>
+                        <input class="form-control"
+                               value="@Model.Member?.MemberFullName"
+                               readonly />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Member Code</label>
+                        <input class="form-control"
+                               value="@Model.Member?.MemberCode"
+                               readonly />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Aadhar No</label>
+                        <input class="form-control"
+                               value="@Model.Member?.AadharNumber"
+                               readonly />
+                    </div>
+
+                </div>
+
+                <hr />
+
+           
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">FD Number</label>
+                        <input class="form-control" value="@ViewBag.FDNo" readonly />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Transaction Type</label>
+                        <input class="form-control text-danger fw-bold" value="Debit (Withdraw)" readonly />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="FDAmount" class="form-label fw-bold">Withdraw Amount</label>
+                        <input asp-for="FDAmount" class="form-control fw-bold text-success" readonly />
+                    </div>
+                </div>
+
+                <hr />
+
+              
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FromBankAccountId" class="form-label fw-semibold">
+                            Society Bank Account
+                        </label>
+                        <select asp-for="FromBankAccountId"
+                                asp-items="ViewBag.FromBankAccountId"
+                                class="form-select">
+                            <option value="">-- Select Society Account --</option>
+                        </select>
+                        <span asp-validation-for="FromBankAccountId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ToBankAccountId" class="form-label fw-semibold">
+                            Member Bank Account
+                        </label>
+                        <select asp-for="ToBankAccountId" class="form-select input-yellow" asp-items="ViewBag.ToBankAccountId" id="ToBankAccountId">
+                            <option value="">-- Select Member Account --</option>
+                        </select>    <span asp-validation-for="ToBankAccountId" class="text-danger"></span>
+
+                    </div>
+                </div>
+
+                <hr />
+
+             
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="TransactionMode" class="form-label fw-semibold">
+                            Transaction Mode
+                        </label>
+                        <select asp-for="TransactionMode" class="form-select" id="TransactionMode">
+                            <option value="">-- Select Mode --</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="BankTransfer">Bank Transfer</option>
+                        </select>
+                        <span asp-validation-for="TransactionMode" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TransactionDate" class="form-label fw-semibold">
+                            Transaction Date
+                        </label>
+                        <input asp-for="TransactionDate" type="date" class="form-control" />
+                    </div>
+                </div>
+
+               
+                <div class="mt-4">
+
+                  
+                    <div class="upi-section" style="display:none;">
+                        <h6 class="text-primary fw-bold">UPI Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <input asp-for="UpiId" class="form-control" placeholder="UPI ID" />
+                            </div>
+                            <div class="col-md-6">
+                                <input asp-for="UpiReferenceNumber" class="form-control" placeholder="Reference No." />
+                            </div>
+                        </div>
+                    </div>
+
+                 
+                    <div class="cheque-section" style="display:none;">
+                        <h6 class="text-primary fw-bold">Cheque Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input asp-for="ChequeNumber" class="form-control" placeholder="Cheque No" />
+                            </div>
+                            <div class="col-md-4">
+                                <input asp-for="ChequeDate" type="date" class="form-control" />
+                            </div>
+                            <div class="col-md-4">
+                                <input asp-for="IssuingBank" class="form-control" placeholder="Issuing Bank" />
+                            </div>
+                        </div>
+                    </div>
+  
+                    <div class="bank-section" style="display:none;">
+                        <h6 class="text-primary fw-bold">Bank Transfer Details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input asp-for="BankName" class="form-control" placeholder="Bank Name" />
+                            </div>
+                            <div class="col-md-4">
+                                <input asp-for="AccountNumber" class="form-control" placeholder="Account Number" />
+                            </div>
+                            <div class="col-md-4">
+                                <input asp-for="IFSC" class="form-control" placeholder="IFSC Code" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+
+               
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="button"
+                            class="btn btn-danger px-5 py-2 rounded-pill fw-bold"
+                            data-bs-toggle="modal"
+                            data-bs-target="#confirmWithdrawModal">
+                        <i class="bi bi-check-circle me-2"></i> Confirm Withdraw
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        $("#TransactionMode").change(function () {
+            $(".upi-section,.cheque-section,.bank-section").hide();
+            const mode = $(this).val();
+            if (mode === "UPI") $(".upi-section").show();
+            else if (mode === "Cheque") $(".cheque-section").show();
+            else if (mode === "BankTransfer") $(".bank-section").show();
+        }).trigger("change");
+    </script>
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            Swal.fire({
+                title: 'Success',
+                text: '@TempData["SuccessMessage"]',
+                icon: 'success',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#2563eb',
+                background: '#f9fafb',
+                color: '#111827',
+            });
+        });
+    </script>
+}
+
+<div class="modal fade" id="confirmWithdrawModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+
+            <div class="modal-header bg-danger text-white rounded-top-4">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Confirm FD Withdrawal
+                </h5>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body text-center">
+                <p class="fw-semibold mb-2">
+                    Are you sure you want to withdraw this FD?
+                </p>
+                <p class="text-danger small">
+                    ⚠️ This action is <strong>irreversible</strong>.<br />
+                    The FD will be closed and the amount will be transferred to the selected bank account.
+                </p>
+            </div>
+
+            <div class="modal-footer justify-content-center">
+                <button type="button"
+                        class="btn btn-secondary rounded-pill px-4"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="btn btn-danger rounded-pill px-4 fw-bold"
+                        form="withdrawForm">
+                    Yes, Confirm Withdraw
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+ *@

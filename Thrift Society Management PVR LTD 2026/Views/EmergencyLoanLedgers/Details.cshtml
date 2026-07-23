@@ -1,0 +1,120 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoan
+
+<div class="container mt-4">
+
+    <h3 class="mb-4">Emergency Loan Details</h3>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            Loan Information
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+                    <strong>Member Name</strong>
+                    <p>@Model.Member?.MemberFullName</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>Member Code</strong>
+                    <p>@Model.Member?.MemberCode</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>Loan Amount</strong>
+                    <p>₹ @Model.LoanAmount</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Approved Amount</strong>
+                    <p>₹ @Model.ApprovedAmount</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Interest Rate</strong>
+                    <p>@Model.InterestRate %</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Total EMIs</strong>
+                    <p>@Model.TotalEMIs</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Monthly EMI</strong>
+                    <p>₹ @Model.MonthlyEMI</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Total Payable</strong>
+                    <p>₹ @Model.TotalPayable</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Total Paid</strong>
+                    <p>₹ @Model.TotalAmountPaid</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Remaining Balance</strong>
+                    <p class="text-danger">₹ @Model.RemainingBalance</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Status</strong>
+                    <p>@Model.Status</p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            EMI Ledger
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date</th>
+                        <th>EMI No</th>
+                        <th>Debit</th>
+                        <th>Credit</th>
+                        <th>Penalty</th>
+                        <th>Balance</th>
+                        <th>Payment Mode</th>
+                        <th>Particulars</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.Ledgers.OrderBy(x => x.EmiNumber))
+                    {
+                        <tr>
+                            <td>@item.Date.ToString("dd-MM-yyyy")</td>
+                            <td>@item.EmiNumber</td>
+                            <td>₹ @item.Debit</td>
+                            <td>₹ @item.Credit</td>
+                            <td>₹ @item.Penalty</td>
+                            <td>₹ @item.Balance</td>
+                            <td>@item.PaymentMode</td>
+                            <td>@item.Particulars</td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>

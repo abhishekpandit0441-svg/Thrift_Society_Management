@@ -1,0 +1,311 @@
+@model List<Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.EmiScheduleViewModel>
+
+@{
+    ViewData["Title"] = "Member EMI Schedule";
+}
+
+<div class="container py-4">
+
+        
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">
+                EMI Schedule – @ViewBag.MemberName
+            </h3>
+            <p class="text-muted mb-0">
+                Member Code: <b>@ViewBag.MemberCode</b>
+            </p>
+        </div>
+
+        <a href="javascript:void(0);" class="btn btn-danger btn-lg blink-btn position-relative"
+           onclick="confirmFullEMI(@ViewBag.LoanId)">
+            <i class="fas fa-coins"></i> Pay Full EMI
+        </a>
+        <style>
+            .blink-btn {
+                font-weight: 600;
+                border-radius: 10px;
+                animation: pulseGlow 1.2s infinite;
+                box-shadow: 0 0 0 rgba(220, 53, 69, 0.7);
+                transition: all 0.3s ease-in-out;
+            }
+
+                .blink-btn:hover {
+                    transform: scale(1.05);
+                    box-shadow: 0 0 25px rgba(220, 53, 69, 0.9);
+                }
+
+            @@keyframes pulseGlow {
+                0%
+
+            {
+                box-shadow: 0 0 5px rgba(220, 53, 69, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 20px rgba(220, 53, 69, 1);
+            }
+
+            100% {
+                box-shadow: 0 0 5px rgba(220, 53, 69, 0.6);
+            }
+
+            }
+        </style>
+
+        <script>
+                 function confirmFullEMI(loanId) {
+                Swal.fire({
+                    title: 'Pay Full EMI?',
+                    text: "This will close the loan permanently. Are you sure?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#10b981',
+                    cancelButtonColor: '#ef4444',
+                    confirmButtonText: 'Yes, Pay Full EMI!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = '/LoanMasters/FullEMIPayment?loanId=' + loanId;
+                    }
+                });
+            }
+        </script>
+
+        <a asp-controller="Members"
+           asp-action="MemberDashboard"
+           asp-route-memberCode="@ViewBag.MemberCode"
+           class="btn btn-outline-secondary mt-2 mt-md-0">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back To Dashboard
+        </a>
+    </div>
+
+    
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Loan Amount</small>
+                    <h4 class="fw-bold text-primary mb-0">
+                        ₹@ViewBag.LoanAmount.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Total Payable</small>
+                    <h4 class="fw-bold text-info mb-0">
+                        ₹@ViewBag.TotalPayable.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Remaining Balance</small>
+                    <h4 class="fw-bold text-danger mb-0">
+                        ₹@ViewBag.Remaining.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMI TABLE -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>EMI #</th>
+                            <th>Due Date</th>
+                            <th>Opening</th>
+                            <th>EMI</th>
+                            <th>Interest</th>
+                            <th>Principal</th>
+                            <th>Penalty</th>
+                            <th>Total Due</th>
+                            <th>Paid</th>
+                            <th>Remaining</th>
+                            <th>Closing</th>
+                            <th>Status</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var emi in Model)
+                        {
+                            var rowClass =
+                            emi.Status == "Paid" ? "table-success" :
+                            emi.Status.Contains("Overdue") ? "table-danger" :
+                            emi.Status == "Partial" ? "table-info" :
+                            "table-warning";
+
+
+                            <tr class="@rowClass">
+                                <td>@emi.EmiNo</td>
+                                <td>@emi.DueDate.ToString("dd-MMM-yyyy")</td>
+                                <td>₹@emi.OpeningBalance.ToString("N2")</td>
+                                <td class="fw-bold">₹@emi.EmiAmount.ToString("N2")</td>
+                                <td>₹@emi.Interest.ToString("N2")</td>
+                                <td>₹@emi.Principal.ToString("N2")</td>
+                                <td class="text-danger fw-bold">
+                                    ₹@emi.Penalty.ToString("N2")
+                                </td>
+
+                                 <td class="fw-bold text-primary">
+                                     ₹@((emi.EmiAmount + emi.Penalty).ToString("N2"))
+                                 </td>
+
+                                 <td>₹@((emi.PaidAmount + emi.PaidPenalty).ToString("N2"))</td>
+                                 <td class="fw-bold text-danger">₹@emi.TotalDue.ToString("N2")</td>
+                                <td>₹@emi.ClosingBalance.ToString("N2")</td>
+                                <td>
+                                    <span class="badge rounded-pill
+                                                @(emi.Status == "Paid" ? "bg-success" :
+                                                emi.Status.Contains("Overdue") ? "bg-danger" :
+                                                emi.Status == "Partial" ? "bg-info" :
+                                                "bg-warning text-dark")">
+                                    @emi.Status
+                                </span>
+
+                            </td>
+                        </tr>
+                                                }
+                    </tbody>
+                </table>
+                @{
+                    var totalEmi = Model.Count;
+                    var paidCount = Model.Count(x => x.Status == "Paid");
+                    var overdueCount = Model.Count(x => x.Status.Contains("Overdue"));
+                    var pendingCount = Model.Count(x => x.Status == "Pending");
+
+                    var totalPenalty = Model.Sum(x => x.Penalty);
+                    var totalPaid = Model.Sum(x => x.PaidAmount + x.PaidPenalty);
+                    var totalRemaining = Model.Sum(x => x.TotalDue);
+                }
+
+                <div class="row g-3 mt-4">
+
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <small class="text-muted">Total EMI</small>
+                                <h4 class="fw-bold">@totalEmi</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm text-center bg-success text-white">
+                            <div class="card-body">
+                                <small>Paid EMI</small>
+                                <h4 class="fw-bold">@paidCount</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm text-center bg-danger text-white">
+                            <div class="card-body">
+                                <small>Overdue EMI</small>
+                                <h4 class="fw-bold">@overdueCount</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="card border-0 shadow-sm text-center bg-warning">
+                            <div class="card-body">
+                                <small>Pending EMI</small>
+                                <h4 class="fw-bold">@pendingCount</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="row g-3 mt-3">
+
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <small class="text-muted">Total Penalty</small>
+                                <h4 class="fw-bold text-danger">
+                                    ₹@totalPenalty.ToString("N2")
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <small class="text-muted">Total Paid</small>
+                                <h4 class="fw-bold text-success">
+                                    ₹@totalPaid.ToString("N2")
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm text-center">
+                            <div class="card-body">
+                                <small class="text-muted">Total Remaining</small>
+                                <h4 class="fw-bold text-danger">
+                                    ₹@totalRemaining.ToString("N2")
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        let totalEmi = @totalEmi;
+        let paidEmi = @paidCount;
+        let overdueEmi = @overdueCount;
+        let pendingEmi = @pendingCount;
+
+        Swal.fire({
+            icon: 'info',
+            title: 'Welcome @ViewBag.MemberName',
+            html: `
+                <div style="text-align:left;font-size:15px">
+                    <b>Member Code:</b> @ViewBag.MemberCode <br><br>
+
+                    <b>Loan Amount:</b> ₹@ViewBag.LoanAmount.ToString("N2") <br>
+                    <b>Total Payable:</b> ₹@ViewBag.TotalPayable.ToString("N2") <br>
+                    <b>Remaining Balance:</b> ₹@ViewBag.Remaining.ToString("N2") <br><br>
+
+                    <hr>
+
+                    <b>Total EMI:</b> ${totalEmi} <br>
+                    <b style="color:green">Paid EMI:</b> ${paidEmi} <br>
+                    <b style="color:red">Overdue EMI:</b> ${overdueEmi} <br>
+                    <b style="color:orange">Pending EMI:</b> ${pendingEmi}
+                </div>
+            `,
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'View Schedule',
+            width: '420px'
+        });
+
+    });
+</script>

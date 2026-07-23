@@ -1,0 +1,1787 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.ShareDepositDashboardVM
+@{
+    ViewData["Title"] = "Share & Deposit Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+  
+    :root {
+        --bg: #f0fdf4;
+        --card: #ffffff;
+        --bdr: #d1fae5;
+        --txt: #052e16;
+        --txt2: #166534;
+        --txt3: #6ee7b7;
+        --font: 'Figtree', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --r: 18px;
+        --sh: 0 1px 10px rgba(5,46,22,.06);
+        --sh2: 0 6px 28px rgba(5,46,22,.12);
+        --grn: #059669;
+        --grn2: #10b981;
+        --grn3: #34d399;
+        --tea: #0d9488;
+        --cya: #06b6d4;
+        --lim: #65a30d;
+        --sky: #0ea5e9;
+        --blue: #2563eb;
+        --ind: #6366f1;
+        --vio: #7c3aed;
+        --amb: #d97706;
+        --gold: #f59e0b;
+        --rose: #f43f5e;
+        --ora: #ea580c;
+        --sla: #475569;
+        --eme: #047857;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    .sd-page {
+        font-family: var(--font);
+        background: var(--bg);
+        min-height: 100vh;
+        padding: 26px 22px 80px;
+        position: relative;
+    }
+
+       
+        .sd-page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle at 10% 20%, rgba(5,150,105,.09) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(13,148,136,.07) 0%, transparent 40%), radial-gradient(circle at 50% 50%, rgba(99,102,241,.04) 0%, transparent 35%), repeating-linear-gradient(60deg,transparent,transparent 22px,rgba(16,185,129,.025) 22px,rgba(16,185,129,.025) 23px);
+        }
+
+    .sd-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+
+    
+    .sd-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .sd-head {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .sd-head-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        background: linear-gradient(135deg,#059669,#10b981,#0d9488);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        box-shadow: 0 8px 30px rgba(5,150,105,.45);
+        animation: popIn .55s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .sd-head h1 {
+        font-size: 27px;
+        font-weight: 800;
+        color: var(--txt);
+        line-height: 1.05;
+    }
+
+    .sd-head p {
+        font-size: 12.5px;
+        color: var(--txt2);
+        font-weight: 500;
+        margin-top: 3px;
+        opacity: .8;
+    }
+
+    .tb-btns {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .tb-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        font-family: var(--font);
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all .2s;
+    }
+
+    .tb-ghost {
+        background: #fff;
+        color: var(--txt2);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+    }
+
+        .tb-ghost:hover {
+            background: var(--bg);
+            color: var(--txt);
+            border-color: var(--grn);
+        }
+
+    .tb-new {
+        background: linear-gradient(135deg,#059669,#10b981);
+        color: #fff;
+        box-shadow: 0 4px 18px rgba(5,150,105,.4);
+    }
+
+        .tb-new:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            color: #fff;
+        }
+
+  
+    .hero-3 {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+    @@media(max - width:800px) {
+        .hero-3
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .hero-panel {
+        border-radius: 20px;
+        padding: 22px 24px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        animation: slideUp .42s ease both;
+        transition: transform .2s,box-shadow .2s;
+    }
+
+        .hero-panel:hover {
+            transform: translateY(-4px);
+        }
+
+    .hp-share {
+        background: linear-gradient(135deg,#059669,#10b981,#34d399);
+        box-shadow: 0 8px 28px rgba(5,150,105,.4);
+    }
+
+    .hp-cd {
+        background: linear-gradient(135deg,#0d9488,#14b8a6,#2dd4bf);
+        box-shadow: 0 8px 28px rgba(13,148,136,.4);
+    }
+
+    .hp-od {
+        background: linear-gradient(135deg,#6366f1,#8b5cf6,#a78bfa);
+        box-shadow: 0 8px 28px rgba(99,102,241,.4);
+    }
+
+    .hero-panel::after {
+        content: '';
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        right: -35px;
+        bottom: -35px;
+        background: rgba(255,255,255,.1);
+        pointer-events: none;
+    }
+
+    .hero-panel::before {
+        content: '';
+        position: absolute;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        right: 60px;
+        top: -20px;
+        background: rgba(255,255,255,.07);
+        pointer-events: none;
+    }
+
+    .hp-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hp-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: rgba(255,255,255,.2);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .hp-chip {
+        background: rgba(255,255,255,.22);
+        border-radius: 20px;
+        padding: 4px 10px;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: .07em;
+        font-family: var(--mono);
+        color: #fff;
+    }
+
+    .hp-big-val {
+        font-size: 36px;
+        font-weight: 900;
+        font-family: var(--mono);
+        color: #fff;
+        line-height: 1;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hp-big-lbl {
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(255,255,255,.8);
+        margin-top: 4px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hp-stats {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 0;
+        border-top: 1px solid rgba(255,255,255,.2);
+        margin-top: 16px;
+        padding-top: 14px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hp-stat {
+        text-align: center;
+    }
+
+        .hp-stat:not(:last-child) {
+            border-right: 1px solid rgba(255,255,255,.2);
+        }
+
+    .hp-stat-val {
+        font-size: 18px;
+        font-weight: 900;
+        font-family: var(--mono);
+        color: #fff;
+    }
+
+    .hp-stat-lbl {
+        font-size: 10px;
+        font-weight: 600;
+        color: rgba(255,255,255,.7);
+        margin-top: 2px;
+    }
+
+   
+    .kpi-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(4,1fr);
+        margin-bottom: 14px;
+    }
+    @@media(max - width:1000px) {
+        .kpi-grid
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+    @@media(max - width:500px) {
+        .kpi-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .kcard {
+        border-radius: 18px;
+        padding: 20px 22px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        animation: slideUp .42s ease both;
+        transition: transform .2s,box-shadow .2s;
+        cursor: default;
+    }
+
+        .kcard:hover {
+            transform: translateY(-4px);
+        }
+
+    .kc-g1 {
+        background: linear-gradient(135deg,#059669,#10b981);
+        box-shadow: 0 6px 22px rgba(5,150,105,.4);
+    }
+
+    .kc-g2 {
+        background: linear-gradient(135deg,#0d9488,#14b8a6);
+        box-shadow: 0 6px 22px rgba(13,148,136,.4);
+    }
+
+    .kc-g3 {
+        background: linear-gradient(135deg,#65a30d,#84cc16);
+        box-shadow: 0 6px 22px rgba(101,163,13,.4);
+    }
+
+    .kc-g4 {
+        background: linear-gradient(135deg,#d97706,#f59e0b);
+        box-shadow: 0 6px 22px rgba(217,119,6,.4);
+    }
+
+    .kc-g5 {
+        background: linear-gradient(135deg,#6366f1,#8b5cf6);
+        box-shadow: 0 6px 22px rgba(99,102,241,.4);
+    }
+
+    .kc-g6 {
+        background: linear-gradient(135deg,#f43f5e,#fb7185);
+        box-shadow: 0 6px 22px rgba(244,63,94,.4);
+    }
+
+    .kc-g7 {
+        background: linear-gradient(135deg,#06b6d4,#22d3ee);
+        box-shadow: 0 6px 22px rgba(6,182,212,.4);
+    }
+
+    .kc-g8 {
+        background: linear-gradient(135deg,#475569,#64748b);
+        box-shadow: 0 6px 22px rgba(71,85,105,.4);
+    }
+
+    .kcard::after {
+        content: '';
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        right: -25px;
+        bottom: -25px;
+        background: rgba(255,255,255,.13);
+        pointer-events: none;
+    }
+
+    .kcard::before {
+        content: '';
+        position: absolute;
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        right: 50px;
+        top: -18px;
+        background: rgba(255,255,255,.08);
+        pointer-events: none;
+    }
+
+    .kc-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .kc-emo {
+        font-size: 24px;
+        line-height: 1;
+    }
+
+    .kc-chip {
+        background: rgba(255,255,255,.22);
+        border-radius: 20px;
+        padding: 3px 8px;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .07em;
+        font-family: var(--mono);
+        color: #fff;
+    }
+
+    .kc-val {
+        font-size: 34px;
+        font-weight: 900;
+        line-height: 1;
+        font-family: var(--mono);
+        color: #fff;
+        position: relative;
+        z-index: 1;
+    }
+
+    .kc-lbl {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: rgba(255,255,255,.82);
+        margin-top: 5px;
+        position: relative;
+        z-index: 1;
+    }
+
+  
+    .batch-banner {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px 24px;
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        margin-bottom: 18px;
+        animation: slideUp .42s ease .1s both;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .batch-banner-icon {
+        font-size: 32px;
+        flex-shrink: 0;
+    }
+
+    .batch-banner-main {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .batch-banner-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .batch-banner-sub {
+        font-size: 12px;
+        color: var(--txt2);
+        margin-top: 2px;
+    }
+
+    .batch-pills {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .batch-pill {
+        background: linear-gradient(135deg,#ecfdf5,#d1fae5);
+        border: 1.5px solid #a7f3d0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        text-align: center;
+        flex: 1;
+        min-width: 110px;
+    }
+
+    .bp-val {
+        font-size: 18px;
+        font-weight: 900;
+        font-family: var(--mono);
+        color: #059669;
+    }
+
+    .bp-lbl {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--txt3);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .batch-pill.fy-pill {
+        background: linear-gradient(135deg,#eff6ff,#e0e7ff);
+        border-color: #c7d2fe;
+    }
+
+    .fy-pill .bp-val {
+        color: #4338ca;
+    }
+
+    .batch-pill.interest-pill {
+        background: linear-gradient(135deg,#fefce8,#fef3c7);
+        border-color: #fde68a;
+    }
+
+    .interest-pill .bp-val {
+        color: #d97706;
+    }
+
+  
+    .sd-cols {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+
+    .sd-3cols {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:1100px) {
+        .sd-cols
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+    @@media(max - width:1000px) {
+        .sd-3cols
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    }
+    @@media(max - width:600px) {
+        .sd-3cols
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+  
+    .panel {
+        background: #fff;
+        border-radius: var(--r);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        overflow: hidden;
+    }
+
+    .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 22px;
+        border-bottom: 1.5px solid var(--bdr);
+    }
+
+    .ph-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ph-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .phi-grn {
+        background: linear-gradient(135deg,#d1fae5,#a7f3d0);
+    }
+
+    .phi-tea {
+        background: linear-gradient(135deg,#ccfbf1,#99f6e4);
+    }
+
+    .phi-vio {
+        background: linear-gradient(135deg,#ede9fe,#ddd6fe);
+    }
+
+    .phi-amb {
+        background: linear-gradient(135deg,#fef3c7,#fde68a);
+    }
+
+    .phi-sky {
+        background: linear-gradient(135deg,#e0f2fe,#bae6fd);
+    }
+
+    .phi-ind {
+        background: linear-gradient(135deg,#e0e7ff,#c7d2fe);
+    }
+
+    .panel-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .panel-sub {
+        font-size: 11px;
+        color: var(--txt3);
+        margin-top: 1px;
+    }
+
+    .panel-body {
+        padding: 18px 22px;
+    }
+
+    .va-link {
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--grn);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all .15s;
+        white-space: nowrap;
+    }
+
+        .va-link:hover {
+            color: var(--tea);
+            gap: 7px;
+        }
+
+    /* ══════════════════════════════════════════════════════
+       TABLE
+    ══════════════════════════════════════════════════════ */
+    .sd-table-wrap {
+        overflow-x: auto;
+    }
+
+    .sd-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        .sd-table th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--txt3);
+            background: #f0fdf4;
+            border-bottom: 1.5px solid var(--bdr);
+            white-space: nowrap;
+        }
+
+        .sd-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #ecfdf5;
+            color: var(--txt2);
+            vertical-align: middle;
+            transition: background .12s;
+        }
+
+        .sd-table tbody tr:hover td {
+            background: #f0fdf4;
+        }
+
+        .sd-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .t-name {
+        color: var(--txt) !important;
+        font-weight: 700;
+    }
+
+    .t-code {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--txt3) !important;
+    }
+
+    .t-cr {
+        font-family: var(--mono);
+        font-weight: 800;
+        color: #059669 !important;
+    }
+
+    .t-dr {
+        font-family: var(--mono);
+        font-weight: 800;
+        color: #f43f5e !important;
+    }
+
+    .t-bal {
+        font-family: var(--mono);
+        font-weight: 700;
+        color: #0d9488 !important;
+    }
+
+    .t-rate {
+        font-family: var(--mono);
+        color: #d97706 !important;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       STATUS BADGE
+    ══════════════════════════════════════════════════════ */
+    .sbadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--mono);
+        white-space: nowrap;
+        border: 1px solid transparent;
+    }
+
+    .sb-active {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #bbf7d0;
+    }
+
+    .sb-matured {
+        background: #cffafe;
+        color: #164e63;
+        border-color: #a5f3fc;
+    }
+
+    .sb-closed {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       TOP SHARE MEMBER ROW
+    ══════════════════════════════════════════════════════ */
+    .tsm-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #ecfdf5;
+    }
+
+        .tsm-item:last-child {
+            border-bottom: none;
+        }
+
+    .tsm-av {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg,#059669,#10b981);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 900;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(5,150,105,.3);
+    }
+
+    .tsm-name {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .tsm-code {
+        font-size: 11px;
+        color: var(--txt3);
+        font-family: var(--mono);
+    }
+
+    .tsm-bal {
+        font-family: var(--mono);
+        font-weight: 900;
+        color: #059669;
+        font-size: 14px;
+    }
+
+    .tsm-int {
+        font-size: 11px;
+        color: var(--tea);
+        font-weight: 700;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       BATCH HISTORY TABLE
+    ══════════════════════════════════════════════════════ */
+    .batch-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #ecfdf5;
+    }
+
+        .batch-row:last-child {
+            border-bottom: none;
+        }
+
+    .batch-fy {
+        min-width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg,#4338ca,#6366f1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 900;
+        color: #fff;
+        font-family: var(--mono);
+        text-align: center;
+        line-height: 1.2;
+    }
+
+    .batch-by {
+        font-size: 11px;
+        color: var(--txt3);
+        font-family: var(--mono);
+    }
+
+    .batch-members {
+        font-family: var(--mono);
+        font-weight: 900;
+        color: #059669;
+        font-size: 13px;
+    }
+
+    .batch-amt {
+        font-family: var(--mono);
+        font-weight: 700;
+        color: #d97706;
+        font-size: 12px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       FY INTEREST BAR
+    ══════════════════════════════════════════════════════ */
+    .fy-item {
+        margin-bottom: 12px;
+    }
+
+    .fy-top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+    }
+
+    .fy-lbl {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--txt2);
+    }
+
+    .fy-cnt {
+        font-size: 11px;
+        color: var(--txt3);
+        font-family: var(--mono);
+    }
+
+    .fy-amt {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 800;
+        color: #059669;
+    }
+
+    .fy-bar {
+        height: 7px;
+        border-radius: 4px;
+        background: #ecfdf5;
+        overflow: hidden;
+    }
+
+    .fy-fill {
+        height: 100%;
+        border-radius: 4px;
+        background: linear-gradient(90deg,#059669,#10b981);
+        transition: width .8s ease;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       DONUT
+    ══════════════════════════════════════════════════════ */
+    .donut-wrap {
+        position: relative;
+    }
+
+    .donut-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%,-50%);
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .dc-val {
+        font-size: 24px;
+        font-weight: 900;
+        color: var(--txt);
+        font-family: var(--mono);
+    }
+
+    .dc-lbl {
+        font-size: 10.5px;
+        color: var(--txt3);
+        font-weight: 700;
+        margin-top: 2px;
+    }
+
+    .legend-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 14px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 10px;
+        transition: background .14s;
+    }
+
+        .legend-item:hover {
+            background: #f0fdf4;
+        }
+
+    .ldot {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        flex-shrink: 0;
+    }
+
+    .llbl {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--txt2);
+        flex: 1;
+    }
+
+    .lcnt {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--txt);
+        background: #dcfce7;
+        padding: 2px 7px;
+        border-radius: 6px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       CHART
+    ══════════════════════════════════════════════════════ */
+    .chart-wrap {
+        height: 200px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       EMPTY
+    ══════════════════════════════════════════════════════ */
+    .empty-st {
+        text-align: center;
+        padding: 36px 16px;
+        color: var(--txt3);
+        font-size: 13px;
+    }
+
+        .empty-st .ei {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+    /* ══════════════════════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════════════════════ */
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px)
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+    }
+
+    @@keyframes popIn {
+        from {
+            transform: scale(.4) rotate(-15deg);
+            opacity: 0
+        }
+
+        to {
+            transform: scale(1) rotate(0);
+            opacity: 1
+        }
+    }
+
+    .hero-panel:nth-child(1) {
+        animation-delay: .04s
+    }
+
+    .hero-panel:nth-child(2) {
+        animation-delay: .08s
+    }
+
+    .hero-panel:nth-child(3) {
+        animation-delay: .12s
+    }
+
+    .kcard:nth-child(1) {
+        animation-delay: .04s
+    }
+
+    .kcard:nth-child(2) {
+        animation-delay: .08s
+    }
+
+    .kcard:nth-child(3) {
+        animation-delay: .12s
+    }
+
+    .kcard:nth-child(4) {
+        animation-delay: .16s
+    }
+
+    .kcard:nth-child(5) {
+        animation-delay: .20s
+    }
+
+    .kcard:nth-child(6) {
+        animation-delay: .24s
+    }
+
+    .kcard:nth-child(7) {
+        animation-delay: .28s
+    }
+
+    .kcard:nth-child(8) {
+        animation-delay: .32s
+    }
+</style>
+
+<div class="sd-page">
+    <div class="sd-wrap">
+
+      
+        <div class="sd-topbar">
+            <div class="sd-head">
+                <div class="sd-head-icon">🌿</div>
+                <div>
+                    <h1>Share & Deposit Dashboard</h1>
+                    <p>Share Money · Compulsory Deposit · Other Deposit &nbsp;·&nbsp; @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</p>
+                </div>
+            </div>
+            <div class="tb-btns">
+                <a asp-controller="ShareLedgers" asp-action="ShareLedger" class="tb-btn tb-ghost">
+                    <i class="fas fa-chart-line"></i> Share Ledger
+                </a>
+
+                <a asp-controller="ShareLedgers" asp-action="CDLedger" class="tb-btn tb-ghost">
+                    <i class="fas fa-university"></i> Compulsory Deposit
+                </a>
+
+                <a asp-controller="ShareLedgers" asp-action="ODLedger" class="tb-btn tb-ghost">
+                    <i class="fas fa-wallet"></i> Other Deposit
+                </a>
+
+                <a asp-controller="ShareLedgers" asp-action="InterestBatch" class="tb-btn tb-ghost">
+                    <i class="fas fa-percentage"></i> Interest Batch
+                </a>
+                <a href="#" class="tb-btn tb-new" onclick="showMsg(event)">＋ Add Entry</a>
+                <script>
+                    function showMsg(e) {
+                        e.preventDefault();
+
+                        Swal.fire({
+                            title: 'Account Access',
+                            icon: 'info',
+                            text: 'Please Visit to Member Dashboard',
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#4f46e5',
+                            background: '#ffffff',
+                            backdrop: 'rgba(79, 70, 229, 0.15)',
+                            customClass: {
+                                popup: 'my-swal-popup',
+                                confirmButton: 'my-swal-button'
+                            }
+                        });
+                    }
+                </script>
+            </div>
+        </div>
+
+       
+        <div class="hero-3">
+           
+            <div class="hero-panel hp-share">
+                <div class="hp-top">
+                    <div class="hp-icon">📊</div>
+                    <span class="hp-chip">SHARE MONEY</span>
+                </div>
+                <div class="hp-big-val">₹@Model.TotalShareBalance.ToString("N0")</div>
+                <div class="hp-big-lbl">Total Share Balance</div>
+                <div class="hp-stats">
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">@Model.UniqueShareMembers</div>
+                        <div class="hp-stat-lbl">Members</div>
+                    </div>
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">₹@((Model.TotalShareCredit / 1000).ToString("N0"))k</div>
+                        <div class="hp-stat-lbl">Total Credit</div>
+                    </div>
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">@Model.AvgShareInterestRate%</div>
+                        <div class="hp-stat-lbl">Avg Rate</div>
+                    </div>
+                </div>
+            </div>
+
+           
+            <div class="hero-panel hp-cd">
+                <div class="hp-top">
+                    <div class="hp-icon">🏛️</div>
+                    <span class="hp-chip">COMPULSORY</span>
+                </div>
+                <div class="hp-big-val">₹@Model.TotalCDBalance.ToString("N0")</div>
+                <div class="hp-big-lbl">Compulsory Deposit Balance</div>
+                <div class="hp-stats">
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">@Model.UniqueCDMembers</div>
+                        <div class="hp-stat-lbl">Members</div>
+                    </div>
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">₹@((Model.TotalCDDeposit / 1000).ToString("N0"))k</div>
+                        <div class="hp-stat-lbl">Total Deposit</div>
+                    </div>
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">₹@((Model.TotalCDWithdraw / 1000).ToString("N0"))k</div>
+                        <div class="hp-stat-lbl">Withdrawn</div>
+                    </div>
+                </div>
+            </div>
+
+          
+            <div class="hero-panel hp-od">
+                <div class="hp-top">
+                    <div class="hp-icon">💼</div>
+                    <span class="hp-chip">OTHER DEPOSIT</span>
+                </div>
+                <div class="hp-big-val">₹@Model.TotalODBalance.ToString("N0")</div>
+                <div class="hp-big-lbl">Other Deposit Balance</div>
+                <div class="hp-stats">
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">@Model.UniqueODMembers</div>
+                        <div class="hp-stat-lbl">Members</div>
+                    </div>
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">₹@((Model.TotalODDeposit / 1000).ToString("N0"))k</div>
+                        <div class="hp-stat-lbl">Total Deposit</div>
+                    </div>
+                    <div class="hp-stat">
+                        <div class="hp-stat-val">₹@((Model.TotalODWithdraw / 1000).ToString("N0"))k</div>
+                        <div class="hp-stat-lbl">Withdrawn</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+      
+        <div class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kcard kc-g1">
+                <div class="kc-top"><span class="kc-emo">✅</span><span class="kc-chip">ACTIVE</span></div>
+                <div class="kc-val">@Model.ActiveShareMembers</div>
+                <div class="kc-lbl">Active Share Entries</div>
+            </div>
+            <div class="kcard kc-g2">
+                <div class="kc-top"><span class="kc-emo">🎯</span><span class="kc-chip">MATURED</span></div>
+                <div class="kc-val">@Model.MaturedShareEntries</div>
+                <div class="kc-lbl">Matured Entries</div>
+            </div>
+            <div class="kcard kc-g3">
+                <div class="kc-top"><span class="kc-emo">📈</span><span class="kc-chip">INTEREST</span></div>
+                <div class="kc-val">₹@((Model.TotalAccruedInterest / 1000).ToString("N1"))k</div>
+                <div class="kc-lbl">Total Accrued Interest</div>
+            </div>
+            <div class="kcard kc-g4">
+                <div class="kc-top"><span class="kc-emo">💰</span><span class="kc-chip">POSTED</span></div>
+                <div class="kc-val">₹@((Model.TotalInterestPosted / 1000).ToString("N1"))k</div>
+                <div class="kc-lbl">Total Interest Posted</div>
+            </div>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:18px;">
+            <div class="kcard kc-g5">
+                <div class="kc-top"><span class="kc-emo">⚙️</span><span class="kc-chip">BATCHES</span></div>
+                <div class="kc-val">@Model.TotalBatchRuns</div>
+                <div class="kc-lbl">Total Batch Runs</div>
+            </div>
+            <div class="kcard kc-g7">
+                <div class="kc-top"><span class="kc-emo">📅</span><span class="kc-chip">CURRENT FY</span></div>
+                <div class="kc-val">@Model.CurrentFY</div>
+                <div class="kc-lbl">FY @(Model.CurrentFY - 1)-@(Model.CurrentFY.ToString().Substring(2))</div>
+            </div>
+            <div class="kcard kc-g4">
+                <div class="kc-top"><span class="kc-emo">🎖️</span><span class="kc-chip">THIS FY</span></div>
+                <div class="kc-val">₹@((Model.CurrentFYInterestPosted / 1000).ToString("N1"))k</div>
+                <div class="kc-lbl">Current FY Interest</div>
+            </div>
+            <div class="kcard kc-g8">
+                <div class="kc-top"><span class="kc-emo">🔒</span><span class="kc-chip">CLOSED</span></div>
+                <div class="kc-val">@Model.ClosedShareEntries</div>
+                <div class="kc-lbl">Closed Share Entries</div>
+            </div>
+        </div>
+
+   
+        @if (Model.LastBatchRunAt.HasValue)
+        {
+            <div class="batch-banner">
+                <div class="batch-banner-icon">⚙️</div>
+                <div class="batch-banner-main">
+                    <div class="batch-banner-title">Last Interest Batch Run</div>
+                    <div class="batch-banner-sub">
+                        Run by <strong>@(Model.LastBatchRunBy ?? "System")</strong>
+                        on @Model.LastBatchRunAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                    </div>
+                </div>
+                <div class="batch-pills">
+                    <div class="batch-pill fy-pill">
+                        <div class="bp-val">FY @Model.LastBatchFY</div>
+                        <div class="bp-lbl">Financial Year</div>
+                    </div>
+                    <div class="batch-pill">
+                        <div class="bp-val">@Model.LastBatchMembersCount</div>
+                        <div class="bp-lbl">Members Processed</div>
+                    </div>
+                    <div class="batch-pill interest-pill">
+                        <div class="bp-val">@Model.TotalInterestPostings</div>
+                        <div class="bp-lbl">Total Postings</div>
+                    </div>
+                </div>
+            </div>
+        }
+
+      
+        <div class="sd-cols">
+
+            <!-- Share Ledger Table -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-grn">📊</div>
+                        <div>
+                            <div class="panel-title">Recent Share Ledger Entries</div>
+                            <div class="panel-sub">Latest 10 transactions</div>
+                        </div>
+                    </div>
+                    <a asp-controller="ShareLedgers" asp-action="Index" class="va-link">View All →</a>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                    @if (Model.RecentShareLedger.Any())
+                    {
+                        <div class="sd-table-wrap">
+                            <table class="sd-table">
+                                <thead>
+                                    <tr>
+                                        <th>Member</th>
+                                        <th>Date</th>
+                                        <th>Credit</th>
+                                        <th>Debit</th>
+                                        <th>Balance</th>
+                                        <th>Rate</th>
+                                        <th>Status</th>
+                                        <th>Particulars</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var s in Model.RecentShareLedger)
+                                    {
+                                        var sc = s.Status switch
+                                        {
+                                            ShareStatus.Active => "sb-active",
+                                            ShareStatus.Matured => "sb-matured",
+                                            ShareStatus.Closed => "sb-closed",
+                                            _ => "sb-active"
+                                        };
+                                        <tr>
+                                            <td>
+                                                <div class="t-name">@s.MemberName</div>
+                                                <div class="t-code">@s.MemberCode</div>
+                                            </td>
+                                            <td style="font-size:11.5px;">@s.Date.ToString("dd MMM yy")</td>
+                                            <td>
+                                                @if (s.Credit > 0)
+                                                {
+                                                    <span class="t-cr">₹@s.Credit.ToString("N0")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>—</span>
+                                                }
+                                            </td>
+
+                                            <td>
+                                                @if (s.Debit > 0)
+                                                {
+                                                    <span class="t-dr">₹@s.Debit.ToString("N0")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>—</span>
+                                                }
+                                            </td>
+                                            <td><span class="t-bal">₹@s.Balance.ToString("N0")</span></td>
+                                            <td><span class="t-rate">@s.InterestRate%</span></td>
+                                            <td><span class="sbadge @sc">@s.Status</span></td>
+                                            <td style="font-size:11.5px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="@s.Particulars">@(s.Particulars ?? "—")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-st"><div class="ei">📭</div>No share ledger entries.</div>
+                    }
+                </div>
+            </div>
+
+          
+            <div style="display:flex;flex-direction:column;gap:18px;">
+
+                
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="ph-left">
+                            <div class="ph-icon phi-grn">🍩</div>
+                            <div>
+                                <div class="panel-title">Status Breakdown</div>
+                                <div class="panel-sub">Share & deposit overview</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="donut-wrap">
+                            <canvas id="donutChart" height="180"></canvas>
+                            <div class="donut-center">
+                                <div class="dc-val">@Model.TotalShareEntries</div>
+                                <div class="dc-lbl">Entries</div>
+                            </div>
+                        </div>
+                        <ul class="legend-list">
+                            @foreach (var s in Model.StatusBreakdown)
+                            {
+                                <li class="legend-item">
+                                    <span class="ldot" style="background:@s.Color;"></span>
+                                    <span class="llbl">@s.Label</span>
+                                    <span class="lcnt">@s.Count</span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Top Share Balances -->
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="ph-left">
+                            <div class="ph-icon phi-grn">🏆</div>
+                            <div>
+                                <div class="panel-title">Top Share Balances</div>
+                                <div class="panel-sub">Highest balance members</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        @foreach (var m in Model.TopShareBalances)
+                        {
+                            var inits = string.Concat(
+                            (m.MemberName ?? "NA")
+                            .Trim()
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                            .Select(x => x.Length > 0 ? char.ToUpper(x[0]) : 'N')
+                            .Take(2)
+                            );
+                            var sc = m.Status switch { ShareStatus.Active => "sb-active", ShareStatus.Matured => "sb-matured", _ => "sb-closed" };
+                            <div class="tsm-item">
+                                <div class="tsm-av">@inits</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div class="tsm-name">@m.MemberName</div>
+                                    <div class="tsm-code">@m.MemberCode · @m.EntryCount entries</div>
+                                    @if (m.AccruedInterest > 0)
+                                    {
+                                        <div class="tsm-int">+₹@m.AccruedInterest.ToString("N0") accrued</div>
+                                    }
+                                </div>
+                                <div style="text-align:right;">
+                                    <div class="tsm-bal">₹@m.Balance.ToString("N0")</div>
+                                    <span class="sbadge @sc" style="font-size:10px;padding:2px 7px;">@m.Status</span>
+                                </div>
+                            </div>
+                        }
+                        @if (!Model.TopShareBalances.Any())
+                        {
+                            <div class="empty-st" style="padding:20px 0;"><div class="ei">📊</div>No data.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    
+        <div class="sd-cols" style="margin-bottom:20px;">
+
+          
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-grn">📈</div>
+                        <div>
+                            <div class="panel-title">Monthly Credits</div>
+                            <div class="panel-sub">Share vs Compulsory Deposit — last 6 months</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-wrap">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+           
+            <div style="display:flex;flex-direction:column;gap:18px;">
+
+              
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="ph-left">
+                            <div class="ph-icon phi-amb">💹</div>
+                            <div>
+                                <div class="panel-title">FY Interest Summary</div>
+                                <div class="panel-sub">Posted per financial year</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        @{
+                            var maxFY = Model.FYInterestBreakdown.Any() ? Model.FYInterestBreakdown.Max(f => f.TotalInterest) : 1;
+                        }
+                        @foreach (var fy in Model.FYInterestBreakdown)
+                        {
+                            var pct = maxFY > 0 ? (int)(fy.TotalInterest * 100m / maxFY) : 0;
+                            <div class="fy-item">
+                                <div class="fy-top">
+                                    <span class="fy-lbl">FY @(fy.FinancialYear - 1)-@(fy.FinancialYear.ToString().Substring(2))</span>
+                                    <span class="fy-cnt">@fy.MembersCount members</span>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    <div class="fy-bar" style="flex:1;"><div class="fy-fill" style="width:@pct%;"></div></div>
+                                    <span class="fy-amt">₹@fy.TotalInterest.ToString("N0")</span>
+                                </div>
+                            </div>
+                        }
+                        @if (!Model.FYInterestBreakdown.Any())
+                        {
+                            <div class="empty-st" style="padding:20px 0;"><div class="ei">📅</div>No interest data.</div>
+                        }
+                    </div>
+                </div>
+
+               
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="ph-left">
+                            <div class="ph-icon phi-ind">⚙️</div>
+                            <div>
+                                <div class="panel-title">Batch Run History</div>
+                                <div class="panel-sub">Last 5 interest runs</div>
+                            </div>
+                        </div>
+                        <a asp-action="InterestBatch" class="va-link">View All →</a>
+                    </div>
+                    <div class="panel-body">
+                        @foreach (var b in Model.BatchHistory)
+                        {
+                            <div class="batch-row">
+                                <div class="batch-fy">FY<br />@b.FinancialYear</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div style="font-size:13px;font-weight:700;color:var(--txt);">
+                                        @b.RunAt.ToString("dd MMM yyyy")
+                                    </div>
+                                    <div class="batch-by">by @(b.RunBy ?? "System")</div>
+                                    @if (!string.IsNullOrEmpty(b.Notes))
+                                    {
+                                        <div style="font-size:10.5px;color:var(--txt3);margin-top:2px;">@b.Notes</div>
+                                    }
+                                </div>
+                                <div style="text-align:right;flex-shrink:0;">
+                                    <div class="batch-members">@b.TotalMembersProcessed members</div>
+                                </div>
+                            </div>
+                        }
+                        @if (!Model.BatchHistory.Any())
+                        {
+                            <div class="empty-st" style="padding:20px 0;"><div class="ei">⚙️</div>No batch runs yet.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="sd-3cols">
+
+            <!-- CD Ledger -->
+            <div class="panel" style="grid-column:span 2;">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-tea">🏛️</div>
+                        <div>
+                            <div class="panel-title">Recent Compulsory Deposits</div>
+                            <div class="panel-sub">Latest 8 entries</div>
+                        </div>
+                    </div>
+                    <a asp-action="Index" asp-controller="CompulsoryDepositLedgers" class="va-link">View All →</a>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                    @if (Model.RecentCDEntries.Any())
+                    {
+                        <div class="sd-table-wrap">
+                            <table class="sd-table">
+                                <thead>
+                                    <tr><th>Member</th><th>Date</th><th>Deposit</th><th>Withdraw</th><th>Balance</th><th>FY</th><th>Particulars</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var c in Model.RecentCDEntries)
+                                    {
+                                        <tr>
+                                            <td><div class="t-name">@c.MemberName</div><div class="t-code">@c.MemberCode</div></td>
+                                            <td style="font-size:11.5px;">@c.Date.ToString("dd MMM yy")</td>
+                                            <td>
+                                                @if (c.Deposit > 0)
+                                                {
+                                                    <span class="t-cr">₹@c.Deposit.ToString("N0")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>—</span>
+                                                }
+                                            </td>
+
+                                            <td>
+                                                @if (c.Withdraw > 0)
+                                                {
+                                                    <span class="t-dr">₹@c.Withdraw.ToString("N0")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>—</span>
+                                                }
+                                            </td>
+                                            <td><span class="t-bal">₹@c.Balance.ToString("N0")</span></td>
+                                            <td><span class="t-code">@(c.FinancialYear.HasValue? c.FinancialYear.ToString() : "—")</span></td>
+                                            <td style="font-size:11.5px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@(c.Particulars ?? "—")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+
+                        <div class="empty-st"><div class="ei">📭</div>No CD entries.</div>
+                    }
+                </div>
+            </div>
+
+            <!-- OD Ledger -->
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-vio">💼</div>
+                        <div>
+                            <div class="panel-title">Other Deposits</div>
+                            <div class="panel-sub">Latest 8 entries</div>
+                        </div>
+                    </div>
+                    <a asp-action="ODLedger" class="va-link">View All →</a>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                    @if (Model.RecentODEntries.Any())
+                    {
+                        <div class="sd-table-wrap">
+                            <table class="sd-table">
+                                <thead>
+                                    <tr><th>Member</th><th>Date</th><th>Deposit</th><th>Withdraw</th><th>Balance</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var o in Model.RecentODEntries)
+                                    {
+                                        <tr class="hover:bg-gray-50 transition">
+
+                                            <td>
+                                                <div class="t-name font-semibold text-gray-800">@o.MemberName</div>
+                                                <div class="t-code text-xs text-gray-500">@o.MemberCode</div>
+                                            </td>
+
+                                            <td class="text-xs text-gray-600">
+                                                @o.Date.ToString("dd MMM yy")
+                                            </td>
+
+                                            <td>
+                                                @if (o.Deposit > 0)
+                                                {
+                                                    <span class="t-cr text-green-600 font-semibold bg-green-50 px-2 py-1 rounded">
+                                                        ₹@o.Deposit.ToString("N0")
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-gray-400">—</span>
+                                                }
+                                            </td>
+
+                                            <td>
+                                                @if (o.Withdraw > 0)
+                                                {
+                                                    <span class="t-dr text-red-600 font-semibold bg-red-50 px-2 py-1 rounded">
+                                                        ₹@o.Withdraw.ToString("N0")
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-gray-400">—</span>
+                                                }
+                                            </td>
+
+                                            <td>
+                                                <span class="t-bal font-bold text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                                                    ₹@o.Balance.ToString("N0")
+                                                </span>
+                                            </td>
+
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+
+                        <div class="empty-st"><div class="ei">💼</div>No OD entries.</div>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+    </div><!-- /sd-wrap -->
+</div><!-- /sd-page -->
+@section Scripts {
+    <script>
+        /* ── Donut ─────────────────────────────── */
+        (function(){
+            const labels = [@Html.Raw(string.Join(",", Model.StatusBreakdown.Select(s => $"'{s.Label}'")))];
+            const data   = [@Html.Raw(string.Join(",", Model.StatusBreakdown.Select(s => s.Count)))];
+            const colors = [@Html.Raw(string.Join(",", Model.StatusBreakdown.Select(s => $"'{s.Color}'")))];
+            const ctx = document.getElementById('donutChart');
+            if(!ctx) return;
+            new Chart(ctx,{
+                type:'doughnut',
+                data:{labels,datasets:[{data,borderColor:colors,borderWidth:2.5,backgroundColor:colors.map(c=>c+'28'),hoverOffset:8}]},
+                options:{
+                    cutout:'70%',
+                    plugins:{
+                        legend:{display:false},
+                        tooltip:{backgroundColor:'#fff',titleColor:'#052e16',bodyColor:'#166534',borderColor:'#d1fae5',borderWidth:1,padding:10,callbacks:{label:c=>` ${c.label}: ${c.parsed}`}}
+                    },
+                    animation:{animateRotate:true,duration:900}
+                }
+            });
+        })();
+
+        /* ── Bar Chart ─────────────────────────── */
+        (function(){
+            const labels    = [@Html.Raw(string.Join(",", Model.MonthlyShareCredits.Select(m => $"'{m.Month}'")))];
+            const shareData = [@Html.Raw(string.Join(",", Model.MonthlyShareCredits.Select(m => m.Amount)))];
+            const cdData    = [@Html.Raw(string.Join(",", Model.MonthlyCDCredits.Select(m => m.Amount)))];
+            const ctx = document.getElementById('barChart');
+            if(!ctx) return;
+            new Chart(ctx,{
+                type:'bar',
+                data:{
+                    labels,
+                    datasets:[
+                        {label:'Share Credits',data:shareData,backgroundColor:'rgba(5,150,105,.2)',borderColor:'#059669',borderWidth:2,borderRadius:8,borderSkipped:false},
+                        {label:'CD Deposits', data:cdData,   backgroundColor:'rgba(13,148,136,.2)',borderColor:'#0d9488',borderWidth:2,borderRadius:8,borderSkipped:false}
+                    ]
+                },
+                options:{
+                    responsive:true,maintainAspectRatio:false,
+                    plugins:{
+                        legend:{labels:{color:'#166534',font:{family:"'JetBrains Mono'",size:11},boxWidth:12,boxHeight:12,borderRadius:3}},
+                        tooltip:{backgroundColor:'#fff',titleColor:'#052e16',bodyColor:'#166534',borderColor:'#d1fae5',borderWidth:1,padding:10,callbacks:{label:c=>` ₹${c.parsed.y.toLocaleString('en-IN')}`}}
+                    },
+                    scales:{
+                        x:{ticks:{color:'#6ee7b7',font:{family:"'JetBrains Mono'",size:11}},grid:{color:'rgba(0,0,0,.03)'}},
+                        y:{ticks:{color:'#6ee7b7',font:{family:"'JetBrains Mono'",size:11},callback:v=>'₹'+(v>=1000?(v/1000).toFixed(0)+'k':v)},grid:{color:'rgba(0,0,0,.03)'}}
+                    },
+                    animation:{duration:900,easing:'easeOutQuart'}
+                }
+            });
+        })();
+    </script>
+}

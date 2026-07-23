@@ -1,0 +1,645 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDWithdrawalRequest>
+
+@{
+    ViewData["Title"] = "FD Withdrawal Requests | Thrift Society";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --gold: #c9a84c;
+        --gold-light: #f0d080;
+        --deep: #0f1b2d;
+        --navy: #162236;
+        --card-bg: #1a2942;
+        --surface: #1e2f48;
+        --border: rgba(201,168,76,0.25);
+        --text-main: #e8e4d9;
+        --text-muted: #8a9ab5;
+        --success: #2ecc71;
+        --warning: #f39c12;
+        --danger: #e74c3c;
+        --info: #3498db;
+    }
+
+    body { font-family: 'DM Sans', sans-serif; background: var(--deep); color: var(--text-main); }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+        background: linear-gradient(90deg, var(--navy), #1a2f50, var(--navy));
+        border-bottom: 2px solid var(--gold);
+        border-top: 2px solid var(--gold);
+        padding: 8px 0;
+        overflow: hidden;
+        position: relative;
+    }
+    .marquee-wrap::before, .marquee-wrap::after {
+        content: ''; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2;
+    }
+    .marquee-wrap::before { left: 0; background: linear-gradient(to right, var(--navy), transparent); }
+    .marquee-wrap::after  { right: 0; background: linear-gradient(to left,  var(--navy), transparent); }
+    .marquee-track {
+        display: flex;
+        animation: scrollLeft 32s linear infinite;
+        white-space: nowrap;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .marquee-item {
+        display: inline-flex; align-items: center; gap: 10px;
+        padding: 0 40px; color: var(--gold-light);
+        font-size: 13px; font-weight: 500; letter-spacing: 0.5px;
+    }
+    .marquee-item .dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; display: inline-block; }
+    @@keyframes scrollLeft {
+        0%   { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+
+    /* ── SOCIETY HEADER ── */
+    .society-header {
+        background: linear-gradient(135deg, var(--navy) 0%, #0d1a2e 60%, #162236 100%);
+        border-bottom: 1px solid var(--border);
+        padding: 24px 32px; position: relative; overflow: hidden;
+    }
+    .society-header::before {
+        content: ''; position: absolute; top: -60px; right: -60px;
+        width: 250px; height: 250px;
+        background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 18px; }
+    .logo-icon {
+        width: 64px; height: 64px;
+        background: linear-gradient(135deg, var(--gold), #a07828);
+        border-radius: 16px; display: flex; align-items: center;
+        justify-content: center; font-size: 28px;
+        box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+        position: relative; flex-shrink: 0;
+    }
+    .logo-icon::after {
+        content: ''; position: absolute; inset: 2px;
+        border: 1px solid rgba(255,255,255,0.2); border-radius: 14px;
+    }
+    .society-name {
+        font-family: 'Playfair Display', serif; font-size: 22px;
+        font-weight: 700; color: var(--gold-light); letter-spacing: 0.3px; line-height: 1.2;
+    }
+    .society-tagline {
+        font-size: 11px; color: var(--text-muted); letter-spacing: 2px;
+        text-transform: uppercase; margin-top: 3px;
+    }
+    .header-stats { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .stat-pill {
+        background: rgba(201,168,76,0.1); border: 1px solid var(--border);
+        border-radius: 10px; padding: 10px 18px; text-align: center;
+    }
+    .stat-pill .val {
+        font-family: 'Playfair Display', serif; font-size: 20px;
+        font-weight: 700; color: var(--gold); display: block;
+    }
+    .stat-pill .lbl { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb-bar {
+        padding: 10px 32px; background: var(--deep);
+        font-size: 12px; color: var(--text-muted);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .breadcrumb-bar a { color: var(--gold); text-decoration: none; }
+    .breadcrumb-bar span { margin: 0 6px; opacity: 0.5; }
+
+    /* ── PAGE TITLE BAR ── */
+    .page-title-bar {
+        background: var(--card-bg); border-bottom: 1px solid var(--border);
+        padding: 18px 32px; display: flex;
+        justify-content: space-between; align-items: center;
+    }
+    .page-title-bar h4 {
+        font-family: 'Playfair Display', serif; font-size: 20px;
+        color: var(--text-main); margin: 0;
+    }
+
+    /* ── STAT CARDS ── */
+    .stat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 20px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .stat-card {
+        background: var(--card-bg); border: 1px solid var(--border);
+        border-radius: 14px; padding: 18px 20px;
+        display: flex; align-items: center; gap: 16px; position: relative; overflow: hidden;
+    }
+    .stat-card.gold-card {
+        background: linear-gradient(135deg, #a07828, var(--gold));
+        border-color: var(--gold-light);
+    }
+    .stat-card .sc-icon {
+        width: 48px; height: 48px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 20px; flex-shrink: 0;
+    }
+    .stat-card .sc-val { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--gold); }
+    .stat-card.gold-card .sc-val { color: var(--deep); }
+    .stat-card .sc-lbl { font-size: 10px; color: var(--text-muted); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px; }
+    .stat-card.gold-card .sc-lbl { color: rgba(15,27,45,0.7); }
+    .action-badge {
+        position: absolute; top: 0; right: 0;
+        background: rgba(243,156,18,0.2); color: var(--warning);
+        border-bottom-left-radius: 10px; padding: 4px 10px;
+        font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+        border: 1px solid rgba(243,156,18,0.3); border-top: 0; border-right: 0;
+    }
+
+    /* ── FILTER ── */
+    .filter-section { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; }
+    .filter-section .form-control,
+    .filter-section .form-select,
+    .filter-section input[type="date"] {
+        background: var(--navy); border: 1px solid var(--border);
+        color: var(--text-main); border-radius: 8px; font-size: 13px; height: 40px;
+        font-family: 'DM Sans', sans-serif;
+    }
+    .filter-section .form-control::placeholder { color: var(--text-muted); }
+    .filter-section .form-control:focus,
+    .filter-section .form-select:focus,
+    .filter-section input[type="date"]:focus {
+        background: var(--navy); border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(201,168,76,0.15); color: var(--text-main); outline: none;
+    }
+    .filter-section .form-select option { background: var(--navy); }
+    .filter-section input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepia(1) saturate(3) hue-rotate(10deg); }
+    .btn-gold {
+        background: linear-gradient(135deg, var(--gold), #a07828); border: none;
+        color: var(--deep); font-weight: 600; font-size: 13px; border-radius: 8px;
+        height: 40px; letter-spacing: 0.3px; transition: all 0.2s;
+        box-shadow: 0 2px 12px rgba(201,168,76,0.3); cursor: pointer;
+    }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(201,168,76,0.4); color: var(--deep); }
+
+    /* ── NEW REQUEST BTN ── */
+    .btn-new {
+        background: linear-gradient(135deg, var(--gold), #a07828);
+        color: var(--deep); border: none; border-radius: 10px;
+        padding: 10px 20px; font-weight: 700; font-size: 13px;
+        cursor: pointer; transition: all 0.2s;
+        box-shadow: 0 4px 16px rgba(201,168,76,0.35);
+        display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-new:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,168,76,0.45); }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; }
+    .wd-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+    .wd-table thead tr { background: linear-gradient(90deg, #0d1a2e, var(--navy)); }
+    .wd-table thead th {
+        padding: 14px 16px; color: var(--gold);
+        font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+        text-transform: uppercase; border-bottom: 2px solid var(--border); white-space: nowrap;
+    }
+    .wd-table tbody tr { transition: background 0.18s; }
+    .wd-table tbody tr:hover { background: rgba(201,168,76,0.05); }
+    .wd-table tbody td {
+        padding: 14px 16px; vertical-align: middle;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .fd-num { font-weight: 700; color: var(--text-main); font-size: 14px; }
+    .penalty-tag {
+        display: inline-block; margin-top: 4px;
+        background: rgba(231,76,60,0.15); color: #e74c3c;
+        border: 1px solid rgba(231,76,60,0.3); border-radius: 6px;
+        font-size: 10px; font-weight: 600; padding: 2px 8px; letter-spacing: 0.5px;
+    }
+
+    .member-avatar {
+        width: 36px; height: 36px; border-radius: 10px;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 11px; color: white;
+        box-shadow: 0 2px 8px rgba(99,102,241,0.3); flex-shrink: 0;
+    }
+    .member-uid { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .member-ldr { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .amount-val { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--gold-light); font-weight: 700; }
+    .reason-txt { font-size: 11px; color: var(--text-muted); font-style: italic; margin-top: 2px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Status badges */
+    .badge-status { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; border: 1px solid; }
+    .badge-approved  { background: rgba(46,204,113,0.12); color: #2ecc71; border-color: rgba(46,204,113,0.3); }
+    .badge-pending   { background: rgba(243,156,18,0.12); color: #f39c12; border-color: rgba(243,156,18,0.3); }
+    .badge-rejected  { background: rgba(231,76,60,0.12);  color: #e74c3c; border-color: rgba(231,76,60,0.3); }
+    .badge-paid      { background: rgba(52,152,219,0.12); color: #3498db; border-color: rgba(52,152,219,0.3); }
+
+    /* Action icon buttons */
+    .action-btn {
+        width: 34px; height: 34px; border-radius: 9px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; transition: all 0.2s; text-decoration: none;
+        border: 1px solid transparent;
+    }
+    .ab-view     { background: rgba(138,154,181,0.12); color: var(--text-muted); border-color: var(--border); }
+    .ab-view:hover { background: rgba(52,152,219,0.2); color: #3498db; border-color: rgba(52,152,219,0.4); }
+    .ab-review   { background: rgba(243,156,18,0.12); color: #f39c12; border-color: rgba(243,156,18,0.3); }
+    .ab-review:hover { background: rgba(243,156,18,0.25); color: #f39c12; }
+    .ab-process  { background: rgba(46,204,113,0.12); color: #2ecc71; border-color: rgba(46,204,113,0.3); }
+    .ab-process:hover { background: rgba(46,204,113,0.25); color: #2ecc71; }
+    .ab-edit     { background: rgba(99,102,241,0.12); color: #818cf8; border-color: rgba(99,102,241,0.3); }
+    .ab-edit:hover { background: rgba(99,102,241,0.25); color: #818cf8; }
+    .ab-delete   { background: rgba(231,76,60,0.12); color: #e74c3c; border-color: rgba(231,76,60,0.3); }
+    .ab-delete:hover { background: rgba(231,76,60,0.25); color: #e74c3c; }
+
+    .date-val { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .by-val   { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-state i { font-size: 48px; opacity: 0.25; display: block; margin-bottom: 14px; }
+
+    /* Pagination */
+    .pagination .page-link {
+        background: var(--card-bg); border: 1px solid var(--border);
+        color: var(--text-muted); border-radius: 8px !important;
+        margin: 0 3px; font-size: 13px; transition: all 0.2s;
+    }
+    .pagination .page-item.active .page-link,
+    .pagination .page-link:hover {
+        background: var(--gold); border-color: var(--gold); color: var(--deep);
+    }
+
+    /* Main card */
+    .main-card {
+        background: var(--card-bg); border: 1px solid var(--border);
+        border-radius: 16px; overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    }
+
+    @@media (max-width: 768px) {
+        .stat-cards { grid-template-columns: 1fr; }
+        .header-stats { gap: 12px; }
+    }
+</style>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee-wrap">
+    <div class="marquee-track">
+        @for (int m = 0; m < 2; m++)
+        {
+            <span class="marquee-item"><span class="dot"></span> Thrift Society PVR Ltd. — Trusted Financial Partner Since Inception</span>
+            <span class="marquee-item"><span class="dot"></span> Early FD withdrawal is subject to penalty charges as per society rules</span>
+            <span class="marquee-item"><span class="dot"></span> All withdrawal requests must be approved by Society Leader before processing</span>
+            <span class="marquee-item"><span class="dot"></span> Matured FDs can be withdrawn without penalty after maturity date</span>
+            <span class="marquee-item"><span class="dot"></span> FD withdrawal requests are locked once the status is set to Paid</span>
+            <span class="marquee-item"><span class="dot"></span> Member Helpline: society@thriftpvr.in | +91-XXXXX-XXXXX</span>
+            <span class="marquee-item"><span class="dot"></span> Funds are transferred within 2 working days of approval</span>
+        }
+    </div>
+</div>
+
+<!-- ══ SOCIETY HEADER ══ -->
+<div class="society-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="logo-wrap">
+            <div class="logo-icon">🏛️</div>
+            <div>
+                <div class="society-name">Thrift Society PVR Ltd.</div>
+                <div class="society-tagline">ERP Thrift Society — Fixed Deposit Withdrawal Management</div>
+            </div>
+        </div>
+        <div class="header-stats">
+            <div class="stat-pill">
+                <span class="val">@ViewBag.TotalRequests</span>
+                <span class="lbl">Total</span>
+            </div>
+            <div class="stat-pill">
+                <span class="val" style="color:#f39c12;">@ViewBag.PendingRequests</span>
+                <span class="lbl">Pending</span>
+            </div>
+            <div class="stat-pill">
+                <span class="val" style="color:#2ecc71;">@Model.Count(x => x.Status == FDWithdrawalStatus.Approved)</span>
+                <span class="lbl">Approved</span>
+            </div>
+            <div class="stat-pill">
+                <span class="val" style="color:#3498db;">@Model.Count(x => x.Status == FDWithdrawalStatus.Paid)</span>
+                <span class="lbl">Paid</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+   
+<div class="breadcrumb-bar">
+    <a href="#">🏠 Dashboard</a>
+    <span>›</span>
+    <a href="#">Fixed Deposits</a>
+    <span>›</span>
+    <span style="color:var(--text-main);">FD Withdrawal Requests</span>
+</div>
+
+
+<div class="container-fluid py-4 px-3 px-md-4">
+    <div class="main-card">
+
+       
+        <div class="page-title-bar flex-wrap gap-3">
+            <div>
+                <h4>
+                    <i class="fas fa-hand-holding-dollar me-2" style="color:var(--gold);font-size:18px;"></i>
+                    FD Withdrawal Requests
+                </h4>
+                <small style="color:var(--text-muted);">Review and process fixed deposit liquidation requests</small>
+            </div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span style="font-size:12px;color:var(--text-muted);">
+                    <i class="fas fa-clock me-1"></i> @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")
+                </span>
+                <button class="btn-new" id="newRequestBtn">
+                    <i class="fas fa-plus-circle"></i> New Request
+                </button>
+            </div>
+        </div>
+
+      
+        <div class="stat-cards">
+            <div class="stat-card">
+                <div class="sc-icon" style="background:rgba(52,152,219,0.12);color:#3498db;">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                <div>
+                    <div class="sc-val">@ViewBag.TotalRequests</div>
+                    <div class="sc-lbl">Total Requests</div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="border-color:rgba(243,156,18,0.35);">
+                <div class="action-badge"> Action Required</div>
+                <div class="sc-icon" style="background:rgba(243,156,18,0.12);color:#f39c12;">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div>
+                    <div class="sc-val" style="color:#f39c12;">@ViewBag.PendingRequests</div>
+                    <div class="sc-lbl">Pending Review</div>
+                </div>
+            </div>
+
+            <div class="stat-card gold-card">
+                <div class="sc-icon" style="background:rgba(15,27,45,0.2);color:var(--deep);">
+                    <i class="fas fa-indian-rupee-sign"></i>
+                </div>
+                <div>
+                    <div class="sc-val">₹@ViewBag.TotalAmount.ToString("N0")</div>
+                    <div class="sc-lbl">Withdrawal Volume</div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="filter-section">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text" style="background:var(--navy);border:1px solid var(--border);color:var(--gold);border-right:0;height:40px;">
+                            <i class="fas fa-search" style="font-size:12px;"></i>
+                        </span>
+                        <input type="text" name="search" value="@ViewBag.Search"
+                               class="form-control" style="border-left:0;"
+                               placeholder="Search FD ID or Member...">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="Pending" selected="@(ViewBag.Status?.ToString() == "Pending")"> Pending</option>
+                        <option value="Approved" selected="@(ViewBag.Status?.ToString() == "Approved")"> Approved</option>
+                        <option value="Rejected" selected="@(ViewBag.Status?.ToString() == "Rejected")"> Rejected</option>
+                        <option value="Paid" selected="@(ViewBag.Status?.ToString() == "Paid")"> Paid</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control" placeholder="From Date">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control" placeholder="To Date">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn-gold w-100">
+                        <i class="fas fa-filter me-1"></i> Apply Filters
+                    </button>
+                </div>
+                <div class="col-md-1">
+                    <a asp-action="Index" class="btn w-100" style="height:40px;background:transparent;border:1px solid var(--border);color:var(--text-muted);font-size:13px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:4px;transition:all 0.2s;"
+                       onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'"
+                       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">
+                        <i class="fas fa-undo"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+       
+        <div class="table-wrap">
+            <table class="wd-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>FD Info</th>
+                        <th>Member Details</th>
+                        <th>Payout Amount</th>
+                        <th>Status</th>
+                        <th>Date & By</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int srNo = 1;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td style="color:var(--text-muted);font-size:12px;">@srNo</td>
+
+                            <td>
+                                <div class="fd-num">#@(item.FDMaster?.FDNumber ?? "N/A")</div>
+                                <span class="penalty-tag">⚠ Penalty: @item.PenaltyPercent%</span>
+                            </td>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="member-avatar">
+                                        @(item.Member?.AadharNumber.ToString().Length >= 4
+                                                                            ? item.Member.AadharNumber.ToString().Substring(item.Member.AadharNumber.ToString().Length - 4)
+                                                                            : "???")
+                                </div>
+                                <div>
+                                    <div class="member-uid">
+                                        🪪 XXXX-@(item.Member?.AadharNumber.ToString().Length >= 4
+                                                                                ? item.Member.AadharNumber.ToString().Substring(item.Member.AadharNumber.ToString().Length - 4)
+                                                                                : "????")
+                                    </div>
+                                    <div class="member-ldr">👤 LDR: @item.RequestedLeader?.AadharNumber</div>
+                                </div>
+                            </div>
+                        </td>
+
+                            <td>
+                                <div class="amount-val">₹@item.RequestAmount.ToString("N2")</div>
+                                <div class="reason-txt">💬 "@item.Reason"</div>
+                            </td>
+
+                            <td>
+                            @{
+                                    var badgeClass = item.Status switch
+                                    {
+                                        FDWithdrawalStatus.Approved => "badge-approved",
+                                        FDWithdrawalStatus.Pending => "badge-pending",
+                                        FDWithdrawalStatus.Rejected => "badge-rejected",
+                                        FDWithdrawalStatus.Paid => "badge-paid",
+                                        _ => ""
+                                    };
+                                    var statusIcon = item.Status switch
+                                    {
+                                        FDWithdrawalStatus.Approved => "",
+                                        FDWithdrawalStatus.Pending => "",
+                                        FDWithdrawalStatus.Rejected => "",
+                                        FDWithdrawalStatus.Paid => "",
+                                        _ => "•"
+                                    };
+                                }
+                                <span class="badge-status @badgeClass">@statusIcon @item.Status</span>
+                            </td>
+
+                            <td>
+                                <div class="date-val">📅 @item.RequestedAt.ToString("dd MMM, yyyy")</div>
+                                <div class="by-val">By: @(item.ActionBy ?? "System")</div>
+                            </td>
+
+                            <td>
+                                <div class="d-flex justify-content-center align-items-center gap-1 flex-wrap">
+
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="action-btn ab-view" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+
+                                    @if (item.Status == FDWithdrawalStatus.Pending)
+                                    {
+                                        <a asp-action="Review" asp-route-id="@item.Id" class="action-btn ab-review" title="Review & Approve">
+                                            <i class="fas fa-user-check"></i>
+                                        </a>
+                                    }
+
+                                    @if (item.Status == FDWithdrawalStatus.Approved)
+                                    {
+                                        <a asp-controller="FDMasters" asp-action="Withdraw" asp-route-id="@item.FDMasterId" class="action-btn ab-process" title="Process Withdrawal">
+                                            <i class="fas fa-money-bill-wave"></i>
+                                        </a>
+                                    }
+
+                                    @if (item.Status == FDWithdrawalStatus.Pending)
+                                    {
+                                       @*  <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn ab-edit" title="Edit Request">
+                                            <i class="fas fa-pen"></i>
+                                        </a> *@
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn ab-delete" title="Delete Request">
+                                            <i class="fas fa-trash-can"></i>
+                                        </a>
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+                        srNo++;
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <p style="font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:13px;">No Withdrawal Records Found</p>
+                <p style="font-size:12px;margin-top:4px;">Try adjusting your filters or search terms.</p>
+            </div>
+        }
+
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <span style="font-size:12px;color:var(--text-muted);">Page @ViewBag.Page of @ViewBag.TotalPages</span>
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        @if (ViewBag.Page > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="?page=@(ViewBag.Page - 1)&search=@ViewBag.Search&status=@ViewBag.Status&fromDate=@ViewBag.FromDate&toDate=@ViewBag.ToDate">
+                                    <i class="fas fa-chevron-left" style="font-size:11px;"></i>
+                                </a>
+                            </li>
+                        }
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(ViewBag.Page == i ? "active" : "")">
+                                <a class="page-link" href="?page=@i&search=@ViewBag.Search&status=@ViewBag.Status&fromDate=@ViewBag.FromDate&toDate=@ViewBag.ToDate">@i</a>
+                            </li>
+                        }
+                        @if (ViewBag.Page < ViewBag.TotalPages)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="?page=@(ViewBag.Page + 1)&search=@ViewBag.Search&status=@ViewBag.Status&fromDate=@ViewBag.FromDate&toDate=@ViewBag.ToDate">
+                                    <i class="fas fa-chevron-right" style="font-size:11px;"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        }
+
+    </div>
+</div>
+
+<!-- ══ SCRIPTS ══ -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.getElementById("newRequestBtn").addEventListener("click", function () {
+        Swal.fire({
+            background: '#1a2942', color: '#e8e4d9',
+            icon: 'info',
+            iconColor: '#c9a84c',
+            title: '<span style="color:#c9a84c;font-family:Playfair Display,serif;">Notice</span>',
+            html: '<p style="color:#8a9ab5;font-size:14px;">Please go to the <strong style="color:#e8e4d9;">Member Dashboard</strong> to create a new FD withdrawal request.</p>',
+            confirmButtonText: 'OK, Got it',
+            confirmButtonColor: '#c9a84c',
+        });
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        var successMsg = '@TempData["SuccessMessage"]';
+        if (successMsg && successMsg.trim() !== '') {
+            Swal.fire({
+                background: '#1a2942', color: '#e8e4d9',
+                icon: 'success',
+                title: '<span style="color:#2ecc71;">Success</span>',
+                text: successMsg,
+                confirmButtonColor: '#c9a84c',
+                confirmButtonText: 'OK',
+                timer: 3500, timerProgressBar: true
+            });
+        }
+
+        var errorMsg = '@TempData["ErrorMessage"]';
+        if (errorMsg && errorMsg.trim() !== '') {
+            Swal.fire({
+                background: '#1a2942', color: '#e8e4d9',
+                icon: 'error',
+                title: '<span style="color:#e74c3c;">Error</span>',
+                text: errorMsg,
+                confirmButtonColor: '#c9a84c',
+                confirmButtonText: 'Close'
+            });
+        }
+    });
+</script>

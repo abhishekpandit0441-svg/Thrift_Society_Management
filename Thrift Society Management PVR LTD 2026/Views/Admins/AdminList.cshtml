@@ -1,0 +1,235 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.AdminAccount>
+
+@{
+    ViewData["Title"] = "Admin Accounts";
+}
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1" style="color:#2d2d2d;">
+                <i class="fas fa-user-shield me-2" style="color:#667eea;"></i> Admin Accounts
+            </h4>
+            <small class="text-muted">All registered administrators in the system</small>
+        </div>
+       @*  <a href="/Admins/CreateAdmin"
+           style="background:linear-gradient(135deg,#667eea,#764ba2); color:white; border:none; border-radius:10px; padding:10px 20px; font-size:0.85rem; font-weight:600; text-decoration:none;">
+            <i class="fas fa-plus me-1"></i> Add New Admin
+        </a> *@
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div style="background:linear-gradient(135deg,#667eea,#764ba2); border-radius:12px; padding:20px; color:white;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-1" style="font-size:0.8rem; opacity:0.85;">Total Admins</p>
+                        <h3 class="fw-bold mb-0">@Model.Count()</h3>
+                    </div>
+                    <i class="fas fa-users" style="font-size:2rem; opacity:0.4;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div style="background:linear-gradient(135deg,#43e97b,#38f9d7); border-radius:12px; padding:20px; color:white;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-1" style="font-size:0.8rem; opacity:0.85;">Active Admins</p>
+                        <h3 class="fw-bold mb-0">@Model.Count(x => x.IsActive)</h3>
+                    </div>
+                    <i class="fas fa-user-check" style="font-size:2rem; opacity:0.4;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div style="background:linear-gradient(135deg,#ff416c,#ff4b2b); border-radius:12px; padding:20px; color:white;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-1" style="font-size:0.8rem; opacity:0.85;">Inactive Admins</p>
+                        <h3 class="fw-bold mb-0">@Model.Count(x => !x.IsActive)</h3>
+                    </div>
+                    <i class="fas fa-user-times" style="font-size:2rem; opacity:0.4;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div style="background:white; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08); overflow:hidden;">
+
+        <!-- Search Bar -->
+        <div style="padding:16px 20px; border-bottom:1px solid #f0f0f0; background:#fafafa;">
+            <div class="input-group" style="max-width:300px;">
+                <span class="input-group-text" style="background:white; border-right:none; border-radius:10px 0 0 10px;">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control"
+                       placeholder="Search admin..."
+                       style="border-left:none; border-radius:0 10px 10px 0; font-size:0.85rem;"
+                       onkeyup="filterTable()">
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table mb-0" id="adminTable">
+                <thead>
+                    <tr style="background:#f8f9ff; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; color:#888;">
+                        <th style="padding:14px 20px; font-weight:700;">#</th>
+                        <th style="padding:14px 20px; font-weight:700;">Account ID</th>
+                        <th style="padding:14px 20px; font-weight:700;">Name</th>
+                        <th style="padding:14px 20px; font-weight:700;">Role</th>
+                        <th style="padding:14px 20px; font-weight:700;">Status</th>
+                        <th style="padding:14px 20px; font-weight:700;">Created At</th>
+                      @*   <th style="padding:14px 20px; font-weight:700;">Actions</th> *@
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int sr = 1;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr style="border-bottom:1px solid #f5f5f5; font-size:0.85rem; transition:background 0.15s;"
+                            onmouseover="this.style.background='#f8f4ff'"
+                            onmouseout="this.style.background='white'">
+
+                            <td style="padding:14px 20px; color:#aaa;">@sr</td>
+
+                            <td style="padding:14px 20px;">
+                                <span style="background:#f0f0ff; color:#667eea; border-radius:8px; padding:4px 10px; font-size:0.78rem; font-weight:700; font-family:monospace;">
+                                    @item.AccountId
+                                </span>
+                            </td>
+
+                            <td style="padding:14px 20px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="background:linear-gradient(135deg,#667eea,#764ba2); border-radius:50%; width:34px; height:34px; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:0.8rem; flex-shrink:0;">
+                                        @item.Name.Substring(0, 1).ToUpper()
+                                    </div>
+                                    <span class="fw-600">@item.Name</span>
+                                </div>
+                            </td>
+
+                            <td style="padding:14px 20px;">
+                                @if (item.Role == "SuperAdmin")
+                                {
+                                    <span style="background:linear-gradient(135deg,#f093fb,#f5576c); color:white; border-radius:20px; padding:4px 12px; font-size:0.72rem; font-weight:700;">
+                                        👑 @item.Role
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span style="background:linear-gradient(135deg,#4facfe,#00f2fe); color:white; border-radius:20px; padding:4px 12px; font-size:0.72rem; font-weight:700;">
+                                        🛡️ @item.Role
+                                    </span>
+                                }
+                            </td>
+
+                            <td style="padding:14px 20px;">
+                                @if (item.IsActive)
+                                {
+                                    <span style="background:#e8f5e9; color:#2e7d32; border-radius:20px; padding:4px 12px; font-size:0.72rem; font-weight:700;">
+                                        ● Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span style="background:#ffebee; color:#c62828; border-radius:20px; padding:4px 12px; font-size:0.72rem; font-weight:700;">
+                                        ● Inactive
+                                    </span>
+                                }
+                            </td>
+
+                            <td style="padding:14px 20px; color:#888;">
+                                <i class="far fa-calendar-alt me-1"></i>
+                                @item.CreatedAt.ToString("dd MMM yyyy")
+                            </td>
+
+                           @*  <td style="padding:14px 20px;">
+                                <div class="d-flex gap-2">
+                                    <a href="/Admins/EditAdmin/@item.Id"
+                                       style="background:#f0f0ff; color:#667eea; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:600; text-decoration:none;">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button onclick="confirmDelete(@item.Id, '@item.Name')"
+                                            style="background:#fff0f0; color:#e53935; border:none; border-radius:8px; padding:6px 12px; font-size:0.75rem; font-weight:600; cursor:pointer;">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td> *@
+
+                        </tr>
+                        sr++;
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" style="padding:40px; text-align:center; color:#aaa;">
+                                <i class="fas fa-user-slash" style="font-size:2rem; margin-bottom:10px; display:block;"></i>
+                                No admin accounts found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div style="padding:12px 20px; background:#fafafa; border-top:1px solid #f0f0f0; font-size:0.78rem; color:#aaa;">
+            Total @Model.Count() admin(s) found
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function filterTable() {
+        const input = document.getElementById("searchInput").value.toLowerCase();
+        const rows = document.querySelectorAll("#adminTable tbody tr");
+        rows.forEach(row => {
+            row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+        });
+    }
+
+    function confirmDelete(id, name) {
+        Swal.fire({
+            title: 'Delete Admin?',
+            html: `Are you sure you want to delete <b>${name}</b>?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e53935',
+            cancelButtonColor: '#aaa',
+            confirmButtonText: 'Yes, Delete',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `/Admins/DeleteAdmin/${id}`;
+            }
+        });
+    }
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        Swal.fire({
+            title: '😀 Welcome  To AdminList!',
+            html: `You're viewing the <b>Admin Accounts</b> panel.<br><small style="color:#aaa;">Access granted successfully</small>`,
+            icon: 'success',
+            confirmButtonText: 'Let\'s Go',
+            confirmButtonColor: '#667eea',
+            timer: 3000,
+            timerProgressBar: true,
+            showClass: {
+                popup: 'animate__animated animate__fadeInDown'
+            },
+            customClass: {
+                popup: 'rounded-4',
+                confirmButton: 'px-4'
+            }
+        });
+    });
+</script>

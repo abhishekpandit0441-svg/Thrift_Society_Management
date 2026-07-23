@@ -1,0 +1,194 @@
+@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDMaster>
+@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model;
+
+@{
+    ViewData["Title"] = "Fixed Deposit Index";
+  
+   
+}
+
+
+
+
+<div class="p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+    
+    <div class="sm:flex sm:items-center justify-between mb-6">
+        <div class="sm:flex-auto">
+            <h1 class="text-3xl font-extrabold text-gray-900 border-b-4 border-indigo-500 pb-2 inline-block">
+                 Fixed Deposit Master Records
+            </h1>
+        </div>
+      @*   <div class="mt-4 sm:mt-0 sm:flex-none">
+            <a asp-action="Create" class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-indigo-700 transition duration-150">
+                Create New FD
+            </a>
+        </div> *@
+        <div class="mt-4 sm:mt-0 sm:flex-none">
+            <a asp-action="RunMaturityCheck" class="inline-flex items-center justify-center rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-green-700 transition duration-150">
+                Run FD Maturity Check
+            </a>
+        </div>
+
+    </div>
+    
+    <form method="get" asp-action="Index" class="mb-4">
+    <div class="flex gap-2 items-center">
+        <input name="q" value="@ViewBag.Q" placeholder="Search member / code / FD#" class="border rounded px-3 py-2" />
+
+        <select name="status" class="border rounded px-2 py-2">
+            <option value="">-- All Status --</option>
+            @foreach (var item in (List<SelectListItem>)ViewBag.Statuses)
+            {
+                <option value="@item.Value" selected="@(item.Value == (string)ViewBag.Status ? "selected" : null)">@item.Text</option>
+            }
+        </select>
+
+        <input type="date" name="fromDate" value="@ViewBag.FromDate" class="border rounded px-2 py-2" />
+        <input type="date" name="toDate" value="@ViewBag.ToDate" class="border rounded px-2 py-2" />
+
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Search</button>
+        <a asp-action="Index" class="ml-2 text-sm text-gray-600 hover:underline">Reset</a>
+    </div>
+</form>
+    <div class="mt-8 flow-root">
+        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+            <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                
+                <div class="overflow-hidden shadow-2xl ring-1 ring-black ring-opacity-5 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        
+                        <thead class="bg-indigo-700 text-white">
+                            <tr>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-left">
+                                    @Html.DisplayNameFor(model => model.Member.MemberFullName)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-left">
+                                    @Html.DisplayNameFor(model => model.FDNumber)
+                                </th>
+
+                                <th scope="col" class="py-3.5 pl-4 pr-3 text-sm font-semibold text-right sm:pl-6">
+                                    @Html.DisplayNameFor(model => model.PrincipalAmount)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-left">
+                                    @Html.DisplayNameFor(model => model.StartDate)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-center">
+                                    @Html.DisplayNameFor(model => model.TenureMonths)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-right">
+                                    @Html.DisplayNameFor(model => model.InterestRate)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-right">
+                                    @Html.DisplayNameFor(model => model.MaturityAmount)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-right">
+                                    @Html.DisplayNameFor(model => model.InitialPrincipalAmount)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-left">
+                                    @Html.DisplayNameFor(model => model.MaturityDate)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-left">
+                                    @Html.DisplayNameFor(model => model.Status)
+                                </th>
+                                <th scope="col" class="px-3 py-3.5 text-sm font-semibold text-left">
+                                    @Html.DisplayNameFor(model => model.Member.AadharNumber)
+                                </th>
+                                <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6 text-center">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            @foreach (var item in Model)
+                            {
+
+
+                              
+                                    
+                                    var statusBadgeClasses = item.Status switch
+                                    {
+                                        FDStatus.Active => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800",
+                                        FDStatus.Matured => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-yellow-100 text-yellow-800",
+                                        FDStatus.Closed => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-100 text-red-800",
+                                        _ => "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-800"
+                                    };
+                                
+                            
+
+
+                                <tr class="hover:bg-indigo-50 transition duration-100">
+                                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-bold text-gray-900 text-right sm:pl-6">
+                                         @Html.DisplayFor(modelItem => item.Member.MemberFullName)
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                        @Html.DisplayFor(modelItem => item.FDNumber)
+                                    </td>
+                                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-bold text-gray-900 text-right sm:pl-6">
+                                        ₹ @Html.DisplayFor(modelItem => item.PrincipalAmount)
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                        @Html.DisplayFor(modelItem => item.StartDate)
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-center">
+                                        @Html.DisplayFor(modelItem => item.TenureMonths)
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 text-right">
+                                        @Html.DisplayFor(modelItem => item.InterestRate)%
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm font-semibold text-right text-indigo-600">
+                                        @Html.DisplayFor(modelItem => item.MaturityAmount)
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm font-semibold text-right text-indigo-600">
+                                        @Html.DisplayFor(modelItem => item.InitialPrincipalAmount)
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                        @Html.DisplayFor(modelItem => item.MaturityDate)
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                        <span class="@statusBadgeClasses">
+                                            @item.Status.ToString()
+                                        </span>
+                                    </td>
+                                   
+                                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-900">
+                                        @Html.DisplayFor(modelItem => item.Member.AadharNumber)
+                                    </td>
+                                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-center text-sm font-medium sm:pr-6">
+                                       @*  <a asp-action="Edit" asp-route-id="@item.Id" class="text-indigo-600 hover:text-indigo-900 transition duration-150 mx-1">
+                                           Edit
+                                        </a>  *@
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="text-blue-600 hover:text-blue-900 transition duration-150 mx-1">
+                                           Details
+                                        </a> 
+                                       @*  <a asp-action="Delete" asp-route-id="@item.Id" class="text-red-600 hover:text-red-900 transition duration-150 mx-1">
+                                            Delete
+                                        </a> *@
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          
+            var message = '@TempData["Success"]';
+            if (message) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: message,
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+    </script>
+}

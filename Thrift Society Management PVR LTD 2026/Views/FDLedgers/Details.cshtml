@@ -1,0 +1,45 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDLedger
+
+@{
+    ViewData["Title"] = "FD Ledger Details";
+}
+
+<h2 class="text-2xl font-semibold text-gray-800 mb-4">FD Ledger Details</h2>
+
+<div class="bg-white shadow-md rounded-lg p-6 mb-6">
+    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+        <div>
+            <dt class="text-gray-500 font-medium">Entry Date</dt>
+            <dd class="text-gray-900">@Model.EntryDate.ToString("dd-MMM-yyyy")</dd>
+        </div>
+        <div>
+            <dt class="text-gray-500 font-medium">Credit Amount</dt>
+            <dd class="text-green-600 font-semibold">@Model.CreditAmount.ToString("C")</dd>
+        </div>
+        <div>
+            <dt class="text-gray-500 font-medium">Debit Amount</dt>
+            <dd class="text-red-600 font-semibold">@Model.DebitAmount?.ToString("C")</dd>
+        </div>
+        <div>
+            <dt class="text-gray-500 font-medium">Balance</dt>
+            <dd class="text-gray-800 font-semibold">@Model.Balance.ToString("C")</dd>
+        </div>
+        <div class="md:col-span-2">
+            <dt class="text-gray-500 font-medium">Remarks</dt>
+            <dd class="text-gray-900">@Model.Remarks</dd>
+        </div>
+        <div>
+            <dt class="text-gray-500 font-medium">FD Master ID</dt>
+            <dd class="text-gray-900">@Model.FDMaster?.Id</dd>
+        </div>
+    </dl>
+</div>
+
+<div class="flex space-x-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition">
+        Edit
+    </a>
+    <a asp-action="Index" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition">
+        Back to List
+    </a>
+</div>

@@ -1,0 +1,138 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberTransaction
+
+@{
+    ViewData["Title"] = "Edit Transaction";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h1 class="mb-0"><i class="fas fa-pencil-alt"></i> Edit Transaction #@Model.Id</h1>
+    </div>
+    <div class="card-body">
+        <h5 class="card-title text-warning">Modify Transaction Details</h5>
+        <hr />
+
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+           
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                @* --- Transaction Details (Left Column) --- *@
+                <div class="col-md-6 border-right">
+                    <h6 class="text-primary mb-3">Core Transaction Info</h6>
+
+                    <div class="form-group">
+                        <label asp-for="MemberId" class="control-label font-weight-bold"></label>
+                        <select asp-for="MemberId" class="form-control" asp-items="ViewBag.MemberId"></select>
+                        <span asp-validation-for="MemberId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="TransactionType" class="control-label"></label>
+                        <select asp-for="TransactionType" class="form-control" asp-items="ViewBag.TransactionTypes"></select>
+                        <span asp-validation-for="TransactionType" class="text-danger"></span>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label asp-for="Amount" class="control-label font-weight-bold"></label>
+                        <input asp-for="Amount" class="form-control" type="number" step="0.01" />
+                        <span asp-validation-for="Amount" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="TransactionDate" class="control-label font-weight-bold"></label>
+                        <input asp-for="TransactionDate" class="form-control" type="datetime-local" />
+                        <span asp-validation-for="TransactionDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description" class="control-label font-weight-bold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                </div>
+
+                @* --- System and Audit Fields (Right Column) --- *@
+                <div class="col-md-6">
+                    <h6 class="text-primary mb-3">Audit and System Control</h6>
+
+                    <div class="form-group">
+                        <label asp-for="PaymentMode" class="control-label"></label>
+                        <select asp-for="PaymentMode" class="form-control" asp-items="ViewBag.PaymentModes"></select>
+                        <span asp-validation-for="PaymentMode" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ReferenceNumber" class="control-label"></label>
+                        <input asp-for="ReferenceNumber" class="form-control" />
+                        <span asp-validation-for="ReferenceNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="LedgerAccount" class="control-label"></label>
+                        <input asp-for="LedgerAccount" class="form-control" />
+                        <span asp-validation-for="LedgerAccount" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ApprovedBy" class="control-label"></label>
+                        <input asp-for="ApprovedBy" class="form-control" />
+                        <span asp-validation-for="ApprovedBy" class="text-danger"></span>
+                    </div>
+
+                    <hr class="my-3" />
+                    <h6 class="text-muted mb-3">Timestamps (Read-Only)</h6>
+
+                    <div class="form-group">
+                        <label asp-for="BalanceAfterTransaction" class="control-label text-muted"></label>
+                        <input asp-for="BalanceAfterTransaction" class="form-control"/>
+                        <span asp-validation-for="BalanceAfterTransaction" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="CreatedAt" class="control-label text-muted"></label>
+                        <input asp-for="CreatedAt" class="form-control" readonly />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="UpdatedAt" class="control-label text-muted"></label>
+                        <input asp-for="UpdatedAt" class="form-control" readonly />
+                    </div>
+
+                    <div class="form-group form-check">
+                        <label class="form-check-label">
+                            <input class="form-check-input" asp-for="IsDeleted" />
+                            <span class="font-weight-bold text-danger">@Html.DisplayNameFor(model => model.IsDeleted)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="mt-4" />
+            <div class="form-group text-center">
+                <button type="submit" class="btn btn-warning btn-lg text-dark">
+                    <i class="fas fa-save"></i> Update Transaction
+                </button>
+                <a asp-action="Index" class="btn btn-secondary btn-lg ml-3">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+       
+        $(document).ready(function() {
+            $('input[asp-for="TransactionDate"]').attr('type', 'datetime-local');
+        });
+    </script>
+}

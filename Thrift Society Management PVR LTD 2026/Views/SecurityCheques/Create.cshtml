@@ -1,0 +1,389 @@
+﻿@model List<Thrift_Society_Management_PVR_LTD_2026.Models.Member_Model.SecurityCheque>
+
+@{
+    ViewData["Title"] = "Create Security Cheques";
+    ViewBag.MemberCreated = true;
+    ViewBag.BankAdded = true;
+    ViewBag.ChequeAdded = false;
+    var member = ViewBag.Member;     
+    var bank = ViewBag.BankAccount;
+}
+@Html.Partial("_MemberSteps")
+
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+{
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        Swal.fire({
+            icon: 'error',
+            title: 'Validation Error! ', /* Added a simple emoji */
+            html: `<ul style="text-align:left; margin:0; padding-left:18px;">
+                @Html.Raw(string.Join("", ViewData.ModelState.Values
+                                  .SelectMany(v => v.Errors)
+
+                                  .Select(e => $"<li>{e.ErrorMessage}</li>")))
+            </ul>`,
+            confirmButtonColor: '#ef4444' /* Changed to Tailwind red-500 */
+        });
+    });
+</script>
+}
+
+
+<div class="min-h-screen bg-gradient-to-br from-gray-100 to-gray-50 py-14 px-6 sm:px-8 lg:px-12">
+    <div class="max-w-5xl mx-auto bg-white p-10 rounded-2xl shadow-2xl border border-gray-100">
+
+        <div class="text-center mb-10">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-2 tracking-tight">
+                 Add Security Cheques
+            </h2>
+            <p class="text-gray-500 text-lg">You can upload up to <span class="text-indigo-600 font-semibold">3 cheques</span> for each member.</p>
+        </div>
+
+        <form asp-action="Create" enctype="multipart/form-data" class="space-y-10">
+
+            <div asp-validation-summary="ModelOnly" class="p-4 bg-red-100 border border-red-400 text-red-700 rounded-md" role="alert"></div>
+
+          
+            <div class="p-6 mb-8 bg-gray-50 border border-gray-200 rounded-xl shadow-sm">
+                <h3 class="text-2xl font-semibold text-indigo-700 mb-4">Member Details</h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Member Name</label>
+                        <input type="text" value="@ViewBag.Member?.MemberFullName" readonly
+                               class="block w-full rounded-md border-gray-300 bg-gray-100 py-2 px-3 shadow-sm" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Member Code</label>
+                        <input type="text" value="@ViewBag.Member?.MemberCode" readonly
+                               class="block w-full rounded-md border-gray-300 bg-gray-100 py-2 px-3 shadow-sm" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Account Number</label>
+                        <input type="text" value="@ViewBag.BankAccount?.AccountNumber" readonly
+                               class="block w-full rounded-md border-gray-300 bg-gray-100 py-2 px-3 shadow-sm" />
+                    </div>
+                </div>
+
+                <input type="hidden" name="MemberId" value="@ViewBag.Member?.Id" />
+            </div>
+
+
+          
+        
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <div class="p-8 border border-gray-200 rounded-xl shadow-md bg-gray-50 hover:shadow-lg transition-all duration-200">
+                    <h3 class="text-2xl font-semibold text-indigo-700 border-b border-indigo-200 pb-3 mb-6 flex items-center">
+                        <i class="fa-solid fa-money-check-dollar mr-3 text-indigo-500"></i>
+                        Cheque @(i + 1)
+                    </h3>
+
+                    <input type="hidden" name="securityCheques[@i].MemberId" value="@Model[i].MemberId" />
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cheque Number</label>
+                            <input name="securityCheques[@i].ChequeNumber"
+                                   class="block w-full rounded-md border-gray-300 text-base py-2 px-3 shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="Enter Cheque Number" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Bank Name</label>
+                            <input name="securityCheques[@i].BankName" readonly
+                                   class="block w-full rounded-md border-gray-300 text-base py-2 px-3 shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="Enter Bank Name" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Branch Name</label>
+                            <input name="securityCheques[@i].BranchName" readonly
+                                   class="block w-full rounded-md border-gray-300 text-base py-2 px-3 shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="Enter Branch Name" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cheque Date</label>
+                            <input name="securityCheques[@i].ChequeDate" type="date"
+                                   class="block w-full rounded-md border-gray-300 text-base py-2 px-3 shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cheque Amount</label>
+                            <input name="securityCheques[@i].ChequeAmount" type="number" step="0.01"
+                                   class="block w-full rounded-md border-gray-300 text-base py-2 px-3 shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="Enter Amount" />
+                        </div>
+
+                       @*  <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Upload Cheque Image
+                            </label>
+
+                            <input asp-for="@Model[i].ChequeImageFile"
+                                   name="[@i].ChequeImageFile"
+                                   type="file"
+                                  
+                                   onchange="previewChequeImage(this, @i)"
+                                   class="block w-full text-sm text-gray-700
+                      file:mr-4 file:py-2 file:px-4
+                      file:rounded-lg file:border-0
+                      file:text-sm file:font-semibold
+                      file:bg-indigo-50 file:text-indigo-700
+                      hover:file:bg-indigo-100 cursor-pointer" />
+
+                            <span asp-validation-for="@Model[i].ChequeImageFile"
+                                  class="text-red-600 text-sm"></span>
+
+                            <!-- Optional Preview -->
+                            <div id="preview-@i" class="mt-2"></div>
+                        </div>
+ 
+ *@
+ 
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Upload Cheque Image</label>
+                            <input name="securityCheques[@i].ChequeImageFile" type="file"
+                                   class="block w-full text-sm text-gray-700
+                                              file:mr-4 file:py-2 file:px-4
+                                              file:rounded-lg file:border-0
+                                              file:text-sm file:font-semibold
+                                              file:bg-indigo-50 file:text-indigo-700
+                                              hover:file:bg-indigo-100 cursor-pointer" />
+
+                          
+                            <div id="preview-@i" class="mt-2"></div>
+                        </div>  
+                    </div>
+                </div>
+            }
+
+           
+            <div class="flex justify-end items-center pt-8 space-x-5">
+                <button type="submit"
+                        class="inline-flex items-center justify-center py-3 px-8 rounded-lg text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 shadow-lg transition">
+                    <i class="fa-solid fa-save mr-2"></i> Save Cheques
+                </button>
+
+                <a asp-controller="Members" asp-action="MemberBankDetails" asp-route-Id="@Model.FirstOrDefault()?.MemberId"
+                   class="py-3 px-8 rounded-lg border border-gray-300 text-base font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-indigo-200 shadow-sm transition">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Back to List
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+         
+            const bankName = "@(ViewBag.BankAccount?.BankName ?? "")";
+            const branchName = "@(ViewBag.BankAccount?.Branch ?? "")";
+
+         
+            document.querySelectorAll('input[name*="BankName"]').forEach(input => {
+                if (!input.value) input.value = bankName;
+            });
+            document.querySelectorAll('input[name*="BranchName"]').forEach(input => {
+                if (!input.value) input.value = branchName;
+            });
+
+          
+            document.querySelectorAll('input[name*="BankName"], input[name*="BranchName"]').forEach(input => {
+                input.readOnly = true;
+                input.classList.add('bg-gray-100');
+            });
+
+          
+          
+        });
+    </script>
+    <script>
+        function previewChequeImage(input, index) {
+            const previewDiv = document.getElementById(`preview-${index}`);
+            previewDiv.innerHTML = "";
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    if (file.type.includes("pdf")) {
+                        previewDiv.innerHTML = `<embed src="${e.target.result}" width="100%" height="200px" type="application/pdf" />`;
+                    } else {
+                        previewDiv.innerHTML = `<img src="${e.target.result}" alt="Cheque Preview" class="rounded-lg shadow-md mt-2" width="150" />`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'success',
+                title: '@TempData["SuccessMessage"]',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                position: 'center',
+                backdrop: true,
+                allowOutsideClick: false,
+                showClass: {
+                    popup: 'animate__animated animate__zoomIn'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__zoomOut'
+                }
+            });
+        }
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model List<ERP_Drift_Society.Models.Member_Model.SecurityCheque>
+
+@{
+    ViewData["Title"] = "Create Security Cheques";
+}
+
+<div class="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-2xl">
+
+        <h2 class="text-3xl font-extrabold text-gray-900 mb-2">
+            Add Security Cheques <span class="text-indigo-500">(Up to 3)</span>
+        </h2>
+        <div class="border-b border-gray-200 mb-6"></div>
+
+        <div class="w-full">
+            <form asp-action="Create" enctype="multipart/form-data" class="space-y-6">
+                <div asp-validation-summary="ModelOnly" class="p-4 bg-red-100 border border-red-400 text-red-700 rounded-md" role="alert"></div>
+
+                <div class="space-y-1">
+                    <label for="MemberId" class="block text-sm font-medium text-gray-700">Member</label>
+                    <select id="MemberId" name="MemberId"
+                            class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md shadow-sm"
+                            asp-items="ViewBag.MemberId">
+                        <option value="">-- Select Member --</option>
+                    </select>
+                </div>
+
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    <div class="p-6 border border-gray-200 rounded-lg shadow-md bg-white space-y-4">
+                        <h3 class="text-xl font-semibold text-indigo-600 border-b pb-2 mb-4">
+                            <i class="fa-solid fa-money-check-dollar mr-2 text-indigo-400"></i> Cheque @(i + 1)
+                        </h3>
+
+                        <input type="hidden" name="securityCheques[@i].MemberId" value="@Model[i].MemberId" />
+
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Cheque Number</label>
+                                <input name="securityCheques[@i].ChequeNumber"
+                                       class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                       placeholder="Enter Cheque Number" />
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Bank Name</label>
+                                <input name="securityCheques[@i].BankName"
+                                       class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                       placeholder="Enter Bank Name" />
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Branch Name</label>
+                                <input name="securityCheques[@i].BranchName"
+                                       class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                       placeholder="Enter Branch Name" />
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Cheque Date</label>
+                                <input name="securityCheques[@i].ChequeDate" type="date"
+                                       class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" />
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Cheque Amount</label>
+                                <input name="securityCheques[@i].ChequeAmount" type="number" step="0.01"
+                                       class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                                       placeholder="Enter Amount" />
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Cheque Image</label>
+                                <input name="securityCheques[@i].ChequeImageFile" type="file"
+                                       class="mt-1 block w-full text-sm text-gray-500
+                                                  file:mr-4 file:py-2 file:px-4
+                                                  file:rounded-full file:border-0
+                                                  file:text-sm file:font-semibold
+                                                  file:bg-indigo-50 file:text-indigo-700
+                                                  hover:file:bg-indigo-100" />
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="pt-5 flex justify-end space-x-3">
+                    <button type="submit"
+                            class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
+                        <i class="fa-solid fa-save mr-2"></i> Save Cheques
+                    </button>
+                    <a asp-action="Index"
+                       class="py-2 px-6 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out">
+                        Back to List
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div> *@

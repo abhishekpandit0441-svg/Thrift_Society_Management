@@ -1,0 +1,119 @@
+﻿
+@{
+    ViewData["Title"] = "Pending EMIs";
+    var pending = ViewBag.PendingLoans as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    int totalPendingCount = (int?)(ViewBag.TotalPendingEmiCount) ?? 0;
+    decimal totalPendingAmount = (decimal?)(ViewBag.TotalPendingEmiAmount) ?? 0m;
+    var unpaidDates = ViewBag.UnpaidEmiDates as List<string> ?? new List<string>();
+}
+
+<div class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Pending EMIs</h1>
+
+    <div class="mb-4 flex gap-3 items-center">
+        <form method="get" asp-action="Pending" class="flex items-center gap-2">
+            <input type="number" name="loanId" placeholder="Enter Loan ID" class="border rounded px-3 py-2" />
+            <button type="submit" class="bg-indigo-600 text-white px-3 py-2 rounded">Filter by Loan ID</button>
+            <a asp-action="Pending" class="text-sm text-gray-600 hover:underline ml-2">Show all</a>
+        </form>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="p-4 bg-white rounded shadow">
+            <div class="text-sm text-gray-500">Total Pending EMIs</div>
+            <div class="text-2xl font-bold">@totalPendingCount</div>
+        </div>
+        <div class="p-4 bg-white rounded shadow">
+            <div class="text-sm text-gray-500">Total Pending Amount</div>
+            <div class="text-2xl font-bold">₹@totalPendingAmount.ToString("N2")</div>
+        </div>
+        <div class="p-4 bg-white rounded shadow">
+            <a asp-action="Index" class="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded">
+                <i class="fas fa-list"></i> All EMIs
+            </a>
+        </div>
+    </div>
+
+    @if (unpaidDates.Any())
+    {
+        <div class="mb-4 p-4 bg-yellow-50 rounded">
+            <div class="font-semibold mb-2">Unpaid EMI Dates for this loan</div>
+            <div class="flex gap-2 flex-wrap">
+                @foreach (var d in unpaidDates)
+                {
+                    <span class="px-2 py-1 bg-white border rounded text-sm">@d</span>
+                }
+            </div>
+        </div>
+    }
+
+
+
+    <div class="bg-white rounded shadow overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-2 text-left text-sm font-medium">Loan ID</th>
+                    <th class="px-4 py-2 text-left text-sm font-medium">Member</th>
+                    <th class="px-4 py-2 text-right text-sm font-medium">Monthly EMI</th>
+                    <th class="px-4 py-2 text-center text-sm font-medium">Due</th>
+                    <th class="px-4 py-2 text-center text-sm font-medium">Paid</th>
+                    <th class="px-4 py-2 text-center text-sm font-medium">Pending</th>
+                    <th class="px-4 py-2 text-right text-sm font-medium">Pending Amount</th>
+                    <th class="px-4 py-2 text-left text-sm font-medium">Next Due</th>
+                    <th class="px-4 py-2 text-center text-sm font-medium">Action</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @if (!pending.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="px-4 py-6 text-center text-sm text-gray-500">No pending EMIs found.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var p in pending)
+                    {
+                        <tr>
+                            <td class="px-4 py-3 text-sm text-gray-700">
+                                <a asp-action="LoanLedger"
+                                   asp-controller="MemberLoanLedgers"
+                                   asp-route-loanId="@p.LoanId"
+                                   asp-route-memberId="@p.MemberId"
+                                   class="text-indigo-600 hover:text-indigo-900">
+                                    #@p.LoanId
+                                </a>
+                            </td>
+                            <td class="px-4 py-3 text-sm text-gray-700">@((p.MemberName ?? "N/A"))</td>
+                            <td class="px-4 py-3 text-sm text-right font-bold text-gray-800">₹@(((decimal)p.MonthlyEMI).ToString("N2"))</td>
+                            <td class="px-4 py-3 text-sm text-center">@p.DueCount</td>
+                            <td class="px-4 py-3 text-sm text-center">@p.PaidCount</td>
+                            <td class="px-4 py-3 text-sm text-center">@p.PendingCount</td>
+                            <td class="px-4 py-3 text-sm text-right font-bold  text-red-600">₹@(((decimal)p.PendingAmount).ToString("N2"))</td>
+                            <td class="px-4 py-3 text-sm text-gray-700">@p.NextDueDate</td>
+                            <td class="px-4 py-3 text-center text-sm space-x-2">
+                                <a asp-action="LoanLedger"
+                                   asp-controller="MemberLoanLedgers"
+                                   asp-route-loanId="@p.LoanId"
+                                   asp-route-memberId="@p.MemberId"
+                                   class="text-indigo-600 hover:text-indigo-900 font-medium">
+                                    Ledger
+                                </a>
+
+                                <a asp-action="EMISchedule"
+                                   asp-controller="LoanMasters"
+                                   asp-route-loanId="@p.LoanId"
+                                   asp-route-memberId="@p.MemberId"
+                                   class="text-blue-600 hover:text-blue-800 font-medium">
+                                    Schedule →
+                                </a>
+                            </td>
+
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

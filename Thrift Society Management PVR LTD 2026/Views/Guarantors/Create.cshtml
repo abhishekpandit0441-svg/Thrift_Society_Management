@@ -1,0 +1,301 @@
+﻿@model List<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.Guarantor>
+
+@{
+    ViewData["Title"] = "Add Guarantors";
+    ViewBag.MemberCreated = true;
+    ViewBag.GuarantorAdded = false;
+}
+
+<div class="mb-8">
+    @Html.Partial("_MemberSteps")
+</div>
+
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-8 border-b pb-4">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800">Assign Guarantors</h2>
+            <p class="text-gray-500 mt-1">
+                Providing security for: <span class="font-semibold text-blue-600">
+                    @ViewBag.Member.MemberFullName<span class="text-gray-400">|</span>
+
+                    <span>Member Code:</span>
+                    <span class="font-semibold text-indigo-600">
+                        @ViewBag.Member.MemberCode
+                    </span>
+
+                    <span class="text-gray-400">|</span>
+
+                    <span>Aadhar Number:</span>
+                    <span class="font-semibold text-green-600">
+                        ₹ @ViewBag.Member.AadharNumber
+                    </span>
+                </span>
+            </p>
+        </div>
+        <div class="bg-blue-50 text-blue-700 px-4 py-2 rounded-full text-sm font-medium border border-blue-100">
+            Up to 4 Guarantors Required
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" id="guarantorForm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <div class="group relative bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300">
+                    <div class="absolute -top-3 -left-3 bg-gray-800 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shadow-lg group-hover:bg-blue-600 transition-colors">
+                        @(i + 1)
+                    </div>
+
+                    <h3 class="text-lg font-bold text-gray-800 mb-5 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        Guarantor Details
+                    </h3>
+
+                    <input type="hidden" asp-for="@Model[i].MemberId" />
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-uppercase tracking-wider font-bold text-gray-500 mb-2">SELECT MEMBER</label>
+                            <div class="relative">
+                                <select asp-for="@Model[i].GuarantorMemberId"
+                                        asp-items="ViewBag.MemberList"
+                                        class="appearance-none border border-gray-300 rounded-xl px-4 py-3 w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-gray-50 focus:bg-white text-gray-700">
+                                    <option value="">-- Search & Select --</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="@Model[i].RelationWithMember" class="block text-xs font-uppercase tracking-wider font-bold text-gray-500 mb-2">RELATIONSHIP</label>
+                            <input asp-for="@Model[i].RelationWithMember"
+                                   placeholder="e.g. Brother, Friend, Colleague"
+                                   class="border border-gray-300 rounded-xl px-4 py-3 w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none" />
+                        </div>
+
+                        <div class="flex items-center p-3 bg-green-50 rounded-xl border border-green-100 mt-4">
+                            <input asp-for="@Model[i].IsMemberOfSociety" type="checkbox" checked disabled
+                                   class="h-5 w-5 text-green-600 border-gray-300 rounded focus:ring-green-500 cursor-not-allowed" />
+                            <label class="ml-3 text-sm font-semibold text-green-800">
+                                Registered Society Member
+                            </label>
+                            <input type="hidden" name="[@i].IsMemberOfSociety" value="true" />
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="mt-12 flex items-center justify-between bg-gray-50 p-6 rounded-2xl border border-dashed border-gray-300">
+            <p class="text-sm text-gray-500 italic">Verify all information before proceeding to the final step.</p>
+            <button type="button" onclick="confirmGuarantorSubmit()"
+                    class="bg-blue-600 hover:bg-blue-700 hover:shadow-lg text-white font-bold px-10 py-4 rounded-xl transition-all transform hover:-translate-y-1 flex items-center gap-2">
+                <span>Save & Continue</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function confirmGuarantorSubmit() {
+            Swal.fire({
+                title: 'Legal Confirmation',
+                icon: 'warning',
+                html: `
+                    <div class="text-left text-sm leading-relaxed">
+                        <p class="mb-3 font-semibold text-gray-700">By proceeding, you acknowledge that:</p>
+                        <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                            <li>These members will be legally bound as guarantors.</li>
+                            <li>Information cannot be modified after submission without admin approval.</li>
+                            <li>The system will verify their active membership status.</li>
+                        </ul>
+                        <div class="mt-5 p-3 bg-gray-100 rounded-lg flex items-center">
+                            <input type="checkbox" id="confirmCheck" class="w-4 h-4 mr-3">
+                            <label for="confirmCheck" class="cursor-pointer select-none font-medium">I confirm all details are correct.</label>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonColor: '#2563eb',
+                confirmButtonText: 'Confirm Submission',
+                cancelButtonText: 'Review Again',
+                preConfirm: () => {
+                    if (!document.getElementById('confirmCheck').checked) {
+                        Swal.showValidationMessage('Please check the confirmation box');
+                        return false;
+                    }
+                    return true;
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('guarantorForm').submit();
+                }
+            });
+        }
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model List<ERP_Drift_Society.Models.Members_Model.Guarantor>
+
+@{
+    ViewData["Title"] = "Add Guarantors";
+    ViewBag.MemberCreated = true;
+    ViewBag.GuarantorAdded = false;
+}
+
+@Html.Partial("_MemberSteps")
+
+<h2 class="text-2xl font-semibold mb-6">
+    Add Up to 4 Guarantors for <span class="text-blue-700">@ViewBag.Member.MemberFullName</span>
+</h2>
+
+<form asp-action="Create" method="post">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            <div class="p-4 border rounded-xl bg-gray-50 shadow-sm">
+                <h3 class="text-lg font-semibold text-gray-700 mb-3">
+                    Guarantor @(i + 1)
+                </h3>
+
+                <input type="hidden" asp-for="@Model[i].MemberId" />
+
+                <div class="mb-3">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Select Guarantor</label>
+                    <select asp-for="@Model[i].GuarantorMemberId"
+                            asp-items="ViewBag.MemberList"
+                            class="border border-gray-300 rounded-lg p-2 w-full input-yellow">
+                        <option value="">-- Select Guarantor --</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="@Model[i].RelationWithMember" class="block text-sm font-medium text-gray-700 mb-1 "></label>
+                    <input asp-for="@Model[i].RelationWithMember"
+                           class="border border-gray-300 rounded-lg p-2 w-full" />
+                </div>
+
+                <div class="flex items-center gap-2 mt-2">
+                    <input asp-for="@Model[i].IsMemberOfSociety"
+                           type="checkbox"
+                           checked="checked"
+                           disabled
+                           class="h-4 w-4 accent-green-600 border-gray-300 rounded cursor-not-allowed"   />
+                    <label asp-for="@Model[i].IsMemberOfSociety" class="text-sm accent-green">
+                        Is member of society?
+                    </label>
+                </div>
+
+                <input type="hidden" name="[@i].IsMemberOfSociety"  value="true" />
+            </div>
+        }
+    </div>
+
+    <div class="mt-6 flex justify-end">
+        <button type="button" onclick="confirmGuarantorSubmit()"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg">
+            Save All Guarantors
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function confirmGuarantorSubmit() {
+
+            Swal.fire({
+                title: 'Confirm Guarantor Submission',
+                html: `
+                    <div style="text-align:left">
+                        <p><strong>Please read carefully:</strong></p>
+                        <ul style="padding-left:18px">
+                            <li>Guarantor details once saved cannot be changed easily.</li>
+                            <li>Guarantor will be legally responsible for the loan.</li>
+                            <li>Ensure all information is correct.</li>
+                        </ul>
+
+                        <div style="margin-top:12px">
+                            <input type="checkbox" id="confirmCheck">
+                            <label for="confirmCheck">
+                                I have read and agree to the above terms
+                            </label>
+                        </div>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Confirm & Submit',
+                cancelButtonText: 'Cancel',
+                preConfirm: () => {
+                    const check = document.getElementById('confirmCheck');
+                    if (!check.checked) {
+                        Swal.showValidationMessage('Please confirm by checking the box');
+                        return false;
+                    }
+                    return true;
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.querySelector('form').submit();
+                }
+            });
+        }
+    </script>
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            title: 'Success',
+            text: '@TempData["SuccessMessage"]',
+            icon: 'success',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#16a34a'
+        });
+    </script>
+}
+
+<style>
+    .input-yellow {
+        background-color: #fff3cd !important; /* light yellow */
+        border: 1px solid #ffc107 !important; /* bootstrap yellow */
+        color: #664d03;
+        font-weight: 600;
+    }
+
+        .input-yellow:read-only {
+            background-color: #fff3cd !important;
+            cursor: not-allowed;
+        }
+</style>
+ *@

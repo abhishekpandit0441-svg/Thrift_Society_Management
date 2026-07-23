@@ -1,0 +1,91 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDWithdrawalRequest
+
+@{
+    ViewData["Title"] = "Delete Request";
+}
+
+<div class="max-w-4xl mx-auto mt-10 p-6">
+    <div class="flex items-center space-x-4 mb-8">
+        <div class="bg-red-100 p-3 rounded-full">
+            <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+        </div>
+        <div>
+            <h1 class="text-3xl font-black text-gray-900">Confirm Deletion</h1>
+            <p class="text-gray-500 italic">Are you sure you want to permanently remove this withdrawal request?</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+        <div class="bg-gray-50 px-6 py-4 border-b border-gray-100">
+            <h4 class="font-bold text-gray-700 uppercase tracking-wider text-sm">Withdrawal Request Details</h4>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
+
+            @* Item Helper to keep code clean *@
+            @{
+                void RenderItem(string label, string value, string icon = "fa-info-circle")
+                {
+                    <div class="flex flex-col space-y-1">
+                        <span class="text-xs font-bold text-gray-400 uppercase flex items-center">
+                            <i class="fas @icon mr-2"></i> @label
+                        </span>
+                        <span class="text-gray-800 font-medium text-lg">@value</span>
+                    </div>
+                }
+            
+}
+
+            @{
+                RenderItem("FD Number", Model.FDMaster?.FDNumber ?? "N/A", "fa-file-invoice");
+                RenderItem("Member Aadhar", Model.Member?.AadharNumber ?? "N/A", "fa-id-card");
+                RenderItem("Approved Amount", string.Format("₹{0:N2}", Model.ApprovedAmount), "fa-rupee-sign");
+                RenderItem("Status", Model.Status.ToString(), "fa-signal");
+                RenderItem("Penalty", $"{Model.PenaltyPercent}%", "fa-percentage");
+                RenderItem("Requested At", Model.RequestedAt.ToString("dd MMM yyyy, hh:mm tt"), "fa-calendar-alt");
+                RenderItem("Reason", Model.Reason ?? "No reason provided", "fa-comment-dots");
+                RenderItem("Action By", Model.ActionBy ?? "System", "fa-user-shield");
+            }
+        </div>
+
+        <div class="bg-gray-50 px-6 py-6 border-t border-gray-100 flex items-center justify-between">
+            <a asp-action="Index" class="text-gray-600 hover:text-gray-900 font-bold transition flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i> Back to List
+            </a>
+
+            <form asp-action="Delete" id="deleteForm">
+                <input type="hidden" asp-for="Id" />
+                <button type="button" onclick="confirmDelete()"
+                        class="bg-red-600 hover:bg-red-700 text-white font-black px-8 py-3 rounded-2xl shadow-lg shadow-red-200 transition-all transform hover:scale-105 active:scale-95 flex items-center">
+                    <i class="fas fa-trash-alt mr-2"></i> DELETE PERMANENTLY
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmDelete() {
+            Swal.fire({
+                title: 'Final Warning!',
+                text: "Deleting this FD Withdrawal request is irreversible. Continue?",
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626', // Red-600
+                cancelButtonColor: '#4b5563', // Gray-600
+                confirmButtonText: 'Yes, Delete it!',
+                cancelButtonText: 'No, Keep it',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-3xl'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('deleteForm').submit();
+                }
+            })
+        }
+    </script>
+}

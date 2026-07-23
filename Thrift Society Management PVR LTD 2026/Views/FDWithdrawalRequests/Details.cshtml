@@ -1,0 +1,510 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDWithdrawalRequest
+
+@{
+    ViewData["Title"] = "FD Withdrawal Request Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+
+<div class="min-h-screen bg-[#f8fafc] py-10 px-4">
+    <div class="max-w-5xl mx-auto">
+
+        @if (Model.Status == FDWithdrawalStatus.Approved)
+        {
+            <div class="mb-6">
+                <div style="border-radius:14px; overflow:hidden; border:2px solid #86efac;
+                        box-shadow:0 0 0 4px #dcfce7, 0 4px 18px rgba(34,197,94,0.18);
+                        background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 60%,#bbf7d0 100%);">
+
+                  
+                    <div style="height:5px; background:linear-gradient(90deg,#16a34a,#22c55e,#4ade80,#22c55e,#16a34a);
+                            background-size:300% 100%; animation:stripShift 3s linear infinite;"></div>
+
+                   
+                    <div style="display:flex; align-items:center; padding:10px 14px; gap:12px; overflow:hidden;">
+
+                        
+                        <div style="flex-shrink:0; width:36px; height:36px; border-radius:50%;
+                                background:linear-gradient(135deg,#16a34a,#4ade80);
+                                display:flex; align-items:center; justify-content:center;
+                                font-size:18px; animation:fdPulse 1.8s ease-in-out infinite;">
+                            
+                        </div>
+
+                      
+                        <div style="flex:1; overflow:hidden;">
+                            <div style="display:flex; white-space:nowrap; animation:fdScroll 20s linear infinite;">
+                                @for (int i = 0; i < 2; i++)
+                                {
+                                    <span style="font-size:14px; font-weight:700; color:#15803d; padding:0 3rem;">
+                                        <span style="background:linear-gradient(90deg,#16a34a,#15803d);
+                                                     -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+                                            ✔ FD Withdrawal Approved!
+                                        </span>
+                                        &nbsp;&nbsp;•&nbsp;&nbsp;
+                                        Please contact the society office to process the withdrawal amount to the member's registered bank account.
+                                        &nbsp;&nbsp;•&nbsp;&nbsp;
+                                        <span style="background:linear-gradient(90deg,#16a34a,#15803d);
+                                                     -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+                                            Action Required
+                                        </span>
+                                        &nbsp;&nbsp;•&nbsp;&nbsp;
+                                        Visit the society office at the earliest to complete the bank transfer process.
+                                        &nbsp;&nbsp;•&nbsp;
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                  
+                    <div style="height:4px; background:linear-gradient(90deg,#4ade80,#22c55e,#16a34a,#22c55e,#4ade80);
+                            background-size:300% 100%; animation:stripShift 3s linear infinite reverse;"></div>
+                </div>
+
+                <style>
+                    @@keyframes stripShift {
+                        0% {
+                            background-position: 0% 50%;
+                        }
+
+                        100% {
+                            background-position: 300% 50%;
+                        }
+                    }
+
+                    @@keyframes fdScroll {
+                        from {
+                            transform: translateX(0);
+                        }
+
+                        to {
+                            transform: translateX(-50%);
+                        }
+                    }
+
+                    @@keyframes fdPulse {
+                        0%, 100% {
+                            box-shadow: 0 2px 8px rgba(22,163,74,0.3);
+                            transform: scale(1);
+                        }
+
+                        50% {
+                            box-shadow: 0 2px 18px rgba(22,163,74,0.55);
+                            transform: scale(1.08);
+                        }
+                    }
+                </style>
+            </div>
+        }
+
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-4">
+                <a asp-action="Index" class="h-10 w-10 flex items-center justify-center rounded-xl bg-white border border-gray-200 text-gray-400 hover:text-indigo-600 hover:border-indigo-100 shadow-sm transition-all">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                <div>
+                    <nav class="flex text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
+                        <span>Fixed Deposit</span>
+                        <span class="mx-2 text-gray-300">/</span>
+                        <span class="text-indigo-600">Withdrawal Vouchar</span>
+                    </nav>
+                    <h1 class="text-2xl font-black text-gray-900">Request #@Model.Id</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                @{
+                    var statusStyle = Model.Status switch
+                    {
+                         FDWithdrawalStatus.Approved => "bg-green-100 text-green-700 border-green-200",
+                         FDWithdrawalStatus.Paid => "bg-blue-100 text-blue-700 border-blue-200",
+                         FDWithdrawalStatus.Rejected => "bg-red-100 text-red-700 border-red-200",
+                        _ => "bg-amber-100 text-amber-700 border-amber-200"
+                    };
+                }
+
+                <span class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-tighter border @statusStyle shadow-sm">
+                    <i class="fas fa-circle text-[8px] mr-2 opacity-50"></i> @Model.Status
+                </span>
+
+                @if (Model.Status == FDWithdrawalStatus.Pending)
+                {
+                   @*  <form asp-action="Approve" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit"
+                                onclick="return confirm('Confirm approve this FD withdrawal?')"
+                                class="bg-green-600 hover:bg-green-700 text-white font-black px-4 py-2 rounded-xl shadow transition">
+                            <i class="fas fa-check-circle"></i> APPROVE
+                        </button>
+                    </form> *@
+                    <form>
+                        <button type="button"
+                                onclick="showIndexMessage()"
+                                class="bg-green-600 hover:bg-green-700 text-white font-black px-4 py-2 rounded-xl shadow transition">
+                            <i class="fas fa-check-circle"></i> APPROVE
+                        </button>
+                    </form>
+                    <script>
+                        function showIndexMessage() {
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'Action Not Allowed',
+                                text: 'Please visit the FD Request Withdrawal page first to approve this request.',
+                                confirmButtonColor: '#2563eb',
+                                confirmButtonText: 'OK'
+                            });
+                        }
+                    </script>
+
+                }
+                else if (Model.Status == FDWithdrawalStatus.Approved)
+                {
+                   
+                      @*   <form id="payoutForm-@Model.Id" asp-controller="FDMasters" asp-action="Withdraw" >
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+
+                            <button type="button"
+                                    onclick="confirmPayout('@Model.Id')"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white font-black px-4 py-2 rounded-xl shadow transition">
+                                <i class="fas fa-rupee-sign"></i> PAY
+                            </button>
+                        </form> *@
+                    
+                    <script>
+                        function confirmPayout(id) {
+                            Swal.fire({
+                                title: 'Confirm Payout?',
+                                text: "This action will process the transaction and cannot be undone!",
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonColor: '#2563eb', // Matches your blue-600
+                                cancelButtonColor: '#6b7280',
+                                confirmButtonText: 'Yes, Pay Now!',
+                                cancelButtonText: 'Cancel',
+                                reverseButtons: true
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    // Manually submit the specific form
+                                    document.getElementById('payoutForm-' + id).submit();
+                                }
+                            });
+                        }
+                    </script>
+                }
+                else if (Model.Status == FDWithdrawalStatus.Paid)
+                {
+                    <span class="px-4 py-2 rounded-xl bg-green-100 text-green-700 text-xs font-black shadow">
+                        <i class="fas fa-check-double"></i> COMPLETED
+                    </span>
+                }
+            </div>
+
+
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <div class="lg:col-span-2 space-y-6">
+
+                <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                    <h3 class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-6">Entity Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="flex items-start gap-4">
+                            <div class="h-12 w-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+                                <i class="fas fa-file-invoice text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase">FD Account Number</p>
+                                <p class="text-lg font-bold text-gray-800">@Model.FDMaster?.FDNumber</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+
+                            <div class="h-14 w-14 rounded-2xl overflow-hidden border border-gray-200">
+
+                                @if (!string.IsNullOrEmpty(Model.Member?.PhotoPath))
+                                {
+                                    <img class="h-full w-full object-cover" src="@Url.Content(Model.Member.PhotoPath)" />
+                                }
+                                else
+                                {
+                                    <div class="h-full w-full bg-gradient-to-br from-slate-400 to-slate-600 flex items-center justify-center text-white">
+                                        <i class="fas fa-user text-3xl"></i>
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase">
+                                    Beneficiary Member
+                                </p>
+                                <p class="text-lg font-bold text-gray-800">
+                                    @Model.Member?.MemberFullName
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+
+                @{
+                    bool isApproved = Model.Status == FDWithdrawalStatus.Approved
+                    || Model.Status == FDWithdrawalStatus.Paid;
+
+                    bool isPaid = Model.Status == FDWithdrawalStatus.Paid;
+                }
+
+                <style>
+                    .glow-green {
+                        box-shadow: 0 0 12px rgba(34,197,94,.7);
+                    }
+
+                    .glow-blue {
+                        box-shadow: 0 0 12px rgba(59,130,246,.7);
+                    }
+
+                    .animate-scale {
+                        animation: pop .3s ease-out;
+                    }
+
+                    @@keyframes pop {
+                        0%
+
+                    {
+                        transform: scale(.7);
+                        opacity: .5
+                    }
+
+                    100% {
+                        transform: scale(1);
+                        opacity: 1
+                    }
+
+                    }
+                </style>
+
+                <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                    <h3 class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-8">
+                        Processing Audit
+                    </h3>
+
+                    <div class="space-y-10 relative before:absolute before:left-[19px] before:top-2 before:bottom-2 before:w-[3px]
+                @(isApproved ? "before:bg-green-300" : "before:bg-gray-200") transition-all duration-700">
+
+                        <!-- STEP 1 -->
+                        <div class="relative pl-12 animate-scale">
+                            <div class="absolute left-0 top-0 w-10 h-10 rounded-full bg-indigo-500 border-2 border-indigo-500
+                        shadow-lg flex items-center justify-center text-white">
+                                <i class="fas fa-paper-plane text-xs"></i>
+                            </div>
+
+                            <p class="text-sm font-bold text-gray-800">Request Submitted</p>
+                            <p class="text-xs text-gray-500 mt-1">
+                                By @(Model.RequestedLeader?.LeaderName ?? "System") on
+                                <span class="font-medium text-gray-700">
+                                    @Model.RequestedAt.ToString("dd MMM yyyy, hh:mm tt")
+                                </span>
+                            </p>
+                        </div>
+
+                        <!-- STEP 2 -->
+                        <div class="relative pl-12 animate-scale">
+                            <div class="absolute left-0 top-0 w-10 h-10 rounded-full bg-white border-2
+                        @(isApproved ? "border-green-500 text-green-600 glow-green" : "border-gray-300 text-gray-400")
+                        shadow-lg flex items-center justify-center">
+                                <i class="fas fa-check-double text-xs"></i>
+                            </div>
+
+                            <p class="text-sm font-bold @(isApproved ? "text-gray-800" : "text-gray-400")">
+                                Approval Verification
+                            </p>
+
+                            <p class="text-xs mt-1 @(isApproved ? "text-green-600" : "text-gray-500")">
+                                @if (Model.Status == FDWithdrawalStatus.Rejected)
+                                {
+                                    <span class="text-red-500 font-semibold">Rejected</span>
+                                }
+                                else if (isApproved)
+                                {
+                                    <span>
+                                        Approved by <b>@Model.ActionBy</b> on
+                                        @Model.ApprovedAt?.ToString("dd MMM yyyy, hh:mm tt")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>Pending review by management</span>
+                                }
+                            </p>
+                        </div>
+
+                        <!-- STEP 3 -->
+                        <div class="relative pl-12 animate-scale">
+                            <div class="absolute left-0 top-0 w-10 h-10 rounded-full bg-white border-2
+                        @(isPaid ? "border-blue-500 text-blue-600 glow-blue" : "border-gray-300 text-gray-400")
+                        shadow-lg flex items-center justify-center">
+                                <i class="fas fa-receipt text-xs"></i>
+                            </div>
+
+                            <p class="text-sm font-bold @(isPaid ? "text-gray-800" : "text-gray-400")">
+                                Disbursement (Payout)
+                            </p>
+
+                            <p class="text-xs mt-1 @(isPaid ? "text-blue-600" : "text-gray-500")">
+                                @if (isPaid)
+                                {
+                                    <span>
+                                        Funds released on
+                                        @Model.PaidAt?.ToString("dd MMM yyyy, hh:mm tt")
+                                    </span>
+                                }
+                                else if (isApproved)
+                                {
+                                    <span>Awaiting payout execution</span>
+                                }
+                                else
+                                {
+                                    <span>Not available</span>
+                                }
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+      
+
+
+                <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                    <h3 class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Payment Instruction</h3>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <div class="flex items-center gap-4">
+                            <div class="h-10 w-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-indigo-600">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase">Transfer Mode</p>
+                                <p class="text-sm font-bold text-gray-800">@Model.TransactionMode</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-bold text-gray-400 uppercase">Account / Reference</p>
+                            <p class="text-sm font-bold text-gray-800">
+                                @(Model.ToBankAccount != null ? $"{Model.ToBankAccount.BankName} - {Model.ToBankAccount.AccountNumber}" : "Internal Transfer")
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-indigo-950 rounded-[2.5rem] shadow-2xl p-8 text-white relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-500/10 rounded-full"></div>
+
+                    <h2 class="text-center text-xs font-black uppercase tracking-[0.3em] text-indigo-400 mb-8">Payment Summary</h2>
+
+                    <div class="space-y-5">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-indigo-300 font-medium">Request Amount</span>
+                            <span class="font-mono font-bold">₹@Model.RequestAmount.ToString("N2")</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-indigo-300 font-medium">Principal Paid</span>
+                            <span class="font-mono font-bold">₹@Model.PrincipalPaid.ToString("N2")</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-indigo-300 font-medium">Interest Paid</span>
+                            <span class="font-mono font-bold">₹@Model.InterestPaid.ToString("N2")</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm text-rose-400">
+                            <span class="font-medium text-xs uppercase">Penalty (@(Model.PenaltyPercent ?? 0)%)</span>
+                            @{
+                                var penaltyAmt = (Model.PrincipalPaid * (Model.PenaltyPercent ?? 0)) / 100;
+                            }
+                            <span class="font-mono font-bold">-₹@penaltyAmt.ToString("N2")</span>
+                        </div>
+
+                        <div class="pt-6 mt-6 border-t border-indigo-800/50">
+                            <div class="flex justify-between items-end">
+                                <div>
+                                    <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Net Payout</p>
+                                    <h4 class="text-3xl font-black tracking-tighter">₹@Model.NetPayout.ToString("N2")</h4>
+                                </div>
+                                <i class="fas fa-file-invoice-dollar text-3xl text-indigo-800"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 bg-indigo-900/40 p-5 rounded-2xl border border-indigo-800/50">
+                        <p class="text-[10px] font-black text-indigo-400 uppercase mb-2">Withdrawal Reason</p>
+                        <p class="text-xs text-indigo-100 italic leading-relaxed">"@Model.Reason"</p>
+                    </div>
+
+                    <div class="mt-10 space-y-3">
+                        <button onclick="window.print()" class="w-full bg-white text-indigo-950 font-black py-4 rounded-2xl hover:bg-indigo-50 transition-all shadow-xl flex items-center justify-center gap-2">
+                            <i class="fas fa-print"></i> PRINT VOUCHAR
+                        </button>
+                        <a asp-action="Index" class="w-full block text-center text-indigo-300 text-xs font-bold hover:text-white transition-colors">
+                            Return to Listing
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase">
+                        <span>System Metadata</span>
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-400">Created:</span>
+                            <span class="text-gray-600 font-medium">@Model.CreatedAt.ToString("g")</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-gray-600 font-medium">@(Model.UpdatedAt?.ToString("g") ?? "-")</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-400">Soft Deleted:</span>
+                            <span class="@(Model.IsDeleted ? "text-red-500" : "text-green-500") font-bold">@(Model.IsDeleted ? "YES" : "NO")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["success"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: '@TempData["success"]',
+            confirmButtonColor: '#4f46e5', // Matches your indigo-600 style
+            timer: 3000,
+            timerProgressBar: true
+        });
+    </script>
+}
+
+@if (TempData["error"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: '@TempData["error"]',
+            confirmButtonColor: '#e11d48' // Matches a rose/red-600 style
+        });
+    </script>
+}

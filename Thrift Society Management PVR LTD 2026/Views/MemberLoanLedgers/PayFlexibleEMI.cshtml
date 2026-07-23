@@ -1,0 +1,837 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger
+@{
+    var loan = ViewBag.Loan as Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster;
+    decimal remaining = ViewBag.Remaining ?? 0m;
+    ViewData["Title"] = "Pay Flexible EMI";
+}
+
+<div class="container mt-4">
+
+    <h3 class="mb-3 text-primary">
+        Flexible Loan EMI Payment
+    </h3>
+
+    <!-- 🔹 Member + Loan Info -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4"><b>Member:</b> @loan.Member?.MemberFullName</div>
+                <div class="col-md-4"><b>Loan Amount:</b> ₹@loan.LoanAmount</div>
+                <div class="col-md-4"><b>Interest Rate:</b> @loan.InterestRate %</div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-4"><b>Start Date:</b> @loan.StartDate.ToString("dd-MMM-yyyy")</div>
+                <div class="col-md-4 text-danger"><b>Remaining:</b> ₹@remaining</div>
+                <div class="col-md-4">
+                    <b>Status:</b>
+                    <span class="badge @(loan.IsClosed ? "bg-danger" : "bg-success")">
+                        @(loan.IsClosed ? "Closed" : "Active")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 Payment Form -->
+    <form asp-action="PayFlexibleEMI" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MemberId" />
+        <input type="hidden" name="loanId" value="@Model.LoanId" />
+
+       
+
+        <input type="hidden" asp-for="PrincipalBalance" id="PrincipalBalance" />
+
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Pay Amount</label>
+                        <input name="payAmount" id="payAmount"
+                               class="form-control"
+                               type="number"
+                               step="0.01"
+                               min="1"
+                               required
+                               placeholder="Enter any amount" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Payment Date</label>
+                        <input asp-for="PaymentDate" class="form-control" type="date" />
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="VoucherNo" class="control-label">Bill No <span style="color:red;">*</span></label>
+                            <input asp-for="VoucherNo" class="form-control" readonly />
+                            <span asp-validation-for="VoucherNo" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <fieldset class="border p-3 mb-4 rounded">
+                        <legend class="w-auto px-2 h6 text-primary">Transaction Details </legend>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="TransactionMode" class="form-label">Payment Mode  <span style="color:red;">*</span></label>
+                        <select asp-for="TransactionMode" class="form-select" id="TransactionMode" required>
+                            <option value="">-- Select Mode --</option>
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI/Online Transfer</option>
+                            <option value="BankTransfer">Bank Transfer</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                        <span id="errTransactionMode" class="text-danger small"></span>
+                        <span asp-validation-for="TransactionMode" class="text-danger small"></span>
+                    </div>
+
+                    <div id="UPISection" style="display:none;">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="UpiId" class="control-label"></label>
+                                <input asp-for="UpiId" id="UpiId" class="form-control" />
+                                <span id="errUpiId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="UpiReferenceNumber" class="control-label"></label>
+                                <input asp-for="UpiReferenceNumber" id="UpiReferenceNumber" class="form-control" />
+                                <span id="errUpiRef" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="BankSection" style="display:none;">
+                        <div class="mb-3">
+                            <label asp-for="BankName" class="control-label"></label>
+                            <input asp-for="BankName" id="BankName" class="form-control" />
+                            <span id="errBankName" class="text-danger small"></span>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="AccountNumber" class="control-label"></label>
+                                <input asp-for="AccountNumber" id="AccountNumber" class="form-control" />
+                                <span id="errAccountNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="IFSC" class="control-label"></label>
+                                <input asp-for="IFSC" id="IFSC" class="form-control" />
+                                <span id="errIFSC" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ChequeSection" style="display:none;">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="ChequeNumber" class="control-label"></label>
+                                <input asp-for="ChequeNumber" id="ChequeNumber" class="form-control" />
+                                <span id="errChequeNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="ChequeDate" class="control-label"></label>
+                                <input asp-for="ChequeDate" id="ChequeDate" class="form-control" type="date" />
+                                <span id="errChequeDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="IssuingBank" class="control-label"></label>
+                                <input asp-for="IssuingBank" id="IssuingBank" class="form-control" />
+                                <span id="errIssuingBank" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        var txnEl = document.getElementById("TransactionMode");
+                        if (txnEl) {
+                            txnEl.addEventListener("change", function () {
+                                let mode = this.value;
+                                document.getElementById("UPISection").style.display = "none";
+                                document.getElementById("BankSection").style.display = "none";
+                                document.getElementById("ChequeSection").style.display = "none";
+
+                                clearTransactionErrors();
+
+                                if (mode === "UPI") {
+                                    document.getElementById("UPISection").style.display = "block";
+                                }
+                                else if (mode === "BankTransfer") {
+                                    document.getElementById("BankSection").style.display = "block";
+                                }
+                                else if (mode === "Cheque") {
+                                    document.getElementById("ChequeSection").style.display = "block";
+                                }
+                            });
+                        }
+
+                        function clearTransactionErrors() {
+                            var ids = ["errTransactionMode","errUpiId","errUpiRef","errBankName","errAccountNumber","errIFSC","errChequeNumber","errChequeDate","errIssuingBank","errPayEMIAmount","errPenalty"];
+                            ids.forEach(id=> {
+                                var el = document.getElementById(id);
+                                if(el) el.innerText = "";
+                            });
+                        }
+                    </script>
+                    </fieldset>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Remarks</label>
+                        <textarea asp-for="Remarks" class="form-control"></textarea>
+                    </div>
+                </div>
+
+                <!-- 🔹 Info box -->
+                <div class="alert alert-info">
+                    <b>Note:</b><br />
+                    ✔ EMI amount is <b>Flexible</b><br />
+                    ✔ Interest calculated on remaining principal<br />
+                    ✔ Loan auto closes when balance becomes zero
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-success px-4">
+                        💰 Pay Amount
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Back
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </form>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger
+@{
+    ViewData["Title"] = "Flexible Loan Payment";
+    var loan = ViewBag.Loan as ERP_Drift_Society.Models.Loan_Model.LoanMaster;
+}
+
+<div class="container py-5">
+
+    <div class="bg-white shadow-lg rounded-xl p-5 border">
+        <h2 class="text-2xl fw-bold text-center text-indigo-600 mb-4"> Flexible Loan Payment</h2>
+
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                    <strong>Member:</strong> @loan?.Member?.MemberCode
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                    <strong>Total Payable:</strong> ₹ @loan?.TotalPayable.ToString("N2")
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                    <strong>Remaining Balance:</strong>
+                    <span class="text-danger fw-bold">₹ @loan?.RemainingBalance.ToString("N2") </span>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="PayFlexibleEMI" method="post" id="flexiblePaymentForm" novalidate>
+            <input type="hidden" name="loanId" value="@Model.LoanId" />
+          
+            <input type="hidden" id="payAmountHidden" name="payAmount" value="@Model.PayEMIAmount" />
+         
+            <input type="hidden" asp-for="PrincipalBalance" id="PrincipalBalance" />
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="VoucherNo" class="control-label">Bill No <span style="color:red;">*</span></label>
+                        <input asp-for="VoucherNo" class="form-control" readonly />
+                        <span asp-validation-for="VoucherNo" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Payment Date</label>
+                    <input asp-for="PaymentDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                    <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Enter Pay Amount (Any Amount)</label>
+                    <input asp-for="PayEMIAmount" type="number" step="0.01"
+                           id="PayEMIAmount"
+                           class="form-control"
+                           placeholder="Enter amount"
+                           oninput="calculateParts()"
+                           required />
+                    <span id="errPayEMIAmount" class="text-danger"></span>
+                    <span asp-validation-for="PayEMIAmount" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label>Interest Rate (annual %)</label>
+                    <input asp-for="InterestRate" id="InterestRate" class="form-control" readonly />
+                </div>
+
+                <div class="col-md-4">
+                    <label>Interest Part</label>
+                    <input asp-for="InterestPart" id="InterestPart" class="form-control" readonly />
+                </div>
+
+                <div class="col-md-4">
+                    <label>Principal Part</label>
+                    <input asp-for="PrincipalPart" id="PrincipalPart" class="form-control" readonly />
+                </div>
+                <div class="form-group mb-3">
+                    <label asp-for="Penalty" class="control-label">Penalty Amount <span style="color:red;">*</span></label>
+                    <input asp-for="Penalty" id="Penalty" class="form-control" readonly />
+                    <span id="errPenalty" class="text-danger"></span>
+                    <span asp-validation-for="Penalty" class="text-danger"></span>
+                </div>
+
+                <fieldset class="border p-3 mb-4 rounded">
+                    <legend class="w-auto px-2 h6 text-primary">Transaction Details </legend>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="TransactionMode" class="form-label">Payment Mode  <span style="color:red;">*</span></label>
+                        <select asp-for="TransactionMode" class="form-select" id="TransactionMode" required>
+                            <option value="">-- Select Mode --</option>
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI/Online Transfer</option>
+                            <option value="BankTransfer">Bank Transfer</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                        <span id="errTransactionMode" class="text-danger small"></span>
+                        <span asp-validation-for="TransactionMode" class="text-danger small"></span>
+                    </div>
+
+                    <div id="UPISection" style="display:none;">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="UpiId" class="control-label"></label>
+                                <input asp-for="UpiId" id="UpiId" class="form-control" />
+                                <span id="errUpiId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="UpiReferenceNumber" class="control-label"></label>
+                                <input asp-for="UpiReferenceNumber" id="UpiReferenceNumber" class="form-control" />
+                                <span id="errUpiRef" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="BankSection" style="display:none;">
+                        <div class="mb-3">
+                            <label asp-for="BankName" class="control-label"></label>
+                            <input asp-for="BankName" id="BankName" class="form-control" />
+                            <span id="errBankName" class="text-danger small"></span>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="AccountNumber" class="control-label"></label>
+                                <input asp-for="AccountNumber" id="AccountNumber" class="form-control" />
+                                <span id="errAccountNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="IFSC" class="control-label"></label>
+                                <input asp-for="IFSC" id="IFSC" class="form-control" />
+                                <span id="errIFSC" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ChequeSection" style="display:none;">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="ChequeNumber" class="control-label"></label>
+                                <input asp-for="ChequeNumber" id="ChequeNumber" class="form-control" />
+                                <span id="errChequeNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="ChequeDate" class="control-label"></label>
+                                <input asp-for="ChequeDate" id="ChequeDate" class="form-control" type="date" />
+                                <span id="errChequeDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="IssuingBank" class="control-label"></label>
+                                <input asp-for="IssuingBank" id="IssuingBank" class="form-control" />
+                                <span id="errIssuingBank" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        var txnEl = document.getElementById("TransactionMode");
+                        if (txnEl) {
+                            txnEl.addEventListener("change", function () {
+                                let mode = this.value;
+                                document.getElementById("UPISection").style.display = "none";
+                                document.getElementById("BankSection").style.display = "none";
+                                document.getElementById("ChequeSection").style.display = "none";
+
+                                clearTransactionErrors();
+
+                                if (mode === "UPI") {
+                                    document.getElementById("UPISection").style.display = "block";
+                                }
+                                else if (mode === "BankTransfer") {
+                                    document.getElementById("BankSection").style.display = "block";
+                                }
+                                else if (mode === "Cheque") {
+                                    document.getElementById("ChequeSection").style.display = "block";
+                                }
+                            });
+                        }
+
+                        function clearTransactionErrors() {
+                            var ids = ["errTransactionMode","errUpiId","errUpiRef","errBankName","errAccountNumber","errIFSC","errChequeNumber","errChequeDate","errIssuingBank","errPayEMIAmount","errPenalty"];
+                            ids.forEach(id=> {
+                                var el = document.getElementById(id);
+                                if(el) el.innerText = "";
+                            });
+                        }
+                    </script>
+
+                </fieldset>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <input asp-for="Description" class="form-control" placeholder="Optional notes" />
+                </div>
+
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-success px-5 py-2 fw-bold">
+                    Submit Payment
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // calculateParts now mirrors controller logic: compute monthly interest on outstanding principal
+        function calculateParts() {
+            var amtEl = document.getElementById("PayEMIAmount");
+            var rateEl = document.getElementById("InterestRate");
+            var princBalEl = document.getElementById("PrincipalBalance");
+            var interestEl = document.getElementById("InterestPart");
+            var principalEl = document.getElementById("PrincipalPart");
+            var payHidden = document.getElementById("payAmountHidden");
+
+            var amount = parseFloat(amtEl?.value) || 0;
+            var rate = parseFloat(rateEl?.value) || 0;
+            var principalBalance = parseFloat(princBalEl?.value) || 0;
+
+            // monthly interest on outstanding principal (approx)
+            var monthlyInterest = (principalBalance * rate) / 1200.0;
+
+            // interest portion capped to monthlyInterest (can't charge more interest than computed)
+            var interest = Math.min(monthlyInterest, amount);
+            var principal = amount - interest;
+            if (principal < 0) principal = 0;
+
+            if (interestEl) interestEl.value = interest.toFixed(2);
+            if (principalEl) principalEl.value = principal.toFixed(2);
+            if (payHidden) payHidden.value = amount.toFixed(2);
+        }
+
+        // helper: show inline error text
+        function showError(id, message) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.innerText = message;
+                var input = document.querySelector("#" + id.replace(/^err/, ""));
+                if (input) input.classList.add("is-invalid");
+            } else {
+                alert(message);
+            }
+        }
+
+        function clearFieldError(id) {
+            var el = document.getElementById(id);
+            if (el) el.innerText = "";
+            var input = document.querySelector("#" + id.replace(/^err/, ""));
+            if (input) input.classList.remove("is-invalid");
+        }
+
+        // client-side validation before submit
+        function validateFlexiblePayment(e) {
+            clearTransactionErrors();
+
+            var amtEl = document.getElementById("PayEMIAmount");
+            var payHidden = document.getElementById("payAmountHidden");
+            var principalBalanceEl = document.getElementById("PrincipalBalance");
+            var penaltyEl = document.getElementById("Penalty");
+            var txnModeEl = document.getElementById("TransactionMode");
+            var paymentDateEl = document.querySelector('[name="PaymentDate"]');
+
+            var amount = parseFloat(amtEl?.value) || 0;
+            var principalBalance = parseFloat(principalBalanceEl?.value) || 0;
+            var penalty = parseFloat(penaltyEl?.value) || 0;
+            var txnMode = txnModeEl?.value || "";
+
+            // amount validations
+            if (!amtEl || amount <= 0) {
+                showError("errPayEMIAmount", "Enter a valid amount greater than 0.");
+                if (amtEl) amtEl.focus();
+                e.preventDefault();
+                return false;
+            }
+
+            // optional: ensure not exceeding remaining/principal + penalty
+            var maxAllowed = principalBalance + penalty;
+            if (!isNaN(maxAllowed) && maxAllowed > 0 && amount > maxAllowed) {
+                showError("errPayEMIAmount", "Amount cannot exceed remaining principal + penalty (₹" + maxAllowed.toFixed(2) + ").");
+                if (amtEl) amtEl.focus();
+                e.preventDefault();
+                return false;
+            }
+
+            // payment date not in future
+            if (paymentDateEl && paymentDateEl.value) {
+                var payDate = new Date(paymentDateEl.value);
+                var today = new Date();
+                today.setHours(0,0,0,0);
+                payDate.setHours(0,0,0,0);
+                if (payDate > today) {
+                    showError("errPayEMIAmount", "Payment date cannot be in the future.");
+                    e.preventDefault();
+                    return false;
+                }
+            }
+
+            // transaction mode required
+            if (!txnMode) {
+                showError("errTransactionMode", "Select payment mode.");
+                txnModeEl.focus();
+                e.preventDefault();
+                return false;
+            }
+
+            // mode-specific validations
+            if (txnMode === "UPI") {
+                var upiId = (document.getElementById("UpiId")?.value || "").trim();
+                var upiRef = (document.getElementById("UpiReferenceNumber")?.value || "").trim();
+                if (!upiId) { showError("errUpiId", "UPI ID is required for UPI payments."); e.preventDefault(); return false; }
+                if (!upiRef) { showError("errUpiRef", "UPI reference number is required."); e.preventDefault(); return false; }
+            } else if (txnMode === "BankTransfer") {
+                var bank = (document.getElementById("BankName")?.value || "").trim();
+                var acc = (document.getElementById("AccountNumber")?.value || "").trim();
+                var ifsc = (document.getElementById("IFSC")?.value || "").trim();
+                if (!bank) { showError("errBankName", "Bank name is required for bank transfer."); e.preventDefault(); return false; }
+                if (!acc) { showError("errAccountNumber", "Account number is required."); e.preventDefault(); return false; }
+                if (!ifsc) { showError("errIFSC", "IFSC is required."); e.preventDefault(); return false; }
+            } else if (txnMode === "Cheque") {
+                var chNo = (document.getElementById("ChequeNumber")?.value || "").trim();
+                var chDate = (document.getElementById("ChequeDate")?.value || "").trim();
+                var issuing = (document.getElementById("IssuingBank")?.value || "").trim();
+                if (!chNo) { showError("errChequeNumber", "Cheque number is required."); e.preventDefault(); return false; }
+                if (!chDate) { showError("errChequeDate", "Cheque date is required."); e.preventDefault(); return false; }
+                if (!issuing) { showError("errIssuingBank", "Issuing bank is required."); e.preventDefault(); return false; }
+            }
+
+            // ensure hidden pay amount set
+            if (payHidden) payHidden.value = amount.toFixed(2);
+
+            // final calculate parts to update interest/principal before submit
+            calculateParts();
+
+            return true;
+        }
+
+        // ensure hidden payAmount is set before submit (in case user didn't trigger input event)
+        var flexibleForm = document.getElementById("flexiblePaymentForm");
+        if (flexibleForm) {
+            flexibleForm.addEventListener("submit", function (e) {
+                if (!validateFlexiblePayment(e)) {
+                    // validation failed and prevented default; stop here
+                    return false;
+                }
+                // otherwise allow submit
+            });
+        }
+
+        // initialize fields on load
+        document.addEventListener("DOMContentLoaded", function () {
+            calculateParts();
+        });
+    </script>
+
+}
+
+
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger
+@{
+    ViewData["Title"] = "Flexible Loan Payment";
+    var loan = ViewBag.Loan as ERP_Drift_Society.Models.Loan_Model.LoanMaster;
+}
+
+<div class="container py-5">
+
+    <div class="bg-white shadow-lg rounded-xl p-5 border">
+        <h2 class="text-2xl fw-bold text-center text-indigo-600 mb-4"> Flexible Loan Payment</h2>
+
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                    <strong>Member:</strong> @loan?.Member?.MemberCode 
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                    <strong>Total Payable:</strong> ₹ @loan?.TotalPayable.ToString("N2") 
+                    </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded">
+                    <strong>Remaining Balance:</strong>
+                    <span class="text-danger fw-bold">₹ @loan?.RemainingBalance.ToString("N2") </span>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="PayFlexibleEMI" method="post" id="flexiblePaymentForm">
+            <input type="hidden" name="loanId" value="@Model.LoanId" />
+          
+            <input type="hidden" id="payAmountHidden" name="payAmount" value="@Model.PayEMIAmount" />
+         
+            <input type="hidden" asp-for="PrincipalBalance" id="PrincipalBalance" />
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="VoucherNo" class="control-label">Bill No <span style="color:red;">*</span></label>
+                        <input asp-for="VoucherNo" class="form-control" readonly />
+                        <span asp-validation-for="VoucherNo" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Payment Date</label>
+                    <input asp-for="PaymentDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                    <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Enter Pay Amount (Any Amount)</label>
+                    <input asp-for="PayEMIAmount" type="number" step="0.01"
+                           id="PayEMIAmount"
+                           class="form-control"
+                           placeholder="Enter amount"
+                           oninput="calculateParts()"
+                           required />
+                    <span asp-validation-for="PayEMIAmount" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label>Interest Rate (annual %)</label>
+                    <input asp-for="InterestRate" id="InterestRate" class="form-control" readonly />
+                </div>
+
+                <div class="col-md-4">
+                    <label>Interest Part</label>
+                    <input asp-for="InterestPart" id="InterestPart" class="form-control" readonly />
+                </div>
+
+                <div class="col-md-4">
+                    <label>Principal Part</label>
+                    <input asp-for="PrincipalPart" id="PrincipalPart" class="form-control" readonly />
+                </div>
+                <div class="form-group mb-3">
+                    <label asp-for="Penalty" class="control-label">Penalty Amount <span style="color:red;">*</span></label>
+                    <input asp-for="Penalty" class="form-control" readonly />
+                    <span asp-validation-for="Penalty" class="text-danger"></span>
+                </div>
+
+                <fieldset class="border p-3 mb-4 rounded">
+                    <legend class="w-auto px-2 h6 text-primary">Transaction Details </legend>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="TransactionMode" class="form-label">Payment Mode  <span style="color:red;">*</span></label>
+                        <select asp-for="TransactionMode" class="form-select" id="TransactionMode" required>
+                            <option value="">-- Select Mode --</option>
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI/Online Transfer</option>
+                            <option value="BankTransfer">Bank Transfer</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                        <span asp-validation-for="TransactionMode" class="text-danger small"></span>
+                    </div>
+
+                    <div id="UPISection" style="display:none;">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="UpiId" class="control-label"></label>
+                                <input asp-for="UpiId" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="UpiReferenceNumber" class="control-label"></label>
+                                <input asp-for="UpiReferenceNumber" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="BankSection" style="display:none;">
+                        <div class="mb-3">
+                            <label asp-for="BankName" class="control-label"></label>
+                            <input asp-for="BankName" class="form-control" />
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="AccountNumber" class="control-label"></label>
+                                <input asp-for="AccountNumber" class="form-control" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="IFSC" class="control-label"></label>
+                                <input asp-for="IFSC" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ChequeSection" style="display:none;">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="ChequeNumber" class="control-label"></label>
+                                <input asp-for="ChequeNumber" class="form-control" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="ChequeDate" class="control-label"></label>
+                                <input asp-for="ChequeDate" class="form-control" type="date" />
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="IssuingBank" class="control-label"></label>
+                                <input asp-for="IssuingBank" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        var txnEl = document.getElementById("TransactionMode");
+                        if (txnEl) {
+                            txnEl.addEventListener("change", function () {
+                                let mode = this.value;
+                                document.getElementById("UPISection").style.display = "none";
+                                document.getElementById("BankSection").style.display = "none";
+                                document.getElementById("ChequeSection").style.display = "none";
+
+                                if (mode === "UPI") {
+                                    document.getElementById("UPISection").style.display = "block";
+                                }
+                                else if (mode === "BankTransfer") {
+                                    document.getElementById("BankSection").style.display = "block";
+                                }
+                                else if (mode === "Cheque") {
+                                    document.getElementById("ChequeSection").style.display = "block";
+                                }
+                            });
+                        }
+                    </script>
+
+                </fieldset>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <input asp-for="Description" class="form-control" placeholder="Optional notes" />
+                </div>
+
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-success px-5 py-2 fw-bold">
+                    Submit Payment
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // calculateParts now mirrors controller logic: compute monthly interest on outstanding principal
+        function calculateParts() {
+            var amtEl = document.getElementById("PayEMIAmount");
+            var rateEl = document.getElementById("InterestRate");
+            var princBalEl = document.getElementById("PrincipalBalance");
+            var interestEl = document.getElementById("InterestPart");
+            var principalEl = document.getElementById("PrincipalPart");
+            var payHidden = document.getElementById("payAmountHidden");
+
+            var amount = parseFloat(amtEl?.value) || 0;
+            var rate = parseFloat(rateEl?.value) || 0;
+            var principalBalance = parseFloat(princBalEl?.value) || 0;
+
+            // monthly interest on outstanding principal (approx)
+            var monthlyInterest = (principalBalance * rate) / 1200.0;
+
+            // interest portion capped to monthlyInterest (can't charge more interest than computed)
+            var interest = Math.min(monthlyInterest, amount);
+            var principal = amount - interest;
+            if (principal < 0) principal = 0;
+
+            if (interestEl) interestEl.value = interest.toFixed(2);
+            if (principalEl) principalEl.value = principal.toFixed(2);
+            if (payHidden) payHidden.value = amount.toFixed(2);
+        }
+
+        // ensure hidden payAmount is set before submit (in case user didn't trigger input event)
+        document.getElementById("flexiblePaymentForm").addEventListener("submit", function (e) {
+            var payHidden = document.getElementById("payAmountHidden");
+            var amtEl = document.getElementById("PayEMIAmount");
+            if (amtEl && payHidden) {
+                payHidden.value = (parseFloat(amtEl.value) || 0).toFixed(2);
+            }
+        });
+
+        // initialize fields on load
+        document.addEventListener("DOMContentLoaded", function () {
+            calculateParts();
+        });
+    </script>
+
+} *@

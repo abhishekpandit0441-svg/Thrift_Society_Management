@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Loan Request";
+    
+}
+
+
+<div class="max-w-3xl mx-auto mt-16 bg-white p-8 rounded-2xl shadow-xl text-center">
+
+    <div class="flex justify-center mb-4">
+        <div class="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center">
+            <i class="fas fa-check-circle text-green-600 text-5xl"></i>
+        </div>
+    </div>
+
+    <h2 class="text-2xl font-bold text-gray-800">Loan Request Sent Successfully</h2>
+
+    <p class="mt-3 text-gray-600">
+        Your loan request has been submitted successfully.
+        <br />
+        Society leaders will review and approve your request.
+        <br />
+        You will be notified once it is approved.
+    </p>
+
+    <div class="mt-6 flex justify-center gap-4">
+        <a asp-controller="Members"
+           asp-action="MemberDashboard"
+           asp-route-memberCode="@ViewBag.MemberCode"
+           class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+            Back to Member Dashboard
+        </a>
+
+       @*  <a asp-action="Create"
+           class="px-5 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">
+            Create Another Request
+        </a> *@
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Request Submitted!',
+            text: '@TempData["Success"]',
+            confirmButtonColor: '#4f46e5',
+            confirmButtonText: 'OK',
+            timer: 4000,
+            timerProgressBar: true
+        });
+    </script>
+}

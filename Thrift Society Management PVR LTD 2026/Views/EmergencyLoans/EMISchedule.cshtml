@@ -1,0 +1,300 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanLedgerVM
+
+@{
+    ViewData["Title"] = "EMI Schedule";
+}
+
+<div class="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+
+        
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-8 pb-6 border-b border-gray-200">
+            <div>
+                <nav class="flex mb-2" aria-label="Breadcrumb">
+                    <span class="text-indigo-600 font-bold text-xs uppercase tracking-widest">Financial Records</span>
+                </nav>
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight">
+                    EMI <span class="text-indigo-600">Schedule</span>
+                </h1>
+                <p class="mt-2 text-slate-500 flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    Member Code: <span class="ml-1 font-mono font-bold text-slate-800">@Model.MemberCode</span>
+                </p>
+            </div>
+            <div class="mt-6 md:mt-0 flex gap-3">
+                <button onclick="window.print()"
+                        class="inline-flex items-center px-4 py-2 bg-white border border-slate-300 shadow-sm text-sm font-bold rounded-xl text-slate-700 hover:bg-slate-50 transition">
+                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    Print
+                </button>
+                <a asp-controller="Members" asp-action="MemberDashboard"
+                   asp-route-memberCode="@Model.Member.MemberCode"
+                   class="inline-flex items-center px-5 py-2.5 bg-indigo-600 shadow-lg shadow-indigo-200 text-sm font-bold rounded-xl text-white hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-100 transition-all active:scale-95">
+                    <svg class="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Dashboard
+                </a>
+            </div>
+        </div>
+
+        
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Member Name</p>
+                <p class="mt-2 text-xl font-bold text-slate-800">@Model.MemberName</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                <p class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Total Loan</p>
+                <p class="mt-2 text-2xl font-black text-indigo-600 italic">₹@Model.LoanAmount.ToString("N2")</p>
+            </div>
+            <div class="bg-indigo-600 p-6 rounded-2xl shadow-xl shadow-indigo-100">
+                <p class="text-xs font-bold text-indigo-100 uppercase tracking-wider">Monthly EMI</p>
+                <p class="mt-2 text-2xl font-black text-white">₹@Model.MonthlyEMI.ToString("N2")</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Loan Period</p>
+                <p class="mt-2 text-sm font-bold text-slate-700 flex items-center">
+                    <span class="bg-slate-100 px-2 py-1 rounded text-slate-500">@Model.StartDate.ToString("MMM yyyy")</span>
+                    <span class="mx-2 text-slate-300">→</span>
+                    <span class="bg-indigo-50 px-2 py-1 rounded text-indigo-600">@Model.EndDate.ToString("MMM yyyy")</span>
+                </p>
+            </div>
+        </div>
+
+        
+        @{
+            int totalEMIs = Model.EMISchedule.Count;
+            int paidCount = Model.PaidEMICount;
+            int percent = totalEMIs > 0 ? (int)Math.Round((paidCount * 100.0) / totalEMIs) : 0;
+        }
+        <div class="bg-white rounded-2xl p-5 mb-6 border border-slate-100 shadow-sm">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-bold text-slate-600">Repayment Progress</span>
+                <span class="text-sm font-bold text-indigo-600">@paidCount / @totalEMIs EMIs Paid (@percent%)</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-3">
+                <div class="bg-indigo-500 h-3 rounded-full transition-all duration-500"
+                     style="width: @percent%"></div>
+            </div>
+            <div class="flex justify-between mt-2 text-xs text-slate-400">
+                <span>Total Paid: <span class="font-bold text-emerald-600">₹@Model.TotalPaid.ToString("N2")</span></span>
+                <span>Remaining: <span class="font-bold text-red-500">₹@Model.Remaining.ToString("N2")</span></span>
+            </div>
+        </div>
+
+        
+        <div class="bg-white rounded-3xl shadow-xl shadow-slate-200 border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead>
+                        <tr class="bg-slate-900 text-white">
+                            <th class="px-4 py-5 text-left   text-xs font-bold uppercase tracking-widest">#</th>
+                            <th class="px-4 py-5 text-left   text-xs font-bold uppercase tracking-widest">Due Date</th>
+                            <th class="px-4 py-5 text-right  text-xs font-bold uppercase tracking-widest">Opening</th>
+                            <th class="px-4 py-5 text-right  text-xs font-bold uppercase tracking-widest text-red-400">Interest</th>
+                            <th class="px-4 py-5 text-right  text-xs font-bold uppercase tracking-widest">Principal</th>
+                            <th class="px-4 py-5 text-right  text-xs font-bold uppercase tracking-widest text-emerald-400">EMI</th>
+                            <th class="px-4 py-5 text-right  text-xs font-bold uppercase tracking-widest text-yellow-300">Penalty</th>
+                            <th class="px-4 py-5 text-right  text-xs font-bold uppercase tracking-widest text-sky-300">Paid Amt</th>
+                            <th class="px-4 py-5 text-right  text-xs font-bold uppercase tracking-widest bg-slate-800">Balance</th>
+                            <th class="px-4 py-5 text-center text-xs font-bold uppercase tracking-widest">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var emi in Model.EMISchedule)
+                        {
+                            string rowClass = emi.Status switch
+                            {
+                                "Paid" => "bg-emerald-50/60",
+                                "Partial" => "bg-yellow-50/60",
+                                "Overdue" => "bg-red-50/60",
+                                "DueToday" => "bg-sky-50/60",
+                                _ => "hover:bg-slate-50 transition-colors"
+                            };
+
+                            <tr class="@rowClass">
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-sm font-bold text-slate-400">
+                                    @emi.EMI_No.ToString("D2")
+                                </td>
+
+                                
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <span class="text-sm font-bold text-slate-700">
+                                        @emi.DueDate.ToString("dd MMM yyyy")
+                                    </span>
+                                    @if (emi.Status == "DueToday")
+                                    {
+                                        <span class="ml-2 text-[10px] font-black bg-sky-500 text-white px-1.5 py-0.5 rounded uppercase">Today</span>
+                                    }
+                                </td>
+
+                                    
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-right font-mono text-slate-600">
+                                    ₹@emi.OpeningBalance.ToString("N2")
+                                </td>
+
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-right font-mono text-red-500 font-semibold">
+                                    ₹@emi.InterestAmount.ToString("N2")
+                                </td>
+
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-right font-mono text-indigo-600">
+                                    ₹@emi.PrincipalAmount.ToString("N2")
+                                </td>
+
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-right font-mono font-black text-emerald-700">
+                                    ₹@emi.EMIAmount.ToString("N2")
+                                </td>
+
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-right font-mono">
+                                    @if (emi.PenaltyAmount > 0)
+                                    {
+                                        <span class="text-yellow-600 font-bold">₹@emi.PenaltyAmount.ToString("N2")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-slate-300">—</span>
+                                    }
+                                </td>
+
+                                    
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-right font-mono">
+                                    @if (emi.PaidAmount > 0)
+                                    {
+                                        <span class="text-sky-600 font-bold">₹@emi.PaidAmount.ToString("N2")</span>
+                                        @if (emi.PaidDate.HasValue)
+                                        {
+                                            <div class="text-[10px] text-slate-400">@emi.PaidDate.Value.ToString("dd MMM yy")</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-slate-300">—</span>
+                                    }
+                                </td>
+
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-sm text-right font-mono font-bold text-slate-900 bg-slate-50/50">
+                                    ₹@emi.ClosingBalance.ToString("N2")
+                                </td>
+
+                                
+                                <td class="px-4 py-4 whitespace-nowrap text-center">
+                                    @{
+                                        var (badgeBg, badgeText) = emi.Status switch
+                                        {
+                                            "Paid" => ("bg-emerald-500", "text-white"),
+                                            "Partial" => ("bg-yellow-400", "text-yellow-900"),
+                                            "Overdue" => ("bg-red-500", "text-white"),
+                                            "DueToday" => ("bg-sky-500", "text-white"),
+                                            _ => ("bg-slate-200", "text-slate-600")
+                                        };
+                                    }
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase @badgeBg @badgeText">
+                                        @if (emi.Status == "Paid")
+                                        {
+                                            <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                            </svg>
+                                        }
+                                        @emi.Status
+                                    </span>
+                                    @if (!string.IsNullOrEmpty(emi.PaymentMode))
+                                    {
+                                        <div class="text-[10px] text-slate-400 mt-0.5">@emi.PaymentMode</div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                    
+                    <tfoot>
+                        <tr class="bg-slate-900 text-white font-bold">
+                            <td colspan="2" class="px-4 py-4 text-sm uppercase tracking-widest">Totals</td>
+                            <td class="px-4 py-4 text-right text-sm font-mono">—</td>
+                            <td class="px-4 py-4 text-right text-sm font-mono text-red-300">
+                                ₹@Model.EMISchedule.Sum(x => x.InterestAmount).ToString("N2")
+                            </td>
+                            <td class="px-4 py-4 text-right text-sm font-mono text-indigo-300">
+                                ₹@Model.EMISchedule.Sum(x => x.PrincipalAmount).ToString("N2")
+                            </td>
+                            <td class="px-4 py-4 text-right text-sm font-mono text-emerald-300">
+                                ₹@Model.TotalPayable.ToString("N2")
+                            </td>
+                            <td class="px-4 py-4 text-right text-sm font-mono text-yellow-300">
+                                ₹@Model.TotalPenalty.ToString("N2")
+                            </td>
+                            <td class="px-4 py-4 text-right text-sm font-mono text-sky-300">
+                                ₹@Model.TotalPaid.ToString("N2")
+                            </td>
+                            <td class="px-4 py-4 text-right text-sm font-mono bg-slate-800">
+                                ₹@Model.Remaining.ToString("N2")
+                            </td>
+                            <td class="px-4 py-4"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 items-center gap-6">
+            <div class="flex items-start text-slate-400 italic text-sm">
+                <svg class="w-5 h-5 mr-2 text-indigo-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>This schedule is generated based on reducing balance interest calculation. Payments should be made on or before the due date to avoid penalties.</span>
+            </div>
+            <div class="bg-slate-900 rounded-2xl p-6 text-white text-right relative overflow-hidden shadow-2xl">
+                <div class="absolute left-0 top-0 h-full w-2 bg-indigo-500"></div>
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Payable Over Term</span>
+                <div class="flex items-baseline justify-end gap-2 mt-1">
+                    <span class="text-indigo-400 text-lg font-bold">@Model.Member.MemberFullName</span>
+                    <span class="text-3xl font-black italic">₹@Model.TotalPayable.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    @@media print {
+        .bg-slate-50 {
+            background-color: white !important;
+        }
+
+        .shadow-xl, .shadow-sm, .shadow-lg {
+            box-shadow: none !important;
+        }
+
+        .bg-indigo-600, .bg-slate-900 {
+            -webkit-print-color-adjust: exact;
+        }
+
+        button, a {
+            display: none !important;
+        }
+
+        tfoot {
+            display: table-row-group;
+        }
+    }
+
+    .font-mono {
+        font-family: 'ui-monospace', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+        letter-spacing: -0.025em;
+    }
+</style>

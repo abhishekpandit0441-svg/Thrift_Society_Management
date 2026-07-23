@@ -1,0 +1,250 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<div class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 bg-gray-50">
+
+    <div class="flex justify-between items-center mb-6 border-b-2 border-indigo-200 pb-3">
+        <h1 class="text-3xl font-extrabold text-gray-900 flex items-center">
+            <i class="fas fa-edit mr-3 text-indigo-600"></i> Edit Loan Ledger Transaction
+        </h1>
+        <a asp-action="Index" class="px-4 py-2 text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition duration-150 ease-in-out flex items-center">
+            <i class="fas fa-arrow-left mr-2"></i> Back to List
+        </a>
+    </div>
+
+    <div class="bg-white shadow-xl rounded-xl p-6">
+        <h5 class="mb-4 text-lg font-semibold text-gray-600 border-b pb-2">Record ID: @Model.Member?.MemberCode</h5>
+
+        <form asp-action="Edit" class="space-y-6">
+            <div asp-validation-summary="ModelOnly" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert"></div>
+
+           
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="MemberId" />
+            <input type="hidden" asp-for="LoanId" />
+            <input type="hidden" asp-for="CreatedAt" />
+            <input type="hidden" asp-for="CreatedBy" />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+             
+                <div class="space-y-4">
+                    <h6 class="text-lg font-bold text-indigo-700 border-b pb-1"><i class="fas fa-file-invoice mr-2"></i> Transaction Core</h6>
+
+                    <div class="flex flex-col">
+                        <label asp-for="PaymentDate" class="text-sm font-medium text-gray-700"><i class="far fa-calendar-alt mr-1"></i> Payment Date</label>
+                        <input asp-for="PaymentDate" class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" type="date" />
+                        <span asp-validation-for="PaymentDate" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="VoucherNo" class="text-sm font-medium text-gray-700"><i class="fas fa-receipt mr-1"></i> Voucher/Bill No.</label>
+                        <input asp-for="VoucherNo" class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                        <span asp-validation-for="VoucherNo" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="LoanCr" class="text-sm font-medium text-gray-700"><i class="fas fa-money-bill-wave mr-1"></i> Loan (Credit / Paid Amount)</label>
+                        <input asp-for="LoanCr" class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                        <span asp-validation-for="LoanCr" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="Penalty" class="text-sm font-medium text-gray-700"><i class="fas fa-exclamation-triangle mr-1"></i> Penalty Applied</label>
+                        <input asp-for="Penalty" class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" data-amount-input
+                               data-amount-target="monthlyIncomeWords" />
+
+                        <span id="monthlyIncomeWords"
+                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                        <span asp-validation-for="Penalty" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="Description" class="text-sm font-medium text-gray-700"><i class="fas fa-comment mr-1"></i> Description</label>
+                        <input asp-for="Description" class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                        <span asp-validation-for="Description" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="Remarks" class="text-sm font-medium text-gray-700"><i class="fas fa-pencil-alt mr-1"></i> Remarks</label>
+                        <textarea asp-for="Remarks" class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                        <span asp-validation-for="Remarks" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex items-center space-x-2 pt-2">
+                        <input class="form-checkbox h-4 w-4 text-indigo-600 transition duration-150 ease-in-out border-gray-300 rounded" asp-for="IsClosed" />
+                        <label class="text-sm font-medium text-gray-700" asp-for="IsClosed">@Html.DisplayNameFor(model => model.IsClosed)</label>
+                    </div>
+                </div>
+
+              
+                <div class="space-y-4">
+                    <h6 class="text-lg font-bold text-yellow-700 border-b pb-1"><i class="fas fa-calculator mr-2"></i> Calculated/Summary Fields</h6>
+
+                    <div class="flex flex-col">
+                        <label asp-for="Balance" class="text-sm font-medium text-gray-700">Loan Balance (After Transaction)</label>
+                        <input asp-for="Balance" class="mt-1 block w-full border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed" readonly data-amount-input
+                               data-amount-target="monthlyIncomeWords" />
+
+                        <span id="monthlyIncomeWords"
+                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                        <span asp-validation-for="Balance" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="PrincipalBalance" class="text-sm font-medium text-gray-700">Principal Balance</label>
+                        <input asp-for="PrincipalBalance" class="mt-1 block w-full border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed" readonly data-amount-input
+                               data-amount-target="monthlyIncomeWords" />
+
+                        <span id="monthlyIncomeWords"
+                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                        <span asp-validation-for="PrincipalBalance" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="PrincipalPart" class="text-sm font-medium text-gray-700">Principal Part Paid</label>
+                        <input asp-for="PrincipalPart" class="mt-1 block w-full border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed" readonly data-amount-input
+                               data-amount-target="monthlyIncomeWords" />
+
+                        <span id="monthlyIncomeWords"
+                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                        <span asp-validation-for="PrincipalPart" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="InterestPart" class="text-sm font-medium text-gray-700">Interest Part Paid</label>
+                        <input asp-for="InterestPart" class="mt-1 block w-full border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed" readonly data-amount-input
+                               data-amount-target="monthlyIncomeWords" />
+
+                        <span id="monthlyIncomeWords"
+                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                        <span asp-validation-for="InterestPart" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label asp-for="UpdatedAt" class="text-sm font-medium text-gray-700">Last Updated At</label>
+                        <input asp-for="UpdatedAt" class="mt-1 block w-full border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed" readonly />
+                        <span asp-validation-for="UpdatedAt" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+                    <div class="flex flex-col">
+                        <label asp-for="UpdatedBy" class="text-sm font-medium text-gray-700">Updated By</label>
+                        <input asp-for="UpdatedBy" class="mt-1 block w-full border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed" readonly />
+                        <span asp-validation-for="UpdatedBy" class="text-red-500 text-xs mt-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-gray-200 my-6" />
+
+       
+            <fieldset class="border border-gray-300 p-4 rounded-xl shadow-md">
+                <legend class="text-base font-bold text-indigo-600 px-2 w-auto ml-2"><i class="fas fa-hand-holding-usd mr-2"></i> Payment Mode Details</legend>
+
+                <div class="flex flex-col mb-4">
+                    <label asp-for="TransactionMode" class="text-sm font-medium text-gray-700">Payment Mode <span class="text-red-500">*</span></label>
+                    <select asp-for="TransactionMode" class="mt-1 block w-full border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" id="TransactionMode" required>
+                        <option value="">-- Select Mode --</option>
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI/Online Transfer</option>
+                        <option value="BankTransfer">Bank Transfer</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                    <span asp-validation-for="TransactionMode" class="text-red-500 text-xs mt-1"></span>
+                </div>
+
+                <div id="UPISection" style="display:none;" class="grid grid-cols-1 md:grid-cols-2 gap-4 border border-indigo-100 p-3 rounded-lg bg-indigo-50 transition duration-300">
+                    <div class="flex flex-col">
+                        <label asp-for="UpiId" class="text-sm font-medium text-gray-700">UPI ID</label>
+                        <input asp-for="UpiId" class="mt-1 block w-full border-indigo-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    </div>
+                    <div class="flex flex-col">
+                        <label asp-for="UpiReferenceNumber" class="text-sm font-medium text-gray-700">UPI Reference Number</label>
+                        <input asp-for="UpiReferenceNumber" class="mt-1 block w-full border-indigo-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
+                    </div>
+                </div>
+
+                <div id="BankSection" style="display:none;" class="space-y-4 border border-blue-100 p-3 rounded-lg bg-blue-50 transition duration-300">
+                    <div class="flex flex-col">
+                        <label asp-for="BankName" class="text-sm font-medium text-gray-700">Bank Name</label>
+                        <input asp-for="BankName" class="mt-1 block w-full border-blue-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500" />
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex flex-col">
+                            <label asp-for="AccountNumber" class="text-sm font-medium text-gray-700">Account Number</label>
+                            <input asp-for="AccountNumber" class="mt-1 block w-full border-blue-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500" />
+                        </div>
+                        <div class="flex flex-col">
+                            <label asp-for="IFSC" class="text-sm font-medium text-gray-700">IFSC Code</label>
+                            <input asp-for="IFSC" class="mt-1 block w-full border-blue-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ChequeSection" style="display:none;" class="grid grid-cols-1 md:grid-cols-3 gap-4 border border-yellow-100 p-3 rounded-lg bg-yellow-50 transition duration-300">
+                    <div class="flex flex-col">
+                        <label asp-for="ChequeNumber" class="text-sm font-medium text-gray-700">Cheque Number</label>
+                        <input asp-for="ChequeNumber" class="mt-1 block w-full border-yellow-300 rounded-lg shadow-sm focus:ring-yellow-500 focus:border-yellow-500" />
+                    </div>
+                    <div class="flex flex-col">
+                        <label asp-for="ChequeDate" class="text-sm font-medium text-gray-700">Cheque Date</label>
+                        <input asp-for="ChequeDate" class="mt-1 block w-full border-yellow-300 rounded-lg shadow-sm focus:ring-yellow-500 focus:border-yellow-500" type="date" />
+                    </div>
+                    <div class="flex flex-col">
+                        <label asp-for="IssuingBank" class="text-sm font-medium text-gray-700">Issuing Bank</label>
+                        <input asp-for="IssuingBank" class="mt-1 block w-full border-yellow-300 rounded-lg shadow-sm focus:ring-yellow-500 focus:border-yellow-500" />
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="flex justify-start space-x-4 pt-4">
+                <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105 flex items-center">
+                    <i class="fas fa-save mr-2"></i> Save Changes
+                </button>
+                <a asp-action="Index" class="px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-full hover:bg-gray-100 transition duration-150 ease-in-out flex items-center">
+                    <i class="fas fa-times mr-2"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+       
+        function togglePaymentSections(mode) {
+            
+            document.getElementById("UPISection").style.display = "none";
+            document.getElementById("BankSection").style.display = "none";
+            document.getElementById("ChequeSection").style.display = "none";
+
+            if (mode === "UPI") {
+                document.getElementById("UPISection").style.display = "grid"; 
+            }
+            else if (mode === "BankTransfer") {
+                document.getElementById("BankSection").style.display = "block";
+            }
+            else if (mode === "Cheque") {
+                document.getElementById("ChequeSection").style.display = "grid"; 
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let modeSelect = document.getElementById("TransactionMode");
+
+           
+            togglePaymentSections(modeSelect.value);
+
+            
+            modeSelect.addEventListener("change", function () {
+                togglePaymentSections(this.value);
+            });
+        });
+    </script>
+}

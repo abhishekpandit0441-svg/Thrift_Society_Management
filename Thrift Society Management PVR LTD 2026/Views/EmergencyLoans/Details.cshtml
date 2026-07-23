@@ -1,0 +1,1142 @@
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanDetailsVM
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan
+
+@{
+    ViewData["Title"] = $"Loan Details — {Model.Member?.MemberFullName}";
+
+    // ── Helpers ──────────────────────────────────────────────────
+    string StatusBadgeClass(LoanStatus s) => s switch
+    {
+        LoanStatus.Approved => "badge-approved",
+        LoanStatus.Closed => "badge-closed",
+        LoanStatus.Rejected => "badge-rejected",
+        _ => "badge-pending"
+    };
+
+    string StatusLabel(LoanStatus s) => s switch
+    {
+        LoanStatus.Approved => "Approved",
+        LoanStatus.Closed => "Closed",
+        LoanStatus.Rejected => "Rejected",  
+        _ => "Pending"
+    };
+
+    // Member initials for avatar
+    var fullName = Model.Member?.MemberFullName ?? "—";
+    var nameParts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = nameParts.Length >= 2
+                        ? $"{nameParts[0][0]}{nameParts[^1][0]}"
+                        : fullName.Length >= 2 ? fullName[..2] : fullName;
+    initials = initials.ToUpper();
+
+    // Progress
+    int paidCount = Model.FullyPaidEmiCount;
+    int totalEMIs = Model.TotalEMIs;
+    double pct = totalEMIs > 0 ? Math.Round((double)paidCount / totalEMIs * 100, 1) : 0;
+
+    // Format helpers
+    string Rupee(decimal? v) => v.HasValue ? v.Value.ToString("₹##,##,##0.00") : "—";
+    string Dt(DateTime? d) => d.HasValue ? d.Value.ToString("dd MMM yyyy") : "—";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --clr-bg: #f5f4f1;
+            --clr-card: #ffffff;
+            --clr-border: #e4e2db;
+            --clr-text: #1a1a18;
+            --clr-muted: #6b6b66;
+            --clr-accent: #1a6b4a;
+            --clr-accent-lt: #e1f5ee;
+            --clr-warn: #854f0b;
+            --clr-warn-lt: #faeeda;
+            --clr-danger: #a32d2d;
+            --clr-danger-lt: #fcebeb;
+            --clr-info: #185fa5;
+            --clr-info-lt: #e6f1fb;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --font: 'DM Sans', sans-serif;
+            --font-mono: 'DM Mono', monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--clr-bg);
+            color: var(--clr-text);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ── Layout ── */
+        .page-wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.75rem;
+        }
+
+        /* ── Breadcrumb ── */
+        .breadcrumb {
+            font-size: 12px;
+            color: var(--clr-muted);
+            margin-bottom: .5rem;
+        }
+
+            .breadcrumb a {
+                color: var(--clr-muted);
+                text-decoration: none;
+            }
+
+                .breadcrumb a:hover {
+                    color: var(--clr-accent);
+                }
+
+            .breadcrumb span::before {
+                content: " / ";
+            }
+
+        /* ── Member hero ── */
+        .hero {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--clr-accent-lt);
+            color: var(--clr-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            flex-shrink: 0;
+            border: 1.5px solid #9fe1cb;
+            overflow: hidden;
+        }
+
+            .avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .hero-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .hero-sub {
+            font-size: 12px;
+            color: var(--clr-muted);
+            margin-top: 2px;
+        }
+
+        /* ── Badges ── */
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 20px;
+            line-height: 1.6;
+        }
+
+        .badge-pending {
+            background: var(--clr-warn-lt);
+            color: var(--clr-warn);
+        }
+
+        .badge-approved {
+            background: var(--clr-accent-lt);
+            color: var(--clr-accent);
+        }
+
+        .badge-closed {
+            background: #e8e7e2;
+            color: #444;
+        }
+
+        .badge-rejected {
+            background: var(--clr-danger-lt);
+            color: var(--clr-danger);
+        }
+
+        .badge-active {
+            background: var(--clr-accent-lt);
+            color: var(--clr-accent);
+        }
+
+        .badge-inactive {
+            background: #e8e7e2;
+            color: #444;
+        }
+
+        /* ── Action buttons ── */
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: opacity .15s, transform .1s;
+        }
+
+            .btn:active {
+                transform: scale(.98);
+            }
+
+        .btn-outline {
+            background: var(--clr-card);
+            border-color: var(--clr-border);
+            color: var(--clr-text);
+        }
+
+            .btn-outline:hover {
+                border-color: #b0afa8;
+            }
+
+        .btn-primary {
+            background: var(--clr-accent);
+            color: #fff;
+        }
+
+            .btn-primary:hover {
+                opacity: .88;
+            }
+
+        .btn-danger {
+            background: var(--clr-danger-lt);
+            color: var(--clr-danger);
+            border-color: #f0bfbf;
+        }
+
+        /* ── Stat cards ── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background: var(--clr-card);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+        }
+
+            .stat-card .s-label {
+                font-size: 11px;
+                color: var(--clr-muted);
+                margin-bottom: 4px;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+            }
+
+            .stat-card .s-value {
+                font-size: 20px;
+                font-weight: 600;
+            }
+
+        .s-green {
+            color: var(--clr-accent);
+        }
+
+        .s-red {
+            color: var(--clr-danger);
+        }
+
+        .s-warn {
+            color: var(--clr-warn);
+        }
+
+        .s-info {
+            color: var(--clr-info);
+        }
+
+        /* ── Progress ── */
+        .progress-section {
+            margin-bottom: 1.75rem;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--clr-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            background: var(--clr-border);
+            border-radius: 6px;
+            height: 7px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 7px;
+            border-radius: 6px;
+            background: var(--clr-accent);
+            transition: width .5s ease;
+        }
+
+        .progress-dates {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--clr-muted);
+            margin-top: 4px;
+        }
+
+        /* ── Tabs ── */
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            border-bottom: 1.5px solid var(--clr-border);
+            margin-bottom: 1.25rem;
+        }
+
+        .tab-btn {
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--clr-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1.5px;
+            transition: color .15s;
+        }
+
+            .tab-btn.active {
+                color: var(--clr-accent);
+                border-bottom-color: var(--clr-accent);
+            }
+
+            .tab-btn:hover:not(.active) {
+                color: var(--clr-text);
+            }
+
+        .tab-panel {
+            display: none;
+        }
+
+            .tab-panel.active {
+                display: block;
+            }
+
+        /* ── Section card ── */
+        .sec-card {
+            background: var(--clr-card);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: 0 20px;
+            margin-bottom: 1.25rem;
+        }
+
+        .sec-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--clr-muted);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 10px;
+        }
+
+        .field-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--clr-border);
+            font-size: 13px;
+        }
+
+            .field-row:last-child {
+                border-bottom: none;
+            }
+
+        .fl {
+            color: var(--clr-muted);
+        }
+
+        .fv {
+            font-weight: 500;
+            text-align: right;
+        }
+
+        /* ── EMI grid ── */
+        .emi-legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+            .emi-legend span {
+                font-size: 12px;
+                color: var(--clr-muted);
+                display: flex;
+                align-items: center;
+                gap: 5px;
+            }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        .dot-paid {
+            background: var(--clr-accent-lt);
+            border: 1px solid #5dcaa5;
+        }
+
+        .dot-partial {
+            background: var(--clr-warn-lt);
+            border: 1px solid #ef9f27;
+        }
+
+        .dot-pending {
+            background: #f0efe9;
+            border: 1px solid var(--clr-border);
+        }
+
+        .emi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 7px;
+            margin-bottom: 1.5rem;
+        }
+
+        .emi-box {
+            border-radius: var(--radius-sm);
+            padding: 9px 4px;
+            text-align: center;
+            cursor: default;
+            transition: transform .1s;
+        }
+
+            .emi-box:hover {
+                transform: scale(1.06);
+            }
+
+            .emi-box .en {
+                font-size: 15px;
+                font-weight: 600;
+            }
+
+            .emi-box .elbl {
+                font-size: 10px;
+                margin-top: 1px;
+            }
+
+            .emi-box .eamt {
+                font-size: 10px;
+                font-family: var(--font-mono);
+                margin-top: 1px;
+            }
+
+        .eb-paid {
+            background: var(--clr-accent-lt);
+            color: var(--clr-accent);
+        }
+
+        .eb-partial {
+            background: var(--clr-warn-lt);
+            color: var(--clr-warn);
+        }
+
+        .eb-pending {
+            background: #f0efe9;
+            color: var(--clr-muted);
+        }
+
+        /* ── Ledger table ── */
+        .tbl-wrap {
+            overflow-x: auto;
+        }
+
+        table.ledger {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+            table.ledger th {
+                text-align: left;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--clr-muted);
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                padding: 8px 10px;
+                border-bottom: 1.5px solid var(--clr-border);
+                white-space: nowrap;
+            }
+
+            table.ledger td {
+                padding: 10px 10px;
+                border-bottom: 1px solid var(--clr-border);
+                vertical-align: middle;
+                color: var(--clr-text);
+            }
+
+            table.ledger tr:last-child td {
+                border-bottom: none;
+            }
+
+            table.ledger tr:hover td {
+                background: #faf9f6;
+            }
+
+        .cr-val {
+            color: var(--clr-accent);
+            font-weight: 600;
+            font-family: var(--font-mono);
+        }
+
+        .dr-val {
+            color: var(--clr-danger);
+            font-weight: 600;
+            font-family: var(--font-mono);
+        }
+
+        .penalty-val {
+            color: var(--clr-warn);
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+        }
+
+        /* ── Member profile section ── */
+        .profile-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-md);
+            object-fit: cover;
+            border: 1.5px solid var(--clr-border);
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @@media (max-width: 600px) {
+            .two-col
+
+        {
+            grid-template-columns: 1fr;
+        }
+
+        }
+
+        /* ── Document link ── */
+        .doc-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--clr-info);
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            .doc-link:hover {
+                text-decoration: underline;
+            }
+
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--clr-muted);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrap">
+
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="breadcrumb">
+            <a asp-action="Index">Emergency Loans</a>
+            <span>Details</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="hero">
+                <div class="avatar">
+                    <div class="avatar">
+                        <div class="avatar">
+                            @if (!string.IsNullOrEmpty(Model.Member?.PhotoPath))
+                            {
+                               <img src="@Model.Member.PhotoPath" alt="Member Photo"
+                                     alt="@fullName" />
+                            }
+                            else
+                            {
+                                <span>@initials</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="hero-name">@fullName</div>
+                    <div class="hero-sub">
+                        MemberCode&nbsp;@Model.Member?.MemberCode
+                        &nbsp;·&nbsp;
+                        Loan&nbsp;EL-@Model.Id.ToString("D4")
+                        &nbsp;·&nbsp;
+                        @Model.Member?.Phone
+                    </div>
+                    <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+                        <span class="badge @StatusBadgeClass(Model.Status)">@StatusLabel(Model.Status)</span>
+                        <span class="badge @(Model.IsActive ? "badge-active" : "badge-inactive")">
+                            @(Model.IsActive ? "Active" : "Inactive")
+                        </span>
+                        @if (Model.IsClosed)
+                        {
+                            <span class="badge badge-closed">Closed</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+               @*  <a asp-action="Index" class="btn btn-outline">← Back</a>
+                @if (!Model.IsClosed && Model.Status == LoanStatus.Approved)
+                {
+                    <a asp-action="AddRepayment" asp-route-id="@Model.Id" class="btn btn-primary">+ Add Repayment</a>
+                }
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline">Edit</a>
+                @if (!Model.IsClosed)
+                {
+                    <a asp-action="Close" asp-route-id="@Model.Id"
+                       class="btn btn-danger"
+                       onclick="return confirm('Are you sure you want to close this loan?')">Close Loan</a>
+                } *@
+                <a asp-controller="Members"
+                   asp-action="MemberDashboard"
+                   asp-route-memberCode="@Model.Member?.MemberCode"
+                   class="bg-gray-200 px-6 py-3 rounded-lg font-bold">
+                    Back to Dashboard
+                </a>
+                <button onclick="window.print()" class="btn btn-dark px-4">
+                    <i class="bi bi-printer me-1"></i> Print Statement
+                </button>
+
+                <a href="javascript:void(0);"
+                   class="btn btn-danger pay-full-loan"
+                   data-id="@Model.Id">
+                    <i class="bi bi-cash-stack"></i> Pay Full Emergency Loan
+                </a>
+
+                <script>
+                    document.querySelectorAll('.pay-full-loan').forEach(btn => {
+                        btn.addEventListener('click', function () {
+                            const loanId = this.dataset.id;
+
+                            Swal.fire({
+                                title: 'Full Payment Confirmation',
+                                text: "Are you sure you want to pay the full remaining EMI and close this loan?",
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonText: 'Yes, Pay Full EMI',
+                                cancelButtonText: 'Cancel',
+                                reverseButtons: true
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    // Redirect to FullEMIPay action
+                                    window.location.href = `/EmergencyLoans/FullEMIPay?id=${loanId}`;
+                                }
+                            });
+                        });
+                    });
+                </script>
+                <a asp-action="EmergencyLoanBankTransactionDetails"
+                   asp-controller="BankTransactions"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-sm btn-primary">
+                    <i class="bi bi-eye"></i> View Bank Transactions
+                </a>
+
+            </div>
+        </div>
+
+      
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="s-label">Loan amount</div>
+                <div class="s-value">@Rupee(Model.LoanAmount)</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-label">Approved amount</div>
+                <div class="s-value s-info">@Rupee(Model.ApprovedAmount ?? Model.LoanAmount)</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-label">Monthly EMI</div>
+                <div class="s-value">@Rupee(Model.MonthlyEMI)</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-label">Total payable</div>
+                <div class="s-value">@Rupee(Model.TotalPayable)</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-label">Amount paid</div>
+                <div class="s-value s-green">@Rupee(Model.TotalAmountPaid)</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-label">Remaining</div>
+                <div class="s-value s-red">@Rupee(Model.RemainingBalance)</div>
+            </div>
+        </div>
+
+      
+        <div class="progress-section">
+            <div class="progress-meta">
+                <span>Repayment progress &mdash; @paidCount of @totalEMIs EMIs paid</span>
+                <span>@pct%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width:@pct%"></div>
+            </div>
+            <div class="progress-dates">
+                <span>Started: @Dt(Model.RepaymentStartDate ?? Model.StartDate)</span>
+                <span>Ends: @Dt(Model.EndDate)</span>
+            </div>
+        </div>
+
+        
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('details',this)">Loan Details</button>
+            <button class="tab-btn" onclick="switchTab('member',this)">Member Profile</button>
+            <button class="tab-btn" onclick="switchTab('emi',this)">EMI Tracker</button>
+            <button class="tab-btn" onclick="switchTab('ledger',this)">Ledger (@Model.Ledgers.Count)</button>
+        </div>
+
+        
+        <div id="tab-details" class="tab-panel active">
+            <div class="two-col">
+
+              
+                <div>
+                    <p class="sec-title">Loan information</p>
+                    <div class="sec-card">
+                        <div class="field-row">
+                            <span class="fl">Interest rate</span>
+                            <span class="fv">@Model.InterestRate%&nbsp;p.a.</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Total EMIs</span>
+                            <span class="fv">@Model.TotalEMIs months</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Interest amount</span>
+                            <span class="fv">@Rupee(Model.InterestAmount)</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Effective principal</span>
+                            <span class="fv">@Rupee(Model.EffectivePrincipal)</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Start date</span>
+                            <span class="fv">@Dt(Model.StartDate)</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Repayment start</span>
+                            <span class="fv">@Dt(Model.RepaymentStartDate)</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">End date</span>
+                            <span class="fv">@Dt(Model.EndDate)</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Reason</span>
+                            <span class="fv" style="max-width:55%;word-break:break-word;">@Model.Reason</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.DocumentPath))
+                        {
+                            <div class="field-row">
+                                <span class="fl">Document</span>
+                                <a href="/@Model.DocumentPath" target="_blank" class="doc-link fv">&#128196; View Document</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Right: Guarantor + Audit -->
+                <div>
+                    @if (Model.Guarantor != null)
+                    {
+                        <p class="sec-title">Guarantor</p>
+                        <div class="sec-card" style="margin-bottom:1.25rem;">
+                            <div class="field-row">
+                                <span class="fl">Name</span>
+                                <span class="fv">@Model.Guarantor.MemberFullName</span>
+                            </div>
+                            <div class="field-row">
+                                <span class="fl">Member code</span>
+                                <span class="fv">@Model.Guarantor.MemberCode</span>
+                            </div>
+                            <div class="field-row">
+                                <span class="fl">Phone</span>
+                                <span class="fv">@(Model.Guarantor.Phone ?? "—")</span>
+                            </div>
+                        </div>
+                    }
+
+                    <p class="sec-title">Audit information</p>
+                    <div class="sec-card">
+                        <div class="field-row">
+                            <span class="fl">Created by</span>
+                            <span class="fv">@(Model.CreatedBy ?? "—")</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Created at</span>
+                            <span class="fv">@Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Updated by</span>
+                            <span class="fv">@(Model.UpdatedBy ?? "—")</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Updated at</span>
+                            <span class="fv">@Dt(Model.UpdatedAt)</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Is active</span>
+                            <span class="fv">
+                                <span class="badge @(Model.IsActive ? "badge-active" : "badge-inactive")">
+                                    @(Model.IsActive ? "Yes" : "No")
+                                </span>
+                            </span>
+                        </div>
+                        <div class="field-row">
+                            <span class="fl">Is closed</span>
+                            <span class="fv">
+                                <span class="badge @(Model.IsClosed ? "badge-closed" : "badge-approved")">
+                                    @(Model.IsClosed ? "Yes" : "No")
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             TAB 2 — MEMBER PROFILE
+        ══════════════════════════════════════════ -->
+        <div id="tab-member" class="tab-panel">
+            @if (Model.Member == null)
+            {
+                <div class="empty-state">Member information not available.</div>
+            }
+            else
+            {
+                var m = Model.Member;
+                <div class="two-col">
+                    <div>
+                        <!-- Photo + Basic -->
+                        <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:1.25rem;">
+                            @if (!string.IsNullOrEmpty(m.PhotoPath))
+                            {
+                                <img src="@Model.Member.PhotoPath" alt="Member Photo" alt="@m.MemberFullName" />
+                            }
+                            else
+                            {
+                                <div class="avatar" style="width:80px;height:80px;font-size:22px;border-radius:var(--radius-md);">@initials</div>
+                            }
+                            <div>
+                                <div style="font-size:16px;font-weight:600;">@m.MemberFullName</div>
+                                <div style="font-size:12px;color:var(--clr-muted);">@m.MemberCode</div>
+                                <div style="margin-top:6px;">
+                                    <span class="badge @(m.IsActive ? "badge-active" : "badge-inactive")">
+                                        @(m.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="sec-title">Personal details</p>
+                        <div class="sec-card">
+                            <div class="field-row"><span class="fl">Father / Husband</span><span class="fv">@(m.FatherOrHusbandName ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Date of birth</span><span class="fv">@Dt(m.DateOfBirth)</span></div>
+                            <div class="field-row"><span class="fl">Gender</span><span class="fv">@(m.Gender ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Education</span><span class="fv">@(m.Education ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Occupation</span><span class="fv">@(m.Occupation ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Post</span><span class="fv">@(m.Post ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Monthly income</span><span class="fv">@(m.MonthlyIncome ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Join date</span><span class="fv">@m.JoinDate.ToString("dd MMM yyyy")</span></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="sec-title">Contact & address</p>
+                        <div class="sec-card" style="margin-bottom:1.25rem;">
+                            <div class="field-row"><span class="fl">Mobile</span><span class="fv">@(m.MobileNumber ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Phone</span><span class="fv">@(m.Phone ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Email</span><span class="fv">@(m.Email ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Address</span><span class="fv" style="max-width:55%;word-break:break-word;">@(m.Address ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">State</span><span class="fv">@(m.State ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Pin code</span><span class="fv">@(m.PinCode ?? "—")</span></div>
+                        </div>
+
+                        <p class="sec-title">Identity documents</p>
+                        <div class="sec-card" style="margin-bottom:1.25rem;">
+                            <div class="field-row"><span class="fl">Aadhaar number</span><span class="fv mono">@(m.AadharNumber ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">PAN number</span><span class="fv mono">@(m.PanCardNumber ?? "—")</span></div>
+                            @if (!string.IsNullOrEmpty(m.UploadAdhar))
+                            {
+                                <div class="field-row">
+                                    <span class="fl">Aadhaar copy</span>
+                                    <a href="/@m.UploadAdhar" target="_blank" class="doc-link fv">&#128196; View</a>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(m.UploadPanCard))
+                            {
+                                <div class="field-row">
+                                    <span class="fl">PAN copy</span>
+                                    <a href="/@m.UploadPanCard" target="_blank" class="doc-link fv">&#128196; View</a>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(m.UploadResidential))
+                            {
+                                <div class="field-row">
+                                    <span class="fl">Residential proof</span>
+                                    <a href="/@m.UploadResidential" target="_blank" class="doc-link fv">&#128196; View</a>
+                                </div>
+                            }
+                        </div>
+
+                        <p class="sec-title">Nominee / successor</p>
+                        <div class="sec-card">
+                            <div class="field-row"><span class="fl">Name</span><span class="fv">@(m.NameOfSuccessor ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Age</span><span class="fv">@(m.AgeOfSuccessor ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Relationship</span><span class="fv">@(m.Relationship ?? "—")</span></div>
+                            <div class="field-row"><span class="fl">Address</span><span class="fv" style="max-width:55%;word-break:break-word;">@(m.AddressOfSuccessor ?? "—")</span></div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             TAB 3 — EMI TRACKER
+        ══════════════════════════════════════════ -->
+        <div id="tab-emi" class="tab-panel">
+
+            <div class="emi-legend">
+                <span><span class="dot dot-paid"></span>Paid</span>
+                <span><span class="dot dot-partial"></span>Partial</span>
+                <span><span class="dot dot-pending"></span>Pending</span>
+            </div>
+
+            <div class="emi-grid">
+                @for (int i = 1; i <= Model.TotalEMIs; i++)
+                {
+                    Model.PaidPerEmi.TryGetValue(i, out decimal paidAmt);
+                    string cls, lbl;
+                    if (paidAmt >= Model.MonthlyEMI) { cls = "eb-paid"; lbl = "Paid"; }
+                    else if (paidAmt > 0) { cls = "eb-partial"; lbl = "Part"; }
+                    else { cls = "eb-pending"; lbl = "Due"; }
+
+                    decimal due = Model.GetEmiDue(i);
+                    <div class="emi-box @cls" title="EMI @i — @(paidAmt > 0 ? "Paid: " + Rupee(paidAmt) : "") Due: @Rupee(due)">
+                        <div class="en">@i</div>
+                        <div class="elbl">@lbl</div>
+                        @if (paidAmt > 0)
+                        {
+                            <div class="eamt">@paidAmt.ToString("₹##,##0")</div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- EMI Summary -->
+            <p class="sec-title">Summary</p>
+            <div class="sec-card">
+                <div class="field-row"><span class="fl">Total EMIs</span><span class="fv">@Model.TotalEMIs</span></div>
+                <div class="field-row"><span class="fl">Fully paid</span><span class="fv s-green">@Model.FullyPaidEmiCount</span></div>
+                <div class="field-row"><span class="fl">Partially paid</span><span class="fv s-warn">@Model.PartiallyPaidEmiCount</span></div>
+                <div class="field-row"><span class="fl">Pending</span><span class="fv s-red">@Model.PendingEmiCount</span></div>
+                <div class="field-row"><span class="fl">Monthly EMI</span><span class="fv mono">@Rupee(Model.MonthlyEMI)</span></div>
+                <div class="field-row"><span class="fl">Total amount paid</span><span class="fv s-green mono">@Rupee(Model.TotalAmountPaid)</span></div>
+                <div class="field-row"><span class="fl">Remaining balance</span><span class="fv s-red mono">@Rupee(Model.RemainingBalance)</span></div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             TAB 4 — LEDGER
+        ══════════════════════════════════════════ -->
+        <div id="tab-ledger" class="tab-panel">
+            @if (!Model.Ledgers.Any())
+            {
+                <div class="empty-state">No ledger entries found for this loan.</div>
+            }
+            else
+            {
+                <div class="tbl-wrap">
+                    <table class="ledger">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Date</th>
+                                <th>Particulars</th>
+                                <th style="text-align:center;">EMI</th>
+                                <th style="text-align:right;">Debit</th>
+                                <th style="text-align:right;">Credit</th>
+                                <th style="text-align:right;">Penalty</th>
+                                <th style="text-align:right;">Balance</th>
+                                <th>Mode</th>
+                                <th>Ref</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in Model.Ledgers.Where(x => !x.IsDeleted).OrderBy(x => x.Date))
+                            {
+                                <tr>
+                                    <td style="color:var(--clr-muted);">@entry.Id</td>
+                                    <td style="white-space:nowrap;color:var(--clr-muted);">@entry.Date.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        @entry.Particulars
+                                        @if (entry.DueDate.HasValue)
+                                        {
+                                            <div style="font-size:10px;color:var(--clr-muted);">Due: @Dt(entry.DueDate)</div>
+                                        }
+                                    </td>
+                                    <td style="text-align:center;">
+                                        @if (entry.EmiNumber.HasValue)
+                                        {
+                                            <span class="badge @(entry.IsFullPayment ? "badge-approved" : "badge-pending")" style="font-size:11px;">
+                                                EMI&nbsp;@entry.EmiNumber
+                                            </span>
+                                        }
+                                        else
+                                        {
+
+                                            <span>—</span>
+                                        }
+                                    </td>
+                                    <td style="text-align:right;">
+                                        @if (entry.Debit > 0)
+                                        {
+                                            <span class="dr-val">@Rupee(entry.Debit)</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span style="color:var(--clr-muted);">—</span>
+                                        }
+                                    </td>
+                                    <td style="text-align:right;">
+                                        @if (entry.Credit > 0)
+                                        {
+                                            <span class="cr-val">@Rupee(entry.Credit)</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span style="color:var(--clr-muted);">—</span>
+                                        }
+                                    </td>
+                                    <td style="text-align:right;">
+                                        @if (entry.Penalty > 0)
+                                        {
+                                            <span class="penalty-val">@Rupee(entry.Penalty)</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span style="color:var(--clr-muted);">—</span>
+                                        }
+                                    </td>
+                                    <td style="text-align:right;" class="mono">@Rupee(entry.Balance)</td>
+                                    <td style="color:var(--clr-muted);">@(entry.PaymentMode ?? "—")</td>
+                                    <td style="color:var(--clr-muted);font-size:11px;">@(entry.TransactionRef ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+    </div><!-- /page-wrap -->
+
+    <script>
+        function switchTab(name, el) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            el.classList.add('active');
+        }
+    </script>
+</body>
+</html>
+
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            title: 'Loan Created Successfully!',
+            html: `@Html.Raw(TempData["SuccessMessage"])`,
+            icon: 'success',
+            confirmButtonText: 'Great!',
+            confirmButtonColor: '#059669',
+            customClass: { popup: 'rounded-lg' }
+        });
+    </script>
+}

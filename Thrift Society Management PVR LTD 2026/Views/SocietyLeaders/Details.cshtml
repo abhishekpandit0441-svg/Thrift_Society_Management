@@ -1,0 +1,159 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.SocietyLeader
+
+@{
+    ViewData["Title"] = "Leader Details";
+}
+
+<h3 class="mb-4 text-secondary border-bottom pb-2"> Leader Profile Overview</h3>
+
+<div class="card shadow-lg border-light rounded-3">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 text-dark">Details for @Model.LeaderName</h5>
+        @if (Model.IsActive)
+        {
+            <span class="badge bg-success p-2">🟢 Active Leder</span>
+        }
+        else
+        {
+            <span class="badge bg-danger p-2">🟢 Inactive Leder</span>
+        }
+    </div>
+
+    <div class="card-body p-4 row">
+
+        <div class="col-md-4 text-center border-end mb-4 mb-md-0">
+            <div class="p-3">
+                <img src="@Model.Photo" class="img-fluid rounded-circle border border-secondary border-3 mb-3 shadow-sm" style="width: 150px; height: 150px; object-fit: cover;" alt="Leader Photo" />
+
+                <h4 class="fw-bolder text-dark mb-1">@Model.LeaderName</h4>
+                <p class="text-primary fw-medium">@Model.Designation</p>
+
+                <div class="mt-4 pt-3 border-top">
+                    <p class="text-muted small mb-1">Joined On:</p>
+                    <p class="fw-bold text-dark">@Model.JoinedOn.ToString("dd MMMM, yyyy")</p>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-8 ps-md-4">
+
+            <ul class="nav nav-tabs mb-3" id="leaderDetailsTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal-info" type="button" role="tab" aria-controls="personal-info" aria-selected="true">
+                        Personal Info
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="bank-tab" data-bs-toggle="tab" data-bs-target="#bank-info" type="button" role="tab" aria-controls="bank-info" aria-selected="false">
+                        Bank Details
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="cheque-tab" data-bs-toggle="tab" data-bs-target="#cheque-info" type="button" role="tab" aria-controls="cheque-info" aria-selected="false">
+                        Cheque Info
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="leaderDetailsTabContent">
+
+                <div class="tab-pane fade show active" id="personal-info" role="tabpanel" aria-labelledby="personal-tab">
+                    <div class="row info-grid">
+
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label text-muted small">Mobile Number</label>
+                            <p class="fw-bold">@Model.MobileNumber</p>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label text-muted small">Email Address</label>
+                            <p class="fw-bold">@Model.Email</p>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label text-muted small">Aadhaar Number</label>
+                            <p class="fw-bold">@Model.AadharNumber</p>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label text-muted small">Residential Address</label>
+                            <p class="fw-bold">@Model.Address</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="bank-info" role="tabpanel" aria-labelledby="bank-tab">
+                    <div class="row info-grid">
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label text-muted small">Bank Name</label>
+                            <p class="fw-bold">@Model.BankName</p>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label text-muted small">Branch Name</label>
+                            <p class="fw-bold">@Model.BranchName</p>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label text-muted small">IFSC Code</label>
+                            <p class="fw-bold">@Model.IFSC</p>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <label class="form-label text-muted small">Account Number</label>
+                            <p class="fw-bold">@Model.AccountNumber</p>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label text-muted small">Account Holder Name</label>
+                            <p class="fw-bold">@Model.AccountHolderName</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="cheque-info" role="tabpanel" aria-labelledby="cheque-tab">
+                    <div class="row info-grid">
+                        <div class="col-sm-4 mb-3">
+                            <label class="form-label text-muted small">Cheque Number</label>
+                            <p class="fw-bold">@Model.ChequeNumber</p>
+                        </div>
+                        <div class="col-sm-4 mb-3">
+                            <label class="form-label text-muted small">Cheque Date</label>
+                            <p class="fw-bold">@(Model.ChequeDate?.ToString("dd MMMM, yyyy") ?? "—")</p>
+                        </div>
+                        <div class="col-sm-4 mb-3">
+                            <label class="form-label text-muted small">Issued Bank</label>
+                            <p class="fw-bold">@Model.ChequeIssuingBank</p>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label text-muted small">Remarks</label>
+                            <p class="text-muted fst-italic">@Model.ChequeRemarks</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="card-footer bg-light border-0 text-end">
+        <a asp-action="Index" class="btn btn-outline-secondary me-2"> Back to List</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning"> Edit Details</a>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            title: '<span style="font-size:22px;font-weight:800;"> 😄 Success!</span>',
+            html: '<div style="font-size:15px;margin-top:8px;color:#334155;">@TempData["SuccessMessage"]</div>',
+            icon: 'success',
+            iconColor: '#10b981',
+            confirmButtonText: '<i class="fas fa-check mr-2"></i> OK',
+            confirmButtonColor: '#10b981',
+            background: '#ffffff',
+            showClass: { popup: 'animate__animated animate__zoomIn' },
+            hideClass:  { popup: 'animate__animated animate__zoomOut' },
+            customClass: { popup: 'rounded-3xl shadow-2xl', confirmButton: 'rounded-xl px-6 py-2.5 font-bold text-sm' }
+        });
+    </script>
+}

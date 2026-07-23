@@ -1,0 +1,94 @@
+﻿<div class="container my-4">
+    <div class="flex justify-between items-center">
+        <!-- Step 1: Create New Member -->
+        <div class="flex flex-col items-center text-center">
+            <div id="step1"
+                 class="w-10 h-10 flex items-center justify-center rounded-full font-bold text-white
+                 @(ViewBag.MemberCreated == true ? "bg-green-600" : "bg-gray-300")">
+                1
+            </div>
+            <span class="mt-2 text-sm">Create New Member</span>
+        </div>
+
+        <div class="flex-1 h-1 mx-2 @(ViewBag.MemberCreated == true ? "bg-green-600" : "bg-gray-300")" id="bar1"></div>
+
+        <!-- Step 2: Add Guarantor -->
+        <div class="flex flex-col items-center text-center">
+            <div id="step2"
+                 class="w-10 h-10 flex items-center justify-center rounded-full font-bold text-white
+                 @(ViewBag.GuarantorAdded == true ? "bg-green-600" : "bg-gray-300")">
+                2
+            </div>
+            <span class="mt-2 text-sm">Add Guarantor</span>
+        </div>
+
+        <div class="flex-1 h-1 mx-2 @(ViewBag.GuarantorAdded == true ? "bg-green-600" : "bg-gray-300")" id="bar2"></div>
+
+        <!-- Step 3: Add Bank Account -->
+        <div class="flex flex-col items-center text-center">
+            <div id="step3"
+                 class="w-10 h-10 flex items-center justify-center rounded-full font-bold text-white
+                 @(ViewBag.BankAdded == true ? "bg-green-600" : "bg-gray-300")">
+                3
+            </div>
+            <span class="mt-2 text-sm">Add Bank Account</span>
+        </div>
+
+        <div class="flex-1 h-1 mx-2 @(ViewBag.BankAdded == true ? "bg-green-600" : "bg-gray-300")" id="bar3"></div>
+
+        <!-- Step 4: Add Cheque -->
+        <div class="flex flex-col items-center text-center">
+            <div id="step4"
+                 class="w-10 h-10 flex items-center justify-center rounded-full font-bold text-white
+                 @(ViewBag.ChequeAdded == true ? "bg-green-600" : "bg-gray-300")">
+                4
+            </div>
+            <span class="mt-2 text-sm">Add Cheque</span>
+        </div>
+
+        <div class="flex-1 h-1 mx-2 @(ViewBag.ChequeAdded == true ? "bg-green-600" : "bg-gray-300")" id="bar4"></div>
+
+        <!-- Step 5: Review Details -->
+        <div class="flex flex-col items-center text-center">
+            <div id="step5"
+                 class="w-10 h-10 flex items-center justify-center rounded-full font-bold text-white
+                 @((ViewBag.ChequeAdded == true) ? "bg-green-600" : "bg-gray-300")">
+                5
+            </div>
+            <span class="mt-2 text-sm">Review Details</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setStepStatus(memberCreated, guarantorAdded, bankAdded, chequeAdded) {
+        if (memberCreated) {
+            $("#step1").addClass("bg-green-600");
+        }
+        if (guarantorAdded) {
+            $("#step2").addClass("bg-green-600");
+            $("#bar1").addClass("bg-green-600");
+        }
+        if (bankAdded) {
+            $("#step3").addClass("bg-green-600");
+            $("#bar2").addClass("bg-green-600");
+        }
+        if (chequeAdded) {
+            $("#step4").addClass("bg-green-600");
+            $("#bar3").addClass("bg-green-600");
+        }
+        if (memberCreated && guarantorAdded && bankAdded && chequeAdded) {
+            $("#step5").addClass("bg-green-600");
+            $("#bar4").addClass("bg-green-600");
+        }
+    }
+
+    $(document).ready(function () {
+        var memberCreated = @System.Text.Json.JsonSerializer.Serialize(ViewBag.MemberCreated ?? false);
+        var guarantorAdded = @System.Text.Json.JsonSerializer.Serialize(ViewBag.GuarantorAdded ?? false);
+        var bankAdded = @System.Text.Json.JsonSerializer.Serialize(ViewBag.BankAdded ?? false);
+        var chequeAdded = @System.Text.Json.JsonSerializer.Serialize(ViewBag.ChequeAdded ?? false);
+
+        setStepStatus(memberCreated, guarantorAdded, bankAdded, chequeAdded);
+    });
+</script>

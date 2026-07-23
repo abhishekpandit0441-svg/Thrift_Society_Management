@@ -1,0 +1,115 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanLedgerVM
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Emergency Loan Ledger";
+    var memberName = Model.MemberName ?? "N/A";
+    var memberCode = Model.MemberCode ?? "N/A";
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pb-12">
+
+ 
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">@memberName</h1>
+            <p class="text-sm text-gray-500">Member Code: @memberCode</p>
+        </div>
+        <div class="text-right">
+            <p class="text-sm font-bold text-gray-400 uppercase tracking-wide">Loan Amount</p>
+            <p class="text-xl font-black text-indigo-600">₹ @Model.LoanAmount.ToString("N2")</p>
+
+            <p class="text-sm font-bold text-gray-400 uppercase tracking-wide mt-2">Monthly EMI</p>
+            <p class="text-xl font-black text-emerald-600">₹ @Model.MonthlyEMI.ToString("N2")</p>
+
+            <p class="text-sm font-bold text-gray-400 uppercase tracking-wide mt-2">Total Payable</p>
+            <p class="text-xl font-black text-sky-600">₹ @Model.TotalPayable.ToString("N2")</p>
+
+            <p class="text-sm font-bold text-gray-400 uppercase tracking-wide mt-2">Remaining</p>
+            <p class="text-xl font-black text-red-600">₹ @Model.Remaining.ToString("N2")</p>
+        </div>
+    </div>
+
+  
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+        <div class="px-6 py-4 border-b border-gray-50 bg-gray-50">
+            <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                <i class="bi bi-wallet2 text-indigo-500 me-2"></i> Loan Ledger
+            </h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-100">
+                <thead class="bg-white">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-sm font-bold text-gray-400 uppercase">Date</th>
+                        <th class="px-6 py-3 text-left text-sm font-bold text-gray-400 uppercase">Particulars</th>
+                        <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Debit</th>
+                        <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Credit</th>
+                        <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Penalty</th>
+                        <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Balance</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    @foreach (var row in Model.Ledgers)
+                    {
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-2 text-sm font-medium text-gray-600">@row.Date.ToString("dd MMM yyyy")</td>
+                            <td class="px-6 py-2 text-sm text-gray-600">@row.Particulars</td>
+                            <td class="px-6 py-2 text-right text-red-500 font-bold">₹ @row.Debit.ToString("N2")</td>
+                            <td class="px-6 py-2 text-right text-emerald-600 font-bold">₹ @row.Credit.ToString("N2")</td>
+                            <td class="px-6 py-2 text-right text-yellow-600 font-bold">₹ @row.Penalty.ToString("N2")</td>
+                            <td class="px-6 py-2 text-right text-gray-800 font-black">₹ @row.Balance.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.EMISchedule.Any())
+    {
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-50 bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                    <i class="bi bi-calendar-check text-indigo-500 me-2"></i> EMI Schedule
+                </h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-100">
+                    <thead class="bg-white">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-bold text-gray-400 uppercase">EMI #</th>
+                            <th class="px-6 py-3 text-left text-sm font-bold text-gray-400 uppercase">Due Date</th>
+                            <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Opening Balance</th>
+                            <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">EMI</th>
+                            <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Interest</th>
+                            <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Principal</th>
+                            <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Closing Balance</th>
+                            <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Paid</th>
+                            <th class="px-6 py-3 text-right text-sm font-bold text-gray-400 uppercase">Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @foreach (var emi in Model.EMISchedule)
+                        {
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-2 text-sm text-gray-600">@emi.EMI_No</td>
+                                <td class="px-6 py-2 text-sm text-gray-600">@emi.DueDate.ToString("dd MMM yyyy")</td>
+                                <td class="px-6 py-2 text-right text-gray-800 font-mono">₹ @emi.OpeningBalance.ToString("N2")</td>
+                                <td class="px-6 py-2 text-right text-gray-800 font-mono">₹ @emi.EMIAmount.ToString("N2")</td>
+                                <td class="px-6 py-2 text-right text-gray-800 font-mono">₹ @emi.InterestAmount.ToString("N2")</td>
+                                <td class="px-6 py-2 text-right text-gray-800 font-mono">₹ @emi.PrincipalAmount.ToString("N2")</td>
+                                <td class="px-6 py-2 text-right text-gray-800 font-mono">₹ @emi.ClosingBalance.ToString("N2")</td>
+                                <td class="px-6 py-2 text-right text-emerald-600 font-bold">₹ @emi.PaidAmount.ToString("N2")</td>
+                                <td class="px-6 py-2 text-right text-red-600 font-bold">₹ @emi.RemainingForEMI.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+          

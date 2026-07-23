@@ -1,0 +1,214 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction
+@{
+    ViewData["Title"] = "Bank Transaction Details";
+}
+<div class="max-w-5xl mx-auto py-10 px-4">
+
+    
+    <div class="text-center mb-10">
+        <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+             Transaction Details
+        </h1>
+        <p class="text-gray-500 mt-2">Complete view of all transaction details</p>
+    </div>
+
+  
+    <div class="bg-white/80 backdrop-blur-xl shadow-xl rounded-3xl border border-gray-200">
+
+       
+        <div class="bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-6 py-5 rounded-t-3xl">
+            <h2 class="text-xl font-semibold flex items-center gap-2">
+                <i class="bi bi-receipt-cutoff"></i>
+                Transaction ID: <span class="font-bold">@Model.BankTransactionId</span>
+            </h2>
+        </div>
+
+        <div class="p-6">
+
+          
+            <div class="bg-green-50 border-l-4 border-green-500 p-6 rounded-2xl shadow mb-8 text-center">
+                <h6 class="text-gray-600 text-sm">Transaction Amount</h6>
+                <p class="text-4xl font-extrabold text-green-600 mt-2">
+                    ₹ @(Model.Amount.ToString("N2"))
+                </p>
+            </div>
+
+           
+            <h3 class="text-xl font-semibold text-blue-600 border-b pb-1 mb-4">
+                General Information
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+
+                <div>
+                    <p class="font-semibold">Transaction Date</p>
+                    <p>@Model.TransactionDate.ToString("dd-MMM-yyyy hh:mm tt")</p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Transaction Type</p>
+                    <p>
+                        <span class="px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-700">
+                            @Model.TransactionType
+                        </span>
+                    </p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Transaction Mode</p>
+                    <p>
+                        <span class="px-3 py-1 rounded-full text-sm bg-purple-100 text-purple-700">
+                            @Model.TransactionMode
+                        </span>
+                    </p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Description</p>
+                    <p>@(string.IsNullOrEmpty(Model.Description) ? "No Description" : Model.Description)</p>
+                </div>
+
+            </div>
+
+            
+            <h3 class="text-xl font-semibold text-blue-600 border-b pb-1 mt-8 mb-4">
+                Account & Member Information
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+
+                <div>
+                    <p class="font-semibold">From Account</p>
+                    <p>@(Model.FromBankAccount?.AccountHolderName)</p>
+                    <p>@(Model.FromBankAccount?.AccountNumber)</p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">To Account</p>
+                    <p>@(Model.ToBankAccount?.AccountNumber ?? "No Account Linked")</p>
+                    <p>@(Model.ToBankAccount?.AccountName ?? "No Account Linked")</p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Member Name</p>
+                    <p class="text-blue-600 font-bold">@Model.Member?.MemberFullName</p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Member Code</p>
+                    <p>@Model.Member?.MemberCode</p>
+                </div>
+
+                <div class="md:col-span-2">
+                    <p class="font-semibold">Linked Loan</p>
+                    <p>@(Model.LoanMaster != null ? $"Loan ID #{Model.LoanMaster.Id}" : "No Loan Linked")</p>
+                </div>
+
+            </div>
+
+            
+            <h3 class="text-xl font-semibold text-blue-600 border-b pb-1 mt-8 mb-4">
+                Mode Specific Details
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+
+                <div>
+                    <p class="font-semibold">UPI ID</p>
+                    <p>@Model.UpiId </p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">UPI Reference</p>
+                    <p>@Model.UpiReferenceNumber </p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Bank Name</p>
+                    <p>@Model.BankName </p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Account Number</p>
+                    <p>@Model.AccountNumber</p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">IFSC</p>
+                    <p>@Model.IFSC </p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Cheque Number</p>
+                    <p>@Model.ChequeNumber</p>
+                </div>
+                <div>
+                    <p class="font-semibold">Cheque Photo</p>
+                @if (!string.IsNullOrEmpty(Model.ChequePhoto))
+                {
+                        <img src="@Model.ChequePhoto" width="80" height="80" class="rounded-circle" />
+                }
+                </div>
+
+                <div>
+                    <p class="font-semibold">Cheque Date</p>
+                    <p>@Model.ChequeDate?.ToString("dd-MMM-yyyy")</p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Issuing Bank</p>
+                    <p>@Model.IssuingBank </p>
+                </div>
+
+            </div>
+
+            
+            <h3 class="text-xl font-semibold text-blue-600 border-b pb-1 mt-8 mb-4">
+                System Information
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
+
+                <div>
+                    <p class="font-semibold">Created At</p>
+                    <p>@Model.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</p>
+                </div>
+
+                <div>
+                    <p class="font-semibold">Updated At</p>
+                    <p>@Model.UpdatedAt?.ToString("dd-MMM-yyyy hh:mm tt") </p>
+                </div>
+
+                <div class="md:col-span-2">
+                    <p class="font-semibold">Status</p>
+                    <p>
+                        @if (Model.IsDeleted)
+                        {
+                            <span class="px-4 py-1 rounded-full bg-red-500 text-white text-sm">Deleted</span>
+                        }
+                        else
+                        {
+                            <span class="px-4 py-1 rounded-full bg-green-500 text-white text-sm">Active</span>
+                        }
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    
+    <div class="text-center mt-8 space-x-4">
+       @*  <a asp-action="Edit" asp-route-id="@Model.BankTransactionId"
+           class="px-6 py-3 bg-yellow-400 hover:bg-yellow-500 text-black font-semibold rounded-full shadow">
+             Edit 
+        </a> *@
+
+        <a asp-action="Index"
+           class="px-6 py-3 border border-blue-500 text-blue-600 hover:bg-blue-50 font-semibold rounded-full">
+             Back to List
+        </a>
+    </div>
+
+</div>

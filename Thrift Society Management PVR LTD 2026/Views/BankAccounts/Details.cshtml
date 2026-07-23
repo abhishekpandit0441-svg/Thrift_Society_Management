@@ -1,0 +1,376 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankAccount
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Bank Account Details";
+}
+
+@functions {
+    public class OpeningBalanceHistoryEntry
+    {
+        public string? Date { get; set; }
+        public decimal OpeningBalance { get; set; }
+    }
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: '@TempData["SuccessMessage"]',
+            showConfirmButton: false,
+            timer: 2500
+        });
+    </script>
+}
+
+<div class="container py-5">
+    <div class="d-flex align-items-start justify-content-between mb-3">
+        <div>
+            <h1 class="text-primary fw-bold mb-1">
+                <i class="fa-solid fa-file-lines me-2"></i> Bank Account Details
+            </h1>
+            <div class="text-muted">
+                Member:
+                <span class="fw-semibold text-dark">@Html.DisplayFor(model => model.Member.MemberFullName)</span>
+                <span class="text-success">(@Html.DisplayFor(model => model.Member.MemberCode))</span>
+            </div>
+        </div>
+       @*  <div class="text-end">
+            <a asp-action="Index" class="btn btn-outline-secondary me-2">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model?.BankAccountId" class="btn btn-primary">
+                <i class="fa-solid fa-edit me-1"></i> Edit
+            </a>
+        </div> *@
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0 details-card">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="row g-4">
+                        <div class="col-md-4 d-flex flex-column align-items-start">
+                            <div class="w-100 mb-3">
+                                <h5 class="card-section-title text-info"><i class="fa-solid fa-id-badge me-2"></i> Account Identity</h5>
+                                <div class="card p-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="flex-shrink-0">
+                                            @if (!string.IsNullOrEmpty(Model.BankPassbookImage))
+                                            {
+                                                <img src="@Model.BankPassbookImage" alt="Bank Passbook" class="passbook-thumb" data-bs-toggle="modal" data-bs-target="#passbookModal" />
+                                            }
+                                            else
+                                            {
+                                                <div class="border rounded-3 d-flex align-items-center justify-content-center" style="width:160px;height:110px;color:#6b7280;">
+                                                    <i class="fa-regular fa-image fa-2x"></i>
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="flex-grow-1">
+                                            <div class="mb-2">
+                                                <div class="meta-label">Account Name</div>
+                                                <div class="meta-value">@Html.DisplayFor(m => m.AccountName)</div>
+                                            </div>
+                                            <div>
+                                                <div class="meta-label">Bank</div>
+                                                <div class="text-muted">@Html.DisplayFor(m => m.BankName) — <small class="text-muted">@Html.DisplayFor(m => m.Branch)</small></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-3 d-flex gap-2">
+                                        <a href="javascript:void(0)" class="btn btn-sm btn-outline-primary" onclick="window.location.href='@Url.Action("Index", "BankAccounts")'">
+                                            <i class="fa-solid fa-list me-1"></i> View All Accounts
+                                        </a>
+                                        <a href="@Model.BankPassbookImage" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                            <i class="fa-solid fa-expand me-1"></i> Open Image
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="w-100">
+                                <h5 class="card-section-title text-success"><i class="fa-solid fa-sack-dollar me-2"></i> Financial Snapshot</h5>
+
+                                <div class="card p-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="meta-label">Apply To LoanAmount</div>
+                                        <div class="meta-value">₹ @Model.OpeningBalance?.ToString("N2")</div>
+                                    </div>
+
+                                   @*  <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="meta-label">10% Chagres To Apply Amount</div>
+                                        @{
+                                            var balCls = Model.CurrentBalance >= 0 ? "balance-positive" : "balance-negative";
+                                        }
+                                        <div class="meta-value @balCls">₹ @Model.CurrentBalance.ToString("N2")</div>
+                                    </div> *@
+
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="meta-label">Loan Amount To Pay</div>
+                                        <div class="meta-value">₹ @Model.PayLoanAmount.ToString("N2")</div>
+                                    </div>
+                                  
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <h5 class="card-section-title text-secondary"><i class="fa-solid fa-circle-info me-2"></i> Status & Banking Info</h5>
+
+                            <dl class="row details-list">
+                                <dt class="col-sm-4">Account Number</dt>
+                                <dd class="col-sm-8 d-flex align-items-center gap-2">
+                                    <span class="fw-bold">@Html.DisplayFor(m => m.AccountNumber)</span>
+                                    <button class="btn btn-outline-secondary btn-sm copy-btn" onclick="copyToClipboard('@Model.AccountNumber')">
+                                        <i class="fa-regular fa-copy me-1"></i> Copy
+                                    </button>
+                                </dd>
+
+                                <dt class="col-sm-4">IFSC</dt>
+                                <dd class="col-sm-8 d-flex align-items-center gap-2">
+                                    <span class="fw-bold">@Html.DisplayFor(m => m.IFSC)</span>
+                                    <button class="btn btn-outline-secondary btn-sm copy-btn" onclick="copyToClipboard('@Model.IFSC')">
+                                        <i class="fa-regular fa-copy me-1"></i> Copy
+                                    </button>
+                                </dd>
+
+                                <dt class="col-sm-4">Status</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.IsActive)
+                                    {
+                                        <span class="badge bg-success text-white px-3 py-2">Active Account</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger text-white px-3 py-2">Inactive Account</span>
+                                    }
+                                </dd>
+
+                                <div class="col-12 mt-3">
+                                    <hr />
+                                </div>
+
+                                <dt class="col-sm-4">Created At</dt>
+                                <dd class="col-sm-8">@Model.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt")</dd>
+
+                                <dt class="col-sm-4">Updated At</dt>
+                                <dd class="col-sm-8">@(Model.UpdatedAt?.ToString("dd-MMM-yyyy hh:mm tt") ?? "N/A")</dd>
+
+                                <div class="col-12 mt-3">
+                                    <hr />
+                                </div>
+
+                                <dt class="col-sm-4">Remarks</dt>
+                                <dd class="col-sm-8">@Html.DisplayFor(m => m.Remarks)</dd>
+                                <div class="alert alert-info mt-3">
+                                    <b>Total Updates:</b> @Model.UpdateCount time(s)
+                                </div>
+                          
+
+                                @if (!string.IsNullOrEmpty(Model.OpeningBalanceHistoryJson))
+                                {
+                                    List<OpeningBalanceHistoryEntry> historyEntries = new();
+
+                                    try
+                                    {
+                                        
+                                        historyEntries = System.Text.Json.JsonSerializer.Deserialize<List<OpeningBalanceHistoryEntry>>(Model.OpeningBalanceHistoryJson)
+                                        ?? new List<OpeningBalanceHistoryEntry>();
+                                    }
+                                    catch (System.Text.Json.JsonException)
+                                    {
+                                        try
+                                        {
+                                            var legacy = System.Text.Json.JsonSerializer.Deserialize<List<decimal>>(Model.OpeningBalanceHistoryJson);
+                                            if (legacy != null)
+                                            {
+                                                historyEntries = legacy
+                                                .Select(v => new OpeningBalanceHistoryEntry { Date = null, OpeningBalance = v })
+                                                .ToList();
+                                            }
+                                        }
+                                        catch
+                                        {
+                                            historyEntries = new List<OpeningBalanceHistoryEntry>();
+                                        }
+                                    }
+
+                                    if (historyEntries.Any())
+                                    {
+                                        <h5 class="mt-4">Opening Balance Changes</h5>
+                                        <table class="table table-bordered mt-2">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Date</th>
+                                                    <th>Old Opening Balance</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{
+                                                    int i = 1;
+                                                }
+                                                @foreach (var item in historyEntries)
+                                                {
+                                                    <tr>
+                                                        <td>@i</td>
+                                                        <td>@(string.IsNullOrWhiteSpace(item.Date) ? "-" : item.Date)</td>
+                                                        <td>₹ @item.OpeningBalance.ToString("N2")</td>
+                                                    </tr>
+                                                    i++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                }
+
+                            </dl>
+
+                            <div class="mt-4 d-flex gap-2 justify-content-end">
+                                <a asp-controller="Members"
+                                   asp-action="MemberDashboard"
+                                   asp-route-memberCode="@Model.Member?.MemberCode"
+                                   class="btn btn-outline-secondary">
+                                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Member Dashboard
+                                </a>
+
+                               @*  <a asp-action="Index" class="btn btn-outline-secondary">
+                                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                                </a> *@
+                               @*  <a asp-action="Edit" asp-route-id="@Model?.BankAccountId" class="btn btn-primary">
+                                    <i class="fa-solid fa-edit me-1"></i> Edit Account
+                                </a> *@
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="card-footer bg-light text-muted">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small>Record ID: <span class="fw-semibold">@Model.BankAccountId</span></small>
+                        <small>Last updated: <span class="fw-semibold">@Model.UpdatedAt?.ToString("dd-MMM-yyyy") </span></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Passbook modal -->
+<div class="modal fade" id="passbookModal" tabindex="-1" aria-labelledby="passbookModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0">
+            <div class="modal-header">
+                <h5 class="modal-title" id="passbookModalLabel">Passbook Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                @if (!string.IsNullOrEmpty(Model.BankPassbookImage))
+                {
+                    <img src="@Model.BankPassbookImage" alt="Passbook" class="img-fluid rounded" />
+                }
+                else
+                {
+                    <div class="text-muted">No passbook uploaded.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyToClipboard(text) {
+            if (!text) return;
+            navigator.clipboard?.writeText(text).then(function () {
+                // small feedback - using bootstrap tooltip/popover would be nicer; keep simple
+                const toast = document.createElement('div');
+                toast.className = 'toast align-items-center text-bg-success border-0 position-fixed';
+                toast.style.right = '20px';
+                toast.style.bottom = '20px';
+                toast.innerHTML = '<div class="d-flex"><div class="toast-body">Copied to clipboard</div><button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.closest(\\'.toast\\').remove()"></button></div>';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            }).catch(function () {
+                alert('Copy failed. Please select and copy manually.');
+            });
+        }
+    </script>
+}
+
+<style>
+   
+    .details-card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .details-list dt {
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .details-list dd {
+        margin-bottom: 1rem;
+        color: #374151;
+    }
+
+    .passbook-thumb {
+        max-width: 220px;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        object-fit: cover;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        cursor: zoom-in;
+    }
+
+    .meta-label {
+        font-size: 0.95rem;
+        color: #0f172a;
+    }
+
+    .meta-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0b5ed7;
+    }
+
+    .balance-positive {
+        color: #16a34a;
+    }
+
+    .balance-negative {
+        color: #dc2626;
+    }
+
+    .card-section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: .75rem;
+    }
+
+    .copy-btn {
+        font-size: .85rem;
+        padding: .25rem .6rem;
+    }
+    @@media (max-width: 767px) {
+        .passbook-thumb
+
+    {
+        max-width: 160px;
+        margin-bottom: .75rem;
+    }
+
+    }
+</style>

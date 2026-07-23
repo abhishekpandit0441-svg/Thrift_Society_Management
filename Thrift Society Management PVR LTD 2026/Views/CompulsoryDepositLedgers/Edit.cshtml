@@ -1,0 +1,210 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.CompulsoryDepositLedger
+
+<div class="max-w-4xl mx-auto p-4 bg-white shadow-2xl rounded-2xl border border-gray-100">
+
+    <div class="mb-6">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-600 py-2 overflow-hidden shadow-md rounded-lg">
+            <marquee behavior="scroll" direction="left" class="text-white font-bold flex items-center">
+                <span class="mx-4 text-sm uppercase tracking-widest">
+                     ATTENTION: Verify Aadhar and PAN details before processing transactions. |
+                    System maintenance scheduled for Sunday 10:00 PM. |
+                    Max daily withdrawal limit for CD is ₹50,000.
+                </span>
+            </marquee>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div class="md:col-span-2 group">
+            <label class="block text-xs font-black text-gray-500 mb-1 uppercase tracking-tighter transition-colors group-focus-within:text-blue-600">
+                Member Account
+            </label>
+            <div class="relative">
+                <select asp-for="MemberId"
+                        asp-items="ViewBag.Members"
+                        disabled
+                        class="w-full rounded-xl border-gray-200 p-3.5 bg-gray-50 text-gray-700 font-semibold shadow-inner cursor-not-allowed border-2">
+                </select>
+                <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+                    <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" />
+                    </svg>
+                </div>
+            </div>
+            <input type="hidden" asp-for="MemberId" />
+        </div>
+
+        <div id="memberDetailsCard" class="md:col-span-2 hidden transform transition-all duration-500">
+            <div class="bg-white border-2 border-blue-100 rounded-2xl p-5 shadow-lg shadow-blue-50 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <svg class="w-20 h-20 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a7 7 0 00-7 7v1h12v-1a7 7 0 00-7-7z" />
+                    </svg>
+                </div>
+                <h4 class="text-xs font-black text-blue-600 mb-4 uppercase tracking-widest border-b border-blue-50 pb-2 flex items-center">
+                    <span class="mr-2"></span> Member Profile
+                </h4>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-y-5 gap-x-4 relative z-10">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">Code</span>
+                        <div id="mdCode" class="font-bold text-gray-900 text-base"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">Full Name</span>
+                        <div id="mdName" class="font-bold text-gray-900 text-base"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">Mobile</span>
+                        <div id="mdMobile" class="font-bold text-gray-900 text-base"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">Guardian</span>
+                        <div id="mdFather" class="font-medium text-gray-700"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">Aadhar</span>
+                        <div id="mdAadharNumber" class="font-medium text-gray-700 tracking-wider"></div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">PAN</span>
+                        <div id="mdPanNumber" class="font-medium text-gray-700 tracking-wider"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="md:col-span-1">
+            <label asp-for="Date" class="block text-xs font-bold text-gray-500 mb-1 uppercase">Posting Date</label>
+            <input asp-for="Date" type="date" class="w-full rounded-xl border-gray-200 p-3 focus:ring-2 focus:ring-blue-500 border-2 transition-all outline-none font-semibold text-gray-700" />
+        </div>
+
+        <div class="md:col-span-1">
+            <label class="block text-xs font-bold text-gray-500 mb-1 uppercase">Updated Net Balance</label>
+            <div class="relative group">
+                <div class="absolute left-3 top-3 text-gray-400 font-bold">₹</div>
+                <input id="Balance" asp-for="Balance" type="number" step="0.01" readonly
+                       class="w-full rounded-xl border-gray-100 bg-gray-50 p-3 pl-8 text-blue-700 font-black cursor-not-allowed border-2 text-xl" />
+            </div>
+        </div>
+
+        <div>
+            <label asp-for="Deposit" class="block text-xs font-bold text-green-700 mb-1 uppercase">Deposit Amount (+)</label>
+            <div class="relative">
+                <span class="absolute left-3 top-3 text-green-500 font-bold">₹</span>
+                <input id="Deposit" asp-for="Deposit" type="number" step="0.01" placeholder="0.00"
+                       class="w-full rounded-xl border-2 border-gray-200 p-3 pl-8 focus:ring-4 focus:ring-green-100 focus:border-green-500 transition-all outline-none font-bold text-lg" />
+            </div>
+            <span asp-validation-for="Deposit" class="text-red-500 text-xs font-medium mt-1"></span>
+        </div>
+
+        <div>
+            <label asp-for="Withdraw" class="block text-xs font-bold text-red-700 mb-1 uppercase">Withdraw Amount (-)</label>
+            <div class="relative">
+                <span class="absolute left-3 top-3 text-red-500 font-bold">₹</span>
+                <input id="Withdraw" asp-for="Withdraw" type="number" step="0.01" placeholder="0.00"
+                       class="w-full rounded-xl border-2 border-gray-200 p-3 pl-8 focus:ring-4 focus:ring-red-100 focus:border-red-500 transition-all outline-none font-bold text-lg" />
+            </div>
+            <span asp-validation-for="Withdraw" class="text-red-500 text-xs font-medium mt-1"></span>
+        </div>
+
+        <div class="md:col-span-2">
+            <label asp-for="Particulars" class="block text-xs font-bold text-gray-500 mb-1 uppercase">Transaction Remarks / Particulars</label>
+            <textarea id="Particulars" asp-for="Particulars" rows="2" placeholder="e.g. Monthly CD contribution..."
+                      class="w-full rounded-xl border-2 border-gray-200 p-3 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all outline-none font-medium"></textarea>
+            <span asp-validation-for="Particulars" class="text-red-500 text-xs font-medium mt-1"></span>
+        </div>
+
+        <div class="md:col-span-2 mt-4">
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-95 flex justify-center items-center">
+                <span>Save Transaction</span>
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    (function () {
+        let lastBalance = 0;
+        const memberSelect = $('#MemberId');
+        const depositEl = $('#Deposit');
+        const withdrawEl = $('#Withdraw');
+        const balanceEl = $('#Balance');
+
+        function setBalance(val) {
+            balanceEl.val((Number(val) || 0).toFixed(2));
+        }
+
+        function computeBalance() {
+            const dep = parseFloat(depositEl.val()) || 0;
+            const wit = parseFloat(withdrawEl.val()) || 0;
+            const newBal = (Number(lastBalance) || 0) + dep - wit;
+            setBalance(newBal);
+        }
+
+        async function fetchLastBalance(memberId) {
+            lastBalance = 0;
+            setBalance(0);
+            if (!memberId) return;
+
+            try {
+                const url = '@Url.Action("GetLastCompulsoryBalance", "CompulsoryDepositLedgers")?memberId=' + memberId;
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.success) {
+                    lastBalance = parseFloat(data.lastBalance) || 0;
+                    setBalance(lastBalance);
+                    computeBalance();
+                }
+            } catch (e) { console.error('Last CD balance fetch failed', e); }
+        }
+
+        async function fetchMemberDetails(memberId) {
+            if (!memberId) {
+                $('#memberDetailsCard').addClass('hidden');
+                return;
+            }
+            try {
+                const url = '@Url.Action("GetMemberDetails", "CompulsoryDepositLedgers")?memberId=' + memberId;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.success && data.member) {
+                    $('#mdCode').text(data.member.memberCode || 'N/A');
+                    $('#mdName').text(data.member.memberFullName || 'N/A');
+                    $('#mdMobile').text(data.member.mobileNumber || 'N/A');
+                    $('#mdFather').text(data.member.fatherOrHusbandName || 'N/A');
+                    $('#mdAadharNumber').text(data.member.aadharNumber || 'N/A');
+                    $('#mdPanNumber').text(data.member.panCardNumber || 'N/A');
+                    $('#memberDetailsCard').removeClass('hidden').addClass('animate-pulse');
+                    setTimeout(() => $('#memberDetailsCard').removeClass('animate-pulse'), 500);
+                } else {
+                    $('#memberDetailsCard').addClass('hidden');
+                }
+            } catch (e) {
+                console.error('Member details fetch failed', e);
+                $('#memberDetailsCard').addClass('hidden');
+            }
+        }
+
+        $(document).ready(function () {
+            const preSelected = memberSelect.val();
+            if (preSelected) {
+                fetchLastBalance(preSelected);
+                fetchMemberDetails(preSelected);
+            }
+            memberSelect.on('change', function () {
+                const memberId = $(this).val();
+                fetchLastBalance(memberId);
+                fetchMemberDetails(memberId);
+            });
+            depositEl.on('input', computeBalance);
+            withdrawEl.on('input', computeBalance);
+        });
+    })();
+</script>

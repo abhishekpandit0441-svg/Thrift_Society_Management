@@ -1,0 +1,1076 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.ViewModels.EmiRecordViewModel>
+@{
+    ViewData["Title"] = "Member Pay EMI History";
+    var list = Model ?? Enumerable.Empty<Thrift_Society_Management_PVR_LTD_2026.Models.ViewModels.EmiRecordViewModel>();
+    string memberName = (string?)ViewBag.MemberName ?? "Member";
+    string memberCode = (string?)ViewBag.MemberCode ?? "";
+    var loan = ViewBag.LoanInfo as Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster;
+    decimal totalPaid = loan?.TotalPaid ?? 0;
+    decimal loanAmount = loan?.LoanAmount ?? 0;
+    int progressPct = loanAmount > 0 ? (int)Math.Min(100, (totalPaid / loanAmount) * 100) : 0;
+    int paidCount = list.Count(x => x.PaymentDate != default(DateTime));
+    int unpaidCount = list.Count(x => x.PaymentDate == default(DateTime));
+    var first = Model?.FirstOrDefault();
+    var photo = ViewBag.MemberPhoto as string;
+    var imgPath = !string.IsNullOrEmpty(photo)
+        ? (photo.StartsWith("/") ? Url.Content("~" + photo) : Url.Content("~/" + photo))
+        : Url.Content("~/images/default-user.png");
+}
+
+<div class="emi-page">
+    <div style="max-width:1200px;margin:0 auto;padding:28px 20px 0;">
+
+     
+        <div class="emi-banner">
+            <div class="emi-banner-inner">
+                <div class="member-block">
+                    <div class="member-av">
+                        <img src="@imgPath" alt="@memberName" />
+                    </div>
+                    <div>
+                        <div class="member-name">@memberName</div>
+                        <div class="member-code-pill">@memberCode</div>
+                        <div class="member-sub">EMI Payment History &amp; Loan Overview</div>
+                    </div>
+                </div>
+
+                <div class="society-ad">
+                    <span class="ad-badge">THRIFT SOCIETY</span>
+                    <div class="ad-text">Secure Savings • Low Interest Loans • Instant Emergency Support</div>
+                </div>
+
+                <div class="banner-btns">
+                    <a asp-action="ExportMemberExcel"
+                       asp-route-memberId="@((list.FirstOrDefault()?.MemberId) ?? 0)"
+                       class="btn-ghost">&#128196; Export Excel</a>
+                </div>
+            </div>
+        </div>
+
+      
+        @if (loan != null)
+        {
+            <div class="sec-label">&#127970; Loan Overview</div>
+            <div class="stats-4">
+                <div class="scard c-teal">
+                    <div class="sc-icon">&#128181;</div>
+                    <div class="sc-lbl">Loan Amount</div>
+                    <div class="sc-val" style="font-size:18px;">&#8377;@loan.LoanAmount.ToString("N2")</div>
+                </div>
+                <div class="scard c-blue">
+                    <div class="sc-icon">&#128197;</div>
+                    <div class="sc-lbl">Monthly EMI</div>
+                    <div class="sc-val" style="font-size:18px;">&#8377;@loan.MonthlyEMI.ToString("N2")</div>
+                </div>
+                <div class="scard c-green">
+                    <div class="sc-icon">&#10003;</div>
+                    <div class="sc-lbl">Total Paid</div>
+                    <div class="sc-val" style="font-size:18px;">&#8377;@loan.TotalPaid.ToString("N2")</div>
+                </div>
+                <div class="scard c-red">
+                    <div class="sc-icon">&#9888;</div>
+                    <div class="sc-lbl">Remaining Balance</div>
+                    <div class="sc-val" style="font-size:18px;">&#8377;@loan.RemainingBalance.ToString("N2")</div>
+                </div>
+            </div>
+
+            <div class="stats-4b">
+                <div class="scard c-indigo">
+                    <div class="sc-icon">&#128202;</div>
+                    <div class="sc-lbl">EMIs Paid</div>
+                    <div class="sc-val">@loan.PaidEMIs</div>
+                    <div class="sc-sub">of @loan.TotalEMIs total</div>
+                </div>
+                <div class="scard c-coral">
+                    <div class="sc-icon">&#9201;</div>
+                    <div class="sc-lbl">Overdue EMIs</div>
+                    <div class="sc-val">@loan.OverdueEMIs</div>
+                </div>
+                <div class="scard c-amber">
+                    <div class="sc-icon">&#9888;</div>
+                    <div class="sc-lbl">Penalty Count</div>
+                    <div class="sc-val">@ViewBag.PenaltyCount</div>
+                </div>
+                <div class="scard c-violet">
+                    <div class="sc-icon">&#128176;</div>
+                    <div class="sc-lbl">Total Penalty</div>
+                    <div class="sc-val" style="font-size:18px;">&#8377;@((decimal)ViewBag.TotalPenaltyAmount)</div>
+                </div>
+            </div>
+
+          
+            <div class="prog-card">
+                <div class="prog-top">
+                    <div class="prog-title">
+                        &#128200; Repayment Progress
+                        @if (loan.IsFullyPaid)
+                        {
+                            <span class="loan-status-badge lsb-paid">&#10003; Fully Paid</span>
+                        }
+                        else
+                        {
+                            <span class="loan-status-badge lsb-active">&#9679; Active Loan</span>
+                        }
+                    </div>
+                    <div class="prog-pct">@progressPct%</div>
+                </div>
+                <div class="prog-track">
+                    <div class="prog-fill" style="width:@progressPct%;"></div>
+                </div>
+                <div class="prog-meta">
+                    <div class="pm-item">Paid: <strong>&#8377;@loan.TotalPaid.ToString("N2")</strong></div>
+                    <div class="pm-item">Remaining: <strong>&#8377;@loan.RemainingBalance.ToString("N2")</strong></div>
+                    <div class="pm-item">EMIs: <strong>@loan.PaidEMIs of @loan.TotalEMIs</strong></div>
+                    <div class="pm-item">Interest Rate: <strong>@loan.InterestRate%</strong></div>
+                </div>
+            </div>
+        }
+
+    
+        <div class="sec-label">&#128203; EMI Payment Records</div>
+        <div class="tcard">
+            <div class="tcard-top">
+                <div class="tcard-title">Payment History</div>
+                <div class="tcard-meta">
+                    <span class="meta-pill mp-total">@list.Count() records</span>
+                    <span class="meta-pill mp-paid">&#10003; @paidCount Paid</span>
+                    <span class="meta-pill mp-unpaid">&#9679; @unpaidCount Unpaid</span>
+                </div>
+            </div>
+
+            @if (!list.Any())
+            {
+                <div class="empty">
+                    <div class="ico">&#128203;</div>
+                    <p>No EMI records found for this member.</p>
+                </div>
+            }
+            else
+            {
+                <div style="overflow-x:auto;">
+                    <table class="emi-table">
+                        <thead>
+                            <tr>
+                                <th>Loan #</th>
+                                <th class="tc">EMI Date</th>
+                                <th class="tc">Payment Date</th>
+                                <th class="tr">Paid Amount</th>
+                                <th class="tr">Penalty</th>
+                                <th class="tr">Balance</th>
+                                <th class="tc">Status</th>
+                                <th class="tc">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in list)
+                            {
+                                var pen = item.Penalty ?? 0m;
+                                var isPaid = item.PaymentDate != default(DateTime);
+                                <tr>
+                                    <td>
+                                        <a asp-action="LoanLedger"
+                                           asp-route-loanId="@item.LoanId"
+                                           asp-route-memberId="@item.MemberId"
+                                           class="loan-lnk">&#128279; #@item.LoanId</a>
+                                    </td>
+                                    <td>
+                                        <div class="date-val">
+                                            @(item.EMIDate.HasValue? item.EMIDate.Value.ToString("dd MMM yyyy") : "—")
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (isPaid)
+                                        {
+                                            <div class="date-val">@item.PaymentDate.ToString("dd MMM yyyy")</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="date-na">Not Paid</div>
+                                        }
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <span class="chip chip-cr">&#8377;@item.LoanCr?.ToString("N2")</span>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <span class="chip @(pen > 0 ? "chip-pen" : "chip-zero")">&#8377;@pen.ToString("N2")</span>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <span class="chip chip-bal">&#8377;@item.Balance?.ToString("N2")</span>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <span class="sbadge @(isPaid ? "paid" : "unpaid")">@(isPaid ? "Paid" : "Unpaid")</span>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="receipt-btn">
+                                            &#128522; Receipt
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tfoot">
+                    <span class="tfoot-info">@list.Count() EMI record(s) for @memberName</span>
+                    <span class="tfoot-total">Total Paid: &#8377;@list.Sum(x => x.LoanCr ?? 0).ToString("N2")</span>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+
+<style>
+    :root {
+        --ink: #0d1117;
+        --muted: #6b7280;
+        --border: #e3e7f0;
+        --surface: #ffffff;
+        --bg: #ffffff; 
+        --teal: #0d9488;
+        --teal-bg: #f0fdfa;
+        --teal-b: #99f6e4;
+        --indigo: #4f46e5;
+        --indigo-bg: #eef2ff;
+        --indigo-b: #c7d2fe;
+        --green: #059669;
+        --green-bg: #ecfdf5;
+        --green-b: #6ee7b7;
+        --amber: #d97706;
+        --amber-bg: #fffbeb;
+        --amber-b: #fde68a;
+        --red: #dc2626;
+        --red-bg: #fef2f2;
+        --red-b: #fca5a5;
+        --violet: #7c3aed;
+        --violet-bg: #f5f3ff;
+        --violet-b: #c4b5fd;
+        --blue: #0284c7;
+        --blue-bg: #f0f9ff;
+        --blue-b: #bae6fd;
+        --coral: #e11d48;
+        --coral-bg: #fff1f2;
+        --coral-b: #fda4af;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+        --shadow: 0 2px 8px rgba(0,0,0,0.07), 0 8px 28px rgba(0,0,0,0.05);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .emi-page {
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        padding-bottom: 60px;
+        background: var(--bg); 
+        min-height: 100vh;
+    }
+
+   
+    .emi-banner {
+        background: linear-gradient(135deg, #042f2e 0%, #0f766e 35%, #0d9488 65%, #2dd4bf 100%);
+        border-radius: 18px;
+        padding: 34px 40px 30px;
+        margin-bottom: 26px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .emi-banner::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -60px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(153,246,228,0.18) 0%, transparent 70%);
+        }
+
+        .emi-banner::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: 30px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(45,212,191,0.1) 0%, transparent 70%);
+        }
+
+    .emi-banner-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .member-block {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .member-av {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 2px solid rgba(255,255,255,0.4);
+        box-shadow: 0 0 0 4px rgba(255,255,255,0.1), 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+        .member-av img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .member-name {
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: -0.4px;
+        margin-bottom: 4px;
+    }
+
+    .member-code-pill {
+        display: inline-block;
+        background: rgba(255,255,255,0.2);
+        border: 1px solid rgba(255,255,255,0.35);
+        border-radius: 6px;
+        padding: 3px 10px;
+        font-size: 11.5px;
+        font-weight: 700;
+        font-family: 'Consolas', monospace;
+        letter-spacing: 0.5px;
+        margin-bottom: 3px;
+    }
+
+    .member-sub {
+        font-size: 12px;
+        color: rgba(255,255,255,0.6);
+        margin-top: 2px;
+    }
+
+    .society-ad {
+        text-align: center;
+    }
+
+    .ad-badge {
+        display: inline-block;
+        font-size: 10px;
+        letter-spacing: 2px;
+        font-weight: 800;
+        color: rgba(255,255,255,0.5);
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+
+    .ad-text {
+        font-size: 12px;
+        color: rgba(255,255,255,0.8);
+    }
+
+    .banner-btns {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+        background: rgba(255,255,255,0.14);
+        color: #fff;
+        border: 1.5px solid rgba(255,255,255,0.3);
+        border-radius: 10px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        backdrop-filter: blur(6px);
+        transition: background .15s;
+        white-space: nowrap;
+    }
+
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.25);
+            color: #fff;
+        }
+
+   
+    .sec-label {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--muted);
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+   
+    .stats-4 {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .stats-4b {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .scard {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+        transition: transform .15s, box-shadow .15s;
+    }
+
+        .scard:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .scard::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .scard.c-teal::after {
+            background: linear-gradient(90deg,#0d9488,#5eead4);
+        }
+
+        .scard.c-blue::after {
+            background: linear-gradient(90deg,#0284c7,#7dd3fc);
+        }
+
+        .scard.c-green::after {
+            background: linear-gradient(90deg,#059669,#6ee7b7);
+        }
+
+        .scard.c-red::after {
+            background: linear-gradient(90deg,#dc2626,#fca5a5);
+        }
+
+        .scard.c-indigo::after {
+            background: linear-gradient(90deg,#4f46e5,#818cf8);
+        }
+
+        .scard.c-coral::after {
+            background: linear-gradient(90deg,#e11d48,#fda4af);
+        }
+
+        .scard.c-amber::after {
+            background: linear-gradient(90deg,#d97706,#fbbf24);
+        }
+
+        .scard.c-violet::after {
+            background: linear-gradient(90deg,#7c3aed,#c4b5fd);
+        }
+
+    .sc-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        margin-bottom: 12px;
+    }
+
+    .scard.c-teal .sc-icon {
+        background: var(--teal-bg);
+        color: var(--teal);
+    }
+
+    .scard.c-blue .sc-icon {
+        background: var(--blue-bg);
+        color: var(--blue);
+    }
+
+    .scard.c-green .sc-icon {
+        background: var(--green-bg);
+        color: var(--green);
+    }
+
+    .scard.c-red .sc-icon {
+        background: var(--red-bg);
+        color: var(--red);
+    }
+
+    .scard.c-indigo .sc-icon {
+        background: var(--indigo-bg);
+        color: var(--indigo);
+    }
+
+    .scard.c-coral .sc-icon {
+        background: var(--coral-bg);
+        color: var(--coral);
+    }
+
+    .scard.c-amber .sc-icon {
+        background: var(--amber-bg);
+        color: var(--amber);
+    }
+
+    .scard.c-violet .sc-icon {
+        background: var(--violet-bg);
+        color: var(--violet);
+    }
+
+    .sc-lbl {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: var(--muted);
+        margin-bottom: 5px;
+    }
+
+    .sc-val {
+        font-size: 22px;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .scard.c-teal .sc-val {
+        color: var(--teal);
+    }
+
+    .scard.c-blue .sc-val {
+        color: var(--blue);
+    }
+
+    .scard.c-green .sc-val {
+        color: var(--green);
+    }
+
+    .scard.c-red .sc-val {
+        color: var(--red);
+    }
+
+    .scard.c-indigo .sc-val {
+        color: var(--indigo);
+    }
+
+    .scard.c-coral .sc-val {
+        color: var(--coral);
+    }
+
+    .scard.c-amber .sc-val {
+        color: var(--amber);
+    }
+
+    .scard.c-violet .sc-val {
+        color: var(--violet);
+    }
+
+    .sc-sub {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+   
+    .prog-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px 26px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .prog-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .prog-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .prog-pct {
+        font-size: 26px;
+        font-weight: 900;
+        color: var(--teal);
+    }
+
+    .loan-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 20px;
+        padding: 5px 14px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .lsb-paid {
+        background: var(--green-bg);
+        color: var(--green);
+        border: 1px solid var(--green-b);
+    }
+
+    .lsb-active {
+        background: var(--blue-bg);
+        color: var(--blue);
+        border: 1px solid var(--blue-b);
+    }
+
+    .prog-track {
+        height: 12px;
+        background: #f1f5f9;
+        border-radius: 99px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+    }
+
+    .prog-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #0d9488, #2dd4bf, #38bdf8);
+        background-size: 200% 100%;
+        animation: shimmer 2.5s linear infinite;
+        transition: width 1.2s cubic-bezier(.4,0,.2,1);
+        position: relative;
+    }
+
+        .prog-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 99px;
+            animation: tip 1.8s ease-in-out infinite;
+        }
+
+    @@keyframes shimmer {
+        0% {
+            background-position: 100% 0
+        }
+
+        100% {
+            background-position: -100% 0
+        }
+    }
+
+    @@keyframes tip {
+        0%, 100% {
+            opacity: 1
+        }
+
+        50% {
+            opacity: 0.3
+        }
+    }
+
+    .prog-meta {
+        display: flex;
+        gap: 22px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+    }
+
+    .pm-item {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+        .pm-item strong {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+    /* ===== EMI TABLE CARD ===== */
+    .tcard {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+
+    .tcard-top {
+        padding: 16px 22px;
+        background: #f8fffe;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .tcard-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .tcard-meta {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .meta-pill {
+        border-radius: 20px;
+        padding: 3px 12px;
+        font-size: 11.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .mp-total {
+        background: #f1f5f9;
+        color: var(--muted);
+    }
+
+    .mp-paid {
+        background: var(--green-bg);
+        color: var(--green);
+        border: 1px solid var(--green-b);
+    }
+
+    .mp-unpaid {
+        background: var(--red-bg);
+        color: var(--red);
+        border: 1px solid var(--red-b);
+    }
+
+    /* ===== TABLE ===== */
+    .emi-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .emi-table thead tr {
+            background: linear-gradient(90deg,#f0fdfa 0%,#ccfbf1 50%,#e0f2fe 100%);
+            border-bottom: 2px solid #99f6e4;
+        }
+
+        .emi-table thead th {
+            padding: 12px 14px;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #0f766e;
+            white-space: nowrap;
+        }
+
+            .emi-table thead th.tc {
+                text-align: center;
+            }
+
+            .emi-table thead th.tr {
+                text-align: right;
+            }
+
+        .emi-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background .1s;
+            animation: rowIn .28s ease both;
+        }
+
+            .emi-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .emi-table tbody tr:hover {
+                background: #f0fdfa;
+            }
+
+        .emi-table td {
+            padding: 13px 14px;
+            font-size: 13.5px;
+            color: var(--ink);
+            vertical-align: middle;
+        }
+
+    @@keyframes rowIn {
+        from {
+            opacity: 0;
+            transform: translateX(-6px)
+        }
+
+        to {
+            opacity: 1;
+            transform: none
+        }
+    }
+
+    .emi-table tbody tr:nth-child(1) {
+        animation-delay: .03s
+    }
+
+    .emi-table tbody tr:nth-child(2) {
+        animation-delay: .06s
+    }
+
+    .emi-table tbody tr:nth-child(3) {
+        animation-delay: .09s
+    }
+
+    .emi-table tbody tr:nth-child(4) {
+        animation-delay: .12s
+    }
+
+    .emi-table tbody tr:nth-child(5) {
+        animation-delay: .15s
+    }
+
+    .emi-table tbody tr:nth-child(6) {
+        animation-delay: .18s
+    }
+
+    .emi-table tbody tr:nth-child(7) {
+        animation-delay: .21s
+    }
+
+    .emi-table tbody tr:nth-child(8) {
+        animation-delay: .24s
+    }
+
+    /* Loan Link */
+    .loan-lnk {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: 'Consolas', monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--violet);
+        background: var(--violet-bg);
+        border: 1px solid var(--violet-b);
+        border-radius: 7px;
+        padding: 4px 10px;
+        text-decoration: none;
+        transition: all .15s;
+    }
+
+        .loan-lnk:hover {
+            background: #ede9fe;
+            color: var(--violet);
+            transform: scale(1.02);
+        }
+
+    /* Date */
+    .date-val {
+        font-size: 12.5px;
+        color: #374151;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .date-na {
+        font-size: 12px;
+        color: #9ca3af;
+        text-align: center;
+        font-style: italic;
+    }
+
+    /* Chips */
+    .chip {
+        display: inline-block;
+        font-family: 'Consolas', monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 4px 11px;
+        border-radius: 8px;
+        border: 1px solid;
+        white-space: nowrap;
+    }
+
+    .chip-cr {
+        background: var(--teal-bg);
+        color: var(--teal);
+        border-color: var(--teal-b);
+    }
+
+    .chip-pen {
+        background: var(--coral-bg);
+        color: var(--coral);
+        border-color: var(--coral-b);
+    }
+
+    .chip-zero {
+        background: #f9fafb;
+        color: var(--muted);
+        border-color: var(--border);
+    }
+
+    .chip-bal {
+        background: var(--violet-bg);
+        color: var(--violet);
+        border-color: var(--violet-b);
+    }
+
+    /* Status Badge */
+    .sbadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 11.5px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .sbadge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .sbadge.paid {
+            background: var(--green-bg);
+            color: var(--green);
+            border: 1px solid var(--green-b);
+        }
+
+            .sbadge.paid::before {
+                background: var(--green);
+            }
+
+        .sbadge.unpaid {
+            background: var(--red-bg);
+            color: var(--red);
+            border: 1px solid var(--red-b);
+        }
+
+            .sbadge.unpaid::before {
+                background: var(--red);
+                animation: blink 1.4s infinite;
+            }
+
+    @@keyframes blink {
+        0%, 100% {
+            opacity: 1
+        }
+
+        50% {
+            opacity: .2
+        }
+    }
+
+    /* Receipt Button */
+    .receipt-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        background: #f9fafb;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 5px 12px;
+        text-decoration: none;
+        transition: all .15s;
+    }
+
+        .receipt-btn:hover {
+            color: var(--amber);
+            border-color: var(--amber-b);
+            background: var(--amber-bg);
+        }
+
+    /* Empty State */
+    .empty {
+        text-align: center;
+        padding: 70px 20px;
+        color: #9ca3af;
+    }
+
+        .empty .ico {
+            font-size: 48px;
+            opacity: .3;
+            margin-bottom: 12px;
+        }
+
+    /* Table Footer */
+    .tfoot {
+        padding: 14px 20px;
+        background: #f8fffe;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .tfoot-info {
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .tfoot-total {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--teal);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @@media(max-width:1000px) {
+        .stats-4, .stats-4b {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+
+    @@media(max-width:600px) {
+        .stats-4, .stats-4b {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .emi-banner {
+            padding: 22px 18px;
+        }
+    }
+</style>

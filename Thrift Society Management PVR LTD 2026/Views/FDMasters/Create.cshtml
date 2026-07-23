@@ -1,0 +1,3811 @@
+﻿@* @using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDMaster
+
+@{
+    ViewData["Title"] = "Create New FD";
+}
+
+<style>
+    .input-glow:focus {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        border-color: #6366f1;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 0.6;
+    }
+</style>
+
+<div class="max-w-5xl mx-auto px-4 py-5 mb-8">
+
+  
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-gray-200">
+        <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-600 text-white rounded-full text-xs font-bold mb-1.5">
+                <i class="fas fa-piggy-bank text-xs"></i> NEW FD ACCOUNT
+            </span>
+            <h1 class="text-2xl font-black text-gray-800">नया फिक्स्ड डिपॉजिट</h1>
+            <p class="text-sm text-gray-500 font-medium">Create Fixed Deposit Account</p>
+        </div>
+        <div class="text-right">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Reference Number</p>
+            <span class="inline-block text-base font-mono font-black text-indigo-700 px-4 py-2 bg-indigo-50 rounded-xl border border-indigo-200">
+                @Model.FDNumber
+            </span>
+        </div>
+    </div>
+
+   
+    @if (Model?.Member != null)
+    {
+        <div class="flex flex-wrap items-center gap-4 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mb-4 text-sm">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-bold">
+                <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span> LIVE
+            </span>
+            <span class="font-bold text-gray-800"><i class="fas fa-user text-blue-500 mr-1"></i> @Model.Member.MemberFullName</span>
+            <span class="text-gray-500">•</span>
+            <span class="font-semibold text-gray-700 font-mono"><i class="fas fa-id-badge text-purple-500 mr-1"></i> @Model.Member.MemberCode</span>
+            <span class="text-gray-500">•</span>
+            <span class="font-semibold text-gray-700"><i class="fas fa-phone text-green-500 mr-1"></i> @Model.Member.MobileNumber</span>
+            <span class="ml-auto text-xs font-bold text-red-600 flex items-center gap-1">
+                <i class="fas fa-exclamation-triangle"></i> Verify before saving
+            </span>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="space-y-4">
+        <div asp-validation-summary="ModelOnly"
+             class="p-4 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-xl flex items-start gap-2">
+            <i class="fas fa-exclamation-circle mt-0.5"></i>
+            <div class="font-semibold"></div>
+        </div>
+
+        <input type="hidden" asp-for="FDNumber" />
+        @if (Model.FDRequestId.HasValue)
+        {
+            <input type="hidden" asp-for="FDRequestId" />
+        }
+
+      
+        @if (Model.FDRequest != null)
+        {
+            <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
+                <div class="flex items-center gap-3 px-4 py-3 bg-amber-50 border-b border-amber-200">
+                    <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-file-invoice-dollar text-white text-xs"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-black text-amber-900 uppercase tracking-wide">FD Request Details</h2>
+                        <p class="text-xs text-amber-600 font-semibold">Verification View — Please Confirm</p>
+                    </div>
+                </div>
+                <div class="p-4 grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-100">
+                        <span class="block text-[10px] font-black uppercase text-indigo-600 mb-1">Requested Amount</span>
+                        <span class="text-xl font-black text-indigo-900">₹@Model.FDRequest.Amount.ToString("N2")</span>
+                    </div>
+                    <div class="p-3 bg-purple-50 rounded-xl border border-purple-100">
+                        <span class="block text-[10px] font-black uppercase text-purple-600 mb-1">Tenure</span>
+                        <span class="text-lg font-black text-purple-900">@Model.FDRequest.TenureMonths Months</span>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-xl border border-green-100">
+                        <span class="block text-[10px] font-black uppercase text-green-600 mb-1">Interest Rate</span>
+                        <span class="text-lg font-black text-green-900">@Model.FDRequest.InterestRate%</span>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Calculation</span>
+                        <span class="text-sm font-bold text-gray-800">@Model.FDRequest.InterestCalculation</span>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Frequency</span>
+                        <span class="text-sm font-bold text-gray-800">@Model.FDRequest.InterestFrequency</span>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Payment Mode</span>
+                        <span class="text-sm font-bold text-gray-800">@Model.FDRequest.PaymentMode</span>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Payment Reference</span>
+                        <span class="font-mono text-xs text-gray-700">@(Model.FDRequest.PaymentReference ?? "—")</span>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Requested On</span>
+                        <span class="text-sm font-bold text-gray-800">@Model.FDRequest.CreatedAt.ToString("dd MMM yyyy")</span>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Created By</span>
+                        <span class="text-sm font-bold text-gray-800">@Model.FDRequest.CreatedByLeader.LeaderName</span>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Status</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-black rounded-full
+                                @(Model.FDRequest.Status == FDRequestStatus.Pending ? "bg-yellow-100 text-yellow-800 border border-yellow-300" :
+                                                            Model.FDRequest.Status == FDRequestStatus.Verified ? "bg-green-100 text-green-800 border border-green-300" :
+                                                            "bg-red-100 text-red-800 border border-red-300")">
+                                                                                                          <span class="w-1.5 h-1.5 rounded-full
+                                    @(Model.FDRequest.Status == FDRequestStatus.Pending ? "bg-yellow-500 animate-pulse" :
+                                                                    Model.FDRequest.Status == FDRequestStatus.Verified ? "bg-green-500" : "bg-red-500")"></span>
+                        @Model.FDRequest.Status
+                    </span>
+                </div>
+            </div>
+        </div>
+                }
+
+     
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+         
+            <div class="space-y-4">
+
+             
+                @if (Model?.Member != null)
+                {
+                    <input type="hidden" asp-for="MemberId" />
+                    <div class="bg-white rounded-2xl border border-blue-200 shadow-sm p-4">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-user-circle text-white text-xs"></i>
+                            </div>
+                            <h2 class="text-sm font-black text-gray-800 uppercase tracking-wide">Member Details</h2>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <img src="@(!string.IsNullOrEmpty(Model.Member?.PhotoPath) ? Url.Content(Model.Member.PhotoPath) : "/images/default-user.png")"
+                                 class="w-16 h-16 rounded-xl object-cover border-2 border-white shadow-md bg-gray-200 flex-shrink-0" />
+                            <div class="space-y-1.5">
+                                <div class="text-base font-black text-indigo-900">@Model.Member.MemberFullName</div>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 text-blue-700 text-xs font-black rounded-full border border-blue-200">
+                                    <i class="fas fa-id-badge text-xs"></i> @Model.Member.MemberCode
+                                </span>
+                                <div class="text-xs text-gray-600 font-semibold flex items-center gap-1.5">
+                                    <i class="fas fa-phone-alt text-green-500 text-xs"></i> @Model.Member.MobileNumber
+                                </div>
+                                <div class="text-xs text-gray-500 flex items-start gap-1.5">
+                                    <i class="fas fa-map-marker-alt text-red-400 text-xs mt-0.5"></i>
+                                    <span>@(Model.Member.Address ?? "N/A")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+              
+                <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-4">
+                    <label class="flex items-center gap-1.5 text-xs font-black text-gray-700 uppercase tracking-wider mb-2">
+                        <i class="fas fa-rupee-sign text-indigo-500"></i>
+                        FD Investment Amount <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2.5 text-gray-500 font-black text-lg">₹</span>
+                        <input type="text" id="PrincipalAmount_Display"
+                               oninput="formatAmount(this)" autocomplete="off"
+                               class="input-glow w-full bg-indigo-50 border border-indigo-300 rounded-xl py-2.5 pl-8 pr-4 text-xl font-black text-indigo-900 focus:bg-white outline-none transition-all"
+                               placeholder="0,00,000" />
+                        <input type="hidden" asp-for="PrincipalAmount" id="PrincipalAmount" />
+                        <span id="principalAmountWords" class="block mt-1.5 text-xs font-bold text-indigo-600 italic px-1"></span>
+                    </div>
+                    <span asp-validation-for="PrincipalAmount" class="block mt-1 text-xs text-red-600 font-bold italic"></span>
+                    <p class="mt-2 text-xs text-red-600 font-semibold flex items-center gap-1">
+                        <i class="fas fa-info-circle"></i> कृपया Amount संख्या दर्ज करें।
+                    </p>
+                </div>
+            </div>
+
+           
+            <div class="space-y-4">
+
+              
+                <div class="bg-white rounded-2xl border border-purple-200 shadow-sm p-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label asp-for="StartDate" class="flex items-center gap-1.5 text-xs font-black text-gray-700 uppercase tracking-wider">
+                                <i class="fas fa-calendar-check text-blue-500"></i> Start Date
+                            </label>
+                            <input asp-for="StartDate" id="StartDate" type="date"
+                                   class="input-glow w-full bg-white border border-gray-300 rounded-xl py-2.5 px-3 font-bold text-gray-700 text-sm outline-none transition-all" />
+                        </div>
+                        <div class="space-y-1.5">
+                            <label asp-for="TenureMonths" class="flex items-center gap-1.5 text-xs font-black text-gray-700 uppercase tracking-wider">
+                                <i class="fas fa-clock text-amber-500"></i> Tenure (Months) <span class="text-red-500">*</span>
+                            </label>
+                            <input asp-for="TenureMonths" id="TenureMonths"
+                                   class="input-glow w-full bg-white border border-gray-300 rounded-xl py-2.5 px-3 font-black text-indigo-900 text-sm outline-none transition-all"
+                                   placeholder="12" />
+                        </div>
+                    </div>
+                    <p class="mt-2 text-xs text-amber-700 font-semibold flex items-center gap-1">
+                        <i class="fas fa-lightbulb text-amber-500"></i> महीनों में दर्ज करें। उदाहरण: 6, 12, 24
+                    </p>
+                </div>
+
+              
+                <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4">
+                    <label class="flex items-center justify-between mb-2">
+                        <span class="flex items-center gap-1.5 text-xs font-black text-gray-700 uppercase tracking-wider">
+                            <i class="fas fa-chart-line text-emerald-500"></i> ROI / Interest Rate <span class="text-red-500">*</span>
+                        </span>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full">% Per Annum</span>
+                    </label>
+                    <div class="relative">
+                        <input asp-for="InterestRate" id="InterestRate"
+                               class="input-glow w-full bg-emerald-50 border border-emerald-300 rounded-xl py-2.5 px-4 pr-10 font-black text-emerald-700 text-xl outline-none transition-all"
+                               placeholder="8.5" />
+                        <span class="absolute right-4 top-3 text-emerald-400 font-black text-sm">%</span>
+                    </div>
+                    <p class="mt-2 text-xs text-emerald-700 font-semibold flex items-center gap-1">
+                        <i class="fas fa-percentage text-emerald-500"></i> वार्षिक ब्याज दर % में। उदाहरण: 8.5%
+                    </p>
+                </div>
+
+               
+                <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-md">
+                    <p class="text-[10px] font-black uppercase tracking-widest mb-3 opacity-80 flex items-center gap-2 border-b border-white/20 pb-2">
+                        <i class="fas fa-calculator"></i> INVESTMENT PROJECTION
+                    </p>
+                    <div class="space-y-3">
+                        <div>
+                            <span class="text-xs font-bold opacity-80 block mb-1">Estimated Maturity Amount</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl font-black">₹</span>
+                                <input asp-for="MaturityAmount" id="MaturityAmount"
+                                       class="bg-transparent border-none p-0 text-2xl font-black w-full focus:ring-0 cursor-default pointer-events-none text-yellow-300"
+                                       readonly />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-white/20">
+                            <div class="bg-white/10 p-2.5 rounded-xl">
+                                <span class="text-[9px] font-black uppercase opacity-70 block mb-1">Initial Principal</span>
+                                <input asp-for="InitialPrincipalAmount" id="InitialPrincipalAmount"
+                                       class="bg-transparent border-none p-0 text-sm font-bold w-full focus:ring-0"
+                                       readonly />
+                            </div>
+                            <div class="bg-white/10 p-2.5 rounded-xl text-right">
+                                <span class="text-[9px] font-black uppercase opacity-70 block mb-1">Maturity Date</span>
+                                <input asp-for="MaturityDate" id="MaturityDate" type="date"
+                                       class="bg-transparent border-none p-0 text-sm font-bold w-full text-right focus:ring-0"
+                                       readonly />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-4">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-cogs text-white text-xs"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-black text-gray-800 uppercase tracking-wide">FD Configuration Settings</h2>
+                    <p class="text-xs text-amber-600 font-bold flex items-center gap-1">
+                        <i class="fas fa-exclamation-triangle text-xs"></i> Please verify carefully
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="space-y-1.5">
+                    <label asp-for="Status" class="flex items-center gap-1.5 text-xs font-black text-gray-600 uppercase tracking-wider">
+                        <i class="fas fa-toggle-on text-indigo-500"></i> Status
+                    </label>
+                    <select asp-for="Status" id="Status" asp-items="Html.GetEnumSelectList<FDStatus>()"
+                            class="input-glow w-full bg-white border border-indigo-200 rounded-xl py-2.5 px-3 text-sm font-bold text-gray-700 outline-none transition-all cursor-pointer">
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label asp-for="InterestCalculation" class="flex items-center gap-1.5 text-xs font-black text-gray-600 uppercase tracking-wider">
+                        <i class="fas fa-calculator text-purple-500"></i> Calculation Type
+                    </label>
+                    <select asp-for="InterestCalculation" id="InterestCalculation"
+                            class="input-glow w-full bg-white border border-purple-200 rounded-xl py-2.5 px-3 text-sm font-bold text-gray-700 outline-none transition-all cursor-pointer">
+                        <option value="">-- Select Calculation Type --</option>
+                        @foreach (var item in Html.GetEnumSelectList<InterestCalculationType>())
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label asp-for="InterestFrequency" class="flex items-center gap-1.5 text-xs font-black text-gray-600 uppercase tracking-wider">
+                        <i class="fas fa-redo text-green-500"></i> Frequency <span class="text-red-500">*</span>
+                    </label>
+                    <select asp-for="InterestFrequency" id="InterestFrequency"
+                            class="input-glow w-full bg-white border border-green-200 rounded-xl py-2.5 px-3 text-sm font-bold text-gray-700 outline-none transition-all cursor-pointer">
+                        <option value="">-- Select Payout Frequency --</option>
+                        @foreach (var item in Html.GetEnumSelectList<InterestFrequency>())
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="flex items-center gap-1.5 text-xs font-black text-gray-600 uppercase tracking-wider">
+                    <i class="fas fa-user-check text-blue-500"></i> Requested Approver
+                </label>
+                <select asp-for="VerifiedBy"
+                        class="input-glow w-full bg-white border border-blue-200 rounded-xl py-2.5 px-3 text-sm font-semibold text-gray-700 outline-none transition-all"
+                        asp-items="ViewBag.RequestedLeaderId">
+                    <option value="">-- Choose Society Leader --</option>
+                </select>
+            </div>
+        </div>
+
+      
+        <div class="flex items-center justify-between pt-3 border-t border-gray-200">
+            <button type="button" onclick="history.back()"
+                    class="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 font-semibold text-xs uppercase tracking-wide hover:bg-gray-100 rounded-lg transition-all">
+                <i class="fas fa-times-circle"></i> Cancel
+            </button>
+            <button type="submit" onclick="return confirmFDCreate(event)"
+                    class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:scale-105">
+                <i class="fas fa-shield-alt text-xs"></i> Create FD
+                <i class="fas fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function formatAmount(input) {
+        let value = input.value.replace(/,/g, '').replace(/\D/g, '');
+        if (value === '') {
+            document.getElementById('PrincipalAmount').value = '';
+            input.value = '';
+            return;
+        }
+        document.getElementById('PrincipalAmount').value = value;
+        input.value = Number(value).toLocaleString('en-IN');
+        calculateFD();
+    }
+
+    function calculateFD() {
+        let principal = parseFloat(document.getElementById("PrincipalAmount").value) || 0;
+        let rate = parseFloat(document.getElementById("InterestRate").value) || 0;
+        let months = parseInt(document.getElementById("TenureMonths").value) || 0;
+        let startDate = document.getElementById("StartDate").value;
+
+        if (!startDate || principal <= 0 || rate <= 0 || months <= 0) {
+            document.getElementById("MaturityAmount").value = "0.00";
+            document.getElementById("MaturityDate").value = "";
+            document.getElementById("InitialPrincipalAmount").value = "0.00";
+            return;
+        }
+
+        let interest = (principal * rate * months) / (100 * 12);
+        let maturityAmount = principal + interest;
+
+        document.getElementById("MaturityAmount").value = maturityAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        document.getElementById("InitialPrincipalAmount").value = "₹ " + principal.toLocaleString('en-IN');
+
+        let sd = new Date(startDate);
+        sd.setMonth(sd.getMonth() + months);
+        document.getElementById("MaturityDate").value = sd.toISOString().split('T')[0];
+    }
+
+    ["InterestRate", "TenureMonths", "StartDate"].forEach(id =>
+        document.getElementById(id).addEventListener("input", calculateFD)
+    );
+
+    function validateFDForm() {
+        let principal = document.getElementById("PrincipalAmount").value.trim();
+        let rate = document.getElementById("InterestRate").value.trim();
+        let months = document.getElementById("TenureMonths").value.trim();
+        let startDate = document.getElementById("StartDate").value.trim();
+        let member = document.getElementsByName("MemberId")[0];
+
+        const errors = [
+            [member && (member.value === "" || member.value === "0"), "Please select a member."],
+            [principal === "" || parseFloat(principal) <= 0, "Principal Amount must be greater than 0."],
+            [rate === "" || parseFloat(rate) <= 0, "Interest Rate must be greater than 0."],
+            [months === "" || parseInt(months) <= 0, "Tenure must be greater than 0."],
+            [startDate === "", "Start Date is required."]
+        ];
+
+        for (let [condition, msg] of errors) {
+            if (condition) {
+                Swal.fire({ icon: "error", title: "Error", text: msg, confirmButtonColor: "#ef4444", customClass: { popup: 'rounded-2xl' } });
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function confirmFDCreate(e) {
+        e.preventDefault();
+        if (!validateFDForm()) return false;
+
+        const memberName = "@(Model?.Member?.MemberFullName ?? "-")";
+        const memberCode = "@(Model?.Member?.MemberCode ?? "-")";
+        const mobile = "@(Model?.Member?.MobileNumber ?? "-")";
+        const address = "@(Model?.Member?.Address ?? "-")";
+        const aadhaar = "@(Model?.Member?.AadharNumber ?? "-")";
+
+        const principal = document.getElementById("PrincipalAmount_Display").value;
+        const rate = document.getElementById("InterestRate").value;
+        const tenure = document.getElementById("TenureMonths").value;
+        const startDate = document.getElementById("StartDate").value;
+        const maturityAmt = document.getElementById("MaturityAmount").value;
+        const maturityDt = document.getElementById("MaturityDate").value;
+        const status = document.getElementById("Status").selectedOptions[0].text;
+        const intCalc = document.getElementById("InterestCalculation").selectedOptions[0].text;
+        const intFreq = document.getElementById("InterestFrequency").selectedOptions[0].text;
+
+        Swal.fire({
+            title: '<span style="font-weight:900; color:#1e293b; text-transform:uppercase; letter-spacing:1px;">Confirm FD Creation</span>',
+            icon: "info",
+            iconColor: "#4f46e5",
+            width: 780,
+            background: '#ffffff',
+            html: `
+                <div style="text-align:left; font-family:sans-serif; color:#475569; padding:8px;">
+
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:16px; margin-bottom:16px;">
+                        <h6 style="color:#4f46e5; font-weight:900; margin-bottom:12px; font-size:12px; letter-spacing:1px; text-transform:uppercase;">
+                            <i class="fas fa-user-check"></i> MEMBER INFORMATION
+                        </h6>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+                            <div style="background:white; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+                                <b style="color:#64748b; font-size:9px; text-transform:uppercase; display:block; margin-bottom:3px;">Name</b>
+                                <span style="color:#1e293b; font-weight:700;">${memberName}</span>
+                            </div>
+                            <div style="background:white; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+                                <b style="color:#64748b; font-size:9px; text-transform:uppercase; display:block; margin-bottom:3px;">Member Code</b>
+                                <span style="color:#1e293b; font-weight:700;">${memberCode}</span>
+                            </div>
+                            <div style="background:white; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+                                <b style="color:#64748b; font-size:9px; text-transform:uppercase; display:block; margin-bottom:3px;">Mobile</b>
+                                <span style="color:#1e293b; font-weight:700;">${mobile}</span>
+                            </div>
+                            <div style="background:white; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+                                <b style="color:#64748b; font-size:9px; text-transform:uppercase; display:block; margin-bottom:3px;">Aadhaar</b>
+                                <span style="color:#1e293b; font-weight:700;">${aadhaar}</span>
+                            </div>
+                            <div style="grid-column:span 2; background:white; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+                                <b style="color:#64748b; font-size:9px; text-transform:uppercase; display:block; margin-bottom:3px;">Address</b>
+                                <span style="color:#1e293b; font-weight:600;">${address}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="border:1px solid #e2e8f0; border-radius:16px; padding:16px;">
+                        <h6 style="color:#059669; font-weight:900; margin-bottom:12px; font-size:12px; letter-spacing:1px; text-transform:uppercase;">
+                            <i class="fas fa-file-invoice-dollar"></i> FD FINANCIAL SUMMARY
+                        </h6>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12px;">
+                            <div style="background:linear-gradient(135deg,#ecfdf5,#d1fae5); padding:12px; border-radius:12px; border:1px solid #a7f3d0;">
+                                <b style="color:#065f46; display:block; font-size:9px; text-transform:uppercase; margin-bottom:4px;">PRINCIPAL</b>
+                                <span style="font-size:20px; font-weight:900; color:#047857;">₹ ${principal}</span>
+                            </div>
+                            <div style="background:linear-gradient(135deg,#f0f9ff,#dbeafe); padding:12px; border-radius:12px; border:1px solid #bfdbfe;">
+                                <b style="color:#075985; display:block; font-size:9px; text-transform:uppercase; margin-bottom:4px;">MATURITY</b>
+                                <span style="font-size:20px; font-weight:900; color:#0369a1;">₹ ${maturityAmt}</span>
+                            </div>
+                            <div style="background:#f8fafc; padding:10px; border-radius:10px;"><b style="color:#64748b;">Interest:</b> <span style="font-weight:800;">${rate}% P.A.</span></div>
+                            <div style="background:#f8fafc; padding:10px; border-radius:10px;"><b style="color:#64748b;">Tenure:</b> <span style="font-weight:800;">${tenure} Months</span></div>
+                            <div style="background:#f8fafc; padding:10px; border-radius:10px;"><b style="color:#64748b;">Start:</b> <span style="font-weight:700;">${startDate}</span></div>
+                            <div style="background:#f8fafc; padding:10px; border-radius:10px;"><b style="color:#64748b;">Maturity:</b> <span style="font-weight:800;">${maturityDt}</span></div>
+                            <div style="background:#f8fafc; padding:10px; border-radius:10px;"><b style="color:#64748b;">Frequency:</b> <span style="padding:2px 8px; background:#e0e7ff; color:#4338ca; border-radius:6px; font-size:11px; font-weight:800;">${intFreq}</span></div>
+                            <div style="background:#f8fafc; padding:10px; border-radius:10px;"><b style="color:#64748b;">Calculation:</b> <span style="padding:2px 8px; background:#fef3c7; color:#92400e; border-radius:6px; font-size:11px; font-weight:800;">${intCalc}</span></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:16px; padding:16px; background:#fff7ed; border:1px solid #fed7aa; border-radius:12px;">
+                        <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer;">
+                            <input type="checkbox" id="fdConfirmCheck" style="width:20px; height:20px; accent-color:#4f46e5; margin-top:2px; cursor:pointer;" />
+                            <span style="font-weight:700; color:#7c2d12; font-size:12px; line-height:1.6;">
+                                I confirm I have reviewed all details. I understand this transaction is
+                                <span style="background:#dc2626; color:white; padding:1px 5px; border-radius:4px; font-size:11px;">permanent and irreversible</span>.
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-shield-alt mr-1"></i> Finalize & Create FD',
+            cancelButtonText: '<i class="fas fa-times mr-1"></i> Go Back',
+            confirmButtonColor: "#4f46e5",
+            cancelButtonColor: "#94a3b8",
+            reverseButtons: true,
+            focusConfirm: false,
+            customClass: {
+                popup: 'rounded-2xl',
+                confirmButton: 'rounded-xl px-6 py-2.5 font-black',
+                cancelButton: 'rounded-xl px-6 py-2.5 font-bold'
+            },
+            didOpen: () => {
+                const btn = Swal.getConfirmButton();
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+                document.getElementById("fdConfirmCheck").addEventListener("change", function () {
+                    btn.disabled = !this.checked;
+                    btn.style.opacity = this.checked ? '1' : '0.5';
+                    btn.style.cursor = this.checked ? 'pointer' : 'not-allowed';
+                });
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({ title: 'Processing...', html: '<div class="font-semibold">Saving Fixed Deposit details</div>', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                e.target.closest("form").submit();
+            }
+        });
+
+        return false;
+    }
+</script>
+  *@
+
+
+
+
+
+
+
+
+@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDMaster
+
+@{
+    ViewData["Title"] = "Create New FD";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+    :root {
+        --navy: #0b1437;
+        --navy-mid: #162155;
+        --indigo: #3d5af1;
+        --indigo-light: #6b82f8;
+        --gold: #f5c842;
+        --gold-light: #fde68a;
+        --emerald: #10b981;
+        --ruby: #ef4444;
+        --slate: #64748b;
+        --surface: #f0f4ff;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --text-main: #0f172a;
+        --text-soft: #64748b;
+        --shadow-card: 0 4px 24px rgba(61,90,241,0.08), 0 1px 4px rgba(0,0,0,0.04);
+        --shadow-hover: 0 12px 40px rgba(61,90,241,0.18);
+        --radius: 18px;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--surface);
+    }
+
+    /* ─── MARQUEE TICKER ─── */
+    .fd-ticker-wrap {
+        background: var(--navy);
+        overflow: hidden;
+        position: relative;
+        border-radius: 0 0 16px 16px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 20px rgba(11,20,55,0.18);
+    }
+
+    .fd-ticker-inner {
+        display: flex;
+        align-items: center;
+        height: 38px;
+    }
+
+    .fd-ticker-label {
+        background: var(--gold);
+        color: var(--navy);
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        padding: 0 16px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+        flex-shrink: 0;
+        z-index: 2;
+    }
+
+        .fd-ticker-label i {
+            margin-right: 6px;
+        }
+
+    .fd-ticker-track {
+        overflow: hidden;
+        flex: 1;
+        position: relative;
+    }
+
+        .fd-ticker-track::before,
+        .fd-ticker-track::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 40px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .fd-ticker-track::before {
+            left: 0;
+            background: linear-gradient(to right, var(--navy), transparent);
+        }
+
+        .fd-ticker-track::after {
+            right: 0;
+            background: linear-gradient(to left, var(--navy), transparent);
+        }
+
+    .fd-ticker-content {
+        display: flex;
+        animation: scrollTicker 40s linear infinite;
+        white-space: nowrap;
+    }
+
+        .fd-ticker-content:hover {
+            animation-play-state: paused;
+        }
+
+    .fd-tick-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: rgba(255,255,255,0.85);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 0 28px;
+        border-right: 1px solid rgba(255,255,255,0.1);
+    }
+
+        .fd-tick-item i {
+            color: var(--gold);
+            font-size: 10px;
+        }
+
+        .fd-tick-item .hi {
+            color: var(--gold);
+            font-weight: 700;
+        }
+    @@keyframes scrollTicker {
+        0%
+
+    {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+
+    }
+
+    /* ─── ALERT BANNERS ─── */
+    .alert-strip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        border: 1px solid;
+        animation: fadeSlideIn 0.4s ease;
+    }
+
+        .alert-strip.warning {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        .alert-strip.info {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .alert-strip.danger {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .alert-strip .alert-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 13px;
+        }
+
+        .alert-strip.warning .alert-icon {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .alert-strip.info .alert-icon {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .alert-strip.danger .alert-icon {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+    .alert-blink {
+        animation: alertBlink 1.4s ease-in-out infinite;
+    }
+    @@keyframes alertBlink {
+        0%, 100%
+
+    {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+
+    }
+    @@keyframes fadeSlideIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* ─── HEADER ─── */
+    .fd-header {
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1e3a8a 100%);
+        border-radius: var(--radius);
+        padding: 24px 28px;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(11,20,55,0.25);
+    }
+
+        .fd-header::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, rgba(245,200,66,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .fd-header::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: 20%;
+            width: 300px;
+            height: 120px;
+            background: radial-gradient(ellipse, rgba(61,90,241,0.2) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+    .fd-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(245,200,66,0.15);
+        border: 1px solid rgba(245,200,66,0.4);
+        color: var(--gold);
+        font-family: 'Syne', sans-serif;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        padding: 4px 12px;
+        border-radius: 100px;
+        margin-bottom: 10px;
+    }
+
+    .fd-badge-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--gold);
+        border-radius: 50%;
+        animation: alertBlink 1s infinite;
+    }
+
+    .fd-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -0.5px;
+        margin: 0 0 3px;
+    }
+
+    .fd-subtitle {
+        font-size: 13px;
+        color: rgba(255,255,255,0.55);
+        font-weight: 500;
+    }
+
+    .fd-refnum {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--gold);
+        background: rgba(245,200,66,0.12);
+        border: 1px solid rgba(245,200,66,0.3);
+        padding: 6px 16px;
+        border-radius: 10px;
+        letter-spacing: 1px;
+    }
+
+        .fd-refnum span {
+            color: rgba(255,255,255,0.4);
+            font-size: 10px;
+            display: block;
+            margin-bottom: 2px;
+            letter-spacing: 1.5px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+    /* ─── MEMBER CARD ─── */
+    .member-live-card {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        background: linear-gradient(90deg, #eef2ff 0%, #f0fdf4 100%);
+        border: 1.5px solid #c7d2fe;
+        border-radius: 14px;
+        padding: 12px 18px;
+        margin-bottom: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .member-live-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--indigo), var(--emerald));
+            border-radius: 4px 0 0 4px;
+        }
+
+    .live-pulse {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #dcfce7;
+        border: 1px solid #86efac;
+        color: #166534;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 100px;
+        letter-spacing: 1px;
+    }
+
+    .live-dot {
+        width: 6px;
+        height: 6px;
+        background: #22c55e;
+        border-radius: 50%;
+        animation: alertBlink 0.8s infinite;
+    }
+
+    .member-info-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+        .member-info-chip i {
+            font-size: 11px;
+            color: var(--indigo);
+        }
+
+    .sep {
+        color: #cbd5e1;
+    }
+
+    .verify-warn {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #dc2626;
+        font-size: 11px;
+        font-weight: 700;
+        background: #fef2f2;
+        border: 1px solid #fca5a5;
+        padding: 4px 10px;
+        border-radius: 8px;
+    }
+
+    /* ─── SECTION CARDS ─── */
+    .fd-card {
+        background: var(--card);
+        border-radius: var(--radius);
+        border: 1.5px solid var(--border);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+        transition: box-shadow 0.25s;
+        margin-bottom: 16px;
+    }
+
+        .fd-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+    .fd-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .fd-card-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+
+    .icon-indigo {
+        background: #eef2ff;
+        color: var(--indigo);
+    }
+
+    .icon-gold {
+        background: #fffbeb;
+        color: #d97706;
+    }
+
+    .icon-emerald {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .icon-purple {
+        background: #f5f3ff;
+        color: #7c3aed;
+    }
+
+    .icon-blue {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .fd-card-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+    }
+
+    .fd-card-sub {
+        font-size: 11px;
+        color: var(--text-soft);
+        font-weight: 500;
+        margin-top: 1px;
+    }
+
+    .fd-card-body {
+        padding: 18px;
+    }
+
+    /* ─── INPUTS ─── */
+    .fd-label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+    }
+
+        .fd-label i {
+            font-size: 10px;
+        }
+
+    .fd-input {
+        width: 100%;
+        background: #f8fafc;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-main);
+        outline: none;
+        transition: all 0.2s;
+    }
+
+        .fd-input:focus {
+            border-color: var(--indigo);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(61,90,241,0.08);
+        }
+
+    .fd-input-amount {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--indigo);
+        background: #eef2ff;
+        border-color: #c7d2fe;
+        padding-left: 38px;
+    }
+
+        .fd-input-amount:focus {
+            border-color: var(--indigo);
+            background: #f5f7ff;
+        }
+
+    .fd-input-rate {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 22px;
+        font-weight: 700;
+        color: #059669;
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+        padding-right: 42px;
+    }
+
+        .fd-input-rate:focus {
+            border-color: #10b981;
+        }
+
+    .fd-select {
+        width: 100%;
+        background: #f8fafc;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-main);
+        outline: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 18px;
+        padding-right: 36px;
+    }
+
+        .fd-select:focus {
+            border-color: var(--indigo);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(61,90,241,0.08);
+        }
+
+    .fd-hint {
+        font-size: 11px;
+        font-weight: 600;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .fd-hint.amber {
+            color: #92400e;
+        }
+
+        .fd-hint.indigo {
+            color: #4338ca;
+        }
+
+        .fd-hint.green {
+            color: #065f46;
+        }
+
+    /* ─── AMOUNT WORDS ─── */
+    .amount-words {
+        font-size: 11.5px;
+        font-style: italic;
+        font-weight: 600;
+        color: var(--indigo-light);
+        margin-top: 6px;
+        min-height: 16px;
+        letter-spacing: 0.2px;
+    }
+
+    /* ─── MATURITY PANEL ─── */
+    .maturity-panel {
+        background: linear-gradient(135deg, #0b1437 0%, #1a2f6b 50%, #0d3d52 100%);
+        border-radius: var(--radius);
+        padding: 20px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(11,20,55,0.3);
+    }
+
+        .maturity-panel::before {
+            content: '₹';
+            position: absolute;
+            right: -10px;
+            top: -20px;
+            font-size: 120px;
+            font-weight: 900;
+            color: rgba(255,255,255,0.04);
+            font-family: 'Syne', sans-serif;
+            pointer-events: none;
+        }
+
+    .maturity-tag {
+        font-family: 'Syne', sans-serif;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: rgba(255,255,255,0.5);
+        text-transform: uppercase;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .maturity-tag i {
+            color: var(--gold);
+        }
+
+    .maturity-amount-label {
+        font-size: 11px;
+        color: rgba(255,255,255,0.55);
+        font-weight: 500;
+        margin-bottom: 3px;
+    }
+
+    .maturity-amount-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--gold);
+        letter-spacing: -0.5px;
+        margin-bottom: 16px;
+    }
+
+    .maturity-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .maturity-cell {
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px;
+        padding: 10px 12px;
+    }
+
+    .maturity-cell-label {
+        font-size: 9.5px;
+        color: rgba(255,255,255,0.4);
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+    }
+
+    .maturity-cell-value {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        font-weight: 600;
+        color: rgba(255,255,255,0.9);
+    }
+
+    /* ─── MEMBER PROFILE CARD ─── */
+    .member-profile-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .member-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+        object-fit: cover;
+        border: 2.5px solid #e0e7ff;
+        box-shadow: 0 4px 12px rgba(61,90,241,0.15);
+        flex-shrink: 0;
+        background: #e0e7ff;
+    }
+
+    .member-name-big {
+        font-family: 'Syne', sans-serif;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--navy);
+        margin-bottom: 5px;
+    }
+
+    .member-code-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #eef2ff;
+        color: var(--indigo);
+        border: 1px solid #c7d2fe;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 100px;
+        font-family: 'JetBrains Mono', monospace;
+        margin-bottom: 6px;
+    }
+
+    .member-meta {
+        font-size: 11.5px;
+        color: var(--text-soft);
+        font-weight: 500;
+        margin-top: 3px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .member-meta i {
+            font-size: 10px;
+        }
+
+    /* ─── FD REQUEST BOX ─── */
+    .fd-request-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+    @@media (max-width: 640px) {
+        .fd-request-grid
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    }
+
+    .req-cell {
+        border-radius: 12px;
+        padding: 10px 12px;
+        border: 1px solid;
+    }
+
+    .req-cell-label {
+        font-size: 9.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .req-cell-value {
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .req-amount {
+        background: #eef2ff;
+        border-color: #c7d2fe;
+    }
+
+        .req-amount .req-cell-label {
+            color: var(--indigo);
+        }
+
+        .req-amount .req-cell-value {
+            color: var(--navy);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+    .req-tenure {
+        background: #f5f3ff;
+        border-color: #ddd6fe;
+    }
+
+        .req-tenure .req-cell-label {
+            color: #7c3aed;
+        }
+
+        .req-tenure .req-cell-value {
+            color: #5b21b6;
+        }
+
+    .req-rate {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+    }
+
+        .req-rate .req-cell-label {
+            color: #059669;
+        }
+
+        .req-rate .req-cell-value {
+            color: #065f46;
+        }
+
+    .req-plain {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+    }
+
+        .req-plain .req-cell-label {
+            color: var(--text-soft);
+            font-size: 9px;
+        }
+
+        .req-plain .req-cell-value {
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+    /* ─── STATUS BADGE ─── */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 100px;
+        font-size: 11px;
+        font-weight: 800;
+        border: 1px solid;
+    }
+
+    /* ─── SUBMIT BAR ─── */
+    .submit-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 0 0;
+        border-top: 1.5px solid var(--border);
+        margin-top: 8px;
+    }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 20px;
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+    .btn-create {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 26px;
+        background: linear-gradient(135deg, #3d5af1, #6b21a8);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-family: 'Syne', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: all 0.25s;
+        box-shadow: 0 4px 16px rgba(61,90,241,0.35);
+    }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(61,90,241,0.5);
+            background: linear-gradient(135deg, #2d4be0, #581c87);
+        }
+
+        .btn-create i {
+            font-size: 11px;
+        }
+
+    /* ─── STEP INDICATOR ─── */
+    .step-row {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-bottom: 18px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .step-num {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+        .step-num.done {
+            background: var(--emerald);
+            color: white;
+        }
+
+        .step-num.active {
+            background: var(--indigo);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(61,90,241,0.2);
+        }
+
+        .step-num.pending {
+            background: #e2e8f0;
+            color: #94a3b8;
+        }
+
+    .step-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-soft);
+    }
+
+        .step-label.active {
+            color: var(--indigo);
+        }
+
+    .step-line {
+        flex: 1;
+        height: 2px;
+        background: #e2e8f0;
+        margin: 0 8px;
+        min-width: 20px;
+    }
+
+        .step-line.done {
+            background: var(--emerald);
+        }
+
+    /* ─── IMPORTANT NOTICE STRIP ─── */
+    .notice-strip {
+        background: linear-gradient(90deg, #fef3c7, #fef9ee);
+        border: 1.5px solid #fbbf24;
+        border-radius: 14px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .notice-icon {
+        width: 36px;
+        height: 36px;
+        background: #fbbf24;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .notice-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 12px;
+        font-weight: 800;
+        color: #92400e;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 3px;
+    }
+
+    .notice-body {
+        font-size: 12px;
+        color: #78350f;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+    @@media (max-width: 640px) {
+        .grid-2, .grid-3
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+    @@media (min-width: 641px) and (max-width: 1023px) {
+        .grid-3
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    }
+
+    .main-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    @@media (max-width: 900px) {
+        .main-layout
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .currency-prefix {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--indigo);
+        pointer-events: none;
+    }
+
+    .percent-suffix {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 15px;
+        font-weight: 700;
+        color: #059669;
+        pointer-events: none;
+    }
+
+    .input-wrap {
+        position: relative;
+    }
+</style>
+
+<div class="max-w-5xl mx-auto px-4 py-4 mb-10">
+
+ 
+    <div class="fd-ticker-wrap">
+        <div class="fd-ticker-inner">
+            <div class="fd-ticker-label">
+                <i class="fas fa-broadcast-tower"></i> LIVE ALERTS
+            </div>
+            <div class="fd-ticker-track">
+                <div class="fd-ticker-content">
+                  
+                    <span class="fd-tick-item"><i class="fas fa-circle"></i> FD Interest Rates Updated — New Rate Effective from <span class="hi">01 May 2026</span></span>
+                    <span class="fd-tick-item"><i class="fas fa-shield-alt"></i> Verify member KYC before creating FD — <span class="hi">Mandatory</span></span>
+                    <span class="fd-tick-item"><i class="fas fa-lock"></i> All FD entries are <span class="hi">permanent & irreversible</span> once submitted</span>
+                    <span class="fd-tick-item"><i class="fas fa-calendar-alt"></i> FD auto-renews if maturity date falls on <span class="hi">Bank Holiday</span> — next working day applies</span>
+                    <span class="fd-tick-item"><i class="fas fa-rupee-sign"></i> Minimum FD Amount: <span class="hi">₹ 5,000</span> &nbsp;|&nbsp; Maximum: <span class="hi">₹ 25,00,000</span></span>
+                    <span class="fd-tick-item"><i class="fas fa-info-circle"></i> TDS applicable on interest above <span class="hi">₹ 40,000/year</span> as per Income Tax Act</span>
+                    <span class="fd-tick-item"><i class="fas fa-phone-alt"></i> For queries contact: <span class="hi">Support Desk — Ext. 108</span></span>
+                 
+                    <span class="fd-tick-item"><i class="fas fa-circle"></i> FD Interest Rates Updated — New Rate Effective from <span class="hi">01 May 2026</span></span>
+                    <span class="fd-tick-item"><i class="fas fa-shield-alt"></i> Verify member KYC before creating FD — <span class="hi">Mandatory</span></span>
+                    <span class="fd-tick-item"><i class="fas fa-lock"></i> All FD entries are <span class="hi">permanent & irreversible</span> once submitted</span>
+                    <span class="fd-tick-item"><i class="fas fa-calendar-alt"></i> FD auto-renews if maturity date falls on <span class="hi">Bank Holiday</span> — next working day applies</span>
+                    <span class="fd-tick-item"><i class="fas fa-rupee-sign"></i> Minimum FD Amount: <span class="hi">₹ 5,000</span> &nbsp;|&nbsp; Maximum: <span class="hi">₹ 25,00,000</span></span>
+                    <span class="fd-tick-item"><i class="fas fa-info-circle"></i> TDS applicable on interest above <span class="hi">₹ 40,000/year</span> as per Income Tax Act</span>
+                    <span class="fd-tick-item"><i class="fas fa-phone-alt"></i> For queries contact: <span class="hi">Support Desk — Ext. 108</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ STEP INDICATOR ═══ -->
+   @*  <div class="step-row">
+        <div class="step-item">
+            <div class="step-num done"><i class="fas fa-check" style="font-size:10px;"></i></div>
+            <span class="step-label">Member Select</span>
+        </div>
+        <div class="step-line done"></div>
+        <div class="step-item">
+            <div class="step-num active">2</div>
+            <span class="step-label active" style="color:var(--indigo); font-weight:800;">FD Details</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+            <div class="step-num pending">3</div>
+            <span class="step-label">Confirm & Sign</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+            <div class="step-num pending">4</div>
+            <span class="step-label">FD Created ✓</span>
+        </div>
+    </div> *@
+
+    <!-- ═══ HEADER ═══ -->
+    <div class="fd-header">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:14px; position:relative; z-index:1;">
+            <div>
+                <div class="fd-badge"><div class="fd-badge-dot"></div> NEW FD ACCOUNT</div>
+                <h1 class="fd-title">नया फिक्स्ड डिपॉजिट</h1>
+                <p class="fd-subtitle">Create Fixed Deposit Account &nbsp;/&nbsp; Thrift Society Management</p>
+            </div>
+            <div>
+                <div class="fd-refnum">
+                    <span>Reference No.</span>
+                    @Model.FDNumber
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ IMPORTANT NOTICE ═══ -->
+    <div class="notice-strip">
+        <div class="notice-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div>
+            <div class="notice-title">⚠ महत्वपूर्ण सूचना — Important Notice</div>
+            <div class="notice-body">
+                यह FD एक बार बनने के बाद <strong>बदली नहीं जा सकती</strong>। कृपया सभी विवरण Submit करने से पहले सावधानीपूर्वक जाँचें।
+                FD cannot be modified after creation. All fields are permanent — verify carefully before submitting.
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ ALERT BANNERS ═══ -->
+    <div class="alert-strip warning">
+        <div class="alert-icon"><i class="fas fa-user-check"></i></div>
+        <div>सदस्य का Aadhaar एवं Mobile Number वेरीफाई करें — Verify member Aadhaar & Mobile before proceeding.</div>
+    </div>
+    <div class="alert-strip info">
+        <div class="alert-icon"><i class="fas fa-info-circle"></i></div>
+        <div>Interest rate <strong>% Per Annum</strong> में दर्ज करें। Simple interest automatically calculated below.</div>
+    </div>
+
+    <!-- ═══ MEMBER LIVE CARD ═══ -->
+    @if (Model?.Member != null)
+    {
+        <div class="member-live-card">
+            <div class="live-pulse"><div class="live-dot"></div> LIVE</div>
+            <span class="member-info-chip"><i class="fas fa-user"></i> @Model.Member.MemberFullName</span>
+            <span class="sep">•</span>
+            <span class="member-info-chip"><i class="fas fa-id-badge"></i> @Model.Member.MemberCode</span>
+            <span class="sep">•</span>
+            <span class="member-info-chip"><i class="fas fa-phone"></i> @Model.Member.MobileNumber</span>
+            <div class="verify-warn">
+                <i class="fas fa-exclamation-triangle alert-blink"></i> Save करने से पहले Verify करें
+            </div>
+        </div>
+    }
+
+    <!-- ═══ MAIN FORM ═══ -->
+    @if (Model?.Member != null && ViewData.ModelState.ErrorCount > 0)
+    {
+        <div class="alert-strip danger" style="margin-bottom:14px;">
+            <div class="alert-icon"><i class="fas fa-times-circle"></i></div>
+            <div asp-validation-summary="ModelOnly"></div>
+        </div>
+    }
+
+    <form asp-action="Create" method="post">
+        <input type="hidden" asp-for="FDNumber" />
+        @if (Model.FDRequestId.HasValue)
+        {
+            <input type="hidden" asp-for="FDRequestId" />
+        }
+
+        <!-- ═══ FD REQUEST REVIEW ═══ -->
+        @if (Model.FDRequest != null)
+        {
+            <div class="fd-card">
+                <div class="fd-card-header">
+                    <div class="fd-card-icon icon-gold"><i class="fas fa-file-invoice-dollar"></i></div>
+                    <div>
+                        <div class="fd-card-title">FD Request Details</div>
+                        <div class="fd-card-sub">Verification View — Please Confirm All Fields</div>
+                    </div>
+                </div>
+                <div class="fd-card-body">
+                    <div class="fd-request-grid">
+                        <div class="req-cell req-amount">
+                            <div class="req-cell-label">Requested Amount</div>
+                            <div class="req-cell-value">₹@Model.FDRequest.Amount.ToString("N2")</div>
+                        </div>
+                        <div class="req-cell req-tenure">
+                            <div class="req-cell-label">Tenure</div>
+                            <div class="req-cell-value">@Model.FDRequest.TenureMonths <span style="font-size:12px;">mo.</span></div>
+                        </div>
+                        <div class="req-cell req-rate">
+                            <div class="req-cell-label">Interest Rate</div>
+                            <div class="req-cell-value">@Model.FDRequest.InterestRate<span style="font-size:14px;">%</span></div>
+                        </div>
+                        <div class="req-cell req-plain">
+                            <div class="req-cell-label">Calculation</div>
+                            <div class="req-cell-value">@Model.FDRequest.InterestCalculation</div>
+                        </div>
+                        <div class="req-cell req-plain">
+                            <div class="req-cell-label">Frequency</div>
+                            <div class="req-cell-value">@Model.FDRequest.InterestFrequency</div>
+                        </div>
+                        <div class="req-cell req-plain">
+                            <div class="req-cell-label">Payment Mode</div>
+                            <div class="req-cell-value">@Model.FDRequest.PaymentMode</div>
+                        </div>
+                        <div class="req-cell req-plain">
+                            <div class="req-cell-label">Payment Ref.</div>
+                            <div class="req-cell-value" style="font-family:'JetBrains Mono',monospace; font-size:12px;">@(Model.FDRequest.PaymentReference ?? "—")</div>
+                        </div>
+                        <div class="req-cell req-plain">
+                            <div class="req-cell-label">Requested On</div>
+                            <div class="req-cell-value">@Model.FDRequest.CreatedAt.ToString("dd MMM yyyy")</div>
+                        </div>
+                        <div class="req-cell req-plain">
+                            <div class="req-cell-label">Status</div>
+                            <div style="margin-top:4px;">
+                                <span class="status-badge
+                                        @(Model.FDRequest.Status == FDRequestStatus.Pending ? "bg-yellow-50 text-yellow-800 border-yellow-300" :
+                                                                            Model.FDRequest.Status == FDRequestStatus.Verified ? "bg-green-50 text-green-800 border-green-300" :
+                                                                            "bg-red-50 text-red-800 border-red-300")">
+                                                                                                                  <span style="width:6px;height:6px;border-radius:50%;display:inline-block;
+                                            @(Model.FDRequest.Status == FDRequestStatus.Pending ? "background:#eab308;" :
+                                                                                    Model.FDRequest.Status == FDRequestStatus.Verified ? "background:#22c55e;" :
+                                                                                    "background:#ef4444;")"></span>
+                                @Model.FDRequest.Status
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+                }
+
+      
+        <div class="main-layout">
+
+            <!-- LEFT COLUMN -->
+            <div>
+                <!-- Member Profile -->
+                @if (Model?.Member != null)
+                {
+                    <input type="hidden" asp-for="MemberId" />
+                    <div class="fd-card">
+                        <div class="fd-card-header">
+                            <div class="fd-card-icon icon-blue"><i class="fas fa-user-circle"></i></div>
+                            <div>
+                                <div class="fd-card-title">Member Details</div>
+                                <div class="fd-card-sub">Linked FD holder account</div>
+                            </div>
+                        </div>
+                        <div class="fd-card-body">
+                            <div class="member-profile-card">
+                                <img src="@(!string.IsNullOrEmpty(Model.Member?.PhotoPath) ? Url.Content(Model.Member.PhotoPath) : "/images/default-user.png")"
+                                     class="member-avatar" alt="Member Photo" />
+                                <div>
+                                    <div class="member-name-big">@Model.Member.MemberFullName</div>
+                                    <div class="member-code-chip"><i class="fas fa-id-badge"></i> @Model.Member.MemberCode</div>
+                                    <div class="member-meta"><i class="fas fa-phone-alt" style="color:var(--emerald);"></i> @Model.Member.MobileNumber</div>
+                                    <div class="member-meta" style="flex-wrap:wrap;"><i class="fas fa-map-marker-alt" style="color:#ef4444;"></i> @(Model.Member.Address ?? "N/A")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Principal Amount -->
+                <div class="fd-card">
+                    <div class="fd-card-header">
+                        <div class="fd-card-icon icon-indigo"><i class="fas fa-rupee-sign"></i></div>
+                        <div>
+                            <div class="fd-card-title">FD Investment Amount</div>
+                            <div class="fd-card-sub">Principal deposit value in INR</div>
+                        </div>
+                    </div>
+                    <div class="fd-card-body">
+                        <label class="fd-label"><i class="fas fa-rupee-sign"></i> Amount <span style="color:#ef4444;">*</span></label>
+                        <div class="input-wrap">
+                            <span class="currency-prefix">₹</span>
+                            <input type="text" id="PrincipalAmount_Display"
+                                   oninput="formatAmount(this)" autocomplete="off"
+                                   class="fd-input fd-input-amount"
+                                   placeholder="0,00,000" style="padding-left:36px;" />
+                            <input type="hidden" asp-for="PrincipalAmount" id="PrincipalAmount" />
+                        </div>
+                        <div class="amount-words" id="principalAmountWords"></div>
+                        <span asp-validation-for="PrincipalAmount" class="fd-hint" style="color:#ef4444; margin-top:6px;"></span>
+                        <p class="fd-hint amber"><i class="fas fa-info-circle"></i> कृपया सिर्फ संख्या दर्ज करें। Commas automatic.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div>
+                <!-- Dates & Tenure -->
+                <div class="fd-card">
+                    <div class="fd-card-header">
+                        <div class="fd-card-icon icon-purple"><i class="fas fa-calendar-alt"></i></div>
+                        <div>
+                            <div class="fd-card-title">Duration & Timeline</div>
+                            <div class="fd-card-sub">Start date and tenure in months</div>
+                        </div>
+                    </div>
+                    <div class="fd-card-body">
+                        <div class="grid-2">
+                            <div>
+                                <label class="fd-label"><i class="fas fa-calendar-check" style="color:#2563eb;"></i> Start Date</label>
+                                <input asp-for="StartDate" id="StartDate" type="date" class="fd-input" />
+                            </div>
+                            <div>
+                                <label class="fd-label"><i class="fas fa-clock" style="color:#d97706;"></i> Tenure (Months) <span style="color:#ef4444;">*</span></label>
+                                <input asp-for="TenureMonths" id="TenureMonths" class="fd-input" placeholder="12" />
+                            </div>
+                        </div>
+                        <p class="fd-hint amber" style="margin-top:10px;"><i class="fas fa-lightbulb"></i> महीनों में दर्ज करें। Example: 6, 12, 24, 36</p>
+                    </div>
+                </div>
+
+                <!-- Interest Rate -->
+                <div class="fd-card">
+                    <div class="fd-card-header">
+                        <div class="fd-card-icon icon-emerald"><i class="fas fa-chart-line"></i></div>
+                        <div>
+                            <div class="fd-card-title">ROI / Interest Rate</div>
+                            <div class="fd-card-sub">Annual interest rate — % Per Annum</div>
+                        </div>
+                    </div>
+                    <div class="fd-card-body">
+                        <div class="input-wrap">
+                            <input asp-for="InterestRate" id="InterestRate"
+                                   class="fd-input fd-input-rate"
+                                   placeholder="8.5" />
+                            <span class="percent-suffix">%</span>
+                        </div>
+                        <p class="fd-hint green" style="margin-top:8px;"><i class="fas fa-percentage"></i> वार्षिक ब्याज दर % में। Example: 8.5%</p>
+                    </div>
+                </div>
+
+                <!-- Maturity Panel -->
+                <div class="maturity-panel">
+                    <div class="maturity-tag"><i class="fas fa-calculator"></i> INVESTMENT PROJECTION</div>
+                    <div class="maturity-amount-label">Estimated Maturity Amount</div>
+                    <div class="maturity-amount-value">
+                        ₹&nbsp;<span id="MaturityAmountDisplay">0.00</span>
+                        <input asp-for="MaturityAmount" id="MaturityAmount" type="hidden" />
+                    </div>
+                    <div class="maturity-row">
+                        <div class="maturity-cell">
+                            <div class="maturity-cell-label">Initial Principal</div>
+                            <div class="maturity-cell-value" id="InitialPrincipalDisplay">—</div>
+                            <input asp-for="InitialPrincipalAmount" id="InitialPrincipalAmount" type="hidden" />
+                        </div>
+                        <div class="maturity-cell">
+                            <div class="maturity-cell-label">Maturity Date</div>
+                            <div class="maturity-cell-value" id="MaturityDateDisplay">—</div>
+                            <input asp-for="MaturityDate" id="MaturityDate" type="hidden" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ FD CONFIGURATION ═══ -->
+        <div class="fd-card" style="margin-top:0;">
+            <div class="fd-card-header">
+                <div class="fd-card-icon icon-indigo"><i class="fas fa-cogs"></i></div>
+                <div>
+                    <div class="fd-card-title">FD Configuration Settings</div>
+                    <div class="fd-card-sub">Please verify all settings carefully before submitting</div>
+                </div>
+            </div>
+            <div class="fd-card-body">
+                <div class="grid-3" style="margin-bottom:14px;">
+                    <div>
+                        <label class="fd-label"><i class="fas fa-toggle-on" style="color:var(--indigo);"></i> Status</label>
+                        <select asp-for="Status" id="Status" asp-items="Html.GetEnumSelectList<FDStatus>()" class="fd-select"></select>
+                    </div>
+                    <div>
+                        <label class="fd-label"><i class="fas fa-calculator" style="color:#7c3aed;"></i> Calculation Type</label>
+                        <select asp-for="InterestCalculation" id="InterestCalculation" class="fd-select">
+                            <option value="">-- Select Type --</option>
+                            @foreach (var item in Html.GetEnumSelectList<InterestCalculationType>())
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="fd-label"><i class="fas fa-redo" style="color:var(--emerald);"></i> Frequency <span style="color:#ef4444;">*</span></label>
+                        <select asp-for="InterestFrequency" id="InterestFrequency" class="fd-select">
+                            <option value="">-- Select Frequency --</option>
+                            @foreach (var item in Html.GetEnumSelectList<InterestFrequency>())
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="fd-label"><i class="fas fa-user-check" style="color:#2563eb;"></i> Requested Approver</label>
+                    <select asp-for="VerifiedBy" class="fd-select" asp-items="ViewBag.RequestedLeaderId">
+                        <option value="">-- Choose Society Leader --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ SUBMIT BAR ═══ -->
+        <div class="submit-bar">
+            <button type="button" onclick="history.back()" class="btn-cancel">
+                <i class="fas fa-arrow-left"></i> वापस जाएं
+            </button>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:11px; color:var(--text-soft); font-weight:600; max-width:160px; text-align:right; line-height:1.4;">
+                    <i class="fas fa-lock" style="color:var(--indigo);"></i> Submit करने के बाद बदलाव नहीं होगा
+                </span>
+                <button type="submit" onclick="return confirmFDCreate(event)" class="btn-create">
+                    <i class="fas fa-shield-alt"></i> Create FD
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    /* ─── AMOUNT HELPERS ─── */
+    const numberToWords = n => {
+        if (!n || n == 0) return '';
+        const ones = ['', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छः', 'सात', 'आठ', 'नौ',
+                       'दस', 'ग्यारह', 'बारह', 'तेरह', 'चौदह', 'पंद्रह', 'सोलह', 'सत्रह', 'अठारह', 'उन्नीस'];
+        const tens = ['', '', 'बीस', 'तीस', 'चालीस', 'पचास', 'साठ', 'सत्तर', 'अस्सी', 'नब्बे'];
+        if (n < 20) return ones[n];
+        if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+        if (n < 1000) return ones[Math.floor(n / 100)] + ' सौ' + (n % 100 ? ' ' + numberToWords(n % 100) : '');
+        if (n < 100000) return numberToWords(Math.floor(n / 1000)) + ' हज़ार' + (n % 1000 ? ' ' + numberToWords(n % 1000) : '');
+        if (n < 10000000) return numberToWords(Math.floor(n / 100000)) + ' लाख' + (n % 100000 ? ' ' + numberToWords(n % 100000) : '');
+        return numberToWords(Math.floor(n / 10000000)) + ' करोड़' + (n % 10000000 ? ' ' + numberToWords(n % 10000000) : '');
+    };
+
+    function formatAmount(input) {
+        let value = input.value.replace(/,/g, '').replace(/\D/g, '');
+        if (value === '') {
+            document.getElementById('PrincipalAmount').value = '';
+            input.value = '';
+            document.getElementById('principalAmountWords').textContent = '';
+            return;
+        }
+        document.getElementById('PrincipalAmount').value = value;
+        input.value = Number(value).toLocaleString('en-IN');
+        const words = numberToWords(parseInt(value));
+        document.getElementById('principalAmountWords').textContent = words ? '✦ ' + words + ' रुपये' : '';
+        calculateFD();
+    }
+
+    function calculateFD() {
+        const principal = parseFloat(document.getElementById("PrincipalAmount").value) || 0;
+        const rate      = parseFloat(document.getElementById("InterestRate").value) || 0;
+        const months    = parseInt(document.getElementById("TenureMonths").value) || 0;
+        const startDate = document.getElementById("StartDate").value;
+
+        if (!startDate || principal <= 0 || rate <= 0 || months <= 0) {
+            document.getElementById("MaturityAmountDisplay").textContent = "0.00";
+            document.getElementById("MaturityAmount").value = "0.00";
+            document.getElementById("MaturityDateDisplay").textContent = "—";
+            document.getElementById("MaturityDate").value = "";
+            document.getElementById("InitialPrincipalDisplay").textContent = "—";
+            document.getElementById("InitialPrincipalAmount").value = "";
+            return;
+        }
+
+        const interest      = (principal * rate * months) / (100 * 12);
+        const maturityAmount = principal + interest;
+
+        document.getElementById("MaturityAmountDisplay").textContent =
+            maturityAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        document.getElementById("MaturityAmount").value = maturityAmount.toFixed(2);
+        document.getElementById("InitialPrincipalDisplay").textContent =
+            "₹ " + principal.toLocaleString('en-IN');
+        document.getElementById("InitialPrincipalAmount").value = principal;
+
+        const sd = new Date(startDate);
+        sd.setMonth(sd.getMonth() + months);
+        const matStr = sd.toISOString().split('T')[0];
+        document.getElementById("MaturityDate").value = matStr;
+        document.getElementById("MaturityDateDisplay").textContent =
+            sd.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    }
+
+    ["InterestRate", "TenureMonths", "StartDate"].forEach(id =>
+        document.getElementById(id).addEventListener("input", calculateFD)
+    );
+
+    function validateFDForm() {
+        const principal = document.getElementById("PrincipalAmount").value.trim();
+        const rate      = document.getElementById("InterestRate").value.trim();
+        const months    = document.getElementById("TenureMonths").value.trim();
+        const startDate = document.getElementById("StartDate").value.trim();
+        const member    = document.getElementsByName("MemberId")[0];
+
+        const errors = [
+            [member && (member.value === "" || member.value === "0"), "कृपया एक सदस्य चुनें। (Please select a member.)"],
+            [principal === "" || parseFloat(principal) <= 0, "Principal Amount 0 से अधिक होनी चाहिए।"],
+            [parseFloat(principal) < 5000, "Minimum FD Amount ₹ 5,000 है।"],
+            [rate === "" || parseFloat(rate) <= 0, "Interest Rate 0 से अधिक होनी चाहिए।"],
+            [months === "" || parseInt(months) <= 0, "Tenure 0 से अधिक होनी चाहिए।"],
+            [startDate === "", "Start Date आवश्यक है।"]
+        ];
+
+        for (let [condition, msg] of errors) {
+            if (condition) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Validation Error",
+                    text: msg,
+                    confirmButtonColor: "#ef4444",
+                    customClass: { popup: 'rounded-2xl' }
+                });
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function confirmFDCreate(e) {
+        e.preventDefault();
+        if (!validateFDForm()) return false;
+
+        const memberName = "@(Model?.Member?.MemberFullName ?? "-")";
+        const memberCode = "@(Model?.Member?.MemberCode ?? "-")";
+        const mobile     = "@(Model?.Member?.MobileNumber ?? "-")";
+        const address    = "@(Model?.Member?.Address ?? "-")";
+        const aadhaar    = "@(Model?.Member?.AadharNumber ?? "-")";
+
+        const principal  = document.getElementById("PrincipalAmount_Display").value;
+        const rate       = document.getElementById("InterestRate").value;
+        const tenure     = document.getElementById("TenureMonths").value;
+        const startDate  = document.getElementById("StartDate").value;
+        const maturityAmt = document.getElementById("MaturityAmountDisplay").textContent;
+        const maturityDt  = document.getElementById("MaturityDateDisplay").textContent;
+        const status     = document.getElementById("Status").selectedOptions[0].text;
+        const intCalc    = document.getElementById("InterestCalculation").selectedOptions[0].text;
+        const intFreq    = document.getElementById("InterestFrequency").selectedOptions[0].text;
+
+        Swal.fire({
+            title: '<span style="font-family:Syne,sans-serif; font-weight:900; color:#0b1437; text-transform:uppercase; letter-spacing:1px; font-size:15px;">FD Creation — Final Review</span>',
+            icon: "info",
+            iconColor: "#3d5af1",
+            width: 760,
+            background: '#f8fafc',
+            html: `
+              <div style="text-align:left; font-family:'DM Sans',sans-serif; color:#475569; padding:4px 0 0;">
+
+                <div style="background:#0b1437; border-radius:14px; padding:14px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <div style="font-size:9px; color:rgba(255,255,255,0.45); font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:3px;">MEMBER</div>
+                    <div style="font-family:'Syne',sans-serif; font-size:17px; font-weight:800; color:#fff;">${memberName}</div>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#f5c842; margin-top:3px;">${memberCode} &nbsp;|&nbsp; ${mobile}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:9px; color:rgba(255,255,255,0.45); font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:3px;">AADHAAR</div>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#fff; font-weight:700;">${aadhaar}</div>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                  <div style="background:linear-gradient(135deg,#ecfdf5,#d1fae5); padding:14px; border-radius:14px; border:1px solid #a7f3d0;">
+                    <div style="font-size:9px; color:#065f46; font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">PRINCIPAL</div>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:800; color:#047857;">₹ ${principal}</div>
+                  </div>
+                  <div style="background:linear-gradient(135deg,#eff6ff,#dbeafe); padding:14px; border-radius:14px; border:1px solid #bfdbfe;">
+                    <div style="font-size:9px; color:#1e40af; font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">MATURITY AMOUNT</div>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:800; color:#1d4ed8;">₹ ${maturityAmt}</div>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;">
+                  <div style="background:#fff; border:1px solid #e2e8f0; padding:10px; border-radius:10px;">
+                    <div style="font-size:9px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:3px;">Rate</div>
+                    <div style="font-weight:800; color:#1e293b;">${rate}% P.A.</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #e2e8f0; padding:10px; border-radius:10px;">
+                    <div style="font-size:9px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:3px;">Tenure</div>
+                    <div style="font-weight:800; color:#1e293b;">${tenure} Months</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #e2e8f0; padding:10px; border-radius:10px;">
+                    <div style="font-size:9px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:3px;">Frequency</div>
+                    <div style="font-weight:800; color:#1e293b;">${intFreq}</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #e2e8f0; padding:10px; border-radius:10px;">
+                    <div style="font-size:9px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:3px;">Start Date</div>
+                    <div style="font-weight:800; color:#1e293b;">${startDate}</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #e2e8f0; padding:10px; border-radius:10px;">
+                    <div style="font-size:9px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:3px;">Maturity Date</div>
+                    <div style="font-weight:800; color:#1e293b;">${maturityDt}</div>
+                  </div>
+                  <div style="background:#fff; border:1px solid #e2e8f0; padding:10px; border-radius:10px;">
+                    <div style="font-size:9px; color:#94a3b8; font-weight:700; text-transform:uppercase; margin-bottom:3px;">Calculation</div>
+                    <div style="font-weight:800; color:#1e293b;">${intCalc}</div>
+                  </div>
+                </div>
+
+                <div style="background:#fff7ed; border:1.5px solid #fbbf24; border-radius:12px; padding:14px;">
+                  <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer;">
+                    <input type="checkbox" id="fdConfirmCheck"
+                      style="width:18px; height:18px; accent-color:#3d5af1; margin-top:2px; cursor:pointer; flex-shrink:0;" />
+                    <span style="font-weight:700; color:#7c2d12; font-size:12px; line-height:1.6;">
+                      मैं पुष्टि करता/करती हूँ कि सभी विवरण सही हैं।
+                      I confirm all details are correct. I understand this action is
+                      <span style="background:#dc2626; color:white; padding:1px 6px; border-radius:5px; font-size:11px; font-weight:800;">permanent & irreversible</span>.
+                    </span>
+                  </label>
+                </div>
+              </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-shield-alt" style="margin-right:6px;"></i> Finalize & Create FD',
+            cancelButtonText:  '<i class="fas fa-arrow-left" style="margin-right:6px;"></i> वापस जाएं',
+            confirmButtonColor: "#3d5af1",
+            cancelButtonColor:  "#94a3b8",
+            reverseButtons: true,
+            focusConfirm: false,
+            customClass: {
+                popup: 'rounded-2xl',
+                confirmButton: 'rounded-xl font-bold',
+                cancelButton:  'rounded-xl font-bold'
+            },
+            didOpen: () => {
+                const btn = Swal.getConfirmButton();
+                btn.disabled = true;
+                btn.style.opacity = '0.45';
+                btn.style.cursor  = 'not-allowed';
+                document.getElementById("fdConfirmCheck").addEventListener("change", function () {
+                    btn.disabled    = !this.checked;
+                    btn.style.opacity = this.checked ? '1' : '0.45';
+                    btn.style.cursor  = this.checked ? 'pointer' : 'not-allowed';
+                });
+            }
+        }).then(result => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Processing...',
+                    html: '<div style="font-weight:600; color:#64748b; margin-top:8px;">FD Details सुरक्षित हो रहे हैं…</div>',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+                e.target.closest("form").submit();
+            }
+        });
+
+        return false;
+    }
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @using ERP_Drift_Society.Models.FD_Master_Model                                          ///////////// 1111111111111111
+@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model ERP_Drift_Society.Models.FD_Master_Model.FDMaster
+
+@{
+    ViewData["Title"] = "नया FD बनाएँ / Create New FD";
+}
+
+<style>
+    @@keyframes marquee {
+        0% {
+            transform: translateX(100%);
+        }
+
+        100% {
+            transform: translateX(-100%);
+        }
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @@keyframes shimmer {
+        0% {
+            background-position: -1000px 0;
+        }
+
+        100% {
+            background-position: 1000px 0;
+        }
+    }
+
+    @@keyframes pulse-glow {
+        0%, 100% {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        50% {
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.6);
+        }
+    }
+
+    .animate-marquee {
+        display: inline-block;
+        animation: marquee 30s linear infinite;
+    }
+
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+    .animate-float {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .shimmer-effect {
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        background-size: 200% 100%;
+        animation: shimmer 2s infinite;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .gradient-border {
+        position: relative;
+        background: white;
+    }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1.5rem;
+            padding: 2px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 0.6;
+        filter: invert(0.5);
+    }
+
+    .input-glow:focus {
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        border-color: #6366f1;
+    }
+</style>
+
+<div class="max-w-7xl mx-auto p-4 md:p-8 mb-12">
+
+  
+    <div class="glass-card rounded-3xl shadow-2xl p-8 mb-8 border border-indigo-100 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-indigo-400/20 to-purple-400/20 rounded-full blur-3xl -mr-32 -mt-32"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-3 px-5 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-full text-xs font-black mb-4 shadow-lg animate-pulse">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+                    </span>
+                    NEW FD ACCOUNT
+                </div>
+                <h1 class="text-4xl md:text-5xl font-black bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 bg-clip-text text-transparent mb-2 flex items-center gap-4">
+                    <span class="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl shadow-indigo-300/50 animate-float">
+                        <i class="fas fa-piggy-bank text-white text-2xl"></i>
+                    </span>
+                    नया फिक्स्ड डिपॉजिट
+                </h1>
+                <p class="text-gray-600 font-semibold text-lg">Create Fixed Deposit Account</p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-2">
+                    <i class="fas fa-barcode mr-2"></i>Reference Number
+                </span>
+                <span class="inline-block text-2xl font-mono font-black text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text px-6 py-3 bg-gray-50 rounded-2xl border-2 border-indigo-200 shadow-lg">
+                    @Model.FDNumber
+                </span>
+            </div>
+        </div>
+    </div>
+
+    @if (Model?.Member != null)
+    {
+     
+        <div class="mb-8 overflow-hidden rounded-3xl border-2 border-blue-200 bg-gradient-to-r from-blue-50 via-white to-indigo-50 shadow-xl">
+            <div class="flex items-center px-4 py-4">
+                <div class="z-10 flex items-center gap-3 bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white shadow-2xl rounded-2xl ml-3">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+                    </span>
+                    LIVE MEMBER INFO
+                </div>
+                <div class="relative flex-1 overflow-hidden">
+                    <div class="animate-marquee whitespace-nowrap py-2 text-sm font-bold text-slate-700">
+                        <span class="mx-8">
+                            <i class="fas fa-user text-blue-600 mr-2"></i>
+                            <span class="text-indigo-900">@Model.Member.MemberFullName</span>
+                        </span>
+                        <span class="mx-4 text-slate-300">•</span>
+                        <span class="mx-8">
+                            <i class="fas fa-id-badge text-purple-600 mr-2"></i>
+                            <span class="text-purple-900">Code: @Model.Member.MemberCode</span>
+                        </span>
+                        <span class="mx-4 text-slate-300">•</span>
+                        <span class="mx-8">
+                            <i class="fas fa-phone text-green-600 mr-2"></i>
+                            <span class="text-green-900">@Model.Member.MobileNumber</span>
+                        </span>
+                        <span class="mx-4 text-slate-300">•</span>
+                        <span class="mx-8 text-red-600 font-black animate-pulse">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Verify details before saving
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="space-y-8">
+        <div asp-validation-summary="ModelOnly"
+             class="p-6 text-sm text-red-700 bg-red-50 border-l-4 border-red-500 rounded-2xl shadow-lg flex items-start gap-3">
+            <i class="fas fa-exclamation-circle text-2xl mt-1"></i>
+            <div class="font-semibold"></div>
+        </div>
+
+        <input type="hidden" asp-for="FDNumber" />
+        @if (Model.FDRequestId.HasValue)
+        {
+            <input type="hidden" asp-for="FDRequestId" />
+        }
+
+        @if (Model.FDRequest != null)
+        {
+           
+            <div class="glass-card rounded-3xl border-2 border-amber-200 shadow-2xl overflow-hidden">
+                <div class="flex items-center gap-4 px-8 py-6 bg-gradient-to-r from-amber-100 to-yellow-100 border-b-2 border-amber-200">
+                    <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+                        <i class="fas fa-file-invoice-dollar text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-amber-900 uppercase tracking-wider">
+                            FD Request Details
+                        </h2>
+                        <p class="text-xs text-amber-700 font-semibold">Verification View - Please Confirm</p>
+                    </div>
+                </div>
+
+                <div class="p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-5 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl border-2 border-indigo-200">
+                        <span class="block text-[10px] font-black uppercase text-indigo-600 mb-2 tracking-wider">
+                            <i class="fas fa-rupee-sign mr-1"></i>Requested Amount
+                        </span>
+                        <span class="text-3xl font-black text-indigo-900">
+                            ₹@Model.FDRequest.Amount.ToString("N2")
+                        </span>
+                    </div>
+
+                    <div class="p-5 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl border-2 border-purple-200">
+                        <span class="block text-[10px] font-black uppercase text-purple-600 mb-2 tracking-wider">
+                            <i class="fas fa-calendar mr-1"></i>Tenure
+                        </span>
+                        <span class="text-2xl font-black text-purple-900">@Model.FDRequest.TenureMonths Months</span>
+                    </div>
+
+                    <div class="p-5 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl border-2 border-green-200">
+                        <span class="block text-[10px] font-black uppercase text-green-600 mb-2 tracking-wider">
+                            <i class="fas fa-percentage mr-1"></i>Interest Rate
+                        </span>
+                        <span class="text-2xl font-black text-green-900">@Model.FDRequest.InterestRate %</span>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Calculation</span>
+                        <span class="font-bold text-gray-800">@Model.FDRequest.InterestCalculation</span>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Frequency</span>
+                        <span class="font-bold text-gray-800">@Model.FDRequest.InterestFrequency</span>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Payment Mode</span>
+                        <span class="font-bold text-gray-800">@Model.FDRequest.PaymentMode</span>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Payment Reference</span>
+                        <span class="font-mono text-sm text-gray-700">
+                            @(Model.FDRequest.PaymentReference ?? "—")
+                        </span>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Requested On</span>
+                        <span class="font-bold text-gray-800">
+                            @Model.FDRequest.CreatedAt.ToString("dd MMM yyyy")
+                        </span>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Created By</span>
+                        <span class="font-bold text-gray-800">
+                            @Model.FDRequest.CreatedByLeader.LeaderName
+                        </span>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-xl border border-gray-200">
+                        <span class="block text-[10px] font-black uppercase text-gray-500 mb-1">Request Status</span>
+                        <span class="inline-flex items-center gap-2 px-4 py-2 text-xs font-black rounded-full
+                                  @(Model.FDRequest.Status == FDRequestStatus.Pending ? "bg-yellow-100 text-yellow-800 border-2 border-yellow-300" :
+                                                              Model.FDRequest.Status == FDRequestStatus.Verified ? "bg-green-100 text-green-800 border-2 border-green-300" :
+                                                              "bg-red-100 text-red-800 border-2 border-red-300")">
+                                                                                                              <span class="w-2 h-2 rounded-full
+                                      @(Model.FDRequest.Status == FDRequestStatus.Pending ? "bg-yellow-500 animate-pulse" :
+                                                                      Model.FDRequest.Status == FDRequestStatus.Verified ? "bg-green-500" : "bg-red-500")">
+                        </span>
+                        @Model.FDRequest.Status
+                    </span>
+                </div>
+            </div>
+        </div>
+                }
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+           
+            <div class="space-y-8">
+                @if (Model?.Member != null)
+                {
+                    <input type="hidden" asp-for="MemberId" />
+
+                   
+                    <div class="gradient-border rounded-3xl shadow-2xl relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-6 opacity-5 text-8xl text-blue-900 transform group-hover:scale-110 transition-transform duration-500">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+
+                        <div class="relative z-10 p-8 bg-white rounded-3xl">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+                                    <i class="fas fa-user-circle text-white text-xl"></i>
+                                </div>
+                                <h2 class="text-xl font-black text-gray-800 uppercase tracking-wider">
+                                    Member Details
+                                </h2>
+                            </div>
+
+                            <div class="flex items-start gap-6">
+                                <div class="relative">
+                                    <div class="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl blur-md opacity-50"></div>
+                                    <img src="@(!string.IsNullOrEmpty(Model.Member?.PhotoPath) ? Url.Content(Model.Member.PhotoPath) : "/images/default-user.png")"
+                                         class="relative w-28 h-28 rounded-2xl object-cover border-4 border-white shadow-2xl bg-gray-200" />
+                                </div>
+
+                                <div class="flex-1 space-y-3">
+                                    <div class="text-2xl font-black text-indigo-900">@Model.Member.MemberFullName</div>
+                                    <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-700 text-xs font-black rounded-full border-2 border-blue-300">
+                                        <i class="fas fa-id-badge"></i>
+                                        ID: @Model.Member.MemberCode
+                                    </div>
+                                    <div class="flex items-center gap-2 text-sm text-gray-700 font-semibold">
+                                        <i class="fas fa-phone-alt text-green-600"></i>
+                                        @Model.Member.MobileNumber
+                                    </div>
+                                    <div class="flex items-start gap-2 text-xs text-gray-500 font-medium">
+                                        <i class="fas fa-map-marker-alt text-red-500 mt-1"></i>
+                                        <span>@(Model.Member.Address ?? "N/A")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+              
+                <div class="glass-card rounded-3xl p-8 shadow-2xl border-2 border-indigo-100">
+                    <label class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-12 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full shadow-lg"></span>
+                            <div>
+                                <span class="block text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] mb-1">
+                                    CAPITAL FUNDING
+                                </span>
+                                <span class="text-lg font-black text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                                    FD Investment Amount
+                                    <span class="text-red-500 text-2xl animate-pulse">*</span>
+                                </span>
+                            </div>
+                        </div>
+                        <span class="hidden md:block text-[9px] font-black bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full border-2 border-indigo-200 uppercase">
+                            Principal Entry
+                        </span>
+                    </label>
+
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none text-gray-400 font-black text-2xl group-focus-within:text-indigo-600 transition-colors">
+                            ₹
+                        </div>
+
+                        <input type="text"
+                               id="PrincipalAmount_Display"
+                               oninput="formatAmount(this)"
+                               autocomplete="off"
+                               class="input-glow w-full bg-gradient-to-br from-slate-50 to-indigo-50 border-2 border-slate-300 rounded-2xl py-5 pl-14 pr-6 text-3xl font-black text-indigo-900
+                                      focus:bg-white focus:border-indigo-500 transition-all outline-none shadow-lg"
+                               placeholder="0,00,000" />
+
+                        <input type="hidden"
+                               asp-for="PrincipalAmount"
+                               id="PrincipalAmount"
+                               data-amount-input
+                               data-amount-target="principalAmountWords" />
+
+                        <span id="principalAmountWords"
+                              class="block mt-3 text-sm font-bold text-indigo-600 italic px-2"></span>
+                    </div>
+
+                    <span asp-validation-for="PrincipalAmount"
+                          class="block mt-2 text-xs text-red-600 font-bold italic px-2"></span>
+
+                    <div class="mt-4 p-4 bg-gradient-to-r from-red-50 to-rose-50 border-l-4 border-red-500 rounded-lg">
+                        <p class="text-xs text-red-700 font-bold flex items-center gap-2">
+                            <i class="fas fa-info-circle"></i>
+                            कृपया Amount संख्या दर्ज करें।
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="space-y-8">
+
+                <!-- Date and Tenure Grid -->
+                <div class="glass-card rounded-3xl p-8 shadow-2xl border-2 border-purple-100">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <label asp-for="StartDate"
+                                   class="flex items-center gap-2 text-xs font-black text-gray-700 uppercase tracking-wider">
+                                <i class="fas fa-calendar-check text-blue-600"></i>
+                                Start Date
+                            </label>
+                            <input asp-for="StartDate" id="StartDate" type="date"
+                                   class="input-glow w-full bg-white border-2 border-slate-300 rounded-xl py-3 px-4 font-bold text-gray-700 focus:border-blue-500 outline-none transition-all shadow-sm" />
+                        </div>
+
+                        <div class="space-y-3">
+                            <label asp-for="TenureMonths"
+                                   class="flex items-center gap-2 text-xs font-black text-gray-700 uppercase tracking-wider">
+                                <i class="fas fa-clock text-amber-600"></i>
+                                Tenure (Months)
+                                <span class="text-red-500 animate-pulse">*</span>
+                            </label>
+                            <input asp-for="TenureMonths" id="TenureMonths"
+                                   class="input-glow w-full bg-white border-2 border-slate-300 rounded-xl py-3 px-4 font-black text-indigo-900 focus:border-indigo-500 outline-none transition-all shadow-sm"
+                                   placeholder="12" />
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-4 bg-gradient-to-r from-amber-50 to-yellow-50 border-l-4 border-amber-500 rounded-lg">
+                        <p class="text-xs text-amber-800 font-bold flex items-center gap-2">
+                            <i class="fas fa-lightbulb"></i>
+                            कृपया FD की अवधि महीनों में दर्ज करें। उदाहरण: <span class="font-black">6, 12, 24</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interest Rate -->
+                <div class="glass-card rounded-3xl p-8 shadow-2xl border-2 border-emerald-100">
+                    <label class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-lg flex items-center justify-center shadow-lg">
+                                <i class="fas fa-chart-line text-white"></i>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] mb-1">
+                                    YIELD PERCENT
+                                </span>
+                                <span class="text-lg font-black text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                                    ROI / Interest Rate
+                                    <span class="text-red-500 text-xl animate-pulse">*</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 bg-gradient-to-r from-emerald-100 to-green-100 px-4 py-2 rounded-full border-2 border-emerald-300">
+                            <span class="text-sm font-black text-emerald-700">%</span>
+                            <span class="text-[10px] font-bold text-emerald-600 uppercase">Per Annum</span>
+                        </div>
+                    </label>
+
+                    <div class="relative">
+                        <input asp-for="InterestRate" id="InterestRate"
+                               class="input-glow w-full bg-gradient-to-br from-white to-emerald-50 border-2 border-emerald-300 rounded-2xl py-4 px-6 pr-12 font-black text-emerald-700 text-2xl focus:border-emerald-500 outline-none transition-all shadow-lg"
+                               placeholder="8.5" />
+                        <span class="absolute right-6 top-5 text-emerald-400 font-black text-xl">%</span>
+                    </div>
+
+                    <div class="mt-4 p-4 bg-gradient-to-r from-emerald-50 to-green-50 border-l-4 border-emerald-500 rounded-lg">
+                        <p class="text-xs text-emerald-800 font-bold flex items-center gap-2">
+                            <i class="fas fa-percentage"></i>
+                            कृपया वार्षिक ब्याज दर % में दर्ज करें। उदाहरण: <span class="font-black">8.5 = 8.5% प्रति वर्ष</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Maturity Projection Card -->
+                <div class="relative rounded-3xl overflow-hidden shadow-2xl group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700"></div>
+                    <div class="absolute inset-0 bg-black opacity-10"></div>
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl transform group-hover:scale-110 transition-transform duration-500">
+                        <i class="fas fa-chart-line text-white"></i>
+                    </div>
+
+                    <div class="relative z-10 p-8 text-white">
+                        <h3 class="text-[10px] font-black uppercase tracking-widest mb-6 opacity-90 border-b border-white/20 pb-3 flex items-center gap-2">
+                            <i class="fas fa-calculator"></i>
+                            INVESTMENT PROJECTION
+                        </h3>
+
+                        <div class="space-y-6">
+                            <div>
+                                <span class="text-xs font-bold opacity-80 block mb-2">Estimated Maturity Amount</span>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl font-black">₹</span>
+                                    <input asp-for="MaturityAmount" id="MaturityAmount"
+                                           class="bg-transparent border-none p-0 text-4xl font-black w-full focus:ring-0 cursor-default pointer-events-none text-yellow-300"
+                                           readonly />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-white/20">
+                                <div class="p-4 bg-white/10 rounded-xl backdrop-blur-sm">
+                                    <span class="text-[9px] font-black uppercase opacity-70 block mb-2">Initial Principal</span>
+                                    <input asp-for="InitialPrincipalAmount" id="InitialPrincipalAmount"
+                                           class="bg-transparent border-none p-0 text-sm font-bold w-full focus:ring-0"
+                                           readonly />
+                                </div>
+                                <div class="p-4 bg-white/10 rounded-xl backdrop-blur-sm text-right">
+                                    <span class="text-[9px] font-black uppercase opacity-70 block mb-2">Maturity Date</span>
+                                    <input asp-for="MaturityDate" id="MaturityDate" type="date"
+                                           class="bg-transparent border-none p-0 text-sm font-bold w-full text-right focus:ring-0"
+                                           readonly />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FD Configuration Settings -->
+        <div class="glass-card rounded-3xl p-8 shadow-2xl border-2 border-indigo-100">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
+                    <i class="fas fa-cogs text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-gray-800 tracking-tight">FD Configuration Settings</h2>
+                    <p class="text-xs text-amber-600 font-bold uppercase tracking-widest flex items-center gap-2 mt-1">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Please verify these settings carefully
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="space-y-3">
+                    <label asp-for="Status"
+                           class="flex items-center gap-2 text-xs font-black text-gray-700 uppercase tracking-wider">
+                        <i class="fas fa-toggle-on text-indigo-600"></i>
+                        Status
+                    </label>
+                    <select asp-for="Status" id="Status" asp-items="Html.GetEnumSelectList<FDStatus>()"
+                            class="input-glow w-full bg-white border-2 border-indigo-200 rounded-xl py-3 px-4 text-sm font-bold text-gray-700 shadow-sm focus:border-indigo-500 focus:ring-0 outline-none transition-all cursor-pointer">
+                    </select>
+                </div>
+
+                <div class="space-y-3">
+                    <label asp-for="InterestCalculation"
+                           class="flex items-center gap-2 text-xs font-black text-gray-700 uppercase tracking-wider">
+                        <i class="fas fa-calculator text-purple-600"></i>
+                        Calculation Type
+                    </label>
+                    <select asp-for="InterestCalculation" id="InterestCalculation"
+                            class="input-glow w-full bg-white border-2 border-purple-200 rounded-xl py-3 px-4 text-sm font-bold text-gray-700 shadow-sm focus:border-purple-500 focus:ring-0 outline-none transition-all cursor-pointer">
+                        <option value="">-- Select Calculation Type --</option>
+                        @foreach (var item in Html.GetEnumSelectList<InterestCalculationType>())
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="space-y-3">
+                    <label asp-for="InterestFrequency"
+                           class="flex items-center gap-2 text-xs font-black text-gray-700 uppercase tracking-wider">
+                        <i class="fas fa-redo text-green-600"></i>
+                        Frequency
+                        <span class="text-red-500 animate-pulse">*</span>
+                    </label>
+                    <select asp-for="InterestFrequency" id="InterestFrequency"
+                            class="input-glow w-full bg-white border-2 border-green-200 rounded-xl py-3 px-4 text-sm font-bold text-gray-700 shadow-sm focus:border-green-500 focus:ring-0 outline-none transition-all cursor-pointer">
+                        <option value="">-- Select Payout Frequency --</option>
+                        @foreach (var item in Html.GetEnumSelectList<InterestFrequency>())
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <label class="flex items-center gap-2 text-xs font-black text-gray-700 uppercase tracking-wider">
+                    <i class="fas fa-user-check text-blue-600"></i>
+                    Requested Approver
+                </label>
+                <select asp-for="VerifiedBy"
+                        class="input-glow w-full bg-white border-2 border-blue-200 rounded-xl py-3 px-4 font-semibold text-gray-700 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 transition-all shadow-sm"
+                        asp-items="ViewBag.RequestedLeaderId">
+                    <option value="">-- Choose Society Leader --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Submit Section -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-200">
+
+            <button type="button"
+                    onclick="history.back()"
+                    class="flex items-center gap-2 px-5 py-2 text-gray-600 hover:text-gray-800 font-semibold text-xs uppercase tracking-wide transition-all hover:bg-gray-100 rounded-lg">
+                <i class="fas fa-times-circle text-base"></i>
+                Cancel
+            </button>
+
+            <button type="submit"
+                    onclick="return confirmFDCreate(event)"
+                    class="group inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white
+                   bg-gradient-to-r from-indigo-600 to-purple-600
+                   hover:from-indigo-700 hover:to-purple-700
+                   rounded-xl shadow-lg hover:shadow-indigo-400/40
+                   transition-all hover:scale-105 active:scale-95">
+
+                <span class="flex items-center gap-2">
+                    <i class="fas fa-shield-alt text-sm"></i>
+                    Create FD
+                    <i class="fas fa-arrow-right text-xs transform group-hover:translate-x-1 transition-transform"></i>
+                </span>
+
+            </button>
+
+        </div>
+
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Principal Amount Formatting
+    function formatAmount(input) {
+        let value = input.value.replace(/,/g, '').replace(/\D/g, '');
+        if (value === '') {
+            document.getElementById('PrincipalAmount').value = '';
+            input.value = '';
+            return;
+        }
+        document.getElementById('PrincipalAmount').value = value;
+        input.value = Number(value).toLocaleString('en-IN');
+        calculateFD();
+    }
+
+    // FD Calculation
+    function calculateFD() {
+        let principal = parseFloat(document.getElementById("PrincipalAmount").value) || 0;
+        let rate = parseFloat(document.getElementById("InterestRate").value) || 0;
+        let months = parseInt(document.getElementById("TenureMonths").value) || 0;
+        let startDate = document.getElementById("StartDate").value;
+
+        if (!startDate || principal <= 0 || rate <= 0 || months <= 0) {
+            document.getElementById("MaturityAmount").value = "0.00";
+            document.getElementById("MaturityDate").value = "";
+            document.getElementById("InitialPrincipalAmount").value = "0.00";
+            return;
+        }
+
+        let interest = (principal * rate * months) / (100 * 12);
+        let maturityAmount = principal + interest;
+
+        document.getElementById("MaturityAmount").value = maturityAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        document.getElementById("InitialPrincipalAmount").value = "₹ " + principal.toLocaleString('en-IN');
+
+        let sd = new Date(startDate);
+        sd.setMonth(sd.getMonth() + months);
+        document.getElementById("MaturityDate").value = sd.toISOString().split('T')[0];
+    }
+
+    ["InterestRate", "TenureMonths", "StartDate"].forEach(id =>
+        document.getElementById(id).addEventListener("input", calculateFD)
+    );
+
+    function validateFDForm() {
+        let principal = document.getElementById("PrincipalAmount").value.trim();
+        let rate = document.getElementById("InterestRate").value.trim();
+        let months = document.getElementById("TenureMonths").value.trim();
+        let startDate = document.getElementById("StartDate").value.trim();
+        let member = document.getElementsByName("MemberId")[0];
+
+        if (member && (member.value === "" || member.value === "0")) {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "Please select a member.",
+                confirmButtonColor: "#ef4444"
+            });
+            return false;
+        }
+        if (principal === "" || parseFloat(principal) <= 0) {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "Principal Amount must be greater than 0.",
+                confirmButtonColor: "#ef4444"
+            });
+            return false;
+        }
+        if (rate === "" || parseFloat(rate) <= 0) {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "Interest Rate must be greater than 0.",
+                confirmButtonColor: "#ef4444"
+            });
+            return false;
+        }
+        if (months === "" || parseInt(months) <= 0) {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "Tenure must be greater than 0.",
+                confirmButtonColor: "#ef4444"
+            });
+            return false;
+        }
+        if (startDate === "") {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "Start Date is required.",
+                confirmButtonColor: "#ef4444"
+            });
+            return false;
+        }
+        return true;
+    }
+
+    function confirmFDCreate(e) {
+        e.preventDefault();
+
+        if (!validateFDForm()) return false;
+
+        const memberName = "@(Model?.Member?.MemberFullName ?? "-")";
+        const memberCode = "@(Model?.Member?.MemberCode ?? "-")";
+        const mobile = "@(Model?.Member?.MobileNumber ?? "-")";
+        const address = "@(Model?.Member?.Address ?? "-")";
+        const aadhaar = "@(Model?.Member?.AadharNumber ?? "-")";
+
+        const principal = document.getElementById("PrincipalAmount_Display").value;
+        const rate = document.getElementById("InterestRate").value;
+        const tenure = document.getElementById("TenureMonths").value;
+        const startDate = document.getElementById("StartDate").value;
+        const maturityAmt = document.getElementById("MaturityAmount").value;
+        const maturityDt = document.getElementById("MaturityDate").value;
+        const status = document.getElementById("Status").selectedOptions[0].text;
+        const intCalc = document.getElementById("InterestCalculation").selectedOptions[0].text;
+        const intFreq = document.getElementById("InterestFrequency").selectedOptions[0].text;
+
+        Swal.fire({
+            title: '<span style="font-weight:900; color:#1e293b; text-transform:uppercase; letter-spacing:1px;">Confirm FD Creation</span>',
+            icon: "info",
+            iconColor: "#4f46e5",
+            width: 850,
+            background: '#ffffff',
+            html: `
+                <div style="text-align:left; font-family: 'Inter', sans-serif; color: #475569; padding: 10px;">
+
+                    <div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border: 2px solid #e2e8f0; border-radius: 20px; padding: 24px; margin-bottom: 24px;">
+                        <h6 style="color:#4f46e5; font-weight:900; margin-bottom:16px; display:flex; align-items:center; gap:10px; text-transform:uppercase; font-size:13px; letter-spacing:1.5px;">
+                            <i class="fas fa-user-check"></i> MEMBER INFORMATION
+                        </h6>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
+                            <div style="background: white; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                <b style="color: #64748b; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 4px;">Name</b>
+                                <span style="color:#1e293b; font-weight: 700;">${memberName}</span>
+                            </div>
+                            <div style="background: white; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                <b style="color: #64748b; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 4px;">Member Code</b>
+                                <span style="color:#1e293b; font-weight: 700;">${memberCode}</span>
+                            </div>
+                            <div style="background: white; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                <b style="color: #64748b; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 4px;">Mobile</b>
+                                <span style="color:#1e293b; font-weight: 700;">${mobile}</span>
+                            </div>
+                            <div style="background: white; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                <b style="color: #64748b; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 4px;">Aadhaar</b>
+                                <span style="color:#1e293b; font-weight: 700;">${aadhaar}</span>
+                            </div>
+                            <div style="grid-column: span 2; background: white; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                <b style="color: #64748b; font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 4px;">Address</b>
+                                <span style="color:#1e293b; font-weight: 600;">${address}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="border: 2px solid #f1f5f9; border-radius: 20px; padding: 24px; background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%);">
+                        <h6 style="color:#059669; font-weight:900; margin-bottom:16px; display:flex; align-items:center; gap:10px; text-transform:uppercase; font-size:13px; letter-spacing:1.5px;">
+                            <i class="fas fa-file-invoice-dollar"></i> FD FINANCIAL SUMMARY
+                        </h6>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 13px;">
+                            <div style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); padding: 16px; border-radius: 16px; border: 2px solid #a7f3d0;">
+                                <b style="color:#065f46; display:block; font-size:10px; text-transform:uppercase; margin-bottom: 6px;">PRINCIPAL AMOUNT</b>
+                                <span style="font-size:24px; font-weight:900; color:#047857;">₹ ${principal}</span>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #f0f9ff 0%, #dbeafe 100%); padding: 16px; border-radius: 16px; border: 2px solid #bfdbfe;">
+                                <b style="color:#075985; display:block; font-size:10px; text-transform:uppercase; margin-bottom: 6px;">EXPECTED MATURITY</b>
+                                <span style="font-size:24px; font-weight:900; color:#0369a1;">₹ ${maturityAmt}</span>
+                            </div>
+                            <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                <b style="color: #64748b;">Interest Rate:</b>
+                                <span style="color:#1e293b; font-weight:800;">${rate}% P.A.</span>
+                            </div>
+                            <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                <b style="color: #64748b;">Tenure:</b>
+                                <span style="color:#1e293b; font-weight:800;">${tenure} Months</span>
+                            </div>
+                            <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                <b style="color: #64748b;">Start Date:</b>
+                                <span style="color:#1e293b; font-weight:700;">${startDate}</span>
+                            </div>
+                            <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                <b style="color: #64748b;">Maturity Date:</b>
+                                <span style="color:#1e293b; font-weight:800;">${maturityDt}</span>
+                            </div>
+                            <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                <b style="color: #64748b;">Frequency:</b>
+                                <span style="padding:4px 10px; background:#e0e7ff; color:#4338ca; border-radius:8px; font-size:11px; font-weight:800;">${intFreq}</span>
+                            </div>
+                            <div style="background: #f8fafc; padding: 12px; border-radius: 12px;">
+                                <b style="color: #64748b;">Calculation:</b>
+                                <span style="padding:4px 10px; background:#fef3c7; color:#92400e; border-radius:8px; font-size:11px; font-weight:800;">${intCalc}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; padding:20px; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); border: 2px solid #fed7aa; border-radius:16px;">
+                        <label style="display:flex; align-items:flex-start; gap:12px; cursor:pointer;">
+                            <input type="checkbox" id="fdConfirmCheck"
+                                   style="width:24px; height:24px; accent-color:#4f46e5; margin-top:3px; cursor:pointer;" />
+                            <span style="font-weight:800; color:#7c2d12; font-size:13px; line-height:1.7;">
+                                I hereby confirm that I have carefully reviewed and verified the Principal Amount,
+                                Rate of Interest (ROI), Tenure, and Maturity Amount. I fully understand that
+                                once this Fixed Deposit is created, this transaction is <span style="background: #dc2626; color: white; padding: 2px 6px; border-radius: 4px;">permanent, irreversible, and cannot be modified or cancelled</span>.
+                            </span>
+                        </label>
+                    </div>
+
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-shield-alt mr-2"></i> Finalize & Create FD',
+            cancelButtonText: '<i class="fas fa-times mr-2"></i> Go Back',
+            confirmButtonColor: "#4f46e5",
+            cancelButtonColor: "#94a3b8",
+            reverseButtons: true,
+            focusConfirm: false,
+            customClass: {
+                popup: 'rounded-3xl',
+                confirmButton: 'rounded-xl px-8 py-4 font-black shadow-lg',
+                cancelButton: 'rounded-xl px-8 py-4 font-bold'
+            },
+            didOpen: () => {
+                const btn = Swal.getConfirmButton();
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+
+                document.getElementById("fdConfirmCheck").addEventListener("change", function() {
+                    if (this.checked) {
+                        btn.disabled = false;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                    } else {
+                        btn.disabled = true;
+                        btn.style.opacity = '0.5';
+                        btn.style.cursor = 'not-allowed';
+                    }
+                });
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Processing...',
+                    html: '<div class="text-lg font-semibold">Saving Fixed Deposit details</div>',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                e.target.closest("form").submit();
+            }
+        });
+
+        return false;
+    }
+</script>
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @using ERP_Drift_Society.Models.FD_Master_Model
+@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model ERP_Drift_Society.Models.FD_Master_Model.FDMaster
+
+@{
+    ViewData["Title"] = "नया FD बनाएँ / Create New FD";
+}
+
+<div class="max-w-4xl mx-auto p-6 bg-white shadow-2xl rounded-3xl mt-8 border border-gray-100 mb-10">
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between border-b-4 border-indigo-100 pb-4 mb-6 gap-4">
+        <h1 class="text-3xl font-extrabold text-indigo-700 flex items-center gap-3">
+            <span class="p-2 bg-indigo-600 rounded-2xl shadow-lg shadow-indigo-200">
+                <i class="fas fa-piggy-bank text-white text-2xl"></i>
+            </span>
+            नया फिक्स्ड डिपॉजिट / Create FD
+        </h1>
+        <div class="text-right">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-widest block">Reference No.</span>
+            <span class="text-lg font-mono font-bold text-gray-700 bg-gray-100 px-3 py-1 rounded-lg border border-gray-200">@Model.FDNumber</span>
+        </div>
+    </div>
+
+    @if (Model?.Member != null)
+    {
+        <div class="mb-8 overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 shadow-inner">
+            <div class="flex items-center px-2 py-3">
+                <div class="z-10 flex items-center gap-2 bg-blue-600 px-4 py-1.5 text-xs font-black uppercase tracking-tighter text-white shadow-xl rounded-xl ml-2">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                    </span>
+                    LIVE MEMBER INFO
+                </div>
+                <div class="relative flex-1 overflow-hidden">
+                    <div class="animate-marquee whitespace-nowrap py-1 text-sm font-semibold text-slate-600">
+                        <span class="mx-6"><i class="fas fa-user text-blue-500 mr-2"></i>@Model.Member.MemberFullName</span>
+                        <span class="mx-6 text-slate-300">|</span>
+                        <span class="mx-6"><i class="fas fa-id-badge text-blue-500 mr-2"></i>Code: @Model.Member.MemberCode</span>
+                        <span class="mx-6 text-slate-300">|</span>
+                        <span class="mx-6"><i class="fas fa-phone text-blue-500 mr-2"></i>@Model.Member.MobileNumber</span>
+                        <span class="mx-6 text-slate-300">|</span>
+                        <span class="mx-6 text-red-500 italic font-bold"> Verify details before saving.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="space-y-8">
+        <div asp-validation-summary="ModelOnly" class="p-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl"></div>
+        <input type="hidden" asp-for="FDNumber" />
+        @if (Model.FDRequestId.HasValue)
+        {
+            <input type="hidden" asp-for="FDRequestId" />
+        }
+        @if (Model.FDRequest != null)
+        {
+            <div class="mb-8 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-yellow-50 shadow-xl overflow-hidden">
+
+                <div class="flex items-center gap-3 px-6 py-4 bg-amber-100 border-b border-amber-200">
+                    <i class="fas fa-file-invoice-dollar text-amber-700 text-xl"></i>
+                    <h2 class="text-sm font-black uppercase tracking-widest text-amber-800">
+                        FD Request Details (Verification View)
+                    </h2>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Requested Amount</span>
+                        <span class="text-lg font-black text-indigo-700">
+                            ₹@Model.FDRequest.Amount.ToString("N2")
+                        </span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Tenure</span>
+                        <span class="font-bold">@Model.FDRequest.TenureMonths Months</span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Interest Rate</span>
+                        <span class="font-bold">@Model.FDRequest.InterestRate %</span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Calculation</span>
+                        <span class="font-semibold">@Model.FDRequest.InterestCalculation</span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Frequency</span>
+                        <span class="font-semibold">@Model.FDRequest.InterestFrequency</span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Payment Mode</span>
+                        <span class="font-semibold">@Model.FDRequest.PaymentMode</span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Payment Reference</span>
+                        <span class="font-mono text-xs">
+                            @(Model.FDRequest.PaymentReference ?? "—")
+                        </span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Requested On</span>
+                        <span class="font-semibold">
+                            @Model.FDRequest.CreatedAt.ToString("dd MMM yyyy")
+                        </span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Created By</span>
+                        <span class="font-semibold">
+                            @Model.FDRequest.CreatedByLeader.LeaderName
+                        </span>
+                    </div>
+
+                    <div>
+                        <span class="block text-[10px] font-black uppercase text-gray-400">Request Status</span>
+                        <span class="inline-block px-3 py-1 text-xs font-black rounded-full
+                        @(Model.FDRequest.Status == FDRequestStatus.Pending ? "bg-yellow-100 text-yellow-800" :
+                                                    Model.FDRequest.Status == FDRequestStatus.Verified ? "bg-green-100 text-green-800" :
+                                                    "bg-red-100 text-red-800")">
+                        @Model.FDRequest.Status
+                    </span>
+                </div>
+
+                </div>
+            </div>
+           }
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+            <div class="space-y-6">
+                @if (Model?.Member != null)
+                {
+                    <input type="hidden" asp-for="MemberId" />
+                    <div class="p-6 bg-slate-50 rounded-3xl border border-gray-200 shadow-sm relative overflow-hidden transition hover:shadow-md">
+                        <div class="absolute top-0 right-0 p-4 opacity-5 text-6xl text-blue-900"><i class="fas fa-id-card"></i></div>
+                        <h2 class="text-sm font-black text-gray-500 flex items-center gap-2 mb-5 uppercase tracking-widest">
+                            <i class="fas fa-user-circle text-blue-600"></i> Member Details
+                        </h2>
+                        <div class="flex items-start gap-5">
+                            <img src="@(!string.IsNullOrEmpty(Model.Member?.PhotoPath) ? Url.Content(Model.Member.PhotoPath) : "/images/default-user.png")"
+                                 class="w-24 h-24 rounded-2xl object-cover border-4 border-white shadow-xl bg-gray-200" />
+                            <div class="space-y-2">
+                                <div class="text-xl font-black text-indigo-900 leading-none">@Model.Member.MemberFullName</div>
+                                <div class="inline-block px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-black rounded uppercase">ID: @Model.Member.MemberCode</div>
+                                <div class="text-sm text-gray-600 font-medium"><i class="fas fa-phone-alt mr-2 text-gray-400"></i>@Model.Member.MobileNumber</div>
+                                <div class="text-xs text-gray-500 italic"><i class="fas fa-map-marker-alt mr-2 text-gray-400"></i>@(Model.Member.Address ?? "N/A")</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div class="space-y-2">
+                    <label class="group flex items-center justify-between mb-3 ml-1 select-none">
+                        <div class="flex items-center gap-3">
+                            <span class="h-5 w-1.5 bg-indigo-600 rounded-full shadow-[0_0_8px_rgba(79,70,229,0.5)]"></span>
+
+                            <span class="flex flex-col">
+                                <span class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] leading-none mb-1">
+                                    Capital Funding
+                                </span>
+                                <span class="text-sm font-black text-slate-800 uppercase tracking-wide flex items-center">
+                                    FD Investment Amount
+                                    <span class="ml-1 text-red-500 text-lg leading-none animate-pulse">*</span>
+                                </span>
+                            </span>
+                        </div>
+
+                        <span class="hidden md:block text-[9px] font-bold bg-slate-100 text-slate-500 px-2 py-1 rounded-md border border-slate-200 uppercase tracking-tighter">
+                            Principal Entry
+                        </span>
+                    </label>
+
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 font-bold text-xl group-focus-within:text-indigo-600 transition">
+                            ₹
+                        </div>
+
+                        <input type="text"
+                               id="PrincipalAmount_Display"
+                               oninput="formatAmount(this)"
+                               autocomplete="off"
+                               class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl py-4 pl-10 pr-4 text-2xl font-black text-indigo-900
+                  focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none"
+                               placeholder="0,000" />
+
+                        <input  type="hidden"
+                               asp-for="PrincipalAmount"
+                               id="PrincipalAmount"
+                               data-amount-input
+                               data-amount-target="principalAmountWords" />
+
+                        <span id="principalAmountWords"
+                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                    </div>
+
+                    <span asp-validation-for="PrincipalAmount"
+                          class="text-xs text-red-600 font-bold italic ml-2"></span>
+
+                    <span id="PrincipalHint" class="text-xs text-red-500 italic ml-2">
+                        कृपया Amount संख्या दर्ज करें।
+                    </span>
+
+                </div>
+
+                <script>
+                    function formatAmount(input) {
+
+                        let raw = input.value.replace(/,/g, '').replace(/\D/g, '');
+                        const hidden = document.getElementById("PrincipalAmount");
+
+                        if (raw === '') {
+                            input.value = '';
+                            hidden.value = '';
+                            hidden.dispatchEvent(new Event('input'));
+                            return;
+                        }
+
+                        hidden.value = raw;
+                        input.value = Number(raw).toLocaleString('en-IN');
+
+                        hidden.dispatchEvent(new Event('input'));
+                    }
+                </script>
+
+
+
+            </div>
+
+            <div class="space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label asp-for="StartDate" class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">Start Date</label>
+                        <input asp-for="StartDate" id="StartDate" type="date" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl py-2.5 px-4 font-bold text-gray-700 focus:border-indigo-500 outline-none transition" />
+                    </div>
+                    <div class="space-y-1">
+                        <label asp-for="TenureMonths" class="group flex items-center justify-between mb-2 ml-1">
+                            <div class="flex items-center gap-2">
+                                <span class="flex items-center justify-center w-6 h-6 bg-amber-50 rounded-lg border border-amber-200 group-hover:bg-amber-500 group-hover:border-amber-500 transition-colors duration-300">
+                                    <i class="far fa-clock text-[11px] text-amber-600 group-hover:text-white transition-colors"></i>
+                                </span>
+
+                                <div class="flex flex-col">
+                                    <span class="text-[9px] font-black text-amber-600 uppercase tracking-[0.2em] leading-none mb-0.5">
+                                        Time Duration
+                                    </span>
+                                    <span class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center">
+                                        Tenure (Months)
+                                        <span class="ml-1 text-red-500 font-bold animate-pulse">*</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <span class="text-[9px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-100 uppercase">
+                                In Months
+                            </span>
+                        </label>
+                        <input asp-for="TenureMonths" id="TenureMonths"
+                               class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl py-2.5 px-4 font-black text-indigo-900 focus:border-indigo-500 outline-none transition"
+                               placeholder="12" />
+
+                       
+                        <span id="TenureHint" class="text-xs text-red-500 italic ml-2">
+                            कृपया FD की अवधि महीनों में दर्ज करें। उदाहरण: <b>6, 12, 24</b>
+                        </span>
+                    </div>
+
+                    <script>
+                        const tenureInput = document.getElementById("TenureMonths");
+                        const tenureHint = document.getElementById("TenureHint");
+
+                      
+                        tenureHint.style.display = "inline"; 
+
+                    </script>
+
+                </div>
+
+                <div class="space-y-1">
+                    <label asp-for="InterestRate" class="group flex items-center justify-between mb-2 ml-1">
+                        <div class="flex items-center gap-2">
+                            <span class="flex items-center justify-center w-6 h-6 bg-emerald-50 rounded-lg border border-emerald-200 group-hover:bg-emerald-500 group-hover:border-emerald-500 transition-all duration-300 shadow-sm">
+                                <i class="fas fa-chart-line text-[10px] text-emerald-600 group-hover:text-white transition-colors"></i>
+                            </span>
+
+                            <div class="flex flex-col">
+                                <span class="text-[9px] font-black text-emerald-600 uppercase tracking-[0.2em] leading-none mb-0.5">
+                                    Yield Percent
+                                </span>
+                                <span class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center">
+                                    ROI / Interest Rate
+                                    <span class="ml-1 text-red-500 font-bold animate-pulse">*</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 bg-emerald-100/50 px-2 py-0.5 rounded-md border border-emerald-100">
+                            <span class="text-[10px] font-black text-emerald-700">%</span>
+                            <span class="text-[8px] font-bold text-emerald-600/70 uppercase tracking-tighter">Per Annum</span>
+                        </div>
+                    </label>
+                    <div class="relative">
+                        <input asp-for="InterestRate" id="InterestRate"
+                               class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl py-3 px-4 font-black text-blue-700 text-lg focus:border-blue-500 outline-none transition"
+                               placeholder="8.5" />
+                        <span class="absolute right-4 top-3.5 text-blue-300 font-black">%</span>
+                    </div>
+
+                  
+                    <span id="InterestHint" class="text-xs text-red-500 italic ml-2">
+                        कृपया वार्षिक ब्याज दर % में दर्ज करें। उदाहरण: <b>8.5</b> = 8.5% प्रति वर्ष
+                    </span>
+                </div>
+
+                <script>
+                    const interestInput = document.getElementById("InterestRate");
+                    const interestHint = document.getElementById("InterestHint");
+
+                  
+                </script>
+
+
+                <div class="p-5 bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl shadow-xl shadow-emerald-100 text-white relative overflow-hidden group">
+                    <div class="absolute -right-5 -bottom-5 opacity-10 text-8xl transition-transform group-hover:scale-110"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="text-[10px] font-black uppercase tracking-widest mb-4 opacity-80 border-b border-white/20 pb-2">Investment Projection</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <span class="text-xs font-bold opacity-70">Estimated Maturity Amount</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl font-black">₹</span>
+                                <input asp-for="MaturityAmount" id="MaturityAmount" class="bg-transparent border-none p-0 text-3xl font-black w-full focus:ring-0 cursor-default pointer-events-none" readonly />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                            <div>
+                                <span class="text-[9px] font-black uppercase opacity-60">Initial</span>
+                                <input asp-for="InitialPrincipalAmount" id="InitialPrincipalAmount" class="bg-transparent border-none p-0 text-xs font-bold w-full focus:ring-0" readonly />
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[9px] font-black uppercase opacity-60">Maturity Date</span>
+                                <input asp-for="MaturityDate" id="MaturityDate" type="date" class="bg-transparent border-none p-0 text-xs font-bold w-full text-right focus:ring-0" readonly />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-indigo-50/50 p-6 rounded-[2.5rem] border border-indigo-100 mt-10">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="p-2 bg-white rounded-xl shadow-sm"><i class="fas fa-cogs text-indigo-600"></i></span>
+                <div>
+                    <h2 class="text-xl font-black text-gray-800 tracking-tight">FD Configuration Settings</h2>
+                    <p class="text-[10px] text-amber-600 font-bold uppercase tracking-widest italic">Please verify these settings carefully</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="space-y-1">
+                    <label asp-for="Status" class="block text-[10px] font-black text-gray-400 uppercase ml-2">Status</label>
+                    <select asp-for="Status" id="Status" asp-items="Html.GetEnumSelectList<FDStatus>()"
+                            class="w-full bg-white border-2 border-indigo-100 rounded-2xl py-3 px-4 text-sm font-bold text-gray-700 shadow-sm focus:border-indigo-500 focus:ring-0 outline-none transition cursor-pointer">
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label asp-for="InterestCalculation"
+                           class="block text-[10px] font-black text-gray-400 uppercase ml-2">
+                        Calculation Type
+                    </label>
+
+                    <select asp-for="InterestCalculation"
+                            id="InterestCalculation"
+                            class="w-full bg-white border-2 border-indigo-100 rounded-2xl py-3 px-4
+                   text-sm font-bold text-gray-700 shadow-sm focus:border-indigo-500
+                   focus:ring-0 outline-none transition cursor-pointer">
+
+                        <option value="">-- Select Calculation Type --</option>
+
+                        @foreach (var item in Html.GetEnumSelectList<InterestCalculationType>())
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+
+
+                <div class="space-y-1">
+                    <label asp-for="InterestFrequency"
+                           class="block text-[10px] font-black text-gray-400 uppercase ml-2">
+                        Frequency <span class="ml-3 text-red-500 font-bold animate-pulse">*</span>
+                    </label>
+
+                    <select asp-for="InterestFrequency"
+                            id="InterestFrequency"
+                            class="w-full bg-white border-2 border-indigo-100 rounded-2xl py-3 px-4
+                   text-sm font-bold text-gray-700 shadow-sm focus:border-indigo-500
+                   focus:ring-0 outline-none transition cursor-pointer">
+
+                        <option value="">-- Select Payout Frequency --</option>
+
+                        @foreach (var item in Html.GetEnumSelectList<InterestFrequency>())
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+
+            </div>
+            <div class="space-y-1">
+                <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Requested Approver</label>
+                <div class="relative">
+                    <select asp-for="VerifiedBy" class="w-full rounded-xl border-gray-200 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 py-3 transition-all" asp-items="ViewBag.RequestedLeaderId">
+                        <option value="">-- Choose Society Leader --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-gray-100">
+            <button type="button" onclick="history.back()" class="text-gray-400 font-bold hover:text-gray-700 flex items-center gap-2 px-4 transition uppercase text-xs tracking-widest">
+                <i class="fas fa-times-circle"></i> Cancel Process
+            </button>
+
+            <button type="submit" onclick="return confirmFDCreate(event)"
+                    class="group relative inline-flex items-center justify-center px-12 py-4 font-black text-white bg-indigo-600 rounded-2xl shadow-2xl shadow-indigo-200 hover:bg-indigo-700 transform transition active:scale-95 focus:outline-none">
+                <span class="mr-3">FD सुरक्षित करें / Create FD Account</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // Principal Amount Formatting Logic
+       function formatAmount(input) {
+        let value = input.value.replace(/,/g, '').replace(/\D/g, '');
+        if (value === '') {
+            document.getElementById('PrincipalAmount').value = '';
+            input.value = '';
+            return;
+        }
+        document.getElementById('PrincipalAmount').value = value; 
+        input.value = Number(value).toLocaleString('en-IN');       
+        calculateFD();
+    }
+
+
+    // Calculation Logic
+    function calculateFD() {
+        let principal = parseFloat(document.getElementById("PrincipalAmount").value) || 0;
+        let rate = parseFloat(document.getElementById("InterestRate").value) || 0;
+        let months = parseInt(document.getElementById("TenureMonths").value) || 0;
+        let startDate = document.getElementById("StartDate").value;
+
+        if (!startDate || principal <= 0 || rate <= 0 || months <= 0) {
+            document.getElementById("MaturityAmount").value = "0.00";
+            document.getElementById("MaturityDate").value = "";
+            document.getElementById("InitialPrincipalAmount").value = "0.00";
+            return;
+        }
+
+        let interest = (principal * rate * months) / (100 * 12);
+        let maturityAmount = principal + interest;
+       
+       
+
+        document.getElementById("MaturityAmount").value = maturityAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        document.getElementById("InitialPrincipalAmount").value = "₹ " + principal.toLocaleString('en-IN');
+
+        let sd = new Date(startDate);
+        sd.setMonth(sd.getMonth() + months);
+        document.getElementById("MaturityDate").value = sd.toISOString().split('T')[0];
+    }
+
+    ["InterestRate", "TenureMonths", "StartDate"].forEach(id =>
+        document.getElementById(id).addEventListener("input", calculateFD)
+    );
+
+    function validateFDForm() {
+        let principal = document.getElementById("PrincipalAmount").value.trim();
+        let rate = document.getElementById("InterestRate").value.trim();
+        let months = document.getElementById("TenureMonths").value.trim();
+        let startDate = document.getElementById("StartDate").value.trim();
+        let member = document.getElementsByName("MemberId")[0];
+
+        if (member && (member.value === "" || member.value === "0")) { Swal.fire("Error", "Please select a member.", "error"); return false; }
+        if (principal === "" || parseFloat(principal) <= 0) { Swal.fire("Error", "Principal Amount must be greater than 0.", "error"); return false; }
+        if (rate === "" || parseFloat(rate) <= 0) { Swal.fire("Error", "Interest Rate must be greater than 0.", "error"); return false; }
+        if (months === "" || parseInt(months) <= 0) { Swal.fire("Error", "Tenure must be greater than 0.", "error"); return false; }
+        if (startDate === "") { Swal.fire("Error", "Start Date is required.", "error"); return false; }
+        return true;
+    }
+
+       function confirmFDCreate(e)
+    {
+        e.preventDefault();
+
+        if (!validateFDForm()) return false;
+
+      
+        const memberName  = "@(Model?.Member?.MemberFullName ?? "-")";
+        const memberCode  = "@(Model?.Member?.MemberCode ?? "-")";
+        const mobile      = "@(Model?.Member?.MobileNumber ?? "-")";
+        const address     = "@(Model?.Member?.Address ?? "-")";
+        const aadhaar     = "@(Model?.Member?.AadharNumber ?? "-")";
+
+        const principal   = document.getElementById("PrincipalAmount_Display").value;
+        const rate        = document.getElementById("InterestRate").value;
+        const tenure      = document.getElementById("TenureMonths").value;
+        const startDate   = document.getElementById("StartDate").value;
+        const maturityAmt = document.getElementById("MaturityAmount").value;
+        const maturityDt  = document.getElementById("MaturityDate").value;
+        const status      = document.getElementById("Status").selectedOptions[0].text;
+        const intCalc     = document.getElementById("InterestCalculation").selectedOptions[0].text;
+        const intFreq     = document.getElementById("InterestFrequency").selectedOptions[0].text;
+
+        Swal.fire({
+            title: '<span style="font-weight:900; color:#1e293b; text-transform:uppercase; letter-spacing:1px;">Confirm FD Creation</span>',
+            icon: "info",
+            iconColor: "#4f46e5",
+            width: 750,
+            background: '#ffffff',
+            html: `
+                <div style="text-align:left; font-family: 'Inter', sans-serif; color: #475569;">
+
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 20px;">
+                        <h6 style="color:#4f46e5; font-weight:900; margin-bottom:12px; display:flex; items-center; gap:8px; text-transform:uppercase; font-size:12px; letter-spacing:1px;">
+                            <i class="fas fa-user-check"></i> Member Information
+                        </h6>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;">
+                            <div><b>Name:</b> <span style="color:#1e293b">${memberName}</span></div>
+                            <div><b>Member Code:</b> <span style="color:#1e293b">${memberCode}</span></div>
+                            <div><b>Mobile:</b> <span style="color:#1e293b">${mobile}</span></div>
+                            <div><b>Aadhaar:</b> <span style="color:#1e293b">${aadhaar}</span></div>
+                            <div style="grid-column: span 2;"><b>Address:</b> <span style="color:#1e293b">${address}</span></div>
+                        </div>
+                    </div>
+
+                    <div style="border: 1px solid #f1f5f9; border-radius: 16px; padding: 20px; background: #ffffff;">
+                        <h6 style="color:#059669; font-weight:900; margin-bottom:12px; display:flex; items-center; gap:8px; text-transform:uppercase; font-size:12px; letter-spacing:1px;">
+                            <i class="fas fa-file-invoice-dollar"></i> FD Financial Summary
+                        </h6>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 13px;">
+                            <div style="background:#ecfdf5; padding:10px; border-radius:12px;">
+                                <b style="color:#065f46; display:block; font-size:10px; text-transform:uppercase;">Principal Amount</b>
+                                <span style="font-size:18px; font-weight:900; color:#047857;">₹ ${principal}</span>
+                            </div>
+                            <div style="background:#f0f9ff; padding:10px; border-radius:12px;">
+                                <b style="color:#075985; display:block; font-size:10px; text-transform:uppercase;">Expected Maturity</b>
+                                <span style="font-size:18px; font-weight:900; color:#0369a1;">₹ ${maturityAmt}</span>
+                            </div>
+                            <div><b>Interest Rate:</b> <span style="color:#1e293b; font-weight:700;">${rate}% (P.A.)</span></div>
+                            <div><b>Tenure:</b> <span style="color:#1e293b; font-weight:700;">${tenure} Months</span></div>
+                            <div><b>Start Date:</b> <span style="color:#1e293b;">${startDate}</span></div>
+                            <div><b>Maturity Date:</b> <span style="color:#1e293b; font-weight:700;">${maturityDt}</span></div>
+                            <hr style="grid-column: span 2; border:0; border-top:1px dashed #e2e8f0; margin:5px 0;"/>
+                            <div><b>Frequency:</b> <span style="padding:2px 8px; background:#f1f5f9; border-radius:6px; font-size:11px;">${intFreq}</span></div>
+                            <div><b>Calculation:</b> <span style="padding:2px 8px; background:#f1f5f9; border-radius:6px; font-size:11px;">${intCalc}</span></div>
+                        </div>
+                    </div>
+
+                       <div style="margin-top:20px; padding:15px; background:#fff7ed; border: 1px solid #ffedd5; border-radius:12px;">
+        <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer;">
+            <input type="checkbox" id="fdConfirmCheck"
+                   style="width:20px; height:20px; accent-color:#4f46e5; margin-top:2px;" />
+            <span style="font-weight:700; color:#7c2d12; font-size:13px; line-height:1.6;">
+                I hereby confirm that I have carefully reviewed and verified the Principal Amount,
+                Rate of Interest (ROI), Tenure, and Maturity Amount. I fully understand that
+                once this Fixed Deposit is created, this transaction is permanent,
+                irreversible, and cannot be modified or cancelled.
+            </span>
+        </label>
+    </div>
+
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Finalize & Create FD',
+            cancelButtonText: 'Go Back',
+            confirmButtonColor: "#4f46e5",
+            cancelButtonColor: "#94a3b8",
+            reverseButtons: true,
+            focusConfirm: false,
+            customClass: {
+                confirmButton: 'rounded-xl px-6 py-3 font-bold',
+                cancelButton: 'rounded-xl px-6 py-3 font-bold'
+            },
+            didOpen: () => {
+                const btn = Swal.getConfirmButton();
+                btn.disabled = true;
+                document.getElementById("fdConfirmCheck").addEventListener("change", function () {
+                    btn.disabled = !this.checked;
+                });
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Processing...',
+                    html: 'Saving Fixed Deposit details',
+                    allowOutsideClick: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+                e.target.closest("form").submit();
+            }
+        });
+
+        return false;
+    }
+    
+</script>
+
+
+
+
+<style>
+    @@keyframes marquee {
+        0% {
+            transform: translateX(100%);
+        }
+
+        100% {
+            transform: translateX(-100%);
+        }
+    }
+
+    .animate-marquee {
+        display: inline-block;
+        animation: marquee 30s linear infinite;
+    }
+
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 0.6;
+        filter: invert(0.5);
+    }
+</style>
+
+ *@

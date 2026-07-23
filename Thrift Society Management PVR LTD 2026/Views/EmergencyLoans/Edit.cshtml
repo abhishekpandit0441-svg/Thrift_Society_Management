@@ -1,0 +1,114 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoan
+@{
+    var member = ViewBag.Member;
+    ViewData["Title"] = "Edit Emergency Loan";
+}
+
+<div class="max-w-3xl mx-auto mt-6 bg-white shadow-xl rounded-xl p-6">
+
+    <h2 class="text-xl font-bold mb-4">Edit Emergency Loan</h2>
+
+
+    <div class="bg-blue-50 p-4 rounded mb-6">
+        <div><b>Member Code:</b> @member.MemberCode</div>
+        <div><b>Name:</b> @member.MemberFullName</div>
+        <div><b>Mobile:</b> @member.MobileNumber</div>
+    </div>
+
+    <form asp-action="Edit" method="post">
+
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="MemberId" />
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div>
+                <label>Loan Amount</label>
+                <input asp-for="LoanAmount" id="LoanAmount"
+                       class="w-full border rounded p-2" />
+            </div>
+
+            <div>
+                <label>Interest Rate (% / Month)</label>
+                <input asp-for="InterestRate" id="InterestRate"
+                       class="w-full border rounded p-2" />
+            </div>
+
+            <div>
+                <label>Total EMIs</label>
+                <input asp-for="TotalEMIs" id="TotalEMIs"
+                       class="w-full border rounded p-2" />
+            </div>
+
+            <div>
+                <label>Monthly EMI</label>
+                <input asp-for="MonthlyEMI" id="MonthlyEMI"
+                       class="w-full border rounded p-2 bg-gray-100 font-bold"
+                       readonly />
+            </div>
+
+            <div>
+                <label>Total Payable</label>
+                <input asp-for="TotalPayable" id="TotalPayable"
+                       class="w-full border rounded p-2 bg-blue-100 font-bold"
+                       readonly />
+            </div>
+
+            <div>
+                <label>Start Date</label>
+                <input asp-for="StartDate" type="date"
+                       class="w-full border rounded p-2" />
+            </div>
+
+            <div class="md:col-span-2">
+                <label>Reason</label>
+                <textarea asp-for="Reason"
+                          class="w-full border rounded p-2"></textarea>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="inline-flex items-center">
+                    <input asp-for="IsActive" type="checkbox"
+                           class="mr-2">
+                    Active Loan
+                </label>
+            </div>
+
+        </div>
+
+        <div class="mt-6 text-right">
+            <button type="submit"
+                    class="bg-green-600 text-white px-6 py-2 rounded">
+                Update Loan
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        function calculateLoan() {
+
+            let loan = parseFloat($('#LoanAmount').val()) || 0;
+            let rate = parseFloat($('#InterestRate').val()) || 0;
+            let emis = parseInt($('#TotalEMIs').val()) || 0;
+
+            if (loan <= 0 || rate <= 0 || emis <= 0) {
+                $('#MonthlyEMI').val('');
+                $('#TotalPayable').val('');
+                return;
+            }
+
+            let interest = (loan * rate * emis) / 100;
+            let total = loan + interest;
+            let emi = total / emis;
+
+            $('#TotalPayable').val(total.toFixed(2));
+            $('#MonthlyEMI').val(emi.toFixed(2));
+        }
+
+        $('#LoanAmount, #InterestRate, #TotalEMIs').on('input', calculateLoan);
+    </script>
+}

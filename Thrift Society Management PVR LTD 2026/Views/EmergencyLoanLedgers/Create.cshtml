@@ -1,0 +1,266 @@
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanLedger
+
+@{
+    ViewData["Title"] = "Record EMI Payment";
+    var loan = (ViewBag.EmergencyLoanDetails as dynamic) ?? new { Id = 0, TotalPayable = 0m, StartDate = DateTime.Today, EndDate = DateTime.Today };
+    var member = ViewBag.Member as Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.Member ?? new Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.Member();
+}
+
+<div class="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8 font-sans">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-8 pb-6 border-b border-gray-200">
+            <div>
+                <nav class="flex mb-2" aria-label="Breadcrumb">
+                    <span class="text-indigo-600 font-bold text-xs uppercase tracking-widest">Emergency Loan Management</span>
+                </nav>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">
+                    Record EMI <span class="text-indigo-600">Payment</span>
+                </h1>
+                <p class="mt-2 text-slate-500 flex items-center text-sm">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    Member Code: <span class="ml-1 font-mono font-bold text-slate-800">@member?.MemberCode </span>
+                </p>
+            </div>
+            <div class="mt-6 md:mt-0">
+                <a asp-action="EmergencyLoanLedger" asp-route-memberId="@member.Id"
+                   class="inline-flex items-center px-4 py-2 bg-white border border-slate-300 shadow-sm text-sm font-bold rounded-xl text-slate-700 hover:bg-slate-50 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                    <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                    Back to Ledger
+                </a>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post" id="emiForm" class="space-y-6">
+            <input type="hidden" asp-for="EmergencyLoanId" />
+            <input type="hidden" asp-for="Debit" />
+            <input type="hidden" asp-for="DueDate" />
+            <input type="hidden" asp-for="Balance" />
+
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="bg-gradient-to-r from-indigo-50 to-white p-6 border-b border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center font-bold text-xl border border-indigo-200 flex-shrink-0">
+                        @member.MemberFullName.Substring(0, 1).ToUpper()
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">@member?.MemberFullName</h3>
+                        <p class="text-sm text-slate-500 font-mono">@member?.MobileNumber</p>
+                    </div>
+                </div>
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-3 gap-6 bg-white">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Loan ID</p>
+                        <p class="text-lg font-bold text-slate-800">#@loan.Id</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Total Payable</p>
+                        <p class="text-lg font-bold text-slate-800 font-mono">₹@loan.TotalPayable.ToString("N2")</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Loan Period</p>
+                        <p class="text-sm font-semibold text-slate-700 mt-1">
+                            <span class="bg-slate-100 px-2 py-1 rounded text-slate-600">@loan.StartDate.ToString("MMM yyyy")</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-800">Schedule Details</h2>
+                    </div>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Payment Date <span class="text-red-500">*</span></label>
+                            <input class="w-full rounded-xl border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm p-2.5 bg-slate-50" type="datetime-local" asp-for="Date" onchange="recalcPenalty()" required />
+                            <span asp-validation-for="Date" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <p class="text-xs font-bold text-slate-500 uppercase">Due Date</p>
+                                <p class="text-sm font-bold text-slate-800 mt-1">
+                                    @(Model.DueDate.HasValue ? Model.DueDate.Value.ToString("dd MMM yyyy") : "N/A")
+                                </p>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                                <p class="text-xs font-bold text-indigo-600 uppercase">EMI Due</p>
+                                <p class="text-lg font-black text-indigo-700 font-mono mt-1">₹@Model.Debit.ToString("N2")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Penalty Details -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-800">Penalty Status</h2>
+                    </div>
+
+                    <div class="space-y-5">
+                        @if (Model.Penalty > 0)
+                        {
+                            <div class="bg-red-50 p-4 rounded-xl border border-red-100 flex items-start gap-3">
+                                <div class="mt-0.5 text-red-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-red-800">Late Payment</p>
+                                    <p class="text-xl font-black text-red-600 font-mono my-1">₹@Model.Penalty.ToString("N2")</p>
+                                    <p class="text-xs text-red-500 font-semibold">
+                                        @{
+                                            int daysLate = Model.DueDate.HasValue ? (DateTime.Today - Model.DueDate.Value.Date).Days : 0;
+                                        }
+                                        @daysLate days late &bull; 3% per month
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 flex items-start gap-3">
+                                <div class="mt-0.5 text-emerald-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-emerald-800">No Penalty</p>
+                                    <p class="text-xl font-black text-emerald-600 font-mono my-1">₹0.00</p>
+                                    <p class="text-xs text-emerald-600 font-semibold">Payment on time</p>
+                                </div>
+                            </div>
+                        }
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Override Penalty Amount</label>
+                            <input class="w-full rounded-xl border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm p-2.5 font-mono" type="number" asp-for="Penalty" step="0.01" min="0" id="penaltyInput" onchange="updateBalancePreview()" />
+                            <p class="text-xs text-slate-500 mt-1 italic">Auto-calculated &bull; edit only if authorized</p>
+                            <span asp-validation-for="Penalty" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative">
+                <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                <div class="p-6">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                        </div>
+                        <h2 class="text-xl font-black text-slate-800">Payment Collection</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-bold text-emerald-700 mb-1">Amount Received (Credit) <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="text-slate-500 sm:text-sm font-bold">₹</span>
+                                </div>
+                                <input class="w-full pl-8 rounded-xl border-emerald-200 bg-emerald-50/30 shadow-inner focus:border-emerald-500 focus:ring-emerald-500 text-lg font-black text-emerald-700 p-2.5 font-mono" type="number" asp-for="Credit" value="@Model.Debit" step="0.01" min="0" id="creditInput" onchange="updateBalancePreview()" />
+                            </div>
+                            <span asp-validation-for="Credit" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Payment Mode <span class="text-red-500">*</span></label>
+                            <select class="w-full rounded-xl border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm p-2.5" asp-for="PaymentMode" required>
+                                <option value="">- Select -</option>
+                                <option value="Cash">Cash</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Cheque">Cheque</option>
+                                <option value="NEFT">NEFT</option>
+                                <option value="RTGS">RTGS</option>
+                            </select>
+                            <span asp-validation-for="PaymentMode" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Transaction Ref</label>
+                            <input class="w-full rounded-xl border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm p-2.5 placeholder-slate-400" type="text" asp-for="TransactionRef" placeholder="UTR / Cheque No." />
+                            <span asp-validation-for="TransactionRef" class="text-xs text-red-500 mt-1"></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-xl p-5 mb-6 flex flex-col sm:flex-row justify-between items-center sm:items-end shadow-inner">
+                        <div>
+                            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Projected Remaining Balance</p>
+                            <p class="text-slate-500 text-xs mt-1">Current Balance: <span class="font-mono text-slate-300">₹@Model.Balance.ToString("N2")</span></p>
+                        </div>
+                        <div class="text-3xl font-black text-white font-mono mt-3 sm:mt-0" id="newBalanceDisplay">₹-</div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Particulars / Remarks <span class="text-red-500">*</span></label>
+                        <textarea class="w-full rounded-xl border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm p-3" asp-for="Particulars" rows="2" placeholder="Note EMI details or special remarks..."></textarea>
+                        <span asp-validation-for="Particulars" class="text-xs text-red-500 mt-1"></span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border-t border-slate-100 p-5 flex items-center justify-end gap-3">
+                    <a asp-action="EmergencyLoanLedger" asp-controller="EmergencyLoans" asp-route-memberId="@member.Id" class="px-5 py-2.5 rounded-xl font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 hover:text-slate-900 transition-colors text-sm">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        Confirm Payment
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const currentBalance = @Model.Balance;
+    const emiAmount      = @Model.Debit;
+    const dueDate        = new Date('@(Model.DueDate.HasValue ? Model.DueDate.Value.ToString("yyyy-MM-dd") : DateTime.Today.ToString("yyyy-MM-dd"))');
+
+    function CalculatePenalty(dueDate, paidDate, emi) {
+        if (paidDate <= dueDate) return 0;
+        const msPerDay  = 86400000;
+        const daysLate  = Math.floor((paidDate - dueDate) / msPerDay);
+        const monthsLate = Math.max(1, Math.ceil(daysLate / 30));
+        return Math.round(emi * 0.03 * monthsLate * 100) / 100;
+    }
+
+    function recalcPenalty() {
+        const dateInput = document.querySelector('[name="Date"]');
+        if (!dateInput || !dateInput.value) return;
+        const paidDate = new Date(dateInput.value);
+        const penalty  = CalculatePenalty(dueDate, paidDate, emiAmount);
+        document.getElementById('penaltyInput').value = penalty.toFixed(2);
+        updateBalancePreview();
+    }
+
+    function updateBalancePreview() {
+        const credit  = parseFloat(document.getElementById('creditInput').value) || 0;
+        const newBal  = Math.max(0, currentBalance - credit);
+        const display = document.getElementById('newBalanceDisplay');
+        
+        display.textContent = '₹' + newBal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        display.className = newBal <= 0 
+            ? 'text-3xl font-black text-emerald-400 font-mono mt-3 sm:mt-0 transition-colors' 
+            : 'text-3xl font-black text-white font-mono mt-3 sm:mt-0 transition-colors';
+    }
+
+    // Initialize balance calculation on load
+    document.addEventListener('DOMContentLoaded', updateBalancePreview);
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,185 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>
+
+<div class="p-6 bg-gray-50 min-h-screen">
+    <h2 class="text-3xl font-bold text-indigo-700 mb-6 border-b pb-2">
+        <i class="fas fa-file-invoice-dollar mr-3"></i> Member Loan Ledger
+    </h2>
+
+    <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div class="p-4">
+
+            <!-- Filters -->
+            <div class="flex flex-wrap items-end gap-3 mb-4">
+                <div>
+                    <label class="block text-xs text-gray-600">Search</label>
+                    <input id="filterSearch" type="search" placeholder="Name, Member Code or Loan ID" class="border rounded px-2 py-1 w-64" />
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-600">From</label>
+                    <input id="filterFrom" type="date" class="border rounded px-2 py-1" />
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-600">To</label>
+                    <input id="filterTo" type="date" class="border rounded px-2 py-1" />
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-600">Loan ID</label>
+                    <input id="filterLoanId" type="number" min="0" placeholder="Loan ID" class="border rounded px-2 py-1 w-28" />
+                </div>
+
+                <div>
+                    <button id="applyFilter" class="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700">Apply</button>
+                    <button id="clearFilter" class="ml-2 bg-gray-200 text-gray-800 px-3 py-1 rounded hover:bg-gray-300">Clear</button>
+                </div>
+
+                <div class="ml-auto text-sm text-gray-600">
+                    Tip: Use search and date range to narrow results
+                </div>
+            </div>
+
+            <table class="min-w-full divide-y divide-gray-200" id="loanLedgerTable">
+                <thead class="bg-indigo-600">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Member Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Member Code</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Loan ID</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-white uppercase tracking-wider">EMI Amount</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-white uppercase tracking-wider">Penalty</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-white uppercase tracking-wider">Pay Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Description</th>
+                    </tr>
+                </thead>
+
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var item in Model)
+                    {
+                        <tr class="hover:bg-indigo-50 transition duration-150 ease-in-out"
+                            data-member="@item.Member?.MemberFullName"
+                            data-membercode="@item.Member?.MemberCode"
+                            data-loanid="@item.LoanId"
+                            data-paymentdate="@item.PaymentDate.ToString("yyyy-MM-dd")">
+
+                            <td class="px-6 py-4 text-sm font-medium text-gray-900">
+                                @item.Member?.MemberFullName
+                            </td>
+
+                            <td class="px-6 py-4 text-sm text-gray-500">
+                                @item.Member?.MemberCode
+                            </td>
+
+                            <td class="px-6 py-4 text-sm text-gray-500">
+                                @item.LoanId
+                            </td>
+
+                            <td class="px-6 py-4 text-sm text-gray-900 text-right">
+                                @item.LoanCr.ToString("N2")
+                            </td>
+
+                            <td class="px-6 py-4 text-sm font-semibold text-red-600 text-right">
+                                @item.Penalty?.ToString("N2")
+                            </td>
+
+                            <td class="px-6 py-4 text-sm font-semibold text-green-600 text-right blink-light">
+                                @item.TotalPaidAmount.ToString("N2")
+                            </td>
+
+                            <td class="px-6 py-4 text-sm text-gray-500">
+                                @item.PaymentDate.ToString("dd-MMM-yyyy")
+                            </td>
+
+                            <td class="px-6 py-4 text-sm text-gray-500">
+                                @item.Description
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .blink-light {
+        animation: blink 1s infinite;
+    }
+
+    @@keyframes blink {
+        0%
+
+    {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+
+    100% {
+        opacity: 1;
+    }
+
+    }
+</style>
+
+@section Scripts {
+    <script>
+        (function () {
+            function parseIsoDate(value) {
+                if (!value) return null;
+                var parts = value.split('-');
+                return new Date(parts[0], parts[1] - 1, parts[2]);
+            }
+
+            function applyFilters() {
+                var search = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
+                var fromVal = document.getElementById('filterFrom').value;
+                var toVal = document.getElementById('filterTo').value;
+                var loanIdVal = document.getElementById('filterLoanId').value;
+
+                var fromDate = fromVal ? parseIsoDate(fromVal) : null;
+                var toDate = toVal ? parseIsoDate(toVal) : null;
+                if (toDate) toDate.setHours(23, 59, 59, 999);
+
+                var rows = document.querySelectorAll('#loanLedgerTable tbody tr');
+
+                rows.forEach(function (row) {
+                    var member = (row.getAttribute('data-member') || '').toLowerCase();
+                    var membercode = (row.getAttribute('data-membercode') || '').toLowerCase();
+                    var loanid = row.getAttribute('data-loanid') || '';
+                    var iso = row.getAttribute('data-paymentdate');
+                    var rowDate = parseIsoDate(iso);
+
+                    var matchesSearch =
+                        !search || member.includes(search) || membercode.includes(search) || loanid.includes(search);
+
+                    var matchesLoan =
+                        !loanIdVal || loanid === loanIdVal;
+
+                    var matchesFromTo = true;
+                    if (fromDate && (!rowDate || rowDate < fromDate)) matchesFromTo = false;
+                    if (toDate && (!rowDate || rowDate > toDate)) matchesFromTo = false;
+
+                    row.style.display = (matchesSearch && matchesLoan && matchesFromTo) ? '' : 'none';
+                });
+            }
+
+            document.getElementById('applyFilter').addEventListener('click', applyFilters);
+            document.getElementById('clearFilter').addEventListener('click', function () {
+                document.getElementById('filterSearch').value = '';
+                document.getElementById('filterFrom').value = '';
+                document.getElementById('filterTo').value = '';
+                document.getElementById('filterLoanId').value = '';
+                applyFilters();
+            });
+
+            document.getElementById('filterSearch').addEventListener('input', applyFilters);
+            document.getElementById('filterFrom').addEventListener('change', applyFilters);
+            document.getElementById('filterTo').addEventListener('change', applyFilters);
+            document.getElementById('filterLoanId').addEventListener('input', applyFilters);
+        })();
+    </script>
+}

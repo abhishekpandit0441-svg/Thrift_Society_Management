@@ -1,0 +1,830 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.CompulsoryDepositLedger>
+
+@{
+    ViewData["Title"] = "Compulsory Deposit Ledger";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .cdl-wrapper {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        max-width: 1300px;
+        margin: 2rem auto;
+        padding: 0 1.25rem;
+    }
+
+    /* ── Header Band ── */
+    .cdl-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 45%, #0369a1 100%);
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        box-shadow: 0 4px 24px rgba(29,78,216,0.25);
+    }
+
+    .cdl-header-left .society-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255,255,255,0.15);
+        color: #bfdbfe;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-bottom: 8px;
+    }
+
+    .cdl-header-left h1 {
+        color: #fff;
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 4px;
+    }
+
+    .cdl-header-left p {
+        color: #93c5fd;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .btn-add-entry {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px 22px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all .2s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+        .btn-add-entry:hover {
+            background: #eff6ff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(29,78,216,0.2);
+            color: #1e40af;
+            text-decoration: none;
+        }
+
+        .btn-add-entry svg {
+            width: 16px;
+            height: 16px;
+        }
+
+    /* ── Success Alert ── */
+    .cdl-alert {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-left: 4px solid #16a34a;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 1.25rem;
+        animation: slideDown .4s ease;
+    }
+
+        .cdl-alert svg {
+            width: 18px;
+            height: 18px;
+            color: #16a34a;
+            flex-shrink: 0;
+        }
+
+        .cdl-alert span {
+            font-size: 14px;
+            font-weight: 500;
+            color: #166534;
+        }
+
+    /* ── Stats Row ── */
+    .cdl-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+        border-radius: 14px;
+        padding: 16px 20px;
+        border: 1px solid transparent;
+        transition: transform .15s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card .stat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+            .stat-card .stat-icon svg {
+                width: 18px;
+                height: 18px;
+            }
+
+        .stat-card .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .stat-card.blue {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+            .stat-card.blue .stat-icon {
+                background: #dbeafe;
+                color: #1d4ed8;
+            }
+
+            .stat-card.blue .stat-label {
+                color: #1d4ed8;
+            }
+
+            .stat-card.blue .stat-value {
+                color: #1e3a8a;
+            }
+
+        .stat-card.green {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+            .stat-card.green .stat-icon {
+                background: #dcfce7;
+                color: #16a34a;
+            }
+
+            .stat-card.green .stat-label {
+                color: #16a34a;
+            }
+
+            .stat-card.green .stat-value {
+                color: #14532d;
+            }
+
+        .stat-card.red {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+            .stat-card.red .stat-icon {
+                background: #fee2e2;
+                color: #dc2626;
+            }
+
+            .stat-card.red .stat-label {
+                color: #dc2626;
+            }
+
+            .stat-card.red .stat-value {
+                color: #7f1d1d;
+            }
+
+        .stat-card.purple {
+            background: #faf5ff;
+            border-color: #e9d5ff;
+        }
+
+            .stat-card.purple .stat-icon {
+                background: #f3e8ff;
+                color: #7c3aed;
+            }
+
+            .stat-card.purple .stat-label {
+                color: #7c3aed;
+            }
+
+            .stat-card.purple .stat-value {
+                color: #4c1d95;
+            }
+
+    /* ── Filter Bar ── */
+    .cdl-filters {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 1rem;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 180px;
+    }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #1e293b;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+            min-width: 0;
+        }
+
+            .filter-group input:focus,
+            .filter-group select:focus {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+                background: #fff;
+            }
+
+    .btn-clear-filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all .15s;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        white-space: nowrap;
+    }
+
+        .btn-clear-filter:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-clear-filter svg {
+            width: 13px;
+            height: 13px;
+        }
+
+    /* ── Result Info ── */
+    .result-info {
+        font-size: 12px;
+        color: #94a3b8;
+        padding: 0 4px 8px;
+        font-weight: 500;
+    }
+
+    /* ── Table ── */
+    .cdl-table-wrap {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+        .cdl-table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cdl-table-wrap thead tr {
+            background: linear-gradient(90deg, #1e3a8a, #1d4ed8);
+        }
+
+        .cdl-table-wrap thead th {
+            padding: 13px 14px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #93c5fd;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            border: none;
+        }
+
+            .cdl-table-wrap thead th.text-right {
+                text-align: right;
+            }
+
+            .cdl-table-wrap thead th.text-center {
+                text-align: center;
+            }
+
+        .cdl-table-wrap tbody tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: background .12s;
+        }
+
+            .cdl-table-wrap tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .cdl-table-wrap tbody tr:hover {
+                background: #f0f7ff;
+            }
+
+        .cdl-table-wrap tbody td {
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #334155;
+            vertical-align: middle;
+            border: none;
+        }
+
+            .cdl-table-wrap tbody td.text-right {
+                text-align: right;
+            }
+
+            .cdl-table-wrap tbody td.text-center {
+                text-align: center;
+            }
+
+    /* Member cell */
+    .member-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 13px;
+    }
+
+    .member-by {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 2px;
+    }
+
+    /* SR Number */
+    .sr-badge {
+        width: 28px;
+        height: 28px;
+        background: #f1f5f9;
+        color: #64748b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        margin: auto;
+        font-family: monospace;
+    }
+
+    /* Amounts */
+    .amt-deposit {
+        color: #16a34a;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .amt-withdraw {
+        color: #dc2626;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .amt-null {
+        color: #cbd5e1;
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    /* Balance pill */
+    .balance-pill {
+        display: inline-block;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        font-family: 'Courier New', monospace;
+    }
+
+    /* Particulars */
+    .particulars-text {
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #64748b;
+        font-size: 12px;
+        display: block;
+    }
+
+    /* Action buttons */
+    .action-cell {
+        opacity: 0;
+        transition: opacity .15s;
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+    }
+
+    tr:hover .action-cell {
+        opacity: 1;
+    }
+
+    .btn-edit-row {
+        padding: 5px 12px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .15s;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+        .btn-edit-row:hover {
+            background: #dbeafe;
+            color: #1e40af;
+            text-decoration: none;
+        }
+
+    .btn-del-row {
+        padding: 5px 12px;
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .15s;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+        .btn-del-row:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+            text-decoration: none;
+        }
+
+    /* Empty state */
+    .cdl-empty {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+        .cdl-empty svg {
+            width: 52px;
+            height: 52px;
+            color: #e2e8f0;
+            margin: 0 auto 12px;
+            display: block;
+        }
+
+        .cdl-empty p {
+            color: #94a3b8;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .cdl-empty a {
+            color: #3b82f6;
+            font-size: 13px;
+            text-decoration: underline;
+        }
+
+    /* Hidden rows for filtering */
+    tr.cdl-hidden {
+        display: none;
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .cdl-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .cdl-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .cdl-filters {
+            flex-direction: column;
+        }
+
+        .filter-group {
+            min-width: 100%;
+        }
+    }
+</style>
+
+<div class="cdl-wrapper">
+
+    <!-- Header -->
+    <div class="cdl-header">
+        <div class="cdl-header-left">
+            <div class="society-tag">
+                <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 14a6 6 0 110-12 6 6 0 010 12z" />
+                </svg>
+                Thrift Society Management System
+            </div>
+            <h1>Compulsory Deposit Ledger</h1>
+            <p>Track member savings, deposits, and withdrawals in one place.</p>
+        </div>
+        <a asp-action="Dashboard" asp-controller="Admins" class="btn-add-entry">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+          Go Home 
+        </a>
+    </div>
+
+    <!-- Success Alert -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="cdl-alert">
+            <svg fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
+    }
+
+    <!-- Stats -->
+    @{
+        var totalDeposit = Model.Sum(x => x.Deposit);
+        var totalWithdraw = Model.Sum(x => x.Withdraw);
+        var netBalance = totalDeposit - totalWithdraw;
+        var memberCount = Model.Select(x => x.MemberId).Distinct().Count();
+    }
+    <div class="cdl-stats">
+        <div class="stat-card blue">
+            <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.768-.231-1.48-.63-2.073M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.768.231-1.48.63-2.073m0 0A3 3 0 0112 15a3 3 0 014.37 2.073" />
+                </svg>
+            </div>
+            <div class="stat-label">Total Members</div>
+            <div class="stat-value">@memberCount</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" />
+                </svg>
+            </div>
+            <div class="stat-label">Total Deposits</div>
+            <div class="stat-value">₹@totalDeposit.ToString("N2")</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
+                </svg>
+            </div>
+            <div class="stat-label">Total Withdrawals</div>
+            <div class="stat-value">₹@totalWithdraw.ToString("N2")</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div class="stat-label">Net Balance</div>
+            <div class="stat-value">₹@netBalance.ToString("N2")</div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="cdl-filters">
+        <div class="filter-group">
+            <label>Search</label>
+            <input type="text" id="cdlSearch" placeholder="Member name or particulars..." oninput="cdlApplyFilters()">
+        </div>
+        <div class="filter-group">
+            <label>Type</label>
+            <select id="cdlType" onchange="cdlApplyFilters()">
+                <option value="all">All Types</option>
+                <option value="deposit">Deposits Only</option>
+                <option value="withdraw">Withdrawals Only</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Member</label>
+            <select id="cdlMember" onchange="cdlApplyFilters()">
+                <option value="all">All Members</option>
+                @foreach (var name in Model.Select(x => x.Member.MemberFullName).Distinct().OrderBy(x => x))
+                {
+                    <option value="@name">@name</option>
+                }
+            </select>
+        </div>
+        <div class="filter-group" style="min-width:140px;flex:0.6">
+            <label>From</label>
+            <input type="date" id="cdlFrom" onchange="cdlApplyFilters()">
+        </div>
+        <div class="filter-group" style="min-width:140px;flex:0.6">
+            <label>To</label>
+            <input type="date" id="cdlTo" onchange="cdlApplyFilters()">
+        </div>
+        <button class="btn-clear-filter" onclick="cdlClearFilters()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Clear
+        </button>
+    </div>
+
+    <div class="result-info" id="cdlResultInfo"></div>
+
+    <!-- Table -->
+    <div class="cdl-table-wrap">
+        @if (!Model.Any())
+        {
+            <div class="cdl-empty">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <p>No compulsory deposit entries found.</p>
+             @*    <a asp-action="Create">Click here to create the first entry</a> *@
+            </div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width:52px">#</th>
+                        <th>Member Details</th>
+                        <th>Date</th>
+                        <th class="text-right">Deposit</th>
+                        <th class="text-right">Withdraw</th>
+                        <th class="text-right">Balance</th>
+                        <th>Particulars</th>
+                       @*  <th class="text-center" style="width:120px">Actions</th> *@
+                    </tr>
+                </thead>
+                <tbody id="cdlTableBody">
+                    @{
+                        int sr = 1;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr class="cdl-row"
+                            data-member="@item.Member.MemberFullName.ToLower()"
+                            data-particulars="@item.Particulars?.ToLower()"
+                            data-type="@(item.Deposit > 0 ? "deposit" : "withdraw")"
+                            data-date="@item.Date.ToString("yyyy-MM-dd")">
+                            <td class="text-center"><div class="sr-badge">@sr</div></td>
+                            <td>
+                                <div class="member-name">@item.Member.MemberFullName</div>
+                                <div class="member-by">By: @item.CreatedBy</div>
+                            </td>
+                            <td>@item.Date.ToString("dd MMM yyyy")</td>
+                            <td class="text-right">
+                                @if (item.Deposit > 0)
+                                {
+                                    <span class="amt-deposit">+₹@item.Deposit.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span class="amt-null">—</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                @if (item.Withdraw > 0)
+                                {
+                                    <span class="amt-withdraw">-₹@item.Withdraw.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span class="amt-null">—</span>
+                                }
+                            </td>
+                            <td class="text-right">
+                                <span class="balance-pill">₹@item.Balance.ToString("N2")</span>
+                            </td>
+                            <td>
+                                <span class="particulars-text" title="@item.Particulars">@item.Particulars</span>
+                            </td>
+                            @* <td class="text-center">
+                                <div class="action-cell">
+                                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn-edit-row">Edit</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn-del-row">Delete</a>
+                                    <a asp-action="Delails" asp-route-id="@item.Id" asp-route-type="@item" class="btn-del-row">Details</a>
+                                </div>
+                            </td> *@
+                        </tr>
+                        sr++;
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<script>
+    var cdlTotalRows = document.querySelectorAll('.cdl-row').length;
+
+    function cdlApplyFilters() {
+        var q = document.getElementById('cdlSearch').value.trim().toLowerCase();
+        var type = document.getElementById('cdlType').value;
+        var member = document.getElementById('cdlMember').value.toLowerCase();
+        var from = document.getElementById('cdlFrom').value;
+        var to = document.getElementById('cdlTo').value;
+
+        var rows = document.querySelectorAll('.cdl-row');
+        var visible = 0;
+
+        rows.forEach(function (row) {
+            var rMember = row.getAttribute('data-member') || '';
+            var rPart = row.getAttribute('data-particulars') || '';
+            var rType = row.getAttribute('data-type');
+            var rDate = row.getAttribute('data-date');
+
+            var ok = true;
+
+            if (q && !rMember.includes(q) && !rPart.includes(q)) ok = false;
+            if (type !== 'all' && rType !== type) ok = false;
+            if (member !== 'all' && rMember !== member) ok = false;
+            if (from && rDate < from) ok = false;
+            if (to && rDate > to) ok = false;
+
+            row.classList.toggle('cdl-hidden', !ok);
+            if (ok) visible++;
+        });
+
+        var info = document.getElementById('cdlResultInfo');
+        if (info) info.textContent = 'Showing ' + visible + ' of ' + cdlTotalRows + ' entries';
+    }
+
+    function cdlClearFilters() {
+        document.getElementById('cdlSearch').value = '';
+        document.getElementById('cdlType').value = 'all';
+        document.getElementById('cdlMember').value = 'all';
+        document.getElementById('cdlFrom').value = '';
+        document.getElementById('cdlTo').value = '';
+        cdlApplyFilters();
+    }
+
+    // Init count
+    (function () {
+        var info = document.getElementById('cdlResultInfo');
+        if (info) info.textContent = 'Showing ' + cdlTotalRows + ' of ' + cdlTotalRows + ' entries';
+    })();
+</script>

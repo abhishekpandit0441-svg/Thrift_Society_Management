@@ -1,0 +1,163 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMasterRequest
+
+@{
+    ViewData["Title"] = "Delete Loan Request";
+}
+
+<div class="max-w-5xl mx-auto p-8">
+
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-3xl p-8 shadow-2xl mb-8">
+        <div class="flex items-center gap-4">
+            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                <i class="fas fa-trash text-3xl"></i>
+            </div>
+            <div>
+                <h2 class="text-3xl font-black">Delete Loan Application</h2>
+                <p class="text-red-100 font-medium">This action cannot be undone</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member Info Card -->
+    <div class="bg-white rounded-3xl shadow-xl p-8 mb-6 border border-gray-200">
+
+        <h3 class="text-xl font-black text-gray-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-user text-indigo-500"></i>
+            Member Information
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-indigo-50 p-4 rounded-xl">
+                <p class="text-xs font-bold text-indigo-600 uppercase">Full Name</p>
+                <p class="text-lg font-black">@Model.Member?.MemberFullName</p>
+            </div>
+
+            <div class="bg-purple-50 p-4 rounded-xl">
+                <p class="text-xs font-bold text-purple-600 uppercase">Member Code</p>
+                <p class="text-lg font-black">@Model.Member?.MemberCode</p>
+            </div>
+
+            <div class="bg-green-50 p-4 rounded-xl">
+                <p class="text-xs font-bold text-green-600 uppercase">Mobile</p>
+                <p class="text-lg font-black">@Model.Member?.MobileNumber</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Details Card -->
+    <div class="bg-white rounded-3xl shadow-xl p-8 mb-8 border border-gray-200">
+
+        <h3 class="text-xl font-black text-gray-800 mb-6 flex items-center gap-2">
+            <i class="fas fa-file-invoice-dollar text-red-500"></i>
+            Loan Details
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <div class="bg-red-50 p-5 rounded-xl text-center">
+                <p class="text-xs font-bold text-red-600 uppercase">Loan Amount</p>
+                <p class="text-2xl font-black text-red-700">
+                    ₹@Model.LoanAmount.ToString("N2")
+                </p>
+            </div>
+
+            <div class="bg-amber-50 p-5 rounded-xl text-center">
+                <p class="text-xs font-bold text-amber-600 uppercase">Interest Rate</p>
+                <p class="text-2xl font-black text-amber-700">
+                    @Model.InterestRate %
+                </p>
+            </div>
+
+            <div class="bg-blue-50 p-5 rounded-xl text-center">
+                <p class="text-xs font-bold text-blue-600 uppercase">Tenure</p>
+                <p class="text-2xl font-black text-blue-700">
+                    @Model.DurationMonths Months
+                </p>
+            </div>
+
+        </div>
+
+        <div class="mt-6 bg-gray-50 p-4 rounded-xl">
+            <p class="text-xs font-bold text-gray-600 uppercase">Purpose</p>
+            <p class="font-semibold text-gray-800">@Model.Reason</p>
+        </div>
+
+        <div class="mt-4 text-sm text-gray-600">
+            <p><b>Status:</b> @Model.Status</p>
+            <p><b>Requested At:</b> @Model.RequestedAt.ToString("dd-MMM-yyyy")</p>
+        </div>
+
+    </div>
+
+    <!-- Delete Form -->
+    <form asp-action="Delete" id="deleteForm">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="flex justify-between items-center">
+
+            <a asp-action="Index"
+               class="px-6 py-3 bg-gray-200 hover:bg-gray-300 rounded-xl font-bold">
+                Back to List
+            </a>
+
+            <button type="submit"
+                    class="px-8 py-3 bg-gradient-to-r from-red-600 to-rose-700
+                           hover:from-red-700 hover:to-rose-800
+                           text-white font-black rounded-xl shadow-lg
+                           hover:scale-105 transition-all flex items-center gap-2">
+                <i class="fas fa-trash"></i>
+                Confirm Delete
+            </button>
+
+        </div>
+    </form>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.getElementById("deleteForm").addEventListener("submit", function(e){
+
+            e.preventDefault();
+            const form = this;
+
+            Swal.fire({
+                title: 'Are you absolutely sure?',
+                html: `
+                    <div class="text-left">
+                        <p><b>Member:</b> @Model.Member?.MemberFullName</p>
+                        <p><b>Amount:</b> ₹@Model.LoanAmount.ToString("N2")</p>
+                    </div>
+                `,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Yes, Delete It',
+                cancelButtonText: 'Cancel',
+                background: '#fff5f5',
+                customClass:{
+                    popup:'rounded-3xl',
+                    confirmButton:'rounded-xl px-6 py-3',
+                    cancelButton:'rounded-xl px-6 py-3'
+                }
+            }).then((result)=>{
+                if(result.isConfirmed){
+
+                    Swal.fire({
+                        title: 'Deleting...',
+                        html: '<i class="fas fa-spinner fa-spin text-4xl text-red-600"></i>',
+                        showConfirmButton: false,
+                        allowOutsideClick: false
+                    });
+
+                    form.submit();
+                }
+            });
+
+        });
+    </script>
+}

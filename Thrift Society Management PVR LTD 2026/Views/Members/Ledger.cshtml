@@ -1,0 +1,1736 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.MemberLedgerVM>
+
+@{
+    ViewData["Title"] = "Member Ledger";
+    var member = ViewBag.Member as Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.Member;
+    var shareBalance = (decimal?)ViewBag.ShareBalance ?? 0;
+    var netCDPosition = (decimal?)ViewBag.CDBalance ?? 0;
+    var netODPosition = (decimal?)ViewBag.ODBalance ?? 0;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bg: #0d1117;
+        --surface: #161b24;
+        --card: #1c2333;
+        --border: #262f3e;
+        --border-bright: #2e3a50;
+        --teal: #00b896;
+        --teal-dim: rgba(0,184,150,.12);
+        --teal-mid: rgba(0,184,150,.3);
+        --amber: #f59e0b;
+        --amber-dim: rgba(245,158,11,.12);
+        --violet: #8b5cf6;
+        --violet-dim: rgba(139,92,246,.12);
+        --violet-mid: rgba(139,92,246,.3);
+        --sky: #38bdf8;
+        --sky-dim: rgba(56,189,248,.12);
+        --red: #f43f5e;
+        --red-dim: rgba(244,63,94,.12);
+        --green: #10b981;
+        --green-dim: rgba(16,185,129,.12);
+        --text: #e2e8f0;
+        --text-mid: #94a3b8;
+        --text-soft: #4a5568;
+        --mono: 'IBM Plex Mono', monospace;
+        --sans: 'IBM Plex Sans', sans-serif;
+    }
+
+    /* ─── TICKER ─── */
+    .ldg-ticker {
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 8px 0;
+        overflow: hidden;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+    }
+
+    .ldg-ticker-track {
+        display: inline-block;
+        white-space: nowrap;
+        animation: ldgScroll 40s linear infinite;
+        font-size: 12px;
+        color: #6b7280;
+        letter-spacing: .05em;
+    }
+
+        .ldg-ticker-track .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0 20px;
+        }
+
+            .ldg-ticker-track .chip i {
+                font-size: 12px;
+            }
+
+    /* simple colors */
+    .chip-teal {
+        color: #0d9488;
+    }
+
+    .chip-amber {
+        color: #d97706;
+    }
+
+    .chip-violet {
+        color: #7c3aed;
+    }
+
+    .chip-sky {
+        color: #0284c7;
+    }
+
+    @@keyframes ldgScroll {
+        from
+
+    {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(-100%);
+    }
+
+    }
+
+    /* ─── PAGE ─── */
+    .ldg-page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+    }
+
+    /* ─── TOPNAV ─── */
+    .ldg-topnav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .ldg-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: .75rem;
+        font-weight: 600;
+        color: var(--text-mid);
+        text-decoration: none;
+        padding: 8px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition: all .2s;
+        letter-spacing: .04em;
+    }
+
+        .ldg-back:hover {
+            color: var(--teal);
+            border-color: var(--teal);
+            background: var(--teal-dim);
+        }
+
+        .ldg-back svg {
+            width: 14px;
+            height: 14px;
+            transition: transform .2s;
+        }
+
+        .ldg-back:hover svg {
+            transform: translateX(-3px);
+        }
+
+    .ldg-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .ldg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-family: var(--sans);
+        font-size: .82rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: none;
+        transition: all .2s;
+        white-space: nowrap;
+    }
+
+    .ldg-btn-outline {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text-mid);
+    }
+
+        .ldg-btn-outline:hover {
+            border-color: var(--border-bright);
+            color: var(--text);
+        }
+
+    .ldg-btn-teal {
+        background: var(--teal);
+        color: #000;
+        box-shadow: 0 4px 14px rgba(0,184,150,.3);
+    }
+
+        .ldg-btn-teal:hover {
+            background: #00d4ac;
+            transform: translateY(-1px);
+        }
+
+    .ldg-btn-violet {
+        background: var(--violet);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(139,92,246,.3);
+    }
+
+        .ldg-btn-violet:hover {
+            background: #9f73f8;
+            transform: translateY(-1px);
+        }
+
+    /* ─── MEMBER HERO ─── */
+    .ldg-hero {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px 32px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .ldg-hero::before {
+            content: 'LEDGER';
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 9rem;
+            color: rgba(255,255,255,.02);
+            letter-spacing: .08em;
+            pointer-events: none;
+            line-height: 1;
+        }
+
+    .ldg-hero-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .ldg-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        background: linear-gradient(135deg,#1e3a5f 0%,#0d2137 100%);
+        border: 2px solid var(--border-bright);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.8rem;
+        color: var(--teal);
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+        .ldg-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .ldg-name {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 2rem;
+        letter-spacing: .04em;
+        color: var(--text);
+        line-height: 1.1;
+    }
+
+    .ldg-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+        flex-wrap: wrap;
+    }
+
+    .ldg-code {
+        font-family: var(--mono);
+        font-size: .7rem;
+        font-weight: 600;
+        color: var(--teal);
+        background: var(--teal-dim);
+        padding: 3px 10px;
+        border-radius: 6px;
+        letter-spacing: .06em;
+        border: 1px solid var(--teal-mid);
+    }
+
+    .ldg-subtype {
+        font-family: var(--mono);
+        font-size: .68rem;
+        color: var(--text-soft);
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .ldg-balances {
+        display: flex;
+        gap: 0;
+    }
+
+    .ldg-bal-item {
+        padding: 14px 24px;
+        text-align: right;
+        border-left: 1px solid var(--border);
+    }
+
+    .ldg-bal-label {
+        font-family: var(--mono);
+        font-size: .6rem;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .ldg-bal-val {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.6rem;
+        letter-spacing: .03em;
+        line-height: 1;
+    }
+
+    .bal-share .ldg-bal-label, .bal-share .ldg-bal-val {
+        color: var(--amber);
+    }
+
+    .bal-cd .ldg-bal-label, .bal-cd .ldg-bal-val {
+        color: var(--teal);
+    }
+
+    .bal-od .ldg-bal-label, .bal-od .ldg-bal-val {
+        color: var(--sky);
+    }
+
+    /* ─── SECTION CARD ─── */
+    .ldg-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+
+    .ldg-section-header {
+        padding: 20px 28px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: var(--surface);
+    }
+
+    .ldg-section-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ldg-section-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .9rem;
+        flex-shrink: 0;
+    }
+
+    .icon-teal {
+        background: var(--teal-dim);
+        color: var(--teal);
+        border: 1px solid var(--teal-mid);
+    }
+
+    .icon-violet {
+        background: var(--violet-dim);
+        color: var(--violet);
+        border: 1px solid var(--violet-mid);
+    }
+
+    .ldg-section-title h3 {
+        font-family: var(--sans);
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -.01em;
+    }
+
+    .ldg-section-title p {
+        font-size: .75rem;
+        color: var(--text-mid);
+        margin-top: 1px;
+    }
+
+    .ldg-section-tag {
+        font-family: var(--mono);
+        font-size: .62rem;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 6px;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .tag-teal {
+        background: var(--teal-dim);
+        color: var(--teal);
+        border: 1px solid var(--teal-mid);
+    }
+
+    .tag-violet {
+        background: var(--violet-dim);
+        color: var(--violet);
+        border: 1px solid var(--violet-mid);
+    }
+
+    /* ─── FILTER BAR ─── */
+    .ldg-filters {
+        padding: 16px 28px;
+        background: rgba(0,0,0,.15);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+
+    .ldg-filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .ldg-filter-group label {
+            font-family: var(--mono);
+            font-size: .6rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+    .ldg-filter-input, .ldg-filter-select {
+        padding: 8px 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: .82rem;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+        min-width: 180px;
+    }
+
+        .ldg-filter-input::placeholder {
+            color: var(--text-soft);
+        }
+
+        .ldg-filter-input:focus, .ldg-filter-select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(0,184,150,.12);
+        }
+
+    .ldg-filter-select {
+        cursor: pointer;
+        appearance: none;
+        min-width: 140px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 28px;
+    }
+
+        .ldg-filter-select option {
+            background: var(--card);
+        }
+
+    .ldg-btn-clear {
+        padding: 8px 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text-mid);
+        font-family: var(--sans);
+        font-size: .82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all .2s;
+    }
+
+        .ldg-btn-clear:hover {
+            border-color: var(--border-bright);
+            color: var(--text);
+        }
+
+    /* ─── TABLE ─── */
+    .ldg-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .ldg-table thead tr {
+            background: rgba(0,0,0,.2);
+        }
+
+        .ldg-table th {
+            padding: 12px 20px;
+            font-family: var(--mono);
+            font-size: .62rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+            .ldg-table th.r {
+                text-align: right;
+            }
+
+            .ldg-table th.c {
+                text-align: center;
+            }
+
+        .ldg-table tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,.03);
+            transition: background .15s;
+        }
+
+            .ldg-table tbody tr:hover {
+                background: rgba(0,184,150,.04);
+            }
+
+        .ldg-table td {
+            padding: 14px 20px;
+            vertical-align: middle;
+        }
+
+    /* DATE */
+    .ldg-date-link {
+        font-family: var(--mono);
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--teal);
+        text-decoration: none;
+        transition: opacity .2s;
+        display: block;
+    }
+
+        .ldg-date-link:hover {
+            opacity: .7;
+        }
+
+    .ldg-date-day {
+        font-family: var(--mono);
+        font-size: .65rem;
+        color: var(--text-soft);
+        margin-top: 1px;
+        display: block;
+    }
+
+    /* AMOUNTS */
+    .ldg-amt {
+        font-family: var(--mono);
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    .ldg-debit {
+        color: var(--red);
+    }
+
+    .ldg-credit {
+        color: var(--green);
+    }
+
+    .ldg-nil {
+        color: var(--text-soft);
+    }
+
+    /* BALANCE PILL */
+    .ldg-bal-pill {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: .8rem;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 6px;
+        background: rgba(255,255,255,.05);
+        border: 1px solid var(--border);
+        color: var(--text);
+        transition: all .15s;
+        white-space: nowrap;
+    }
+
+    tr:hover .ldg-bal-pill {
+        background: var(--teal-dim);
+        border-color: var(--teal-mid);
+        color: var(--teal);
+    }
+
+    /* PARTICULARS */
+    .ldg-particulars {
+        font-size: .82rem;
+        color: var(--text-mid);
+        max-width: 280px;
+        line-height: 1.4;
+        text-transform: uppercase;
+        font-weight: 500;
+    }
+
+    /* TYPE BADGE */
+    .ldg-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-family: var(--mono);
+        font-size: .65rem;
+        font-weight: 600;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    .badge-dep {
+        background: var(--green-dim);
+        color: var(--green);
+        border: 1px solid rgba(16,185,129,.25);
+    }
+
+    .badge-wit {
+        background: var(--red-dim);
+        color: var(--red);
+        border: 1px solid rgba(244,63,94,.25);
+    }
+
+    /* FY BADGE */
+    .ldg-fy-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-family: var(--mono);
+        font-size: .65rem;
+        font-weight: 600;
+        color: var(--text-mid);
+        letter-spacing: .04em;
+        transition: all .15s;
+    }
+
+    tr:hover .ldg-fy-badge {
+        border-color: var(--violet);
+        color: var(--violet);
+        background: var(--violet-dim);
+    }
+
+    /* RATE / INTEREST */
+    .ldg-rate {
+        font-family: var(--mono);
+        font-size: .8rem;
+        color: var(--amber);
+        font-weight: 600;
+    }
+
+    .ldg-int {
+        font-family: var(--mono);
+        font-size: .8rem;
+        color: var(--text-mid);
+        font-weight: 500;
+    }
+
+    /* EMPTY STATE */
+    .ldg-empty {
+        display: none;
+        text-align: center;
+        padding: 60px 20px;
+        font-family: var(--sans);
+        color: var(--text-soft);
+    }
+
+        .ldg-empty i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 10px;
+            color: var(--border-bright);
+        }
+
+    /* ─── PRINT ─── */
+    @@media print {
+        .ldg-ticker, .ldg-actions, .ldg-filters {
+            display: none !important;
+        }
+
+        body {
+            background: #fff;
+            color: #000;
+        }
+
+        .ldg-card, .ldg-hero {
+            border: 1px solid #e2e8f0 !important;
+        }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @@media (max-width: 768px) {
+        .ldg-hero {
+            flex-direction: column;
+        }
+
+        .ldg-balances {
+            flex-wrap: wrap;
+            border-top: 1px solid var(--border);
+        }
+
+        .ldg-bal-item {
+            border-left: none;
+            border-right: 1px solid var(--border);
+        }
+
+        .ldg-topnav {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<!-- TICKER -->
+<div class="ldg-ticker no-print">
+    <span class="ldg-ticker-track">
+        <span class="chip chip-teal"><i class="bi bi-building"></i> Thrift Co-Operative Credit Society Ltd.</span>
+        <span class="chip"><i class="bi bi-geo-alt-fill"></i> Regd. No: DCCS-2021 • New Delhi</span>
+        <span class="chip chip-violet"><i class="bi bi-person-badge-fill"></i> Member: @member?.MemberFullName (@member?.MemberCode)</span>
+        <span class="chip"><i class="bi bi-calendar-check"></i> Joined: @member?.CreatedAt.ToString("dd MMM yyyy")</span>
+        <span class="chip chip-amber"><i class="bi bi-piggy-bank-fill"></i> Share Capital: ₹ @shareBalance.ToString("N2")</span>
+        <span class="chip chip-teal"><i class="bi bi-wallet2"></i> CD Balance: ₹ @netCDPosition.ToString("N2")</span>
+        <span class="chip chip-sky"><i class="bi bi-cash-coin"></i> Other Deposit: ₹ @netODPosition.ToString("N2")</span>
+        <span class="chip"><i class="bi bi-clock-history"></i> Statement: @DateTime.Now.ToString("dd MMM yyyy hh:mm tt")</span>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <span class="chip chip-teal"><i class="bi bi-building"></i> Thrift Co-Operative Credit Society Ltd.</span>
+        <span class="chip"><i class="bi bi-geo-alt-fill"></i> Regd. No: DCCS-2021 • New Delhi</span>
+        <span class="chip chip-violet"><i class="bi bi-person-badge-fill"></i> Member: @member?.MemberFullName (@member?.MemberCode)</span>
+    </span>
+</div>
+
+<div class="ldg-page">
+
+    <!-- TOPNAV -->
+    <div class="ldg-topnav">
+        <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@(member?.MemberCode)"
+           class="ldg-back">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                      d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+            </svg>
+            Back to Dashboard
+        </a>
+        <div class="ldg-actions no-print">
+            <button onclick="window.print()" class="ldg-btn ldg-btn-outline">
+                <i class="bi bi-printer"></i> Print
+            </button>
+            <a asp-controller="CompulsoryDepositLedgers" asp-action="Create" asp-route-memberId="@member?.Id"
+               class="ldg-btn ldg-btn-teal">
+                <i class="bi bi-plus-lg"></i> Compulsory Deposit
+            </a>
+            <a asp-controller="OtherDepositLedgers" asp-action="Create" asp-route-memberId="@member?.Id"
+               class="ldg-btn ldg-btn-violet">
+                <i class="bi bi-plus-lg"></i> Other Deposit
+            </a>
+        </div>
+    </div>
+
+    <!-- MEMBER HERO -->
+    <div class="ldg-hero">
+        <div class="ldg-hero-left">
+            <div class="ldg-avatar">
+                @if (!string.IsNullOrEmpty(member?.PhotoPath))
+                {
+                    <img src="@Url.Content(member.PhotoPath)" alt="@member?.MemberFullName" />
+                }
+                else
+                {
+                    @(member?.MemberFullName?.Substring(0, 1))
+                }
+            </div>
+            <div>
+                <div class="ldg-name">@member?.MemberFullName</div>
+                <div class="ldg-meta">
+                    <span class="ldg-code">@member?.MemberCode</span>
+                    <span class="ldg-subtype">Ledger Statement</span>
+                </div>
+            </div>
+        </div>
+        <div class="ldg-balances">
+            <div class="ldg-bal-item bal-share">
+                <div class="ldg-bal-label">Share Capital</div>
+                <div class="ldg-bal-val">₹ @shareBalance.ToString("N2")</div>
+            </div>
+            <div class="ldg-bal-item bal-cd">
+                <div class="ldg-bal-label">CD Balance</div>
+                <div class="ldg-bal-val">₹ @netCDPosition.ToString("N2")</div>
+            </div>
+            <div class="ldg-bal-item bal-od">
+                <div class="ldg-bal-label">Other Deposit</div>
+                <div class="ldg-bal-val">₹ @netODPosition.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── CD TABLE ─── -->
+    <div class="ldg-card">
+        <div class="ldg-section-header">
+            <div class="ldg-section-title">
+                <div class="ldg-section-icon icon-teal"><i class="bi bi-wallet2"></i></div>
+                <div>
+                    <h3>CD &amp; Cash Transactions</h3>
+                    <p>Compulsory Deposit &amp; Other Deposits Ledger</p>
+                </div>
+            </div>
+            <span class="ldg-section-tag tag-teal">Ledger View</span>
+        </div>
+
+        <div class="ldg-filters no-print">
+            <div class="ldg-filter-group">
+                <label>Search Particulars</label>
+                <input type="text" id="cdSearch"
+                       placeholder="Date, description…"
+                       class="ldg-filter-input" style="min-width:220px" />
+            </div>
+            <div class="ldg-filter-group">
+                <label>Flow</label>
+                <select id="cdType" class="ldg-filter-select">
+                    <option value="">All Flows</option>
+                    <option value="debit">Debit (Out)</option>
+                    <option value="credit">Credit (In)</option>
+                </select>
+            </div>
+            <button onclick="resetCdFilters()" class="ldg-btn-clear">Clear</button>
+        </div>
+
+        <div style="overflow-x:auto">
+            <table class="ldg-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Particulars</th>
+                        <th class="r">Debit (−)</th>
+                        <th class="r">Credit (+)</th>
+                        <th class="r">Running Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Where(x => !x.LedgerType.Contains("Share")))
+                    {
+                        <tr class="cd-row">
+                            <td>
+                                <a asp-action="Details"
+                                   asp-controller="CompulsoryDepositLedgers"
+                                   asp-route-id="@item.Id"
+                                   asp-route-type="@item.LedgerType"
+                                   class="ldg-date-link">
+                                    @item.Date.ToString("dd MMM yyyy")
+                                </a>
+                                <span class="ldg-date-day">@item.Date.ToString("dddd")</span>
+                            </td>
+                            <td>
+                                <div class="ldg-particulars">@item.Particulars</div>
+                            </td>
+                            <td style="text-align:right">
+                                <span class="ldg-amt @(item.Debit > 0 ? "ldg-debit" : "ldg-nil")">
+                                    @(item.Debit > 0 ? "₹" + item.Debit.ToString("N2") : "₹0.00")
+                                </span>
+                            </td>
+                            <td style="text-align:right">
+                                <span class="ldg-amt @(item.Credit > 0 ? "ldg-credit" : "ldg-nil")">
+                                    @(item.Credit > 0 ? "₹" + item.Credit.ToString("N2") : "₹0.00")
+                                </span>
+                            </td>
+                            <td style="text-align:right">
+                                <span class="ldg-bal-pill">₹ @item.Balance.ToString("N2")</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div id="cdEmpty" class="ldg-empty">
+            <i class="bi bi-funnel"></i>
+            No transactions match your filters.
+        </div>
+    </div>
+
+    <!-- ─── SHARE TABLE ─── -->
+    <div class="ldg-card">
+        <div class="ldg-section-header">
+            <div class="ldg-section-title">
+                <div class="ldg-section-icon icon-violet"><i class="bi bi-pie-chart-fill"></i></div>
+                <div>
+                    <h3>Share Money History</h3>
+                    <p>Share Capital Transactions &amp; Interest Ledger</p>
+                </div>
+            </div>
+            <span class="ldg-section-tag tag-violet">Live Ledger</span>
+        </div>
+
+        <div class="ldg-filters no-print">
+            <div class="ldg-filter-group">
+                <label>Search Transactions</label>
+                <input type="text" id="searchInput"
+                       placeholder="Date, type or FY…"
+                       class="ldg-filter-input" />
+            </div>
+            <div class="ldg-filter-group">
+                <label>Category</label>
+                <select id="typeFilter" class="ldg-filter-select">
+                    <option value="">All Transactions</option>
+                    <option value="deposit">Deposit</option>
+                    <option value="withdraw">Withdraw</option>
+                </select>
+            </div>
+            <div class="ldg-filter-group">
+                <label>Period (FY)</label>
+                <select id="fyFilter" class="ldg-filter-select">
+                    <option value="">Full History</option>
+                    @foreach (var fy in Model.Where(x => x.FinancialYear.HasValue)
+                                        .Select(x => x.FinancialYear)
+                                        .Distinct()
+                                        .OrderByDescending(x => x))
+                    {
+                        <option value="@($"{fy - 1}-{fy}")">@($"{fy - 1}-{fy}")</option>
+                    }
+                </select>
+            </div>
+            <button onclick="resetFilters()" class="ldg-btn-clear">Reset</button>
+        </div>
+
+        <div style="overflow-x:auto">
+            <table class="ldg-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th class="r">Debit</th>
+                        <th class="r">Credit</th>
+                        <th class="r">Int %</th>
+                        <th class="r">Interest ₹</th>
+                        <th class="r">Balance</th>
+                        <th class="c">FY</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Where(x => x.LedgerType == "Share"))
+                    {
+                        <tr class="ledger-row">
+                            <td>
+                                <a asp-action="Details"
+                                   asp-controller="ShareLedgers"
+                                   asp-route-id="@item.Id"
+                                   class="ldg-date-link">
+                                    @item.DateText
+                                </a>
+                            </td>
+                            <td>
+                                @if (item.IsCredit)
+                                {
+                                    <span class="ldg-type-badge badge-dep">
+                                        <i class="bi bi-arrow-down-short"></i>Deposit
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="ldg-type-badge badge-wit">
+                                        <i class="bi bi-arrow-up-short"></i>Withdraw
+                                    </span>
+                                }
+                            </td>
+                            <td style="text-align:right">
+                                <span class="ldg-amt @(item.DebitText != "₹0.00" ? "ldg-debit" : "ldg-nil")">
+                                    @item.DebitText
+                                </span>
+                            </td>
+                            <td style="text-align:right">
+                                <span class="ldg-amt @(item.CreditText != "₹0.00" ? "ldg-credit" : "ldg-nil")">
+                                    @item.CreditText
+                                </span>
+                            </td>
+                            <td style="text-align:right">
+                                <span class="ldg-rate">
+                                    @(item.InterestRate > 0 ? $"{item.InterestRate}%" : "—")
+                                </span>
+                            </td>
+                            <td style="text-align:right">
+                                <span class="ldg-int">
+                                    @(item.InterestAmount > 0 ? $"₹{item.InterestAmount:0.00}" : "—")
+                                </span>
+                            </td>
+                            <td style="text-align:right">
+                                <span class="ldg-bal-pill">₹ @item.BalanceText</span>
+                            </td>
+                            <td style="text-align:center">
+                                <span class="ldg-fy-badge">
+                                    <i class="bi bi-calendar3"></i>
+                                    @{
+                                        if (item.FinancialYear.HasValue)
+                                        {
+                                            var fy = item.FinancialYear.Value;
+                                            <span>FY @($"{fy - 1}-{fy % 100}")</span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color:var(--text-soft)">—</span>
+                                        }
+                                    }
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div id="noResults" class="ldg-empty">
+            <i class="bi bi-search"></i>
+            No transactions found for your filters.
+        </div>
+    </div>
+
+</div><!-- /ldg-page -->
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<script>
+    // ── CD FILTERS ──
+    const cdSearchEl = document.getElementById('cdSearch');
+    const cdTypeEl   = document.getElementById('cdType');
+    const cdRows     = document.querySelectorAll('.cd-row');
+    const cdEmpty    = document.getElementById('cdEmpty');
+
+    function applyCdFilters() {
+        const s = cdSearchEl.value.toLowerCase();
+        const t = cdTypeEl.value;
+        let visible = 0;
+        cdRows.forEach(row => {
+            const txt    = row.innerText.toLowerCase();
+            const isDebit  = row.querySelector('.ldg-debit');
+            const isCredit = row.querySelector('.ldg-credit');
+            const matchS = !s || txt.includes(s);
+            const matchT = !t || (t === 'debit' && isDebit) || (t === 'credit' && isCredit);
+            row.style.display = (matchS && matchT) ? '' : 'none';
+            if (matchS && matchT) visible++;
+        });
+        cdEmpty.style.display = visible === 0 ? 'block' : 'none';
+    }
+    function resetCdFilters() { cdSearchEl.value = ''; cdTypeEl.value = ''; applyCdFilters(); }
+    cdSearchEl.addEventListener('keyup', applyCdFilters);
+    cdTypeEl.addEventListener('change', applyCdFilters);
+
+    // ── SHARE FILTERS ──
+    const searchEl  = document.getElementById('searchInput');
+    const typeEl    = document.getElementById('typeFilter');
+    const fyEl      = document.getElementById('fyFilter');
+    const shareRows = document.querySelectorAll('.ledger-row');
+    const noResults = document.getElementById('noResults');
+
+    function applyFilters() {
+        const s = searchEl.value.toLowerCase();
+        const t = typeEl.value.toLowerCase();
+        const f = fyEl.value.toLowerCase();
+        let visible = 0;
+        shareRows.forEach(row => {
+            const txt    = row.innerText.toLowerCase();
+            const matchS = !s || txt.includes(s);
+            const matchT = !t || txt.includes(t);
+            const matchF = !f || txt.includes(f);
+            row.style.display = (matchS && matchT && matchF) ? '' : 'none';
+            if (matchS && matchT && matchF) visible++;
+        });
+        noResults.style.display = visible === 0 ? 'block' : 'none';
+    }
+    function resetFilters() { searchEl.value = ''; typeEl.value = ''; fyEl.value = ''; applyFilters(); }
+    searchEl.addEventListener('keyup', applyFilters);
+    typeEl.addEventListener('change', applyFilters);
+    fyEl.addEventListener('change', applyFilters);
+</script>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: '@TempData["SuccessMessage"]',
+            timer: 2500,
+            showConfirmButton: false,
+            background: '#1c2333',
+            color: '#e2e8f0',
+            iconColor: '#00b896'
+        });
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model IEnumerable<ERP_Drift_Society.Models.Member_ShareMoney_Model.MemberLedgerVM>
+
+@{
+    ViewData["Title"] = "Member Ledger";
+    var member = ViewBag.Member as ERP_Drift_Society.Models.Account_Model.Member;
+    var shareBalance = (decimal?)ViewBag.ShareBalance ?? 0;
+    var netCDPosition = (decimal?)ViewBag.CDBalance ?? 0;
+    var netODPosition = (decimal?)ViewBag.ODBalance ?? 0;
+
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pb-12">
+
+    <div class="flex items-center justify-between mb-8">
+        <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@(member?.MemberCode)"
+           class="group inline-flex items-center text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+            <svg class="w-5 h-5 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"></path></svg>
+            Back to Dashboard
+        </a>
+        <div class="flex gap-3">
+            <button onclick="window.print()" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50">
+                <i class="bi bi-printer me-2"></i> Print
+            </button>
+             <form method="post"
+                  asp-action="RunForMember"
+                  asp-controller="ShareInterest"
+                  id="interestForm-@member.Id">
+
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="memberId" value="@member.Id" />
+                <input type="hidden" name="fy" value="2025" />
+
+                <button type="button"
+                        class="btn btn-success"
+                        onclick="confirmApplyInterest(@member.Id)">
+                    Apply Interest
+                </button>
+
+                <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+                <script>
+                    function confirmApplyInterest(memberId) {
+
+                        Swal.fire({
+                            title: 'Confirm Interest Application',
+                            html: `
+                                <div style="text-align:left;font-size:14px">
+                                    <p><b>Member ID:</b> ${memberId}</p>
+                                    <p><b>Financial Year:</b> 2024-25</p>
+                                    <hr/>
+                                    <p class="text-danger">
+                                         This action will:
+                                        <ul style="margin-left:15px">
+                                            <li>Calculate share interest</li>
+                                            <li>Post interest to Compulsory Deposit</li>
+                                            <li>Cannot be undone</li>
+                                        </ul>
+                                    </p>
+                                </div>
+                            `,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Yes, Apply Interest',
+                            cancelButtonText: 'Cancel',
+                            confirmButtonColor: '#16a34a',
+                            cancelButtonColor: '#dc2626'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                document.getElementById(`interestForm-${memberId}`).submit();
+                            }
+                        });
+                    }
+                </script>
+
+            </form> 
+            <a asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="inline-flex items-center px-5 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700">
+                Download PDF
+            </a>
+
+
+
+            <a asp-controller="CompulsoryDepositLedgers" asp-action="Create" asp-route-memberId="@member?.Id"
+               class="bg-cyan-600 text-white px-4 py-2 rounded shadow hover:bg-cyan-700 transition">
+                Add New Compulsory Deposit
+            </a>
+
+            <a asp-controller="OtherDepositLedgers" asp-action="Create" asp-route-memberId="@member?.Id"
+               class="bg-emerald-600 text-white px-4 py-2 rounded shadow hover:bg-emerald-700 transition">
+                Add OtherDeposite  Entry
+            </a>
+        </div>
+    </div>
+    <div class="relative overflow-hidden bg-indigo-50 border border-indigo-200 rounded-xl mb-6">
+        <div class="flex items-center whitespace-nowrap animate-marquee px-6 py-3 gap-14">
+
+      
+            <span class="flex items-center text-sm font-black text-indigo-800">
+                <i class="bi bi-building mr-2"></i>
+                Thrift Co-Operative Credit Society Ltd.
+            </span>
+
+            <span class="flex items-center text-sm font-bold text-gray-700">
+                <i class="bi bi-geo-alt-fill mr-2"></i>
+                Regd. No: DCCS-2021 • NewDelhi
+            </span>
+
+           
+            <span class="flex items-center text-sm font-bold text-purple-700">
+                <i class="bi bi-person-badge-fill mr-2"></i>
+                Member: @member?.MemberFullName (@member?.MemberCode)
+            </span>
+
+            <span class="flex items-center text-sm font-bold text-gray-700">
+                <i class="bi bi-calendar-check mr-2"></i>
+                Joined On: @member?.CreatedAt.ToString("dd MMM yyyy")
+            </span>
+
+           
+            <span class="flex items-center text-sm font-bold text-indigo-700">
+                <i class="bi bi-piggy-bank-fill mr-2"></i>
+                Share Capital: ₹ @shareBalance.ToString("N2")
+            </span>
+
+            <span class="flex items-center text-sm font-bold text-emerald-700">
+                <i class="bi bi-wallet2 mr-2"></i>
+                CD Balance: ₹ @netCDPosition.ToString("N2")
+            </span>
+
+            <span class="flex items-center text-sm font-bold text-sky-700">
+                <i class="bi bi-cash-coin mr-2"></i>
+                Other Deposit: ₹ @netODPosition.ToString("N2")
+            </span>
+
+           
+            <span class="flex items-center text-sm font-bold text-gray-600">
+                <i class="bi bi-clock-history mr-2"></i>
+                Statement Generated: @DateTime.Now.ToString("dd MMM yyyy hh:mm tt")
+            </span>
+
+        </div>
+    </div>
+
+
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 mb-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="flex items-center space-x-5">
+                <div class="h-20 w-20 rounded-2xl overflow-hidden shadow-lg">
+                    @if (!string.IsNullOrEmpty(member?.PhotoPath))
+                    {
+                        <img src="@(!string.IsNullOrEmpty(member?.PhotoPath) ? Url.Content(member.PhotoPath) : "/images/default-user.png")"
+                             alt="@member?.MemberFullName" class="h-full w-full object-cover" />
+                    }
+                    else
+                    {
+                        <div class="h-full w-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white">
+                            <span class="text-2xl font-bold">@member?.MemberFullName.Substring(0, 1)</span>
+                        </div>
+                    }
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black text-gray-900 tracking-tight">@member?.MemberFullName</h1>
+                    <div class="flex items-center mt-1 space-x-3">
+                        <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold tracking-widest uppercase">@member?.MemberCode</span>
+                        <span class="h-1 w-1 bg-gray-300 rounded-full"></span>
+                        <span class="text-sm text-gray-500 font-medium">Ledger Statement</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-8">
+
+               
+                <div class="text-right border-r pr-8 border-gray-100">
+                    <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1">
+                        Share Capital
+                    </p>
+                    <p class="text-2xl font-black text-indigo-600 font-mono">
+                        ₹ @shareBalance.ToString("N2")
+                    </p>
+                </div>
+
+              
+                <div class="text-right border-r pr-8 border-gray-100">
+                    <p class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-1">
+                        CD Balance
+                    </p>
+                    <p class="text-2xl font-black text-emerald-600 font-mono">
+                        ₹ @netCDPosition.ToString("N2")
+                    </p>
+                </div>
+
+               
+                <div class="text-right">
+                    <p class="text-[10px] font-bold text-sky-400 uppercase tracking-widest mb-1">
+                        Other Deposit
+                    </p>
+                    <p class="text-2xl font-black text-sky-600 font-mono">
+                        ₹ @netODPosition.ToString("N2")
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="space-y-8">
+        <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden font-sans">
+
+            <div class="px-8 py-6 border-b border-indigo-50 bg-gradient-to-r from-indigo-50/40 to-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <h3 class="text-xl font-extrabold text-slate-800 flex items-center tracking-tight">
+                    <span class="p-2 bg-indigo-600 rounded-xl shadow-lg shadow-indigo-100 me-3">
+                        <i class="bi bi-wallet2 text-white leading-none"></i>
+                    </span>
+                    CD & Cash Transactions
+                </h3>
+
+                <div class="flex gap-2">
+                    <span class="text-[10px] font-black px-3 py-1.5 bg-white border border-gray-100 text-slate-500 rounded-lg shadow-sm uppercase tracking-wider">
+                        Ledger View
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-6 bg-gray-50/30 border-b flex flex-wrap gap-4 items-end">
+                <div class="flex-1 min-w-[280px]">
+                    <label class="block mb-2 text-[11px] font-black text-gray-400 uppercase tracking-widest">Search Particulars</label>
+                    <div class="relative">
+                        <i class="bi bi-funnel absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="cdSearch"
+                               placeholder="Search date, description..."
+                               class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm transition-all">
+                    </div>
+                </div>
+
+                <div class="w-full md:w-48">
+                    <label class="block mb-2 text-[11px] font-black text-gray-400 uppercase tracking-widest">Flow</label>
+                    <select id="cdType" class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm cursor-pointer">
+                        <option value="">All Flows</option>
+                        <option value="debit">Debit (Out)</option>
+                        <option value="credit">Credit (In)</option>
+                    </select>
+                </div>
+
+                <button onclick="resetCdFilters()" class="px-6 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-bold hover:bg-gray-100 active:scale-95 transition-all shadow-sm">
+                    Clear
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full border-separate border-spacing-0">
+                    <thead>
+                        <tr class="bg-gray-50/50">
+                            <th class="px-8 py-4 text-left text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Date</th>
+                            <th class="px-6 py-4 text-left text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Particulars</th>
+                            <th class="px-6 py-4 text-right text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Debit (-)</th>
+                            <th class="px-6 py-4 text-right text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Credit (+)</th>
+                            <th class="px-8 py-4 text-right text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Running Balance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-50">
+                        @foreach (var item in Model.Where(x => !x.LedgerType.Contains("Share")))
+                        {
+                            <tr class="cd-row group hover:bg-indigo-50/30 transition-all font-bold hover:text-indigo-700">
+                                <td class="px-8 py-5 whitespace-nowrap">
+                                    <div class="flex flex-col">
+                                        <a asp-action="Details" asp-controller="CompulsoryDepositLedgers" asp-route-id="@item.Id" asp-route-type="@item.LedgerType"
+                                           class="text-sm font-bold text-slate-700 hover:text-purple-700 transition-colors">
+                                            @item.Date.ToString("dd MMM yyyy")
+                                        </a>
+                                        <span class="text-[10px] text-gray-400 font-medium italic">@item.Date.ToString("dddd")</span>
+                                    </div>
+                                </td>
+
+
+
+                                <td class="px-6 py-5">
+                                    <p class="text-sm text-slate-600 font-medium leading-relaxed max-w-xs uppercase">
+                                        @item.Particulars
+                                    </p>
+                                </td>
+
+                                <td class="px-6 py-5 text-right whitespace-nowrap">
+                                    <span class="px-3 py-1 rounded-lg font-mono text-sm @(item.Debit > 0  )">
+                                        @(item.Debit > 0 ? "₹" + item.Debit.ToString("N2") : "₹0.00")
+                                    </span>
+                                </td>
+
+                                <td class="px-6 py-5 text-right whitespace-nowrap">
+                                    <span class="px-3 py-1 rounded-lg font-mono text-sm @(item.Credit > 0  )">
+                                        @(item.Credit > 0 ? "₹" + item.Credit.ToString("N2") : "₹0.00")
+                                    </span>
+                                </td>
+
+                                <td class="px-8 py-5 text-right whitespace-nowrap">
+                                    <span class="text-sm font-black font-mono text-slate-900 bg-slate-100 px-3 py-1.5 rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-inner">
+                                        ₹ @item.Balance.ToString("N2")
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+        <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden font-sans">
+
+            <div class="px-8 py-6 border-b border-purple-100 bg-gradient-to-r from-purple-50/50 to-white">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-extrabold text-purple-900 flex items-center tracking-tight">
+                        <span class="p-2 bg-purple-600 rounded-xl shadow-lg shadow-purple-200 me-3">
+                            <i class="bi bi-pie-chart-fill text-white leading-none"></i>
+                        </span>
+                        Share Money History
+                    </h3>
+                    <span class="text-xs font-bold px-3 py-1 bg-purple-100 text-purple-600 rounded-full uppercase tracking-wider">
+                        Live Ledger
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-6 bg-gray-50/50 border-b flex flex-wrap gap-6 items-end">
+                <div class="flex-1 min-w-[240px]">
+                    <label class="block mb-2 text-[11px] font-black text-gray-400 uppercase tracking-widest">Search Transactions</label>
+                    <div class="relative">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="searchInput"
+                               placeholder="Date, Type, or FY..."
+                               class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all outline-none shadow-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block mb-2 text-[11px] font-black text-gray-400 uppercase tracking-widest">Category</label>
+                    <select id="typeFilter" class="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none shadow-sm cursor-pointer">
+                        <option value="">All Transactions</option>
+                        <option value="deposit">Deposit</option>
+                        <option value="withdraw">Withdraw</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block mb-2 text-[11px] font-black text-gray-400 uppercase tracking-widest">Period (FY)</label>
+                    <select id="fyFilter" class="px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none shadow-sm cursor-pointer">
+                        <option value="">Full History</option>
+                        @foreach (var fy in Model.Where(x => x.FinancialYear.HasValue).Select(x => x.FinancialYear).Distinct().OrderByDescending(x => x))
+                        {
+                            <option value="@($"{fy - 1}-{fy}")">@($"{fy - 1}-{fy}")</option>
+                        }
+                    </select>
+                </div>
+
+                <button onclick="resetFilters()" class="px-6 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-bold hover:bg-gray-50 active:scale-95 transition-all shadow-sm">
+                    Reset
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full border-separate border-spacing-0">
+                    <thead>
+                        <tr class="bg-gray-50/50">
+                            <th class="sticky top-0 px-6 py-4 text-left text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Date</th>
+                            <th class="sticky top-0 px-6 py-4 text-left text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Type</th>
+                            <th class="sticky top-0 px-6 py-4 text-right text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Debit</th>
+                            <th class="sticky top-0 px-6 py-4 text-right text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Credit</th>
+                            <th class="sticky top-0 px-6 py-4 text-right text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Int %</th>
+                            <th class="sticky top-0 px-6 py-4 text-right text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Interest ₹</th>
+                            <th class="sticky top-0 px-6 py-4 text-right text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">Balance</th>
+                            <th class="sticky top-0 px-6 py-4 text-center text-[11px] font-black text-gray-400 uppercase tracking-wider border-b border-gray-100">FY</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-50">
+                        @foreach (var item in Model.Where(x => x.LedgerType == "Share"))
+                        {
+                            <tr class="ledger-row group hover:bg-purple-50/40 transition-all">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <a asp-action="Details"
+                                   asp-controller="ShareLedgers"
+                                   asp-route-id="@item.Id"
+                                   class="font-bold text-gray-700 hover:text-purple-700 transition-colors underline">
+                                    @item.DateText
+                                </a>
+                            </td>
+
+
+                                <td class="px-6 py-4">
+                                    @if (item.IsCredit)
+                                    {
+                                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tight bg-green-100 text-green-700">Deposit</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tight bg-red-100 text-red-700">Withdraw</span>
+                                    }
+                                </td>
+
+                            <td class="px-6 py-4 text-right font-mono text-sm @(item.DebitText != "₹0.00"  )">
+                                    @item.DebitText
+                                </td>
+                            <td class="px-6 py-4 text-right font-mono text-sm @(item.CreditText != "₹0.00"  )">
+                                    @item.CreditText
+                                </td>
+                                <td class="px-6 py-4 text-right text-gray-500 text-sm">
+                                    @(item.InterestRate > 0 ? $"{item.InterestRate}%" : "—")
+                                </td>
+                                <td class="px-6 py-4 text-right text-gray-600 font-medium">
+                                    @(item.InterestAmount > 0 ? $"₹{item.InterestAmount:0.00}" : "—")
+                                </td>
+
+                                <td class="px-6 py-4 text-right">
+                                    <span class="inline-block px-3 py-1 bg-gray-900 text-white rounded-lg font-mono text-sm shadow-sm group-hover:bg-purple-950 transition-colors">
+                                        ₹ @item.BalanceText
+                                    </span>
+                                </td>
+
+                            <td class="px-6 py-4 text-center">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-slate-200 bg-slate-50 text-[11px] font-black tracking-tighter text-slate-600 shadow-sm transition-all hover:bg-white hover:border-blue-400 hover:text-blue-600 group">
+
+                                   
+                                    <i class="bi bi-calendar3 text-[10px] text-slate-400 group-hover:text-blue-500 transition-colors"></i>
+
+                                    @{
+                                        if (item.FinancialYear.HasValue)
+                                        {
+                                            var fy = item.FinancialYear.Value;
+                                          
+                                            <span>
+                                                FY <span class="text-slate-900 group-hover:text-blue-700">@($"{fy - 1}-{fy % 100}")</span>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-slate-300">Not Assigned</span>
+                                        }
+                                    }
+                                </span>
+                            </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="noResults" class="hidden py-20 text-center">
+                <i class="bi bi-search text-4xl text-gray-200"></i>
+                <p class="text-gray-400 mt-2">No transactions found for your filters.</p>
+            </div>
+        </div>
+    </div>
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<script>
+    const cdSearch = document.getElementById("cdSearch");
+    const cdType = document.getElementById("cdType");
+    const cdRows = document.querySelectorAll(".cd-row");
+
+    function applyCdFilters() {
+        const search = cdSearch.value.toLowerCase();
+        const type = cdType.value;
+
+        cdRows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+
+            const hasDebit = row.querySelector(".debit-cell");
+            const hasCredit = row.querySelector(".credit-cell");
+
+            const matchSearch = !search || text.includes(search);
+            const matchType =
+                !type ||
+                (type === "debit" && hasDebit) ||
+                (type === "credit" && hasCredit);
+
+            row.style.display = (matchSearch && matchType)
+                ? ""
+                : "none";
+        });
+    }
+
+    function resetCdFilters() {
+        cdSearch.value = "";
+        cdType.value = "";
+        applyCdFilters();
+    }
+
+    cdSearch.addEventListener("keyup", applyCdFilters);
+    cdType.addEventListener("change", applyCdFilters);
+</script>
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+    const fyFilter = document.getElementById("fyFilter");
+    const rows = document.querySelectorAll(".ledger-row");
+
+    function applyFilters() {
+        const search = searchInput.value.toLowerCase();
+        const type = typeFilter.value.toLowerCase();
+        const fy = fyFilter.value.toLowerCase();
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+
+            const matchSearch = !search || text.includes(search);
+            const matchType = !type || text.includes(type);
+            const matchFY = !fy || text.includes(fy);
+
+            row.style.display =
+                (matchSearch && matchType && matchFY)
+                    ? ""
+                    : "none";
+        });
+    }
+
+    function resetFilters() {
+        searchInput.value = "";
+        typeFilter.value = "";
+        fyFilter.value = "";
+        applyFilters();
+    }
+
+    searchInput.addEventListener("keyup", applyFilters);
+    typeFilter.addEventListener("change", applyFilters);
+    fyFilter.addEventListener("change", applyFilters);
+</script>
+
+<style>
+    @@media print {
+        .no-print, nav, footer, button, a {
+            display: none !important;
+        }
+
+        .max-w-7xl {
+            max-width: 100% !important;
+            margin: 0 !important;
+        }
+
+        .shadow-sm, .shadow-lg {
+            shadow: none !important;
+            border: 1px solid #eee !important;
+        }
+    }
+    @@keyframes marquee {
+        0%
+
+    {
+        transform: translateX(100%);
+    }
+
+    100% {
+        transform: translateX(-100%);
+    }
+
+    }
+
+    .animate-marquee {
+        animation: marquee 22s linear infinite;
+    }
+</style>
+
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: '@TempData["SuccessMessage"]',
+            timer: 2500,
+            showConfirmButton: false
+        });
+    </script>
+}
+ *@

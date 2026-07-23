@@ -1,0 +1,66 @@
+﻿
+body {
+    font-family: 'Times New Roman', Times, serif;
+    background-color: #f1f5f9;
+}
+
+.input-field {
+    border-bottom: 1px dotted #000;
+    background: transparent;
+    outline: none;
+    padding: 0 5px;
+    font-weight: bold;
+    color: #1e40af; /* Blue text for digital view */
+}
+
+/* PRINT STYLING - Crucial for PDF */
+@media print {
+    @page {
+        size: A4;
+        margin: 1cm;
+    }
+
+    body {
+        background: white !important;
+        padding: 0 !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .print-area {
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        padding: 10px !important;
+        background: white !important;
+    }
+
+    /* Inputs ko plain text banane ke liye */
+    .input-field {
+        border: none !important;
+        color: black !important;
+        font-weight: bold !important;
+        padding: 0 !important;
+        width: auto !important;
+        min-width: 50px;
+        display: inline-block;
+    }
+
+    input::placeholder {
+        color: transparent !important;
+    }
+
+    .page-break {
+        page-break-before: always;
+    }
+
+    /* Signature Boxes fix */
+    .signature-box {
+        border: 1px solid #ccc !important;
+    }
+}
+
+

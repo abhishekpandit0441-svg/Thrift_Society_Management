@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "FD Request Pending";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    Swal.fire({
+        icon: 'info',
+        title: '<span style="color: #1e40af; font-size: 22px;">Request Status</span>',
+        html: `
+            <div style="text-align: left; padding: 10px; font-family: 'Inter', sans-serif;">
+                <div style="margin-bottom: 15px;">
+                    <p style="font-weight: 600; color: #1f2937; margin-bottom: 4px; font-size: 15px;">Multiple Requests Not Allowed</p>
+                    <p style="color: #6b7280; font-size: 13px; line-height: 1.4;">
+                        Your previous FD request is currently under verification. Please wait for approval before submitting a new one.
+                    </p>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 15px 0;">
+
+                <div>
+                    <p style="font-weight: 600; color: #1f2937; margin-bottom: 4px; font-size: 14px;">Nayi request ki anumati nahi hai</p>
+                    <p style="color: #6b7280; font-size: 13px; line-height: 1.4;">
+                        Aapki purani FD request abhi jaanch ke adheen hai. Nayi request ke liye purani request ka approve hona anivarya hai.
+                    </p>
+                </div>
+
+                <div style="margin-top: 20px; padding: 10px; background: #f8fafc; border-radius: 8px; text-align: center;">
+                    <p style="font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">
+                        Need Help? Contact your Branch Manager
+                    </p>
+                </div>
+            </div>
+        `,
+        confirmButtonText: 'Understood / Okay',
+        confirmButtonColor: '#2563eb',
+        allowOutsideClick: false,
+        customClass: {
+            popup: 'rounded-3xl shadow-2xl border-0'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+           
+            window.location.href = '/Members/MemberDashboard?memberCode=@ViewBag.MemberCode';
+        }
+    });
+</script>

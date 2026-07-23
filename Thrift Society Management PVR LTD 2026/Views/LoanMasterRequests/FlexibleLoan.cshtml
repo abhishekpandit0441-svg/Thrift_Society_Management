@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "Flexible Loan";
+}
+
+<div class="container py-5 text-center">
+    <h2 class="text-2xl font-bold text-red-600">@ViewBag.ErrorMessage</h2>
+    <p class="mt-3 text-gray-700">Flexible Loan Are Not Avi... Please Try Letter</p>
+    <a href="@Url.Action("MemberDashboard", "Members", new { ViewBag.MemberCode })"
+       class="btn btn-primary mt-3">
+        Back to Loans
+    </a>
+
+</div>

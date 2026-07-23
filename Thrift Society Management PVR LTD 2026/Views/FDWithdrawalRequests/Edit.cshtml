@@ -1,0 +1,172 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model
+@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDWithdrawalRequest
+
+@{
+    ViewData["Title"] = "Edit Withdrawal Request";
+}
+
+<div class="min-h-screen bg-[#f8fafc] py-8 px-4">
+    <div class="max-w-5xl mx-auto">
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">Edit <span class="text-indigo-600">FD Withdrawal</span></h1>
+                <p class="text-slate-500 text-sm font-medium">Review member profile and update settlement details.</p>
+            </div>
+            <a asp-action="Index" class="inline-flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-bold shadow-sm hover:bg-slate-50 transition-all">
+                <i class="fas fa-arrow-left mr-2"></i> BACK TO LIST
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+
+            <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="h-8 w-8 bg-indigo-50 rounded-lg flex items-center justify-center text-indigo-600 text-xs">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">FD Account</h3>
+                </div>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">FD Number:</span>
+                        <span class="font-bold text-slate-800">@Model.FDMaster?.FDNumber</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">ROI / Tenure:</span>
+                        <span class="font-bold text-slate-800">@Model.FDMaster?.InterestRate% / @Model.FDMaster?.TenureMonths Mo</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Maturity:</span>
+                        <span class="font-bold text-slate-800">@Model.FDMaster?.MaturityDate?.ToString("dd MMM yyyy")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="h-8 w-8 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 text-xs">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Member Info</h3>
+                </div>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Name:</span>
+                        <span class="font-bold text-slate-800">@Model.Member?.MemberFullName</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Code:</span>
+                        <span class="font-bold text-slate-800">@Model.Member?.MemberCode</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Mobile:</span>
+                        <span class="font-bold text-slate-800">@Model.Member?.MobileNumber</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-indigo-600 rounded-3xl p-5 text-white shadow-lg shadow-indigo-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="h-8 w-8 bg-white/20 rounded-lg flex items-center justify-center text-white text-xs">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <h3 class="text-xs font-black text-indigo-100 uppercase tracking-widest">Live Balance</h3>
+                </div>
+                <div class="text-center">
+                    <h2 class="text-2xl font-black">₹@Model.FDMaster?.CurrentBalance?.ToString("N2")</h2>
+                    <p class="text-[10px] text-indigo-200 font-bold uppercase mt-1 tracking-tighter">Current Withdrawable Amt</p>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="Edit" class="space-y-6">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="FDMasterId" />
+            <input type="hidden" asp-for="MemberId" />
+
+            <div class="bg-white shadow-xl shadow-slate-200/50 border border-slate-100 rounded-[2.5rem] overflow-hidden">
+
+                <div class="p-8">
+                    <h3 class="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
+                        <span class="w-1 h-6 bg-indigo-600 rounded-full"></span>
+                        Settlement Details
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="space-y-1">
+                            <label asp-for="RequestAmount" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <input asp-for="RequestAmount" class="w-full bg-slate-50 border-slate-200 rounded-2xl py-3 px-4 font-bold text-slate-700 focus:ring-4 focus:ring-indigo-100 transition-all" />
+                        </div>
+                        <div class="space-y-1">
+                            <label asp-for="ApprovedAmount" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <input asp-for="ApprovedAmount" class="w-full bg-slate-50 border-slate-200 rounded-2xl py-3 px-4 font-bold text-slate-700 focus:ring-4 focus:ring-indigo-100 transition-all" />
+                        </div>
+                        <div class="space-y-1">
+                            <label asp-for="PenaltyPercent" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <input asp-for="PenaltyPercent" class="w-full bg-slate-50 border-slate-200 rounded-2xl py-3 px-4 font-bold text-slate-700 focus:ring-4 focus:ring-indigo-100 transition-all" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                            <label class="text-[9px] font-black text-slate-400 uppercase block mb-1">Principal Paid</label>
+                            <input asp-for="PrincipalPaid" readonly class="bg-transparent border-none p-0 font-bold text-slate-800 focus:ring-0" />
+                        </div>
+                        <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+                            <label class="text-[9px] font-black text-emerald-600 uppercase block mb-1">Interest Paid</label>
+                            <input asp-for="InterestPaid" readonly class="bg-transparent border-none p-0 font-bold text-emerald-700 focus:ring-0" />
+                        </div>
+                        <div class="bg-rose-50 rounded-2xl p-4 border border-rose-100">
+                            <label class="text-[9px] font-black text-rose-600 uppercase block mb-1">Penalty Amount</label>
+                            <input asp-for="PenaltyAmount" readonly class="bg-transparent border-none p-0 font-bold text-rose-700 focus:ring-0" />
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-2xl p-6 flex justify-between items-center text-white">
+                        <span class="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Final Net Payout</span>
+                        <input asp-for="NetPayout" readonly class="bg-transparent border-none text-right font-black text-2xl text-emerald-400 focus:ring-0 w-1/2" />
+                    </div>
+                </div>
+
+                <div class="p-8 bg-slate-50/50 border-t border-slate-100">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="space-y-1">
+                            <label asp-for="Status" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <select asp-for="Status" asp-items="Html.GetEnumSelectList<FDWithdrawalStatus>()" class="w-full bg-white border-slate-200 rounded-xl py-3 px-4 font-bold text-sm focus:ring-4 focus:ring-indigo-100 transition-all appearance-none cursor-pointer"></select>
+                        </div>
+                        <div class="space-y-1">
+                            <label asp-for="TransactionMode" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <select asp-for="TransactionMode" asp-items="Html.GetEnumSelectList<TransactionMode>()" class="w-full bg-white border-slate-200 rounded-xl py-3 px-4 font-bold text-sm focus:ring-4 focus:ring-indigo-100 transition-all appearance-none cursor-pointer"></select>
+                        </div>
+                        <div class="space-y-1">
+                            <label asp-for="RequestedLeaderId" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Assigned Leader</label>
+                            <select asp-for="RequestedLeaderId" asp-items="ViewBag.RequestedLeaderId" class="w-full bg-white border-slate-200 rounded-xl py-3 px-4 font-bold text-sm focus:ring-4 focus:ring-indigo-100 transition-all appearance-none cursor-pointer">
+                                <option value="">-- Select Leader --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <label asp-for="Reason" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                        <textarea asp-for="Reason" rows="2" class="w-full bg-white border-slate-200 rounded-2xl py-3 px-4 mt-1 text-sm font-medium focus:ring-4 focus:ring-indigo-100 transition-all resize-none" placeholder="Reason for withdrawal..."></textarea>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-white border-t border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-rose-600">
+                        <input asp-for="IsDeleted" class="h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+                        <label asp-for="IsDeleted" class="text-xs font-black uppercase tracking-widest cursor-pointer">Archive Record</label>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="reset" class="px-6 py-3 text-xs font-black text-slate-400 uppercase hover:text-slate-600 transition-all">Reset Form</button>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-3 rounded-xl font-black text-sm shadow-lg shadow-indigo-100 transition-all active:scale-95">
+                            UPDATE WITHDRAWAL
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

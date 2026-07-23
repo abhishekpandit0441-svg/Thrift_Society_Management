@@ -1,0 +1,887 @@
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction
+
+@{
+    ViewBag.StepLoanDone = true;
+    ViewBag.StepBankDone = true;
+    ViewBag.StepReviewDone = false;
+    ViewData["Title"] = "Emergency Loan Bank Transaction";
+}
+
+@await Html.PartialAsync("_EmergencyLoanBankTransactions")
+
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+<style>
+    :root {
+        --crimson: #C0152A;
+        --crimson-dk: #8B0D1D;
+        --crimson-glow: rgba(192,21,42,0.18);
+        --gold: #D4930A;
+        --gold-lt: #F5C842;
+        --ink: #0F1117;
+        --ink-mid: #1E2230;
+        --slate: #4A5272;
+        --mist: #F2F4F9;
+        --white: #FFFFFF;
+        --border: #E4E7F0;
+        --success: #0D7C3A;
+        --mono: 'JetBrains Mono', monospace;
+        --sans: 'Sora', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--sans);
+    }
+
+    /* ── Page wrapper ───────────────────────────────────── */
+    .elc-page {
+        min-height: 100vh;
+        background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(13, 110, 253, 0.08) 0%, transparent 70%), linear-gradient(170deg, #f2f4f9 0%, #e6f0ff 100%);
+        padding: 1.5rem 1rem 5rem;
+    }
+
+    /* ── Breadcrumb ─────────────────────────────────────── */
+    .bc {
+        display: flex;
+        gap: .4rem;
+        align-items: center;
+        font-size: .75rem;
+        color: var(--slate);
+        margin-bottom: 1.5rem;
+        font-family: var(--mono);
+    }
+
+        .bc a {
+            color: #0d6efd;
+            text-decoration: none;
+        }
+
+            .bc a:hover {
+                text-decoration: underline;
+            }
+
+    /* ── Main header ────────────────────────────────────── */
+    .elc-header {
+        background: linear-gradient(125deg, var(--ink) 0%, var(--ink-mid) 60%, #1a2639 100%);
+        border-radius: 22px;
+        padding: 2rem 2.5rem;
+        margin-bottom: 1.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(15,17,23,0.3), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+        .elc-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+    .header-icon-ring {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #0d6efd 0%, #003d99 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        margin-right: 1.25rem;
+        flex-shrink: 0;
+        box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4), 0 0 0 3px rgba(13, 110, 253, 0.2);
+        position: relative;
+        z-index: 1;
+        color: white;
+    }
+
+    .header-text {
+        position: relative;
+        z-index: 1;
+    }
+
+        .header-text h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0 0 .3rem;
+            letter-spacing: -.02em;
+        }
+
+        .header-text p {
+            color: rgba(255,255,255,.4);
+            font-size: .8rem;
+            margin: 0;
+            font-family: var(--mono);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+    .header-pill {
+        background: rgba(13, 110, 253, 0.15);
+        border: 1px solid rgba(13, 110, 253, 0.35);
+        color: #99c2ff;
+        font-size: .72rem;
+        font-weight: 700;
+        padding: .45rem 1rem;
+        border-radius: 20px;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+        font-family: var(--mono);
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+    }
+
+    /* ── Section Cards ──────────────────────────────────── */
+    .elc-card {
+        background: var(--white);
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 12px rgba(15,17,23,0.06);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        animation: fadeUp .4s ease both;
+    }
+
+    @@keyframes fadeUp {
+        from { opacity: 0; transform: translateY(14px) }
+        to { opacity: 1; transform: translateY(0) }
+    }
+
+    .card-stripe {
+        height: 4px;
+        background: linear-gradient(90deg, #0d6efd 0%, #6610f2 100%);
+    }
+
+    .card-head {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        background: #fafbfd;
+    }
+
+    .card-head-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #e6f0ff 0%, #cce0ff 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        border: 1px solid #b3d1ff;
+    }
+
+    .card-head h5 {
+        margin: 0;
+        font-size: .9rem;
+        font-weight: 800;
+        color: var(--ink);
+        letter-spacing: -.01em;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* ── Form Fields ────────────────────────────────────── */
+    .tw-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+    }
+
+    .tw-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1.25rem;
+    }
+
+    @@media(max-width:768px) {
+        .tw-grid-2, .tw-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .tw-field {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+    }
+
+    .tw-label {
+        font-size: .72rem;
+        font-weight: 700;
+        color: var(--slate);
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        font-family: var(--mono);
+    }
+
+        .tw-label .req {
+            color: var(--crimson);
+        }
+
+    .tw-input, .tw-select, .tw-textarea {
+        width: 100%;
+        padding: .7rem 1rem;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        font-size: .92rem;
+        color: var(--ink);
+        background: var(--mist);
+        font-family: var(--sans);
+        font-weight: 600;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s, background .2s;
+        box-sizing: border-box;
+    }
+
+        .tw-input:focus, .tw-select:focus, .tw-textarea:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15);
+            background: var(--white);
+        }
+
+        .tw-input:disabled, .tw-select:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+    .tw-textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .pfx-wrap {
+        position: relative;
+    }
+
+        .pfx-wrap .pfx {
+            position: absolute;
+            left: .9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: .85rem;
+            font-weight: 800;
+            color: var(--slate);
+            font-family: var(--mono);
+            pointer-events: none;
+        }
+
+        .pfx-wrap .tw-input {
+            padding-left: 2rem;
+        }
+
+    .tw-error {
+        font-size: .72rem;
+        color: var(--crimson);
+        font-weight: 600;
+        font-family: var(--mono);
+    }
+
+    .input-yellow {
+        background-color: #fff3cd !important;
+        border-color: #ffc107 !important;
+        color: #664d03 !important;
+    }
+        .input-yellow:focus {
+            border-color: #ffc107 !important;
+            box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.15) !important;
+            background: #fff8e6 !important;
+        }
+
+    .is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15) !important;
+    }
+
+    .is-valid {
+        border-color: #198754 !important;
+    }
+
+    /* ── Action footer ──────────────────────────────────── */
+    .elc-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 1.5rem;
+        background: #fafbfd;
+        border-top: 1px solid var(--border);
+        border-radius: 0 0 20px 20px;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--slate);
+        text-decoration: none;
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        transition: color .2s;
+    }
+
+        .btn-back:hover {
+            color: #0d6efd;
+        }
+
+    .btn-process {
+        background: linear-gradient(135deg, #0d6efd 0%, #003d99 100%);
+        color: #fff;
+        border: none;
+        padding: .8rem 2rem;
+        border-radius: 14px;
+        font-size: .82rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        font-family: var(--mono);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        transition: transform .15s, box-shadow .2s;
+        box-shadow: 0 6px 22px rgba(13, 110, 253, 0.3);
+    }
+
+        .btn-process:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(13, 110, 253, 0.4);
+            color: #fff;
+        }
+
+        .btn-process:active {
+            transform: translateY(0);
+        }
+</style>
+
+<div class="elc-page">
+
+    <div class="bc">
+        <a href="/Dashboard">Dashboard</a>
+        <span>›</span>
+        <a asp-controller="BankTransactions" asp-action="Index">Bank Transactions</a>
+        <span>›</span>
+        <span>Create Disbursement</span>
+    </div>
+
+    <div class="elc-header">
+        <div style="display:flex;align-items:center">
+            <div class="header-icon-ring"><i class="bi bi-cash-coin"></i></div>
+            <div class="header-text">
+                <h1>Loan Bank Transaction</h1>
+                <p>Create and record new bank transactions</p>
+            </div>
+        </div>
+        <div class="header-pill">⚡ Secure Transfer</div>
+    </div>
+
+    <form asp-controller="BankTransactions" asp-action="EmergencyLoanBankTransactionCreate" method="post" enctype="multipart/form-data">
+   
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+        <!-- Hidden Fields -->
+      
+        <input type="hidden" asp-for="MemberId" value="@Model.MemberId" />    
+        <input type="hidden" asp-for="LoanId"  />
+        <input type="hidden" asp-for="EmergencyLoanId" value="@Model.EmergencyLoanId" />
+        <input type="hidden" asp-for="FDId"  />
+        <input type="hidden" asp-for="IsDeleted" value="@Model.IsDeleted" />
+
+        <div class="elc-card">
+            <div class="card-stripe"></div>
+            <div class="card-head">
+                <div class="card-head-icon">🏦</div>
+                <h5>1. Account & Entity Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="tw-grid-3">
+                    <div class="tw-field">
+                        <label class="tw-label">Member</label>
+                        <select asp-for="MemberId" asp-items="ViewBag.MemberId" class="tw-select" disabled></select>
+                    </div>
+                   @*  <div class="tw-field">
+                        <label class="tw-label">From Bank Account</label>
+                        <select asp-for="FromBankAccountId" asp-items="ViewBag.FromBankAccountId" class="tw-select" ></select>
+                    </div> *@
+                    <div class="tw-field">
+                        <label class="tw-label">From Bank Account <span class="req">*</span></label>
+                        <select asp-for="FromBankAccountId"
+                                asp-items="ViewBag.FromBankAccountId"
+                                class="tw-select">
+                            <option value="">-- Select Bank Account --</option>
+                        </select>
+                        <span asp-validation-for="FromBankAccountId" class="tw-error"></span>
+                    </div>
+                    <div class="tw-field">
+                        <label class="tw-label">To Select Bank Account <span class="req">*</span></label>
+                        <select asp-for="ToBankAccountId" asp-items="ViewBag.ToBankAccountId" class="tw-select input-yellow">
+                            <option value="">-- Select Bank Account --</option>
+                        </select>
+                        <span asp-validation-for="ToBankAccountId" class="tw-error"></span>
+                    </div>
+                    <div class="tw-field">
+                        <label class="tw-label">Loan ID</label>
+                        <select asp-for="LoanId" asp-items="ViewBag.LoanId" class="tw-select" disabled></select>
+                    </div>
+                    <div class="tw-field">
+                        <label class="tw-label">Emergency Loan ID</label>
+                        <select asp-for="EmergencyLoanId" asp-items="ViewBag.EmergencyLoanId" class="tw-select input-yellow" disabled></select>
+                    </div>
+                    <div class="tw-field">
+                        <label class="tw-label">FD ID</label>
+                        <select asp-for="FDId" asp-items="ViewBag.FDId" class="tw-select" disabled></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="elc-card">
+            <div class="card-stripe" style="background: linear-gradient(90deg, #198754 0%, #20c997 100%);"></div>
+            <div class="card-head">
+                <div class="card-head-icon" style="background: #e8f5e9; color: #198754; border-color: #c8e6c9;">₹</div>
+                <h5>2. Transaction Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="tw-grid-3">
+                    <div class="tw-field">
+                        <label class="tw-label">Amount <span class="req">*</span></label>
+                        <div class="pfx-wrap">
+                            <span class="pfx" style="color:var(--success)">₹</span>
+                            <input asp-for="Amount" class="tw-input" style="color:var(--success);font-weight:800;border-color:var(--success)" readonly />
+                        </div>
+                        <span asp-validation-for="Amount" class="tw-error"></span>
+                    </div>
+                    <div class="tw-field">
+                        <label class="tw-label">Transaction Type <span class="req">*</span></label>
+                        <select asp-for="TransactionType" asp-items="Html.GetEnumSelectList<TransactionType>()" class="tw-select"></select>
+                        <span asp-validation-for="TransactionType" class="tw-error"></span>
+                    </div>
+                    <div class="tw-field">
+                        <label class="tw-label">Payment Mode <span class="req">*</span></label>
+                        <select asp-for="TransactionMode" id="TransactionMode" class="tw-select input-yellow">
+                            <option value="">-- Select Mode --</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="BankTransfer">Bank Transfer</option>
+                        </select>
+                        <div id="modeError" class="tw-error mt-1" style="display:none;"></div>
+                        <span asp-validation-for="TransactionMode" class="tw-error"></span>
+                    </div>
+                    <div class="tw-field">
+                        <label class="tw-label">Transaction Date <span class="req">*</span></label>
+                        <input asp-for="TransactionDate" type="date" class="tw-input" readonly />
+                        <span asp-validation-for="TransactionDate" class="tw-error"></span>
+                    </div>
+                </div>
+                <div class="tw-field" style="margin-top:1.25rem">
+                    <label class="tw-label">Description <span class="req">*</span></label>
+                    <textarea asp-for="Description" class="tw-textarea input-yellow" placeholder="Add remarks... (required)" rows="2"></textarea>
+                    <span asp-validation-for="Description" class="tw-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Sections -->
+        <div id="dynamicContainer">
+            <!-- UPI -->
+            <div id="upiFields" class="elc-card d-none">
+                <div class="card-stripe" style="background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);"></div>
+                <div class="card-head">
+                    <div class="card-head-icon" style="background: #eff6ff; color: #3b82f6; border-color: #bfdbfe;"><i class="bi bi-qr-code-scan"></i></div>
+                    <h5>UPI Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="tw-grid-2">
+                        <div class="tw-field">
+                            <label class="tw-label" asp-for="UpiId">UPI ID <span class="req">*</span></label>
+                            <input asp-for="UpiId" id="UpiId" class="tw-input input-yellow" placeholder="example@upi" />
+                        </div>
+                        <div class="tw-field">
+                            <label class="tw-label" asp-for="UpiReferenceNumber">Reference Number <span class="req">*</span></label>
+                            <input asp-for="UpiReferenceNumber" id="UpiReferenceNumber" class="tw-input input-yellow" placeholder="Ref No." />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cheque -->
+            <div id="chequeFields" class="elc-card d-none">
+                <div class="card-stripe" style="background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);"></div>
+                <div class="card-head">
+                    <div class="card-head-icon" style="background: #fffbeb; color: #f59e0b; border-color: #fde68a;"><i class="bi bi-card-checklist"></i></div>
+                    <h5>Cheque Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="tw-grid-3 mb-4">
+                        <div class="tw-field">
+                            <label class="tw-label" asp-for="ChequeNumber">Cheque Number <span class="req">*</span></label>
+                            <input asp-for="ChequeNumber" id="ChequeNumber" class="tw-input input-yellow" />
+                        </div>
+                        <div class="tw-field">
+                            <label class="tw-label" asp-for="ChequeDate">Cheque Date <span class="req">*</span></label>
+                            <input asp-for="ChequeDate" id="ChequeDate" type="date" class="tw-input input-yellow" />
+                        </div>
+                        <div class="tw-field">
+                            <label class="tw-label" asp-for="IssuingBank">Issuing Bank <span class="req">*</span></label>
+                            <input asp-for="IssuingBank" id="IssuingBank" class="tw-input input-yellow" />
+                        </div>
+                    </div>
+                    
+                    <div class="tw-field">
+                        <label class="tw-label">Upload Cheque Photo <span class="req">*</span></label>
+                        <div class="upload-wrapper p-4 rounded-3 text-center"
+                             style="border: 2px dashed #ffc107; border-radius: 12px; background: #fff3cd;">
+
+                            <input asp-for="ChequePhotoFile"
+                                   type="file"
+                                   id="chequeUpload"
+                                   accept="image/*"
+                                   class="upload-input d-none" />
+
+                            <label for="chequeUpload"
+                                   class="btn btn-warning rounded-pill"
+                                   style="padding:.5rem 1.5rem; font-size:.8rem; font-weight:700; cursor:pointer;">
+                                <i class="bi bi-cloud-arrow-up"></i> Choose Image
+                            </label>
+
+                            <span class="upload-status d-block mt-2"
+                                  style="font-size:.8rem; color:#664d03; font-weight:600;">
+                                No file selected
+                            </span>
+
+                            
+                            <img id="chequePreview"
+                                 src="#"
+                                 alt="Cheque Preview"
+                                 style="display:none; margin-top:10px; max-height:150px;
+                    border-radius:8px; border:2px solid #ffc107;" />
+                        </div>
+                        <span asp-validation-for="ChequePhotoFile" class="tw-error"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank Transfer -->
+            <div id="bankFields" class="elc-card d-none">
+                <div class="card-stripe" style="background: linear-gradient(90deg, #10b981 0%, #34d399 100%);"></div>
+                <div class="card-head">
+                    <div class="card-head-icon" style="background: #ecfdf5; color: #10b981; border-color: #a7f3d0;"><i class="bi bi-bank"></i></div>
+                    <h5>Bank Transfer Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="tw-grid-3">
+                        <div class="tw-field">
+                            <label class="tw-label" asp-for="BankName">Bank Name <span class="req">*</span></label>
+                            <input asp-for="BankName" id="BankName" class="tw-input input-yellow" />
+                        </div>
+                        <div class="tw-field">
+                            <label class="tw-label" asp-for="AccountNumber">Account Number <span class="req">*</span></label>
+                            <input asp-for="AccountNumber" id="AccountNumber" class="tw-input input-yellow" />
+                        </div>
+                        <div class="tw-field">
+                            <label class="tw-label" asp-for="IFSC">IFSC Code <span class="req">*</span></label>
+                            <input asp-for="IFSC" id="IFSC" class="tw-input input-yellow" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="elc-footer">
+            <a asp-action="Index" class="btn-back">
+                ← Back to List
+            </a>
+            <button type="submit" class="btn-process">
+                <i class="bi bi-check-circle-fill me-2"></i> Save Transaction
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <script>
+    $(document).ready(function () {
+
+        $('#TransactionMode').on('change', function () {
+            let mode = $(this).val();
+            
+            // Hide all dynamic sections first
+            $('#upiFields, #chequeFields, #bankFields').addClass('d-none');
+            
+            // Remove required property from all
+            removeRequired();
+
+            if (mode === 'UPI')          { $('#upiFields').removeClass('d-none').addClass('animate__animated animate__fadeIn');   setRequired('UPI'); }
+            else if (mode === 'Cheque')  { $('#chequeFields').removeClass('d-none').addClass('animate__animated animate__fadeIn'); setRequired('Cheque'); }
+            else if (mode === 'BankTransfer') { $('#bankFields').removeClass('d-none').addClass('animate__animated animate__fadeIn'); setRequired('BankTransfer'); }
+
+            $('#TransactionMode').removeClass('is-invalid');
+            $('#modeError').hide();
+        });
+
+            
+        $('.upload-input').on('change', function () {
+            let fileName = $(this).val().split('\\').pop();
+            let status = $(this).siblings('.upload-status');
+            let preview = $('#chequePreview');
+
+            if (fileName) {
+                
+                status.html(
+                    '<i class="bi bi-check2-circle text-success" ' +
+                    'style="font-size:1.1rem;vertical-align:middle"></i> ' + fileName
+                );
+
+                
+                let file = this.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    let reader = new FileReader();
+                    reader.onload = function (e) {
+                        preview.attr('src', e.target.result).show();
+                    };
+                    reader.readAsDataURL(file);
+                }
+
+                
+                $(this).removeClass('is-invalid');
+                $('#chequeError').remove();
+
+            } else {
+                status.text('No file selected');
+                preview.hide();
+            }
+        });
+
+        $(document).on('blur', 'input.input-yellow, select.input-yellow, textarea.input-yellow', function () {
+            validateField($(this));
+        });
+
+        $(document).on('input change', 'input.input-yellow, select.input-yellow, textarea.input-yellow', function () {
+            if ($(this).hasClass('is-invalid')) validateField($(this));
+        });
+
+        $('form').on('submit', function (e) {
+            let isValid = true;
+
+            if (!$('#ToBankAccountId').val()) {
+                markInvalid($('#ToBankAccountId'), 'Bank account select ');
+                isValid = false;
+            }
+
+            let mode = $('#TransactionMode').val();
+            if (!mode) {
+                $('#TransactionMode').addClass('is-invalid');
+                $('#modeError').show().text('Payment mode select ');
+                isValid = false;
+            }
+
+            if (!$('textarea[name="Description"]').val().trim()) {
+                markInvalid($('textarea[name="Description"]'), 'Description ');
+                isValid = false;
+            }
+
+            if (mode === 'UPI') {
+                if (!$('#UpiId').val().trim()) {
+                    markInvalid($('#UpiId'), 'UPI ID required hai'); isValid = false;
+                } else if (!isValidUPI($('#UpiId').val().trim())) {
+                    markInvalid($('#UpiId'), 'Valid UPI ID daalo (e.g. name@upi)'); isValid = false;
+                }
+                if (!$('#UpiReferenceNumber').val().trim()) {
+                    markInvalid($('#UpiReferenceNumber'), 'UPI Reference Number required '); isValid = false;
+                }
+            }
+
+            if (mode === 'Cheque') {
+                if (!$('#ChequeNumber').val().trim()) {
+                    markInvalid($('#ChequeNumber'), 'Cheque number required '); isValid = false;
+                }
+                if (!$('#ChequeDate').val()) {
+                    markInvalid($('#ChequeDate'), 'Cheque date required '); isValid = false;
+                }
+                if (!$('#IssuingBank').val().trim()) {
+                    markInvalid($('#IssuingBank'), 'Issuing bank required '); isValid = false;
+                }
+                if (!$('#chequeUpload').val()) {
+                    $('#chequeUpload').addClass('is-invalid');
+                    $('#chequeUpload').closest('.upload-wrapper')
+                        .after('<div class="tw-error mt-1" id="chequeError">Cheque photo upload </div>');
+                    isValid = false;
+                }
+            }
+
+            if (mode === 'BankTransfer') {
+                if (!$('#BankName').val().trim()) {
+                    markInvalid($('#BankName'), 'Bank name required '); isValid = false;
+                }
+                if (!$('#AccountNumber').val().trim()) {
+                    markInvalid($('#AccountNumber'), 'Account number required '); isValid = false;
+                } else if (!/^\d{9,18}$/.test($('#AccountNumber').val().trim())) {
+                    markInvalid($('#AccountNumber'), 'Valid account number daalo (9–18 digits)'); isValid = false;
+                }
+                if (!$('#IFSC').val().trim()) {
+                    markInvalid($('#IFSC'), 'IFSC code required '); isValid = false;
+                } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test($('#IFSC').val().trim().toUpperCase())) {
+                    markInvalid($('#IFSC'), 'Valid IFSC daalo (e.g. SBIN0001234)'); isValid = false;
+                }
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                let firstError = $('.is-invalid').first();
+                if (firstError.length) {
+                    $('html, body').animate({
+                        scrollTop: firstError.offset().top - 120
+                    }, 400);
+                }
+
+                showToast('❌  fields incomplete , please check .', 'danger');
+                return false;
+            }
+        });
+
+        function markInvalid($el, msg) {
+            $el.addClass('is-invalid');
+            let fb = $el.next('.tw-error');
+            if (fb.length) { fb.text(msg); }
+            else { $el.after('<div class="tw-error mt-1">' + msg + '</div>'); }
+        }
+
+        function markValid($el) {
+            $el.removeClass('is-invalid').addClass('is-valid');
+            $el.next('.tw-error').remove();
+        }
+
+        function validateField($el) {
+            let val = $el.val() ? $el.val().trim() : '';
+            let name = $el.attr('id') || $el.attr('name') || '';
+
+            if (!val) { markInvalid($el, 'Yeh field required '); return; }
+
+            if (name === 'UpiId' && !isValidUPI(val)) {
+                markInvalid($el, 'Valid UPI ID daalo (e.g. name@upi)'); return;
+            }
+            if (name === 'AccountNumber' && !/^\d{9,18}$/.test(val)) {
+                markInvalid($el, 'Valid account number  (9–18 digits)'); return;
+            }
+            if (name === 'IFSC' && !/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(val)) {
+                markInvalid($el, 'Valid IFSC  (e.g. SBIN0001234)'); return;
+            }
+
+            markValid($el);
+        }
+
+        function isValidUPI(val) {
+            return /^[a-zA-Z0-9.\-_]{2,256}@@[a-zA-Z]{2,64}$/.test(val);
+        }
+
+        function removeRequired() {
+            ['#UpiId','#UpiReferenceNumber','#ChequeNumber','#ChequeDate',
+             '#IssuingBank','#chequeUpload','#BankName','#AccountNumber','#IFSC']
+            .forEach(id => $(id).prop('required', false));
+        }
+
+        function setRequired(mode) {
+            if (mode === 'UPI') {
+                $('#UpiId, #UpiReferenceNumber').prop('required', true);
+            } else if (mode === 'Cheque') {
+                $('#ChequeNumber, #ChequeDate, #IssuingBank').prop('required', true);
+            } else if (mode === 'BankTransfer') {
+                $('#BankName, #AccountNumber, #IFSC').prop('required', true);
+            }
+        }
+
+        function showToast(msg, type) {
+            let id = 'toast_' + Date.now();
+            let bgCol = type === 'danger' ? '#dc3545' : '#198754';
+            let html = `
+            <div id="${id}" style="position:fixed;bottom:20px;right:20px;z-index:9999;min-width:300px;background:${bgCol};color:#fff;padding:1rem;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.2);display:flex;align-items:center;justify-content:space-between;font-family:'Sora',sans-serif;font-weight:600;">
+                <div>${msg}</div>
+                <button type="button" style="background:transparent;border:none;color:#fff;font-size:1.2rem;cursor:pointer;" onclick="this.parentElement.remove()">&times;</button>
+            </div>`;
+            $('body').append(html);
+            setTimeout(() => $('#' + id).fadeOut(400, function(){ $(this).remove(); }), 4000);
+        }
+
+        // Initialize state if validation failed and a mode was selected
+        if ($('#TransactionMode').val()) {
+            $('#TransactionMode').trigger('change');
+        }
+
+    });
+    </script>
+
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            showToast('@Html.Raw(TempData["SuccessMessage"])', 'success');
+        });
+    </script>
+}
+@if (TempData["WarningMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            showToast('@Html.Raw(TempData["WarningMessage"])', 'warning');
+        });
+    </script>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            showToast('@Html.Raw(TempData["ErrorMessage"])', 'error');
+        });
+    </script>
+}
+
+<script>
+    function showToast(message, type) {
+        const colors = {
+            success: { bg: '#198754', color: '#fff', icon: 'bi-check-circle-fill' },
+            warning: { bg: '#ffc107', color: '#000', icon: 'bi-exclamation-triangle-fill' },
+            error:   { bg: '#dc3545', color: '#fff', icon: 'bi-exclamation-triangle-fill' }
+        };
+        const c = colors[type];
+        const id = 'toast_' + Date.now();
+        const html = `
+            <div id="${id}" style="position:fixed;top:20px;right:20px;z-index:9999;
+                min-width:300px;max-width:400px;background:${c.bg};color:${c.color};
+                padding:1rem 1.2rem;border-radius:12px;
+                box-shadow:0 10px 30px rgba(0,0,0,0.2);
+                display:flex;align-items:center;justify-content:space-between;
+                font-family:'Sora',sans-serif;font-weight:600;gap:12px;">
+                <div><i class="bi ${c.icon} me-2"></i>${message}</div>
+                <button type="button" onclick="document.getElementById('${id}').remove()"
+                    style="background:transparent;border:none;color:${c.color};
+                    font-size:1.3rem;cursor:pointer;line-height:1;">&times;</button>
+            </div>`;
+        document.body.insertAdjacentHTML('beforeend', html);
+        setTimeout(() => {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }, 5000);
+    }
+</script>

@@ -1,0 +1,1932 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDDashboardVM
+@{
+    ViewData["Title"] = "FD Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;0,9..40,900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+   
+    :root {
+        --bg: #fdfaf3;
+        --card: #ffffff;
+        --bdr: #f0e8d0;
+        --txt: #1a1106;
+        --txt2: #5c4a20;
+        --txt3: #a08c5a;
+        --font: 'DM Sans', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --r: 18px;
+        --sh: 0 1px 10px rgba(120,80,0,.06);
+        --sh2: 0 6px 28px rgba(120,80,0,.12);
+        /* palette — warm gold / teal */
+        --gold: #d97706;
+        --gold2: #f59e0b;
+        --gold3: #fbbf24;
+        --grn: #059669;
+        --grn2: #10b981;
+        --tea: #0d9488;
+        --cya: #06b6d4;
+        --blue: #2563eb;
+        --ind: #6366f1;
+        --vio: #7c3aed;
+        --rose: #f43f5e;
+        --red: #ef4444;
+        --ora: #ea580c;
+        --sla: #64748b;
+        --lim: #65a30d;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    .fd-page {
+        font-family: var(--font);
+        background: var(--bg);
+        min-height: 100vh;
+        padding: 26px 22px 80px;
+        position: relative;
+    }
+
+        /* honeycomb-lite texture */
+        .fd-page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle at 15% 15%, rgba(217,119,6,.07) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(5,150,105,.06) 0%, transparent 45%), radial-gradient(circle at 50% 50%, rgba(99,102,241,.04) 0%, transparent 35%);
+        }
+
+    .fd-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       TOPBAR
+    ══════════════════════════════════════════════════════ */
+    .fd-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .fd-head {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .fd-head-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        background: linear-gradient(135deg,#d97706,#f59e0b,#10b981);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        box-shadow: 0 8px 30px rgba(217,119,6,.45);
+        animation: popIn .55s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .fd-head h1 {
+        font-size: 27px;
+        font-weight: 800;
+        color: var(--txt);
+        line-height: 1.05;
+    }
+
+    .fd-head p {
+        font-size: 12.5px;
+        color: var(--txt3);
+        font-weight: 500;
+        margin-top: 3px;
+    }
+
+    .tb-btns {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .tb-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        font-family: var(--font);
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all .2s;
+    }
+
+    .tb-ghost {
+        background: #fff;
+        color: var(--txt2);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+    }
+
+        .tb-ghost:hover {
+            background: var(--bg);
+            color: var(--txt);
+            border-color: #d97706;
+        }
+
+    .tb-new {
+        background: linear-gradient(135deg,#d97706,#f59e0b);
+        color: #fff;
+        box-shadow: 0 4px 18px rgba(217,119,6,.4);
+    }
+
+        .tb-new:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            color: #fff;
+        }
+
+    /* ══════════════════════════════════════════════════════
+       HERO STAT STRIP
+    ══════════════════════════════════════════════════════ */
+    .hero-strip {
+        display: grid;
+        grid-template-columns: repeat(5,1fr);
+        gap: 0;
+        background: #fff;
+        border-radius: var(--r);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh2);
+        overflow: hidden;
+        margin-bottom: 18px;
+        animation: slideUp .42s ease .04s both;
+    }
+    @@media(max - width:900px) {
+        .hero-strip
+
+    {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    }
+    @@media(max - width:560px) {
+        .hero-strip
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+
+    .hs-cell {
+        padding: 20px 22px;
+        border-right: 1.5px solid var(--bdr);
+        position: relative;
+        transition: background .14s;
+    }
+
+        .hs-cell:last-child {
+            border-right: none;
+        }
+
+        .hs-cell:hover {
+            background: #fffbf0;
+        }
+
+        .hs-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+    .hsc-1::before {
+        background: linear-gradient(90deg,#d97706,#f59e0b);
+    }
+
+    .hsc-2::before {
+        background: linear-gradient(90deg,#f59e0b,#fbbf24);
+    }
+
+    .hsc-3::before {
+        background: linear-gradient(90deg,#10b981,#0d9488);
+    }
+
+    .hsc-4::before {
+        background: linear-gradient(90deg,#06b6d4,#6366f1);
+    }
+
+    .hsc-5::before {
+        background: linear-gradient(90deg,#f43f5e,#ea580c);
+    }
+
+    .hs-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .hs-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+    }
+
+    .hsc-1 .hs-icon {
+        background: linear-gradient(135deg,#fef3c7,#fde68a);
+    }
+
+    .hsc-2 .hs-icon {
+        background: linear-gradient(135deg,#fef9c3,#fef08a);
+    }
+
+    .hsc-3 .hs-icon {
+        background: linear-gradient(135deg,#d1fae5,#a7f3d0);
+    }
+
+    .hsc-4 .hs-icon {
+        background: linear-gradient(135deg,#cffafe,#e0e7ff);
+    }
+
+    .hsc-5 .hs-icon {
+        background: linear-gradient(135deg,#fff1f2,#ffedd5);
+    }
+
+    .hs-chip {
+        font-size: 9.5px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-family: var(--mono);
+    }
+
+    .hsc-1 .hs-chip {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .hsc-2 .hs-chip {
+        background: #fef9c3;
+        color: #78350f;
+    }
+
+    .hsc-3 .hs-chip {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .hsc-4 .hs-chip {
+        background: #cffafe;
+        color: #164e63;
+    }
+
+    .hsc-5 .hs-chip {
+        background: #fff1f2;
+        color: #881337;
+    }
+
+    .hs-val {
+        font-size: 34px;
+        font-weight: 900;
+        font-family: var(--mono);
+        line-height: 1;
+    }
+
+    .hsc-1 .hs-val {
+        color: #b45309;
+    }
+
+    .hsc-2 .hs-val {
+        color: #d97706;
+    }
+
+    .hsc-3 .hs-val {
+        color: #059669;
+    }
+
+    .hsc-4 .hs-val {
+        color: #0284c7;
+    }
+
+    .hsc-5 .hs-val {
+        color: #f43f5e;
+    }
+
+    .hs-lbl {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--txt3);
+        margin-top: 5px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       KPI GRID
+    ══════════════════════════════════════════════════════ */
+    .kpi-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(4,1fr);
+        margin-bottom: 14px;
+    }
+    @@media(max - width:1000px) {
+        .kpi-grid
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+    @@media(max - width:500px) {
+        .kpi-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .kcard {
+        border-radius: 18px;
+        padding: 20px 22px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        animation: slideUp .42s ease both;
+        transition: transform .2s, box-shadow .2s;
+        cursor: default;
+    }
+
+        .kcard:hover {
+            transform: translateY(-4px);
+        }
+
+    .kc-gold {
+        background: linear-gradient(135deg,#d97706,#f59e0b);
+        box-shadow: 0 6px 22px rgba(217,119,6,.4);
+    }
+
+    .kc-grn {
+        background: linear-gradient(135deg,#059669,#10b981);
+        box-shadow: 0 6px 22px rgba(5,150,105,.4);
+    }
+
+    .kc-tea {
+        background: linear-gradient(135deg,#0d9488,#14b8a6);
+        box-shadow: 0 6px 22px rgba(13,148,136,.4);
+    }
+
+    .kc-blue {
+        background: linear-gradient(135deg,#2563eb,#6366f1);
+        box-shadow: 0 6px 22px rgba(37,99,235,.4);
+    }
+
+    .kc-rose {
+        background: linear-gradient(135deg,#f43f5e,#fb7185);
+        box-shadow: 0 6px 22px rgba(244,63,94,.4);
+    }
+
+    .kc-vio {
+        background: linear-gradient(135deg,#7c3aed,#a78bfa);
+        box-shadow: 0 6px 22px rgba(124,58,237,.4);
+    }
+
+    .kc-cya {
+        background: linear-gradient(135deg,#06b6d4,#22d3ee);
+        box-shadow: 0 6px 22px rgba(6,182,212,.4);
+    }
+
+    .kc-sla {
+        background: linear-gradient(135deg,#475569,#64748b);
+        box-shadow: 0 6px 22px rgba(71,85,105,.4);
+    }
+
+    .kcard::after {
+        content: '';
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        right: -25px;
+        bottom: -25px;
+        background: rgba(255,255,255,.13);
+        pointer-events: none;
+    }
+
+    .kcard::before {
+        content: '';
+        position: absolute;
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        right: 50px;
+        top: -18px;
+        background: rgba(255,255,255,.08);
+        pointer-events: none;
+    }
+
+    .kc-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .kc-emo {
+        font-size: 24px;
+        line-height: 1;
+    }
+
+    .kc-chip {
+        background: rgba(255,255,255,.22);
+        border-radius: 20px;
+        padding: 3px 8px;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .07em;
+        font-family: var(--mono);
+        color: #fff;
+    }
+
+    .kc-val {
+        font-size: 34px;
+        font-weight: 900;
+        line-height: 1;
+        font-family: var(--mono);
+        color: #fff;
+        position: relative;
+        z-index: 1;
+    }
+
+    .kc-lbl {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: rgba(255,255,255,.82);
+        margin-top: 5px;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       FINANCIAL STRIP
+    ══════════════════════════════════════════════════════ */
+    .fin-strip {
+        display: grid;
+        grid-template-columns: repeat(5,1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:1000px) {
+        .fin-strip
+
+    {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    }
+    @@media(max - width:560px) {
+        .fin-strip
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+
+    .fcard {
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        animation: slideUp .42s ease both;
+        position: relative;
+        overflow: hidden;
+        transition: transform .2s;
+    }
+
+        .fcard:hover {
+            transform: translateY(-2px);
+        }
+
+        .fcard::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            border-radius: 16px 0 0 16px;
+        }
+
+    .fcg1::before {
+        background: linear-gradient(180deg,#d97706,#f59e0b);
+    }
+
+    .fcg2::before {
+        background: linear-gradient(180deg,#059669,#10b981);
+    }
+
+    .fcg3::before {
+        background: linear-gradient(180deg,#0d9488,#06b6d4);
+    }
+
+    .fcg4::before {
+        background: linear-gradient(180deg,#7c3aed,#6366f1);
+    }
+
+    .fcg5::before {
+        background: linear-gradient(180deg,#f43f5e,#ea580c);
+    }
+
+    .fcard-lbl {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        color: var(--txt3);
+        margin-bottom: 8px;
+    }
+
+    .fcard-val {
+        font-size: 18px;
+        font-weight: 800;
+        font-family: var(--mono);
+    }
+
+    .fcg1 .fcard-val {
+        color: #b45309;
+    }
+
+    .fcg2 .fcard-val {
+        color: #059669;
+    }
+
+    .fcg3 .fcard-val {
+        color: #0d9488;
+    }
+
+    .fcg4 .fcard-val {
+        color: #7c3aed;
+    }
+
+    .fcg5 .fcard-val {
+        color: #f43f5e;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PAYMENT MODE PILLS
+    ══════════════════════════════════════════════════════ */
+    .pay-strip {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .pay-pill {
+        flex: 1;
+        min-width: 130px;
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px 16px;
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        animation: slideUp .42s ease both;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .pay-pill-ico {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .pp-cash {
+        background: linear-gradient(135deg,#fef3c7,#fde68a);
+    }
+
+    .pp-upi {
+        background: linear-gradient(135deg,#ede9fe,#ddd6fe);
+    }
+
+    .pp-bank {
+        background: linear-gradient(135deg,#dbeafe,#e0e7ff);
+    }
+
+    .pp-chq {
+        background: linear-gradient(135deg,#d1fae5,#a7f3d0);
+    }
+
+    .pay-pill-val {
+        font-size: 22px;
+        font-weight: 900;
+        font-family: var(--mono);
+        color: var(--txt);
+    }
+
+    .pay-pill-lbl {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--txt3);
+        margin-top: 1px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       TWO-COL
+    ══════════════════════════════════════════════════════ */
+    .fd-cols {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:1100px) {
+        .fd-cols
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PANEL
+    ══════════════════════════════════════════════════════ */
+    .panel {
+        background: #fff;
+        border-radius: var(--r);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        overflow: hidden;
+    }
+
+    .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 22px;
+        border-bottom: 1.5px solid var(--bdr);
+    }
+
+    .ph-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ph-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .phi-gold {
+        background: linear-gradient(135deg,#fef3c7,#fde68a);
+    }
+
+    .phi-grn {
+        background: linear-gradient(135deg,#d1fae5,#a7f3d0);
+    }
+
+    .phi-rose {
+        background: linear-gradient(135deg,#fff1f2,#ffe4e6);
+    }
+
+    .phi-vio {
+        background: linear-gradient(135deg,#ede9fe,#ddd6fe);
+    }
+
+    .phi-cya {
+        background: linear-gradient(135deg,#cffafe,#e0f2fe);
+    }
+
+    .panel-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .panel-sub {
+        font-size: 11px;
+        color: var(--txt3);
+        margin-top: 1px;
+    }
+
+    .panel-body {
+        padding: 18px 22px;
+    }
+
+    .va-link {
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--gold);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all .15s;
+        white-space: nowrap;
+    }
+
+        .va-link:hover {
+            color: var(--grn);
+            gap: 7px;
+        }
+
+    /* ══════════════════════════════════════════════════════
+       TABLE
+    ══════════════════════════════════════════════════════ */
+    .fd-table-wrap {
+        overflow-x: auto;
+    }
+
+    .fd-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        .fd-table th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--txt3);
+            background: #fffbf0;
+            border-bottom: 1.5px solid var(--bdr);
+            white-space: nowrap;
+        }
+
+        .fd-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #fef9ee;
+            color: var(--txt2);
+            vertical-align: middle;
+            transition: background .12s;
+        }
+
+        .fd-table tbody tr:hover td {
+            background: #fffbf0;
+        }
+
+        .fd-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .t-name {
+        color: var(--txt) !important;
+        font-weight: 700;
+    }
+
+    .t-code {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--txt3) !important;
+    }
+
+    .t-amt {
+        font-family: var(--mono);
+        font-weight: 800;
+        color: #059669 !important;
+    }
+
+    .t-rate {
+        font-family: var(--mono);
+        color: #d97706 !important;
+    }
+
+    .t-fdno {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: #7c3aed !important;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       STATUS BADGES
+    ══════════════════════════════════════════════════════ */
+    .sbadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--mono);
+        white-space: nowrap;
+        border: 1px solid transparent;
+    }
+
+    .sb-pending {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fde68a;
+    }
+
+    .sb-received {
+        background: #d1fae5;
+        color: #065f46;
+        border-color: #a7f3d0;
+    }
+
+    .sb-verified {
+        background: #dbeafe;
+        color: #1e40af;
+        border-color: #bfdbfe;
+    }
+
+    .sb-rejected {
+        background: #fef2f2;
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+
+    .sb-active {
+        background: #dcfce7;
+        color: #15803d;
+        border-color: #bbf7d0;
+    }
+
+    .sb-matured {
+        background: #cffafe;
+        color: #0e7490;
+        border-color: #a5f3fc;
+    }
+
+    .sb-closed {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
+    }
+
+    .sb-approved {
+        background: #ede9fe;
+        color: #6d28d9;
+        border-color: #ddd6fe;
+    }
+
+    .sb-paid {
+        background: #dcfce7;
+        color: #15803d;
+        border-color: #a7f3d0;
+    }
+
+    .sb-cancelled {
+        background: #fef2f2;
+        color: #9f1239;
+        border-color: #fecaca;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       MATURING SOON ITEM
+    ══════════════════════════════════════════════════════ */
+    .mat-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #fef9ee;
+    }
+
+        .mat-item:last-child {
+            border-bottom: none;
+        }
+
+    .mat-av {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 900;
+        color: #fff;
+    }
+
+    .mat-av-soon {
+        background: linear-gradient(135deg,#ea580c,#f59e0b);
+        box-shadow: 0 4px 12px rgba(234,88,12,.35);
+    }
+
+    .mat-av-later {
+        background: linear-gradient(135deg,#0d9488,#10b981);
+        box-shadow: 0 4px 12px rgba(13,148,136,.3);
+    }
+
+    .mat-name {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .mat-fdno {
+        font-size: 11px;
+        color: var(--txt3);
+        font-family: var(--mono);
+    }
+
+    .mat-amt {
+        font-family: var(--mono);
+        font-weight: 900;
+        color: #059669;
+        font-size: 13.5px;
+    }
+
+    .mat-days {
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+        .mat-days.urgent {
+            color: #ea580c;
+        }
+
+        .mat-days.normal {
+            color: #0d9488;
+        }
+
+    .auto-renew {
+        font-size: 10px;
+        font-weight: 700;
+        color: #6d28d9;
+        background: #ede9fe;
+        border: 1px solid #ddd6fe;
+        border-radius: 6px;
+        padding: 1px 6px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       ACTIVE FD CARD GRID
+    ══════════════════════════════════════════════════════ */
+    .fd-card-grid {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:960px) {
+        .fd-card-grid
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+    @@media(max - width:560px) {
+        .fd-card-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .fd-mini-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        animation: slideUp .42s ease both;
+        transition: transform .2s, box-shadow .2s;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .fd-mini-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--sh2);
+        }
+
+        .fd-mini-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg,#d97706,#10b981);
+        }
+
+    .fmc-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .fmc-av {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg,#d97706,#f59e0b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 900;
+        color: #fff;
+    }
+
+    .fmc-name {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--txt);
+        line-height: 1.2;
+    }
+
+    .fmc-fdno {
+        font-size: 10.5px;
+        color: var(--txt3);
+        font-family: var(--mono);
+    }
+
+    .fmc-amt {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--gold);
+        font-family: var(--mono);
+        margin-bottom: 4px;
+    }
+
+    .fmc-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        color: var(--txt3);
+        margin-bottom: 2px;
+    }
+
+        .fmc-row strong {
+            color: var(--txt2);
+        }
+
+    .fmc-interest {
+        font-size: 12px;
+        font-weight: 700;
+        color: #059669;
+        margin-top: 6px;
+    }
+
+    .fmc-mat-date {
+        font-size: 11px;
+        color: var(--txt3);
+        margin-top: 4px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       WITHDRAWAL ROW
+    ══════════════════════════════════════════════════════ */
+    .wd-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #fef9ee;
+    }
+
+        .wd-item:last-child {
+            border-bottom: none;
+        }
+
+    .wd-av {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg,#f43f5e,#ea580c);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 900;
+        color: #fff;
+    }
+
+    .wd-name {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .wd-fdno {
+        font-size: 11px;
+        color: var(--txt3);
+        font-family: var(--mono);
+    }
+
+    .wd-amt {
+        font-family: var(--mono);
+        font-weight: 900;
+        color: #f43f5e;
+        font-size: 13px;
+    }
+
+    .wd-pen {
+        font-size: 11px;
+        color: #ea580c;
+        font-weight: 700;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       DONUT
+    ══════════════════════════════════════════════════════ */
+    .donut-wrap {
+        position: relative;
+    }
+
+    .donut-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%,-50%);
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .dc-val {
+        font-size: 24px;
+        font-weight: 900;
+        color: var(--txt);
+        font-family: var(--mono);
+    }
+
+    .dc-lbl {
+        font-size: 10.5px;
+        color: var(--txt3);
+        font-weight: 700;
+        margin-top: 2px;
+    }
+
+    .legend-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 14px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+        border-radius: 10px;
+        transition: background .14s;
+    }
+
+        .legend-item:hover {
+            background: #fffbf0;
+        }
+
+    .ldot {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        flex-shrink: 0;
+    }
+
+    .llbl {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--txt2);
+        flex: 1;
+    }
+
+    .lcnt {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--txt);
+        background: #fef3c7;
+        padding: 2px 7px;
+        border-radius: 6px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       CHART
+    ══════════════════════════════════════════════════════ */
+    .chart-wrap {
+        height: 210px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       EMPTY
+    ══════════════════════════════════════════════════════ */
+    .empty-st {
+        text-align: center;
+        padding: 36px 16px;
+        color: var(--txt3);
+        font-size: 13px;
+    }
+
+        .empty-st .ei {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+    /* ══════════════════════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════════════════════ */
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px)
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+    }
+
+    @@keyframes popIn {
+        from {
+            transform: scale(.4) rotate(-15deg);
+            opacity: 0
+        }
+
+        to {
+            transform: scale(1) rotate(0);
+            opacity: 1
+        }
+    }
+
+    .kcard:nth-child(1) {
+        animation-delay: .03s
+    }
+
+    .kcard:nth-child(2) {
+        animation-delay: .06s
+    }
+
+    .kcard:nth-child(3) {
+        animation-delay: .09s
+    }
+
+    .kcard:nth-child(4) {
+        animation-delay: .12s
+    }
+
+    .kcard:nth-child(5) {
+        animation-delay: .15s
+    }
+
+    .kcard:nth-child(6) {
+        animation-delay: .18s
+    }
+
+    .kcard:nth-child(7) {
+        animation-delay: .21s
+    }
+
+    .kcard:nth-child(8) {
+        animation-delay: .24s
+    }
+
+    .fcard:nth-child(1) {
+        animation-delay: .08s
+    }
+
+    .fcard:nth-child(2) {
+        animation-delay: .12s
+    }
+
+    .fcard:nth-child(3) {
+        animation-delay: .16s
+    }
+
+    .fcard:nth-child(4) {
+        animation-delay: .20s
+    }
+
+    .fcard:nth-child(5) {
+        animation-delay: .24s
+    }
+
+    .pay-pill:nth-child(1) {
+        animation-delay: .06s
+    }
+
+    .pay-pill:nth-child(2) {
+        animation-delay: .10s
+    }
+
+    .pay-pill:nth-child(3) {
+        animation-delay: .14s
+    }
+
+    .pay-pill:nth-child(4) {
+        animation-delay: .18s
+    }
+
+    .fd-mini-card:nth-child(1) {
+        animation-delay: .04s
+    }
+
+    .fd-mini-card:nth-child(2) {
+        animation-delay: .08s
+    }
+
+    .fd-mini-card:nth-child(3) {
+        animation-delay: .12s
+    }
+
+    .fd-mini-card:nth-child(4) {
+        animation-delay: .16s
+    }
+
+    .fd-mini-card:nth-child(5) {
+        animation-delay: .20s
+    }
+
+    .fd-mini-card:nth-child(6) {
+        animation-delay: .24s
+    }
+</style>
+
+<div class="fd-page">
+    <div class="fd-wrap">
+
+        
+        <div class="fd-topbar">
+            <div class="fd-head">
+                <div> <i class="fas fa-piggy-bank"></i></div>
+                <div>
+                    <h1>Fixed Deposit Dashboard</h1>
+                    <p>FD portfolio overview &nbsp;·&nbsp; @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</p>
+                </div>
+            </div>
+            <div class="tb-btns">
+                <a asp-controller="FDRequests" asp-action="Index" class="tb-btn tb-ghost">
+                    <i class="fas fa-file-alt"></i> FD Requests
+                    @if (ViewBag.PendingFDRequestsCount != null && (int)ViewBag.PendingFDRequestsCount > 0)
+                    {
+                        <span class="bp">@ViewBag.PendingFDRequestsCount</span>
+                    }
+                </a>
+
+                <a asp-controller="FDMasters" asp-action="Index" class="tb-btn tb-ghost">
+                    <i class="fas fa-chart-line"></i> All FDs
+                </a>
+
+               @*  <a asp-action="WithdrawalIndex" class="tb-btn tb-ghost">
+                    <i class="fas fa-money-bill-wave"></i> Withdrawals
+                </a> *@
+                <a href="#" class="tb-btn tb-new" onclick="showMsg(event)">＋ New FD Request</a>
+
+                <script>
+                    function showMsg(e) {
+                        e.preventDefault();
+
+                        Swal.fire({
+                            title: 'Account Access',
+                            icon: 'info',
+                            text: 'Please Visit to Member Dashboard',
+                            confirmButtonText: 'OK',
+                            confirmButtonColor: '#4f46e5',
+                            background: '#ffffff',
+                            backdrop: 'rgba(79, 70, 229, 0.15)',
+                            customClass: {
+                                popup: 'my-swal-popup',
+                                confirmButton: 'my-swal-button'
+                            }
+                        });
+                    }
+                </script>
+            </div>
+        </div>
+
+      
+        <div class="hero-strip">
+            <div class="hs-cell hsc-1">
+                <div class="hs-top"><div class="hs-icon"><i class="fas fa-file-alt"></i></div><span class="hs-chip">REQUESTS</span></div>
+                <div class="hs-val">@Model.TotalRequests</div>
+                <div class="hs-lbl">Total FD Requests</div>
+            </div>
+            <div class="hs-cell hsc-2">
+                <div class="hs-top"><div class="hs-icon"><i class="fas fa-hourglass-half"></i></div><span class="hs-chip">PENDING</span></div>
+                <div class="hs-val">@Model.PendingRequests</div>
+                <div class="hs-lbl">Pending Requests</div>
+            </div>
+            <div class="hs-cell hsc-3">
+                <div class="hs-top"><div class="hs-icon"><i class="fas fa-university"></i></div><span class="hs-chip">ACTIVE</span></div>
+                <div class="hs-val">@Model.ActiveFDs</div>
+                <div class="hs-lbl">Active FDs</div>
+            </div>
+            <div class="hs-cell hsc-4">
+                <div class="hs-top"><div class="hs-icon"><i class="fas fa-bullseye"></i></div><span class="hs-chip">MATURED</span></div>
+                <div class="hs-val">@Model.MaturedFDs</div>
+                <div class="hs-lbl">Matured FDs</div>
+            </div>
+            <div class="hs-cell hsc-5">
+                <div class="hs-top"><div class="hs-icon"><i class="fas fa-money-bill-wave"></i></div><span class="hs-chip">W/D PENDING</span></div>
+                <div class="hs-val">@Model.PendingWithdrawals</div>
+                <div class="hs-lbl">Pending Withdrawals</div>
+            </div>
+        </div>
+
+    
+        <div class="kpi-grid" style="margin-bottom:14px;">
+            <div class="kcard kc-gold">
+                <div class="kc-top"><span class="kc-emo"><i class="fas fa-check-circle"></i></span><span class="kc-chip">VERIFIED</span></div>
+                <div class="kc-val">@Model.VerifiedRequests</div>
+                <div class="kc-lbl">Verified Requests</div>
+            </div>
+            <div class="kcard kc-grn">
+                <div class="kc-top"><span class="kc-emo"><i class="fas fa-rupee-sign"></i></span><span class="kc-chip">RECEIVED</span></div>
+                <div class="kc-val">@Model.PaymentReceivedReqs</div>
+                <div class="kc-lbl">Payment Received</div>
+            </div>
+            <div class="kcard kc-tea">
+                <div class="kc-top"><span class="kc-emo"><i class="fas fa-sync-alt"></i></span><span class="kc-chip">AUTO</span></div>
+                <div class="kc-val">@Model.AutoRenewalFDs</div>
+                <div class="kc-lbl">Auto-Renewal FDs</div>
+            </div>
+            <div class="kcard kc-rose">
+                <div class="kc-top"><span class="kc-emo"><i class="fas fa-calendar-alt"></i></span><span class="kc-chip">THIS MONTH</span></div>
+                <div class="kc-val">@Model.MaturingThisMonth</div>
+                <div class="kc-lbl">Maturing This Month</div>
+            </div>
+        </div>
+
+     
+        <div class="kpi-grid" style="margin-bottom:18px;">
+            <div class="kcard kc-vio">
+                <div class="kc-top"><span class="kc-emo"><i class="fas fa-percent"></i></span><span class="kc-chip">SIMPLE</span></div>
+                <div class="kc-val">@Model.SimpleInterestCount</div>
+                <div class="kc-lbl">Simple Interest FDs</div>
+            </div>
+            <div class="kcard kc-blue">
+                <div class="kc-top"><span class="kc-emo"><i class="fas fa-chart-line"></i></span><span class="kc-chip">COMPOUND</span></div>
+                <div class="kc-val">@Model.CompoundInterestCount</div>
+                <div class="kc-lbl">Compound Interest FDs</div>
+            </div>
+            <div class="kcard kc-sla">
+                <div class="kc-top"><span class="kc-emo"><i class="fas fa-lock"></i></span><span class="kc-chip">CLOSED</span></div>
+                <div class="kc-val">@Model.ClosedFDs</div>
+                <div class="kc-lbl">Closed FDs</div>
+            </div>
+            <div class="kcard kc-cya">
+                <div class="kc-top"><span class="kc-emo"><i class="fas fa-money-bill-wave"></i></span><span class="kc-chip">PAID W/D</span></div>
+                <div class="kc-val">@Model.PaidWithdrawals</div>
+                <div class="kc-lbl">Paid Withdrawals</div>
+            </div>
+        </div>
+
+     
+        <div class="fin-strip">
+            <div class="fcard fcg1">
+                <div class="fcard-lbl">💰 Total Principal</div>
+                <div class="fcard-val">₹@Model.TotalPrincipal.ToString("N0")</div>
+            </div>
+            <div class="fcard fcg2">
+                <div class="fcard-lbl">🏦 Active Principal</div>
+                <div class="fcard-val">₹@Model.TotalActivePrincipal.ToString("N0")</div>
+            </div>
+            <div class="fcard fcg3">
+                <div class="fcard-lbl">🎯 Maturity Amount</div>
+                <div class="fcard-val">₹@Model.TotalMaturityAmount.ToString("N0")</div>
+            </div>
+            <div class="fcard fcg4">
+                <div class="fcard-lbl">📊 Accrued Interest</div>
+                <div class="fcard-val">₹@Model.TotalAccruedInterest.ToString("N0")</div>
+            </div>
+            <div class="fcard fcg5">
+                <div class="fcard-lbl">💸 Total Withdrawn</div>
+                <div class="fcard-val">₹@Model.TotalWithdrawn.ToString("N0")</div>
+            </div>
+        </div>
+
+      
+        <div class="pay-strip">
+            <div class="pay-pill">
+                <div class="pay-pill-ico pp-cash">💵</div>
+                <div><div class="pay-pill-val">@Model.CashCount</div><div class="pay-pill-lbl">Cash Requests</div></div>
+            </div>
+            <div class="pay-pill">
+                <div class="pay-pill-ico pp-upi">📱</div>
+                <div><div class="pay-pill-val">@Model.UpiCount</div><div class="pay-pill-lbl">UPI Requests</div></div>
+            </div>
+            <div class="pay-pill">
+                <div class="pay-pill-ico pp-bank">🏦</div>
+                <div><div class="pay-pill-val">@Model.BankTransferCount</div><div class="pay-pill-lbl">Bank Transfer</div></div>
+            </div>
+            <div class="pay-pill">
+                <div class="pay-pill-ico pp-chq">🧾</div>
+                <div><div class="pay-pill-val">@Model.ChequeCount</div><div class="pay-pill-lbl">Cheque</div></div>
+            </div>
+            <div class="pay-pill" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:#fde68a;">
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                    <div style="font-size:11px;color:var(--txt3);font-weight:700;">Avg Rate</div>
+                    <div style="font-size:20px;font-weight:900;font-family:var(--mono);color:#b45309;">@Model.AvgInterestRate%</div>
+                </div>
+                <div style="width:1px;height:30px;background:#fde68a;margin:0 4px;"></div>
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                    <div style="font-size:11px;color:var(--txt3);font-weight:700;">Avg Tenure</div>
+                    <div style="font-size:20px;font-weight:900;font-family:var(--mono);color:#059669;">@Model.AvgTenureMonths mo</div>
+                </div>
+            </div>
+        </div>
+
+      
+        @if (Model.ActiveFDList.Any())
+        {
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <h3 style="font-size:16px;font-weight:800;color:var(--txt);">🏦 Active Fixed Deposits</h3>
+                <a asp-action="Index" class="va-link">View All →</a>
+            </div>
+            <div class="fd-card-grid">
+                @foreach (var fd in Model.ActiveFDList)
+                {
+                    var inits = string.Concat(
+                    (fd.MemberName ?? "NA")
+                    .Trim()
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                    .Select(x => x.Length > 0 ? char.ToUpper(x[0]) : 'N')
+                    .Take(2)
+                    );
+                    <div class="fd-mini-card">
+                        <div class="fmc-head">
+                            <div class="fmc-av">@inits</div>
+                            <div>
+                                <div class="fmc-name">@fd.MemberName</div>
+                                <div class="fmc-fdno">@fd.FDNumber</div>
+                            </div>
+                        </div>
+                        <div class="fmc-amt">₹@fd.PrincipalAmount.ToString("N0")</div>
+                        <div class="fmc-row"><span>Rate</span><strong>@fd.InterestRate% p.a.</strong></div>
+                        <div class="fmc-row"><span>Tenure</span><strong>@fd.TenureMonths months</strong></div>
+                        @if (fd.MaturityAmount.HasValue)
+                        {
+                            <div class="fmc-row"><span>Maturity</span><strong style="color:#059669;">₹@fd.MaturityAmount.Value.ToString("N0")</strong></div>
+                        }
+                        @if (fd.AccruedInterest.HasValue && fd.AccruedInterest > 0)
+                        {
+                            <div class="fmc-interest">+₹@fd.AccruedInterest.Value.ToString("N0") accrued</div>
+                        }
+                        @if (fd.MaturityDate.HasValue)
+                        {
+                            <div class="fmc-mat-date">
+                                🗓️ Matures @fd.MaturityDate.Value.ToString("dd MMM yyyy")
+                                @if (fd.IsAutoRenewal)
+                                {
+                                    <span style="margin-left:5px;" class="auto-renew">Auto-Renew</span>
+                                }
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(fd.CalcType))
+                        {
+                            <div style="margin-top:5px;font-size:10.5px;color:var(--txt3);">@fd.CalcType Interest</div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+     
+        <div class="fd-cols">
+
+           
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-gold">📋</div>
+                        <div>
+                            <div class="panel-title">Recent FD Requests</div>
+                            <div class="panel-sub">Latest 8 submissions</div>
+                        </div>
+                    </div>
+                    <a asp-action="RequestIndex" class="va-link">View All →</a>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                    @if (Model.RecentRequests.Any())
+                    {
+                        <div class="fd-table-wrap">
+                            <table class="fd-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Member</th>
+                                        <th>Amount</th>
+                                        <th>Rate</th>
+                                        <th>Tenure</th>
+                                        <th>Mode</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var r in Model.RecentRequests)
+                                    {
+                                        var sc = r.Status switch
+                                        {
+                                            FDRequestStatus.Pending => "sb-pending",
+                                            FDRequestStatus.PaymentReceived => "sb-received",
+                                            FDRequestStatus.Verified => "sb-verified",
+                                            FDRequestStatus.Rejected => "sb-rejected",
+                                            _ => "sb-pending"
+                                        };
+                                        var modeIcon = r.PaymentMode switch
+                                        {
+                                            PaymentMode.Cash => "💵",
+                                            PaymentMode.UPI => "📱",
+                                            PaymentMode.BankTransfer => "🏦",
+                                            PaymentMode.Cheque => "🧾",
+                                            _ => "💰"
+                                        };
+                                        <tr>
+                                            <td><span class="t-code">#@r.Id</span></td>
+                                            <td>
+                                                <div class="t-name">@r.MemberName</div>
+                                                <div class="t-code">@r.MemberCode</div>
+                                            </td>
+                                            <td><span class="t-amt">₹@r.Amount.ToString("N0")</span></td>
+                                            <td><span class="t-rate">@r.InterestRate%</span></td>
+                                            <td><span class="t-code">@r.TenureMonths mo</span></td>
+                                            <td style="font-size:14px;">@modeIcon</td>
+                                            <td><span class="sbadge @sc">@r.Status</span></td>
+                                            <td style="font-size:11.5px;">@r.CreatedAt.ToString("dd MMM yy")</td>
+                                            <td><a asp-controller="FDRequests" asp-action="Details" asp-route-id="@r.Id" class="va-link" style="font-size:12px;">View</a></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-st"><div class="ei">📭</div>No requests yet.</div>
+                    }
+                </div>
+            </div>
+
+            
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-gold">🍩</div>
+                        <div>
+                            <div class="panel-title">Status Breakdown</div>
+                            <div class="panel-sub">Requests, FDs & withdrawals</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="donut-wrap">
+                        <canvas id="donutChart" height="185"></canvas>
+                        <div class="donut-center">
+                            <div class="dc-val">@Model.TotalFDs</div>
+                            <div class="dc-lbl">Total FDs</div>
+                        </div>
+                    </div>
+                    <ul class="legend-list">
+                        @foreach (var s in Model.StatusBreakdown)
+                        {
+                            <li class="legend-item">
+                                <span class="ldot" style="background:@s.Color;"></span>
+                                <span class="llbl">@s.Label</span>
+                                <span class="lcnt">@s.Count</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:20px;">
+
+            
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-grn">📈</div>
+                        <div>
+                            <div class="panel-title">Monthly FDs Created</div>
+                            <div class="panel-sub">Last 6 months</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-wrap">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-cya">🎯</div>
+                        <div>
+                            <div class="panel-title">Maturing Soon</div>
+                            <div class="panel-sub">Next 3 months</div>
+                        </div>
+                    </div>
+                  @*   <a asp-action="Index" class="va-link">View All →</a> *@
+                </div>
+                <div class="panel-body">
+                    @if (Model.MaturingSoon.Any())
+                    {
+                        @foreach (var m in Model.MaturingSoon)
+                        {
+                            var inits = string.Concat(
+                            (m.MemberName ?? "NA")
+                            .Trim()
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                            .Select(x => x.Length > 0 ? char.ToUpper(x[0]) : 'N')
+                            .Take(2)
+                            );
+                            var isUrgent = m.DaysLeft <= 30;
+                            <div class="mat-item">
+                                <div class="mat-av @(isUrgent ? "mat-av-soon" : "mat-av-later")">@inits</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div class="mat-name">@m.MemberName</div>
+                                    <div class="mat-fdno">@m.FDNumber · @m.MemberCode</div>
+                                    <div class="mat-days @(isUrgent ? "urgent" : "normal")">
+                                        ⏱️ @m.DaysLeft days left · @m.MaturityDate.ToString("dd MMM yyyy")
+                                    </div>
+                                    @if (m.IsAutoRenewal)
+                                    {
+                                        <span class="auto-renew">Auto-Renew</span>
+                                    }
+                                </div>
+                                <div style="text-align:right;flex-shrink:0;">
+                                    <div class="mat-amt">₹@(m.MaturityAmount?.ToString("N0") ?? m.PrincipalAmount.ToString("N0"))</div>
+                                    <div style="font-size:11px;color:var(--txt3);">@m.InterestRate% p.a.</div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-st"><div class="ei">🗓️</div>No FDs maturing soon.</div>
+                    }
+                </div>
+            </div>
+
+            
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-rose">💸</div>
+                        <div>
+                            <div class="panel-title">Pending Withdrawals</div>
+                            <div class="panel-sub">Awaiting action</div>
+                        </div>
+                    </div>
+                 @*    <a asp-action="WithdrawalIndex" class="va-link">View All →</a> *@
+                </div>
+                <div class="panel-body">
+                    @if (Model.PendingWithdrawalList.Any())
+                    {
+                        @foreach (var w in Model.PendingWithdrawalList)
+                        {
+                            var inits = string.Concat(
+                            (w.MemberName ?? "NA")
+                            .Trim()
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                            .Select(x => x.Length > 0 ? char.ToUpper(x[0]) : 'N')
+                            .Take(2)
+                            );
+                            var wsc = w.Status switch
+                            {
+                                FDWithdrawalStatus.Pending => "sb-pending",
+                                FDWithdrawalStatus.Approved => "sb-approved",
+                                _ => "sb-pending"
+                            };
+                            <div class="wd-item">
+                                <div class="wd-av">@inits</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div class="wd-name">@w.MemberName</div>
+                                    <div class="wd-fdno">@w.FDNumber · @w.MemberCode</div>
+                                    <span class="sbadge @wsc" style="margin-top:4px;">@w.Status</span>
+                                </div>
+                                <div style="text-align:right;flex-shrink:0;">
+                                    <div class="wd-amt">₹@w.RequestAmount.ToString("N0")</div>
+                                    @if (w.PenaltyAmount > 0)
+                                    {
+                                        <div class="wd-pen">-₹@w.PenaltyAmount.ToString("N0") penalty</div>
+                                    }
+                                    @if (w.NetPayout > 0)
+                                    {
+                                        <div style="font-size:11px;color:#059669;font-weight:700;">Net: ₹@w.NetPayout.ToString("N0")</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-st"><div class="ei">🎉</div>No pending withdrawals!</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>  
+</div>  
+@section Scripts {
+    <script>
+        
+        (function(){
+            const labels = [@Html.Raw(string.Join(",", Model.StatusBreakdown.Select(s => $"'{s.Label}'")))];
+            const data   = [@Html.Raw(string.Join(",", Model.StatusBreakdown.Select(s => s.Count)))];
+            const colors = [@Html.Raw(string.Join(",", Model.StatusBreakdown.Select(s => $"'{s.Color}'")))];
+            const ctx = document.getElementById('donutChart');
+            if (!ctx) return;
+            new Chart(ctx, {
+                type:'doughnut',
+                data:{labels,datasets:[{data,borderColor:colors,borderWidth:2.5,backgroundColor:colors.map(c=>c+'28'),hoverOffset:8}]},
+                options:{
+                    cutout:'70%',
+                    plugins:{
+                        legend:{display:false},
+                        tooltip:{backgroundColor:'#fff',titleColor:'#1a1106',bodyColor:'#5c4a20',borderColor:'#f0e8d0',borderWidth:1,padding:10,callbacks:{label:c=>` ${c.label}: ${c.parsed}`}}
+                    },
+                    animation:{animateRotate:true,duration:900}
+                }
+            });
+        })();
+
+        
+        (function(){
+            const labels = [@Html.Raw(string.Join(",", Model.MonthlyFDCreated.Select(m => $"'{m.Month}'")))];
+            const countData  = [@Html.Raw(string.Join(",", Model.MonthlyFDCreated.Select(m => m.Count)))];
+            const ctx = document.getElementById('barChart');
+            if (!ctx) return;
+            new Chart(ctx, {
+                type:'bar',
+                data:{
+                    labels,
+                    datasets:[{
+                        label:'FDs Created',
+                        data:countData,
+                        backgroundColor:['rgba(217,119,6,.22)','rgba(245,158,11,.22)','rgba(16,185,129,.22)','rgba(13,148,136,.22)','rgba(6,182,212,.22)','rgba(99,102,241,.22)'],
+                        borderColor:['#d97706','#f59e0b','#10b981','#0d9488','#06b6d4','#6366f1'],
+                        borderWidth:2,borderRadius:8,borderSkipped:false
+                    }]
+                },
+                options:{
+                    responsive:true,maintainAspectRatio:false,
+                    plugins:{
+                        legend:{display:false},
+                        tooltip:{backgroundColor:'#fff',titleColor:'#1a1106',bodyColor:'#5c4a20',borderColor:'#f0e8d0',borderWidth:1,padding:10,callbacks:{label:c=>` ${c.parsed.y} FDs`}}
+                    },
+                    scales:{
+                        x:{ticks:{color:'#a08c5a',font:{family:"'JetBrains Mono'",size:11}},grid:{color:'rgba(0,0,0,.03)'}},
+                        y:{ticks:{color:'#a08c5a',font:{family:"'JetBrains Mono'",size:11},stepSize:1},grid:{color:'rgba(0,0,0,.03)'}}
+                    },
+                    animation:{duration:900,easing:'easeOutQuart'}
+                }
+            });
+        })();
+    </script>
+}

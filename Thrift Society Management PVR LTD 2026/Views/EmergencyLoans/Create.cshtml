@@ -1,0 +1,1135 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoan
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model
+@using Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan
+
+@{
+    ViewBag.StepLoanDone = true;
+    ViewBag.StepBankDone = false;
+    ViewBag.StepReviewDone = false;
+    var member = ViewBag.Member as Member;
+    ViewData["Title"] = "Emergency Loan";
+    var loanRequest = ViewBag.LoanRequest as EmergencyLoanRequest;
+}
+
+@Html.Partial("_EmergencyLoanBankTransactions")
+
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+<style>
+    :root {
+        --crimson: #C0152A;
+        --crimson-dk: #8B0D1D;
+        --crimson-lt: #FF3B52;
+        --crimson-glow: rgba(192,21,42,0.18);
+        --gold: #D4930A;
+        --gold-lt: #F5C842;
+        --gold-pale: #FFF8E6;
+        --ink: #0F1117;
+        --ink-mid: #1E2230;
+        --slate: #4A5272;
+        --mist: #F2F4F9;
+        --white: #FFFFFF;
+        --border: #E4E7F0;
+        --success: #0D7C3A;
+        --mono: 'JetBrains Mono', monospace;
+        --sans: 'Sora', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--sans);
+    }
+
+    /* ── Page wrapper ───────────────────────────────────── */
+    .elc-page {
+        min-height: 100vh;
+        background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(192,21,42,0.08) 0%, transparent 70%), linear-gradient(170deg, #f2f4f9 0%, #fff8e6 100%);
+        padding: 1.5rem 1rem 5rem;
+    }
+
+    /* ── Breadcrumb ─────────────────────────────────────── */
+    .bc {
+        display: flex;
+        gap: .4rem;
+        align-items: center;
+        font-size: .75rem;
+        color: var(--slate);
+        margin-bottom: 1.5rem;
+        font-family: var(--mono);
+    }
+
+        .bc a {
+            color: var(--crimson);
+            text-decoration: none;
+        }
+
+            .bc a:hover {
+                text-decoration: underline;
+            }
+
+    /* ── Ticker bar ─────────────────────────────────────── */
+    .ticker-bar {
+        background: linear-gradient(90deg, var(--crimson-dk) 0%, var(--crimson) 100%);
+        border-radius: 12px;
+        overflow: hidden;
+        padding: .5rem 0;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 4px 18px var(--crimson-glow);
+    }
+
+    .ticker-inner {
+        display: inline-flex;
+        white-space: nowrap;
+        animation: ticker 30s linear infinite;
+        gap: 3rem;
+    }
+
+        .ticker-inner:hover {
+            animation-play-state: paused;
+        }
+
+    .ticker-item {
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,.85);
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .ticker-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold-lt);
+        flex-shrink: 0;
+        animation: blink 1.2s ease-in-out infinite;
+    }
+
+    .ticker-highlight {
+        color: var(--gold-lt);
+    }
+    @@keyframes ticker {
+        from
+
+    {
+        transform: translateX(0)
+    }
+
+    to {
+        transform: translateX(-50%)
+    }
+
+    }
+    @@keyframes blink {
+        0%,100%
+
+    {
+        opacity: 1
+    }
+
+    50% {
+        opacity: .3
+    }
+
+    }
+
+    /* ── Main header ────────────────────────────────────── */
+    .elc-header {
+        background: linear-gradient(125deg, var(--ink) 0%, var(--ink-mid) 60%, #2A1520 100%);
+        border-radius: 22px;
+        padding: 2rem 2.5rem;
+        margin-bottom: 1.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(15,17,23,0.3), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+
+        .elc-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .elc-header::after {
+            content: '₹';
+            position: absolute;
+            right: 1.5rem;
+            top: -1rem;
+            font-size: 9rem;
+            color: rgba(255,255,255,0.03);
+            font-weight: 900;
+            font-family: var(--mono);
+            line-height: 1;
+        }
+
+    .header-icon-ring {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dk) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        margin-right: 1.25rem;
+        flex-shrink: 0;
+        box-shadow: 0 6px 20px var(--crimson-glow), 0 0 0 3px rgba(192,21,42,0.2);
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-text {
+        position: relative;
+        z-index: 1;
+    }
+
+        .header-text h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0 0 .3rem;
+            letter-spacing: -.02em;
+        }
+
+        .header-text p {
+            color: rgba(255,255,255,.4);
+            font-size: .8rem;
+            margin: 0;
+            font-family: var(--mono);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+    .header-pill {
+        background: rgba(212,147,10,0.15);
+        border: 1px solid rgba(212,147,10,0.35);
+        color: var(--gold-lt);
+        font-size: .72rem;
+        font-weight: 700;
+        padding: .45rem 1rem;
+        border-radius: 20px;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+        font-family: var(--mono);
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+    }
+
+    /* ── Section Cards ──────────────────────────────────── */
+    .elc-card {
+        background: var(--white);
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 12px rgba(15,17,23,0.06);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        animation: fadeUp .4s ease both;
+    }
+
+        .elc-card:nth-child(2) {
+            animation-delay: .07s
+        }
+
+        .elc-card:nth-child(3) {
+            animation-delay: .14s
+        }
+
+        .elc-card:nth-child(4) {
+            animation-delay: .21s
+        }
+    @@keyframes fadeUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(14px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+
+    }
+
+    .card-stripe {
+        height: 4px;
+        background: linear-gradient(90deg, var(--crimson) 0%, var(--gold) 100%);
+    }
+
+    .card-head {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        background: #fafbfd;
+    }
+
+    .card-head-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #fff0f2 0%, #ffe0e4 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        border: 1px solid #ffd0d6;
+    }
+
+    .card-head h5 {
+        margin: 0;
+        font-size: .9rem;
+        font-weight: 800;
+        color: var(--ink);
+        letter-spacing: -.01em;
+    }
+
+    .card-head span {
+        margin-left: auto;
+        font-size: .7rem;
+        color: var(--slate);
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* ── MEMBER PROFILE CARD ────────────────────────────── */
+    .member-profile-card {
+        background: linear-gradient(135deg, var(--ink) 0%, #1E2A40 100%);
+        border-radius: 20px;
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 8px 30px rgba(15,17,23,0.2);
+        border: 1px solid rgba(255,255,255,0.06);
+        margin-bottom: 1.5rem;
+        animation: fadeUp .3s ease both;
+    }
+
+    .mpc-header {
+        padding: 1.5rem 1.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        background: linear-gradient(90deg, rgba(192,21,42,0.15) 0%, transparent 100%);
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .mpc-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+        border: 3px solid rgba(192,21,42,0.5);
+        object-fit: cover;
+        background: var(--ink-mid);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        flex-shrink: 0;
+        box-shadow: 0 4px 16px rgba(192,21,42,0.25);
+        overflow: hidden;
+    }
+
+        .mpc-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .mpc-name-block h3 {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #fff;
+        margin: 0 0 .25rem;
+        letter-spacing: -.015em;
+        text-transform: uppercase;
+    }
+
+    .mpc-name-block p {
+        margin: 0;
+        font-size: .75rem;
+        color: rgba(255,255,255,.45);
+        font-family: var(--mono);
+    }
+
+    .mpc-status {
+        margin-left: auto;
+        background: rgba(13,124,58,0.2);
+        border: 1px solid rgba(13,124,58,0.4);
+        color: #4ade80;
+        font-size: .7rem;
+        font-weight: 700;
+        padding: .3rem .75rem;
+        border-radius: 20px;
+        font-family: var(--mono);
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+
+    .mpc-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 1rem 1.75rem 1.5rem;
+        gap: .5rem;
+    }
+    @@media(max - width:768px) {
+        .mpc-grid
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    }
+
+    .mpc-field {
+        padding: .75rem .9rem;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.06);
+        transition: background .2s;
+    }
+
+        .mpc-field:hover {
+            background: rgba(255,255,255,0.07);
+        }
+
+        .mpc-field .lbl {
+            font-size: .65rem;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            font-family: var(--mono);
+            margin-bottom: .3rem;
+        }
+
+        .mpc-field .val {
+            font-size: .88rem;
+            font-weight: 700;
+            color: rgba(255,255,255,.88);
+        }
+
+            .mpc-field .val.accent {
+                color: var(--gold-lt);
+                font-family: var(--mono);
+            }
+
+            .mpc-field .val.red {
+                color: #ff8a8a;
+            }
+
+    /* ── LOAN REQUEST CARD ──────────────────────────────── */
+    .loan-req-card {
+        background: linear-gradient(135deg, #fffaf0 0%, #fff8e6 100%);
+        border-radius: 16px;
+        border: 1.5px solid #f0d16a;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUp .35s .1s ease both;
+    }
+
+        .loan-req-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: linear-gradient(180deg, var(--gold) 0%, var(--gold-lt) 100%);
+            border-radius: 5px 0 0 5px;
+        }
+
+    .lrc-head {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: 1rem;
+        padding-left: .5rem;
+    }
+
+    .lrc-badge {
+        background: var(--gold);
+        color: #fff;
+        font-size: .7rem;
+        font-weight: 800;
+        padding: .3rem .75rem;
+        border-radius: 20px;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        font-family: var(--mono);
+    }
+
+    .lrc-head h4 {
+        margin: 0;
+        font-size: .95rem;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .lrc-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: .75rem;
+        padding-left: .5rem;
+    }
+    @@media(max - width:768px) {
+        .lrc-grid
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    }
+
+    .lrc-item .lbl {
+        font-size: .65rem;
+        color: #8a6e0a;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        font-family: var(--mono);
+        margin-bottom: .25rem;
+    }
+
+    .lrc-item .val {
+        font-size: .92rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+        .lrc-item .val.big {
+            font-size: 1.05rem;
+            color: var(--crimson);
+        }
+
+    .lrc-reason {
+        grid-column: span 4;
+        background: rgba(212,147,10,0.08);
+        border-radius: 10px;
+        padding: .65rem .9rem;
+        font-size: .83rem;
+        color: #5a4500;
+        border: 1px solid rgba(212,147,10,0.2);
+    }
+    @@media(max - width:768px) {
+        .lrc-reason
+
+    {
+        grid-column: span 2;
+    }
+
+    }
+
+    /* ── Form Fields ────────────────────────────────────── */
+    .tw-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+    }
+
+    .tw-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1.25rem;
+    }
+    @@media(max - width:768px) {
+        .tw-grid-2, .tw-grid-3
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .tw-field {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+    }
+
+    .tw-label {
+        font-size: .72rem;
+        font-weight: 700;
+        color: var(--slate);
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        font-family: var(--mono);
+    }
+
+        .tw-label .req {
+            color: var(--crimson);
+        }
+
+    .tw-input, .tw-select, .tw-textarea {
+        width: 100%;
+        padding: .7rem 1rem;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        font-size: .92rem;
+        color: var(--ink);
+        background: var(--mist);
+        font-family: var(--sans);
+        font-weight: 600;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s, background .2s;
+        box-sizing: border-box;
+    }
+
+        .tw-input:focus, .tw-select:focus, .tw-textarea:focus {
+            border-color: var(--crimson);
+            box-shadow: 0 0 0 4px var(--crimson-glow);
+            background: var(--white);
+        }
+
+    .tw-textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .pfx-wrap {
+        position: relative;
+    }
+
+        .pfx-wrap .pfx {
+            position: absolute;
+            left: .9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: .85rem;
+            font-weight: 800;
+            color: var(--slate);
+            font-family: var(--mono);
+            pointer-events: none;
+        }
+
+        .pfx-wrap .tw-input {
+            padding-left: 2rem;
+        }
+
+    /* readonly / computed fields */
+    .tw-computed {
+        width: 100%;
+        padding: .7rem 1rem;
+        border: 1.5px solid transparent;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        font-family: var(--mono);
+        background: linear-gradient(135deg, #fff0f2 0%, #ffe4e8 100%);
+        color: var(--crimson);
+        outline: none;
+        border-color: #ffc8d0;
+        box-sizing: border-box;
+    }
+
+        .tw-computed.indigo {
+            background: linear-gradient(135deg, #f0f0ff 0%, #e4e4ff 100%);
+            color: #3730a3;
+            border-color: #c7c7ff;
+        }
+
+    /* words display */
+    .amount-words {
+        font-size: .72rem;
+        font-weight: 600;
+        color: #3730a3;
+        font-style: italic;
+        font-family: var(--mono);
+        min-height: 1rem;
+    }
+
+    .tw-error {
+        font-size: .72rem;
+        color: var(--crimson);
+        font-weight: 600;
+        font-family: var(--mono);
+    }
+
+    /* ── Warning box ────────────────────────────────────── */
+    .no-member-warn {
+        background: #fffbeb;
+        border: 1.5px solid #f59e0b;
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        font-size: .85rem;
+        font-weight: 700;
+        color: #92400e;
+        margin-bottom: 1.5rem;
+    }
+
+    /* ── Action footer ──────────────────────────────────── */
+    .elc-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 1.5rem;
+        background: #fafbfd;
+        border-top: 1px solid var(--border);
+        border-radius: 0 0 20px 20px;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--slate);
+        text-decoration: none;
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        transition: color .2s;
+    }
+
+        .btn-back:hover {
+            color: var(--crimson);
+        }
+
+    .btn-process {
+        background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dk) 100%);
+        color: #fff;
+        border: none;
+        padding: .8rem 2rem;
+        border-radius: 14px;
+        font-size: .82rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        font-family: var(--mono);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        transition: transform .15s, box-shadow .2s;
+        box-shadow: 0 6px 22px var(--crimson-glow);
+    }
+
+        .btn-process:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(192,21,42,0.35);
+        }
+
+        .btn-process:active {
+            transform: translateY(0);
+        }
+</style>
+
+<div class="elc-page">
+
+   
+    <div class="bc">
+        <a href="/Dashboard">Dashboard</a>
+        <span>›</span>
+        <a href="/EmergencyLoan/Index">Emergency Loans</a>
+        <span>›</span>
+        <span>Create Loan</span>
+    </div>
+
+   
+    <div class="ticker-bar">
+        <div class="ticker-inner">
+            @for (int i = 0; i < 4; i++)
+            {
+                <span class="ticker-item"><span class="ticker-dot"></span> <span class="ticker-highlight">NOTICE:</span> Medical or urgent bills must be attached with request</span>
+                <span class="ticker-item"><span class="ticker-dot"></span> <span class="ticker-highlight">APPROVAL:</span> Emergency loans processed within 2-4 business hours</span>
+                <span class="ticker-item"><span class="ticker-dot"></span> <span class="ticker-highlight">PENALTY:</span> 3% per month on late EMI payment</span>
+                <span class="ticker-item"><span class="ticker-dot"></span> <span class="ticker-highlight">INFO:</span> Loan auto-closes after full repayment</span>
+            }
+        </div>
+    </div>
+
+    
+    <div class="elc-header">
+        <div style="display:flex;align-items:center">
+            <div class="header-icon-ring">🚨</div>
+            <div class="header-text">
+                <h1>Emergency Loan Application</h1>
+                <p>Instant Processing • Secure & Reliable</p>
+            </div>
+        </div>
+        <div class="header-pill">⚡ Priority Case</div>
+    </div>
+
+    
+    @if (member == null)
+    {
+        <div class="no-member-warn">
+            ⚠️ Action Required: Please select a valid member to proceed with this loan application.
+        </div>
+    }
+    else
+    {
+        <div class="member-profile-card">
+            <div class="mpc-header">
+                <div class="mpc-avatar">
+                    @if (!string.IsNullOrEmpty(member.PhotoPath))
+                    {
+                        <img src="@Url.Content(member.PhotoPath)" alt="@member.MemberFullName" />
+                    }
+                    else
+                    {
+                        <span>👤</span>
+                    }
+                </div>
+                <div class="mpc-name-block">
+                    <h3>@member.MemberFullName</h3>
+                    <p>Member Code: #@member.MemberCode</p>
+                </div>
+                <div class="mpc-status">● Active Member</div>
+            </div>
+
+            <div class="mpc-grid">
+                <div class="mpc-field">
+                    <div class="lbl">Member Code</div>
+                    <div class="val accent">#@member.MemberCode</div>
+                </div>
+                <div class="mpc-field">
+                    <div class="lbl">Mobile</div>
+                    <div class="val">@(member.MobileNumber != null ? "+91 " + member.MobileNumber : "—")</div>
+                </div>
+                <div class="mpc-field">
+                    <div class="lbl">Email</div>
+                    <div class="val" style="font-size:.78rem;word-break:break-all">@(member.Email ?? "—")</div>
+                </div>
+                <div class="mpc-field">
+                    <div class="lbl">Gender</div>
+                    <div class="val">@(member.Gender ?? "—")</div>
+                </div>
+                <div class="mpc-field">
+                    <div class="lbl">Father / Husband</div>
+                    <div class="val" style="font-size:.82rem">@(member.FatherOrHusbandName ?? "—")</div>
+                </div>
+                <div class="mpc-field">
+                    <div class="lbl">Occupation</div>
+                    <div class="val" style="font-size:.82rem">@(member.Occupation ?? "—")</div>
+                </div>
+                <div class="mpc-field">
+                    <div class="lbl">Join Date</div>
+                    <div class="val accent">@member.JoinDate.ToString("dd MMM yyyy")</div>
+                </div>
+                <div class="mpc-field">
+                    <div class="lbl">Address</div>
+                    <div class="val" style="font-size:.78rem;line-height:1.3">@(member.Address ?? "—"), @(member.State ?? "") @(member.PinCode ?? "")</div>
+                </div>
+            </div>
+        </div>
+    }
+
+    
+    @if (loanRequest != null)
+    {
+        <div class="loan-req-card">
+            <div class="lrc-head">
+                <span class="lrc-badge">📋 Loan Request</span>
+                <h4>Pre-filled from Pending Request #@loanRequest.Id</h4>
+            </div>
+            <div class="lrc-grid">
+                <div class="lrc-item">
+                    <div class="lbl">Requested Amount</div>
+                    <div class="val big">₹@loanRequest.LoanAmount.ToString("N0")</div>
+                </div>
+                <div class="lrc-item">
+                    <div class="lbl">Interest Rate</div>
+                    <div class="val big">@loanRequest.InterestRate%</div>
+                </div>
+                <div class="lrc-item">
+                    <div class="lbl">EMI Months</div>
+                    <div class="val big">@loanRequest.TotalEMIs</div>
+                </div>
+                <div class="lrc-item">
+                    <div class="lbl">Request Status</div>
+                    <div class="val" style="color:#d4930a;font-size:.82rem">⏳ @loanRequest.Status</div>
+                </div>
+                @if (loanRequest.RepaymentStartDate.HasValue)
+                {
+                    <div class="lrc-item">
+                        <div class="lbl">Repayment Start</div>
+                        <div class="val">@loanRequest.RepaymentStartDate.Value.ToString("dd MMM yyyy")</div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(loanRequest.Reason))
+                {
+                    <div class="lrc-reason">
+                        <strong>Reason:</strong> @loanRequest.Reason
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+        
+    <form asp-action="Create" method="post" id="emergencyLoanForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        @if (member != null)
+        {
+            <input type="hidden" id="MemberId" name="MemberId" value="@member.Id" />
+        }
+
+        
+        @if (member == null)
+        {
+            <div class="elc-card">
+                <div class="card-stripe"></div>
+                <div class="card-head">
+                    <div class="card-head-icon">👤</div>
+                    <h5>Select Member</h5>
+                </div>
+                <div class="card-body">
+                    <div class="tw-field">
+                        <label class="tw-label">Member <span class="req">*</span></label>
+                        <select asp-for="MemberId" asp-items="ViewBag.Members" class="tw-select" id="MemberId">
+                            <option value="">— Choose Member Account —</option>
+                        </select>
+                        <span asp-validation-for="MemberId" class="tw-error"></span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        
+        <div class="elc-card">
+            <div class="card-stripe"></div>
+            <div class="card-head">
+                <div class="card-head-icon">💰</div>
+                <h5>Loan Financial Details</h5>
+                <span>Auto-calculated EMI</span>
+            </div>
+            <div class="card-body">
+                <div class="tw-grid-2" style="margin-bottom:1.25rem">
+
+                    <div class="tw-field">
+                        <label class="tw-label">Loan Amount (₹) <span class="req">*</span></label>
+                        <div class="pfx-wrap">
+                            <span class="pfx">₹</span>
+                            <input asp-for="LoanAmount" id="LoanAmount" type="number" step="0.01"
+                                   class="tw-input" placeholder="0.00" />
+                        </div>
+                        <div class="amount-words" id="loanAmountWords"></div>
+                        <span asp-validation-for="LoanAmount" class="tw-error"></span>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="tw-label">Interest Rate (% p.a.) <span class="req">*</span></label>
+                        <div class="pfx-wrap">
+                            <span class="pfx">%</span>
+                            <input asp-for="InterestRate" id="InterestRate" type="number" step="0.01"
+                                   class="tw-input" style="padding-left:2rem" />
+                        </div>
+                        <span asp-validation-for="InterestRate" class="tw-error"></span>
+                    </div>
+
+                </div>
+
+                <div class="tw-grid-2" style="margin-bottom:1.25rem">
+                    <div class="tw-field">
+                        <label class="tw-label">Tenure (Months / Total EMIs) <span class="req">*</span></label>
+                        <input asp-for="TotalEMIs" id="TotalEMIs" type="number" min="1" max="600"
+                               class="tw-input" />
+                        <span asp-validation-for="TotalEMIs" class="tw-error"></span>
+                    </div>
+
+                    <div class="tw-field">
+                        <label class="tw-label">Start Date <span class="req">*</span></label>
+                        <input asp-for="StartDate" type="date" class="tw-input" />
+                        <span asp-validation-for="StartDate" class="tw-error"></span>
+                    </div>
+                </div>
+
+                
+                <div class="tw-grid-2">
+                    <div class="tw-field">
+                        <label class="tw-label">Monthly EMI (Auto-Calculated)</label>
+                        <input asp-for="MonthlyEMI" id="MonthlyEMI" class="tw-computed" readonly />
+                    </div>
+                    <div class="tw-field">
+                        <label class="tw-label">Grand Total Payable (Auto-Calculated)</label>
+                        <input asp-for="TotalPayable" id="TotalPayable" class="tw-computed indigo" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="elc-card">
+            <div class="card-stripe"></div>
+            <div class="card-head">
+                <div class="card-head-icon">📝</div>
+                <h5>Reason for Emergency</h5>
+            </div>
+            <div class="card-body">
+                <div class="tw-field">
+                    <label class="tw-label">Reason / Purpose <span class="req">*</span></label>
+                    <textarea asp-for="Reason" rows="3" class="tw-textarea"
+                              placeholder="Briefly describe the emergency situation requiring financial assistance..."></textarea>
+                    <span asp-validation-for="Reason" class="tw-error"></span>
+                </div>
+            </div>
+
+            
+            <div class="elc-footer">
+                <a asp-controller="EmergencyLoanRequests" asp-action="Index" class="btn-back">
+                    ← Back to List
+                </a>
+                <button type="button" onclick="confirmSaveEmergencyLoan()" class="btn-process">
+                    Process Loan <span>→</span>
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+      
+        function numberToWords(n) {
+            if (!n || n <= 0) return '';
+            const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+                'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+                'Seventeen', 'Eighteen', 'Nineteen'];
+            const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+            function conv(num) {
+                if (num < 20) return a[num];
+                if (num < 100) return b[Math.floor(num / 10)] + (num % 10 ? ' ' + a[num % 10] : '');
+                if (num < 1000) return a[Math.floor(num / 100)] + ' Hundred' + (num % 100 ? ' ' + conv(num % 100) : '');
+                if (num < 100000) return conv(Math.floor(num / 1000)) + ' Thousand' + (num % 1000 ? ' ' + conv(num % 1000) : '');
+                if (num < 10000000) return conv(Math.floor(num / 100000)) + ' Lakh' + (num % 100000 ? ' ' + conv(num % 100000) : '');
+                return conv(Math.floor(num / 10000000)) + ' Crore' + (num % 10000000 ? ' ' + conv(num % 10000000) : '');
+            }
+            return 'Rupees ' + conv(Math.floor(n)) + ' Only';
+        }
+
+        // ── EMI Calculation ─────────────────────────────────────
+        function calculateLoan() {
+            const loan  = parseFloat($('#LoanAmount').val()) || 0;
+            const rate  = parseFloat($('#InterestRate').val()) || 0;
+            const emis  = parseInt($('#TotalEMIs').val()) || 0;
+
+            if (loan <= 0 || emis <= 0) {
+                $('#MonthlyEMI').val('');
+                $('#TotalPayable').val('');
+                $('#loanAmountWords').text('');
+                return;
+            }
+
+            const years    = emis / 12;
+            const interest = (loan * rate * years) / 100;
+            const total    = loan + interest;
+            const emi      = total / emis;
+
+            $('#TotalPayable').val(total.toFixed(2));
+            $('#MonthlyEMI').val(emi.toFixed(2));
+            $('#loanAmountWords').text(numberToWords(loan));
+        }
+
+        $(function () {
+            $('#LoanAmount, #InterestRate, #TotalEMIs').on('input', calculateLoan);
+            calculateLoan();
+        });
+
+        // ── Confirm Dialog ──────────────────────────────────────
+        function confirmSaveEmergencyLoan() {
+            const loan     = $('#LoanAmount').val().trim();
+            const rate     = $('#InterestRate').val().trim();
+            const emis     = $('#TotalEMIs').val().trim();
+            const startDt  = $('input[name="StartDate"]').val();
+
+            if (!loan || parseFloat(loan) <= 0)   return showError('Loan Amount is required');
+            if (!rate  || parseFloat(rate) < 0)    return showError('Interest Rate is required');
+            if (!emis  || parseInt(emis) <= 0)     return showError('Total EMIs is required');
+            if (!startDt)                          return showError('Start Date is required');
+
+            const memberId = $('#MemberId').val() || $('select[name="MemberId"]').val();
+            if (!memberId || memberId == 0) return showError('Please select a member first');
+
+            const emi   = parseFloat($('#MonthlyEMI').val()).toFixed(2);
+            const total = parseFloat($('#TotalPayable').val()).toFixed(2);
+
+            Swal.fire({
+                title: '🚨 Emergency Loan Confirmation',
+                icon: 'warning',
+                background: '#fff',
+                html: `
+                    <div style="text-align:left;font-size:13px;font-family:'Sora',sans-serif">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+                            <div style="background:#fff0f2;border-radius:10px;padding:10px">
+                                <div style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.06em">Loan Amount</div>
+                                <div style="font-size:1.1rem;font-weight:800;color:#C0152A">₹${parseFloat(loan).toLocaleString('en-IN')}</div>
+                            </div>
+                            <div style="background:#f0f0ff;border-radius:10px;padding:10px">
+                                <div style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.06em">Monthly EMI</div>
+                                <div style="font-size:1.1rem;font-weight:800;color:#3730a3">₹${parseFloat(emi).toLocaleString('en-IN')}</div>
+                            </div>
+                            <div style="background:#f0fdf4;border-radius:10px;padding:10px">
+                                <div style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.06em">Total EMIs</div>
+                                <div style="font-size:1rem;font-weight:800;color:#166534">${emis} Months</div>
+                            </div>
+                            <div style="background:#fffbeb;border-radius:10px;padding:10px">
+                                <div style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.06em">Total Payable</div>
+                                <div style="font-size:1rem;font-weight:800;color:#b45309">₹${parseFloat(total).toLocaleString('en-IN')}</div>
+                            </div>
+                        </div>
+                        <ul style="margin:0 0 12px;padding-left:18px;color:#444;line-height:1.8">
+                            <li>Loan details <strong>cannot be edited</strong> after saving</li>
+                            <li>EMI must be paid on time each month</li>
+                            <li><strong>3% penalty/month</strong> for late EMI</li>
+                            <li>Loan auto-closes after full payment</li>
+                        </ul>
+                        <hr style="border:none;border-top:1px solid #eee;margin:10px 0"/>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+                            <input type="checkbox" id="confirmEmergencyLoanCheck" style="width:16px;height:16px;accent-color:#C0152A">
+                            I confirm all details are correct and accurate
+                        </label>
+                    </div>`,
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Process Loan →',
+                cancelButtonText: 'Review Again',
+                confirmButtonColor: '#C0152A',
+                cancelButtonColor: '#6b7280',
+                preConfirm: () => {
+                    if (!document.getElementById('confirmEmergencyLoanCheck').checked) {
+                        Swal.showValidationMessage('Please check the confirmation box to proceed');
+                        return false;
+                    }
+                    return true;
+                }
+            }).then(result => {
+                if (result.isConfirmed) {
+                    $('#emergencyLoanForm').trigger('submit');
+                }
+            });
+        }
+
+        function showError(message) {
+            Swal.fire({ icon: 'error', title: 'Validation Error', text: message, confirmButtonColor: '#C0152A' });
+        }
+    </script>
+}

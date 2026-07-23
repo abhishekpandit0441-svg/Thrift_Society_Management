@@ -1,0 +1,113 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberTransaction
+
+@{
+    ViewData["Title"] = "Transaction Details";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Transaction Details
+                        <small class="float-right badge badge-light align-bottom pt-1">#@Model.Id</small>
+                    </h4>
+                </div>
+                <div class="card-body">
+
+                    <h5 class="card-title text-primary mb-3">Transaction Overview</h5>
+                    <hr class="mt-0" />
+
+                    <dl class="row mb-0 detail-list">
+                        @* --- Essential Transaction Details --- *@
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TransactionDate)</dt>
+                        <dd class="col-sm-9 font-weight-bold">
+                            @Model.TransactionDate.ToString("dd MMMM, yyyy @ hh:mm tt")
+                        </dd>
+
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Amount)</dt>
+                        <dd class="col-sm-9">
+                            @{
+                                var typeClass = Model.TransactionType.ToString().ToLower() == "credit" ? "text-success" : "text-danger";
+                            }
+                            <span class="h5 @typeClass">
+                                @Html.DisplayFor(model => model.Amount)
+                            </span>
+                            <span class="badge badge-pill badge-secondary ml-2">@Html.DisplayFor(model => model.TransactionType)</span>
+                        </dd>
+
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.BalanceAfterTransaction)</dt>
+                        <dd class="col-sm-9">
+                            <span class="h5 text-info">@Html.DisplayFor(model => model.BalanceAfterTransaction)</span>
+                        </dd>
+
+                        @* --- Member and Approver --- *@
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Member)</dt>
+                        <dd class="col-sm-9">
+                            @* Assuming Member object has FullName and Email properties *@
+                            <strong>@Html.DisplayFor(model => model.Member.MemberFullName)</strong> <br />
+                            <small class="text-muted">@Html.DisplayFor(model => model.Member.Email)</small>
+                        </dd>
+
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ApprovedBy)</dt>
+                        <dd class="col-sm-9">
+                            @Html.DisplayFor(model => model.ApprovedBy)
+                        </dd>
+                    </dl>
+
+                    <h5 class="card-title text-primary mt-4 mb-3">Payment & System Information</h5>
+                    <hr class="mt-0" />
+
+                    <dl class="row detail-list">
+                        @* --- Payment Details --- *@
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.PaymentMode)</dt>
+                        <dd class="col-sm-9">@Html.DisplayFor(model => model.PaymentMode)</dd>
+
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ReferenceNumber)</dt>
+                        <dd class="col-sm-9">@Html.DisplayFor(model => model.ReferenceNumber)</dd>
+
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.LedgerAccount)</dt>
+                        <dd class="col-sm-9">@Html.DisplayFor(model => model.LedgerAccount)</dd>
+
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+                        <dd class="col-sm-9">
+                            <p class="border p-2 rounded bg-light">@Html.DisplayFor(model => model.Description)</p>
+                        </dd>
+                    </dl>
+
+                    <h5 class="card-title text-primary mt-4 mb-3">Timestamps & Status</h5>
+                    <hr class="mt-0" />
+
+                    <dl class="row detail-list">
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+                        <dd class="col-sm-9">@Html.DisplayFor(model => model.CreatedAt)</dd>
+
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UpdatedAt)</dt>
+                        <dd class="col-sm-9">@Html.DisplayFor(model => model.UpdatedAt)</dd>
+
+                        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IsDeleted)</dt>
+                        <dd class="col-sm-9">
+                            @{
+                                var deletedClass = Model.IsDeleted ? "badge-danger" : "badge-success";
+                                var deletedText = Model.IsDeleted ? "YES" : "NO";
+                            }
+                            <span class="badge @deletedClass">@deletedText</span>
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer text-center">
+                    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-warning">
+                        <i class="fas fa-pencil-alt"></i> Edit
+                    </a>
+                    <a asp-action="Index" class="btn btn-secondary ml-2">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                    <a asp-action="Create" class="btn btn-light btn-sm font-weight-bold">
+                        <i class="fas fa-plus-circle"></i> New Transaction
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

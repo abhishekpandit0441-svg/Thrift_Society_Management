@@ -1,0 +1,294 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            'loan-blue': '#1e40af',
+            'emi-green': '#059669',
+            'interest-yellow': '#d97706',
+            'payable-red': '#dc2626',
+            'primary-blue': '#0d6efd',
+          }
+        }
+      }
+    }
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+@{
+    ViewData["Title"] = "Loan Details";
+    var member = Model.Member;
+    var ledgers = Model.MemberLoanLedgers ?? Enumerable.Empty<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>();
+    var recentLedgers = ledgers.OrderByDescending(x => x.PaymentDate).Take(5).ToList();
+    var banks = Model.BankTransactions ?? Enumerable.Empty<Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction>();
+    var recentBanks = banks.OrderByDescending(x => x.TransactionDate).Take(5).ToList();
+    int totalEmis = Model.TotalEMIs;
+    int paidEmis = Model.PaidEMIs;
+    int pendingEmis = Model.PendingEMIs;
+   
+}
+
+<div class="font-sans max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 mt-6">
+
+    <h1 class="text-3xl font-extrabold text-primary-blue mb-2 flex items-center">
+      Thrift Society for Loan Details <i class="fas fa-university ml-3"></i>
+    </h1>
+
+    <h4 class="text-xl font-medium text-gray-700 mb-4">
+        Loan for Member:
+        <span class="font-semibold text-gray-800">
+            @member?.MemberFullName
+        </span>
+        <span class="font-bold">@member?.MemberCode </span>
+       
+    </h4>
+    <hr class="border-t border-gray-300 mb-6" />
+
+    <div class="bg-white shadow-xl rounded-xl p-6 mb-8 border border-gray-100">
+        <h2 class="text-2xl font-bold text-blue-800 mb-4 flex items-center">
+            <i class="fas fa-chart-line mr-2 text-blue-700"></i> Loan Summary
+        </h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-gray-700">
+            <div class="bg-blue-50 p-4 rounded-xl shadow-sm">
+                <p class="font-semibold text-blue-800">Actual Loan</p>
+                <p class="text-lg font-bold text-gray-900">₹@Model.ActualLoan.ToString("N2")</p>
+            </div>
+
+            <div class="bg-yellow-50 p-4 rounded-xl shadow-sm">
+                <p class="font-semibold text-yellow-800">Total Payable (with Interest)</p>
+                <p class="text-lg font-bold text-gray-900">₹@Model.TotalPayable.ToString("N2")</p>
+            </div>
+
+            <div class="bg-green-50 p-4 rounded-xl shadow-sm">
+                <p class="font-semibold text-green-800">Total Paid (EMIs)</p>
+                <p class="text-lg font-bold text-gray-900">₹@Model.TotalPaid.ToString("N2")</p>
+            </div>
+
+            <div class="bg-red-50 p-4 rounded-xl shadow-sm">
+                <p class="font-semibold text-red-800">Remaining Balance</p>
+                <p class="text-lg font-bold text-gray-900">₹@Model.RemainingBalance.ToString("N2")</p>
+            </div>
+        </div>
+
+        <div class="mt-5">
+            @{
+                var totalPayable = Model.TotalPayable;
+                var totalPaid = Model.TotalPaid;
+                var percent = totalPayable > 0 ? (totalPaid / totalPayable) * 100 : 0;
+            }
+            <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden shadow-inner">
+                <div class="bg-emi-green h-4 rounded-full transition-all duration-700" style="width:@percent%"></div>
+            </div>
+            <p class="text-sm text-gray-600 mt-2 font-medium">@percent.ToString("N2")% Loan Repaid</p>
+        </div>
+    </div>
+
+    <!-- Loan Parameters -->
+    <div class="bg-white shadow-xl rounded-xl p-6 md:p-8 lg:p-10 mb-8 ring-1 ring-gray-100">
+        <p class="text-lg font-bold text-gray-600 border-b border-dashed border-gray-300 pb-2 mb-4">Loan Parameters</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div>
+                <p class="text-xs text-gray-500">Interest Rate</p>
+                <p class="font-semibold text-gray-800">@Model.InterestRate.ToString("N2") %</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500">Duration (Months)</p>
+                <p class="font-semibold text-gray-800">@Model.DurationMonths</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500">Monthly EMI</p>
+                <p class="font-semibold text-gray-800">₹@Model.MonthlyEMI.ToString("N2")</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500">Transition Date</p>
+                <p class="font-semibold text-gray-800">@Model.TranstionDate?.ToString("dd-MMM-yyyy") </p>
+            </div>
+
+            <div>
+                <p class="text-xs text-gray-500">Start Date</p>
+                <p class="font-semibold text-gray-800">@Model.StartDate.ToString("dd-MMM-yyyy")</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500">End Date</p>
+                <p class="font-semibold text-gray-800">@Model.EndDate?.ToString("dd-MMM-yyyy") </p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500">Total EMIs</p>
+                <p class="font-semibold text-gray-800">@totalEmis</p>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500">Paid / Pending EMIs</p>
+                <p class="font-semibold text-gray-800">@paidEmis / @pendingEmis</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Ledger Entries -->
+    <div class="bg-white shadow-xl rounded-xl p-6 mb-8 border border-gray-100">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">Recent EMI Ledger Entries</h3>
+            <a asp-controller="MemberLoanLedgers"
+               asp-action="LoanLedger"
+               asp-route-loanId="@Model.Id"
+               asp-route-memberCode="@Model.Member?.MemberCode"
+               class="text-sm text-primary-blue hover:underline">
+                View Full Ledger
+            </a>
+        </div>
+
+        @if (recentLedgers.Any())
+        {
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm text-gray-700">
+                    <thead class="bg-gray-50 text-left text-xs text-gray-600 uppercase">
+                        <tr>
+                            <th class="px-3 py-2">Date</th>
+                            <th class="px-3 py-2">EMI Date</th>
+                            <th class="px-3 py-2 text-right">Dr</th>
+                            <th class="px-3 py-2 text-right">Cr</th>
+                            <th class="px-3 py-2 text-right">Paid</th>
+                            <th class="px-3 py-2">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var e in recentLedgers)
+                        {
+                            <tr class="border-b">
+                                <td class="px-3 py-2">@e.PaymentDate.ToString("dd-MMM-yyyy")</td>
+                                <td class="px-3 py-2">@e.EMIDate?.ToString("dd-MMM-yyyy") </td>
+                                <td class="px-3 py-2 text-right text-red-600">@((e.LoanDr ?? 0).ToString("N2"))</td>
+                                <td class="px-3 py-2 text-right text-green-600">@e.LoanCr.ToString("N2")</td>
+                                <td class="px-3 py-2 text-right font-semibold">₹@e.TotalPaidAmount.ToString("N2")</td>
+                                <td class="px-3 py-2">@e.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-sm text-gray-500">No ledger entries found for this loan.</p>
+        }
+    </div>
+
+    <!-- Recent Bank Transactions -->
+    <div class="bg-white shadow-xl rounded-xl p-6 mb-8 border border-gray-100">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">Recent Bank Transactions</h3>
+            <a asp-controller="BankTransactions" asp-action="Index" asp-route-memberId="@Model.MemberId" class="text-sm text-primary-blue hover:underline">View All</a>
+        </div>
+
+        @if (recentBanks.Any())
+        {
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm text-gray-700">
+                    <thead class="bg-gray-50 text-left text-xs text-gray-600 uppercase">
+                        <tr>
+                            <th class="px-3 py-2">Date</th>
+                            <th class="px-3 py-2">Type</th>
+                            <th class="px-3 py-2 text-right">Amount</th>
+                            <th class="px-3 py-2">Mode</th>
+                            <th class="px-3 py-2">Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in recentBanks)
+                        {
+                            <tr class="border-b">
+                                <td class="px-3 py-2">@t.TransactionDate.ToString("dd-MMM-yyyy")</td>
+                                <td class="px-3 py-2">@t.TransactionType.ToString()</td>
+                                <td class="px-3 py-2 text-right">₹@t.Amount.ToString("N2")</td>
+                                <td class="px-3 py-2">@t.TransactionMode.ToString()</td>
+                                <td class="px-3 py-2">@t.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-sm text-gray-500">No bank transactions found for this loan/member.</p>
+        }
+        @{
+            bool isTransferDone = (Model.BankTransactions ?? new List<Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction>())
+            .Any(x => !x.IsDeleted &&
+            x.LoanId == Model.Id &&
+            x.TransactionType == Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.TransactionType.Debit &&
+            x.IsBankTransactionDone);
+        }
+
+        <div class="mt-4">
+            @if (isTransferDone)
+            {
+                <span class="px-4 py-2 bg-green-100 text-green-700 font-semibold rounded-lg shadow-sm">
+                    ✅ Bank Transfer Done
+                </span>
+            }
+            else
+            {
+                <span class="px-4 py-2 bg-red-100 text-red-700 font-semibold rounded-lg shadow-sm">
+                    ❌ Bank Transfer Pending
+                </span>
+            }
+        </div>
+    </div>
+
+    <div class="mb-5 mt-6 flex justify-end space-x-4">
+     @*    <a asp-action="Edit" asp-route-id="@Model.Id" class="px-6 py-3 bg-yellow-500 hover:bg-yellow-600 text-white font-bold rounded-lg shadow-md transition duration-150 text-lg">
+            <i class="fas fa-edit mr-2"></i> Edit Loan
+        </a> *@
+        <a asp-action="Index" class="px-6 py-3 border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 font-semibold rounded-lg shadow-sm transition duration-150 text-lg">
+            <i class="fas fa-arrow-left mr-2"></i> Back to List
+        </a>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('[data-dismiss="alert"]').forEach(button => {
+        button.addEventListener('click', () => {
+            const alert = button.closest('[role="alert"]');
+            if (alert) {
+                alert.style.opacity = 0;
+                setTimeout(() => { alert.style.display = 'none'; }, 150);
+            }
+        });
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'success',
+                title: '@TempData["SuccessMessage"]',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                position: 'center',
+                backdrop: true,
+                allowOutsideClick: false,
+                showClass: {
+                    popup: 'animate__animated animate__zoomIn'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__zoomOut'
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,114 @@
+﻿
+:root {
+    --sidebar-width: 250px;
+    --primary-color: #007bff;
+    --sidebar-bg-color: #ffffff;
+    --sidebar-text-color: #343a40;
+    --hover-bg-color: #e9ecef;
+    --active-bg-color: var(--primary-color);
+}
+
+body {
+    overflow-x: hidden;
+    background-color: #f1f5f9;
+}
+
+
+#sidebar-wrapper {
+    position: fixed;
+    top: 0;
+    left: calc(-1 * var(--sidebar-width));
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: var(--sidebar-bg-color);
+    color: var(--sidebar-text-color);
+    transition: all 0.3s ease;
+    z-index: 1050;
+    overflow-y: auto;
+    border-right: 1px solid #dee2e6;
+}
+
+#page-content-wrapper {
+    width: 100%;
+    padding-left: 0;
+    transition: all 0.3s;
+}
+
+#sidebar-wrapper.active {
+    left: 0;
+}
+
+@media (min-width: 768px) {
+    #sidebar-wrapper {
+        left: 0;
+    }
+
+    #page-content-wrapper {
+        padding-left: var(--sidebar-width);
+    }
+
+    #menu-toggle {
+        display: none !important;
+    }
+}
+
+.sidebar-heading {
+    background-color: var(--primary-color);
+    color: white !important;
+}
+
+#sidebar-wrapper .list-group-item {
+    background: var(--sidebar-bg-color);
+    color: var(--sidebar-text-color);
+    border: none;
+    padding: 12px 15px;
+    font-size: 0.95rem;
+    transition: background-color 0.2s;
+    margin: 2px 0;
+    cursor: pointer;
+}
+
+    #sidebar-wrapper .list-group-item:hover {
+        background: var(--hover-bg-color);
+        color: var(--primary-color);
+    }
+
+.list-group-item.active-link {
+    background: var(--active-bg-color) !important;
+    color: white !important;
+    font-weight: 600;
+    border-left: 5px solid white;
+    border-radius: 0;
+}
+
+
+.dropdown .dropdown-content {
+    display: none;
+    flex-direction: column;
+    background-color: #f8f9fa;
+    border-left: 3px solid var(--primary-color);
+    transition: all 0.3s ease;
+}
+
+    .dropdown .dropdown-content a {
+        padding: 8px 40px;
+        color: var(--sidebar-text-color);
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+        .dropdown .dropdown-content a:hover {
+            background-color: var(--hover-bg-color);
+            color: var(--primary-color);
+        }
+
+
+.dropdown.active .dropdown-content {
+    display: flex;
+}
+
+.top-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}

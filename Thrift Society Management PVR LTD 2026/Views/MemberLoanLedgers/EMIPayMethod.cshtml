@@ -1,0 +1,2713 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Helpers
+
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Member EMI Payment";
+}
+
+<script src="~/js/amount-to-words.js"></script>
+
+
+
+<div class="container mt-5 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-9">
+
+            <!-- Member Info Card -->
+            <div class="glass-card member-info-card mb-4 p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="mb-3" style="font-weight: 800; color: #1f2937;">
+                            <i class="fas fa-user-circle" style="color: #667eea;"></i>
+                            Member Payment Portal
+                        </h3>
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="info-badge">
+                                <i class="fas fa-id-card"></i>
+                                <span>Member ID: <strong class="mono">@Model.MemberId</strong></span>
+                            </div>
+                            <div class="info-badge">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                <span>Loan ID: <strong class="mono">@Model.LoanId</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <div class="amount-badge">
+                            <i class="fas fa-rupee-sign"></i>
+                            @Model.PayEMIAmount.ToString("N2")
+                        </div>
+                        <p class="mb-0 mt-2 text-muted" style="font-size: 0.875rem; font-weight: 600;">
+                            Monthly EMI
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Marquee -->
+            <div class="enhanced-marquee mb-4">
+                <marquee behavior="scroll" direction="left" scrollamount="8">
+                    <span style="color: white; font-weight: 700; font-size: 18px;">
+                         Total Paid Amount Till Now:
+                        <span class="bukbak">₹ @Model.TotalPaidAmount.ToString("N2")</span>
+                        &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                         EMI Month:
+                        <span class="bukbak">@Model.EMIDate?.ToString("MMMM yyyy")</span>
+                        &nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;
+                         Pay on time to avoid penalties!
+                    </span>
+                </marquee>
+            </div>
+
+            <!-- Important Alerts Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    @if (Model.Penalty > 0)
+                    {
+                        <div class="important-alert alert-danger">
+                            <div class="d-flex align-items-start gap-3">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 2rem;"></i>
+                                <div>
+                                    <h5 style="font-weight: 800; margin-bottom: 0.75rem;">
+                                        <i class="fas fa-bell"></i> PENALTY ALERT!
+                                    </h5>
+                                    <p style="margin-bottom: 0.5rem; font-weight: 600;">
+                                         You have missed the EMI deadline! A penalty of
+                                        <strong style="font-size: 1.2rem;">₹ @Model.Penalty?.ToString("N2")</strong> has been applied.
+                                    </p>
+                                    <p style="margin-bottom: 0; font-size: 0.9rem;">
+                                         Pay immediately to prevent further charges. Late payments affect your credit score.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="important-alert alert-success">
+                            <div class="d-flex align-items-start gap-3">
+                                <i class="fas fa-check-circle" style="font-size: 2rem;"></i>
+                                <div>
+                                    <h5 style="font-weight: 800; margin-bottom: 0.75rem;">
+                                        <i class="fas fa-trophy"></i> Excellent Payment Record!
+                                    </h5>
+                                    <p style="margin-bottom: 0.5rem; font-weight: 600;">
+                                         No pending penalties. You're on track with your payments!
+                                    </p>
+                                    <p style="margin-bottom: 0; font-size: 0.9rem;">
+                                         Continue paying before the 10th of each month to maintain this record.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Main Payment Card -->
+            <div class="glass-card">
+                <div class="gradient-bg p-4 text-white" style="border-radius: 24px 24px 0 0;">
+                    <h2 class="mb-0" style="font-weight: 800; letter-spacing: 0.5px;">
+                        <i class="fas fa-money-check-alt"></i> @ViewData["Title"]
+                    </h2>
+                    <p class="mb-0 mt-2" style="opacity: 0.9; font-weight: 500;">
+                        Secure and instant EMI payment processing
+                    </p>
+                </div>
+
+                <div class="p-4 p-md-5">
+                    <form asp-action="EMIPayMethod" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                        <input type="hidden" asp-for="MemberId" />
+                        <input type="hidden" asp-for="LoanId" />
+                        <input type="hidden" asp-for="IsDeleted" />
+                        <input type="hidden" asp-for="IsClosed" />
+
+                        <!-- Loan Details Section -->
+                        <fieldset class="fieldset-enhanced">
+                            <legend class="fieldset-legend">
+                                <i class="fas fa-file-contract"></i> Loan Details
+                            </legend>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-calendar-alt" style="color: #3b82f6;"></i>
+                                        EMI Date
+                                    </label>
+                                    <input asp-for="EMIDate" class="form-control input-enhanced" readonly />
+                                    <span asp-validation-for="EMIDate" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-percentage" style="color: #f59e0b;"></i>
+                                        Interest Rate
+                                    </label>
+                                    <input asp-for="InterestRate" class="form-control input-enhanced" readonly />
+                                    <span asp-validation-for="InterestRate" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Payment Details Section -->
+                        <fieldset class="fieldset-enhanced">
+                            <legend class="fieldset-legend">
+                                <i class="fas fa-credit-card"></i> Payment & Amount Details
+                            </legend>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-calendar-day" style="color: #10b981;"></i>
+                                        Payment Date <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="PaymentDate" class="form-control input-enhanced" readonly />
+                                    <span asp-validation-for="PaymentDate" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-receipt" style="color: #8b5cf6;"></i>
+                                        Bill Number <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="VoucherNo" class="form-control input-enhanced mono" readonly />
+                                    <span asp-validation-for="VoucherNo" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="label-enhanced">
+                                    <i class="fas fa-money-bill-wave" style="color: #10b981;"></i>
+                                    Your EMI Amount <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="PayEMIAmount" class="form-control form-control-lg input-enhanced mono"
+                                       style="font-size: 1.5rem; font-weight: 800;" readonly
+                                       data-amount-input data-amount-target="emiAmountWords" />
+                                <span id="emiAmountWords" class="d-block mt-2 text-primary" style="font-weight: 700; font-style: italic; font-size: 0.9rem;"></span>
+                                <span asp-validation-for="PayEMIAmount" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-hand-holding-usd" style="color: #059669;"></i>
+                                        Principal Part <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="PrincipalPart" class="form-control input-enhanced mono" readonly
+                                           data-amount-input data-amount-target="principalWords" />
+                                    <span id="principalWords" class="d-block mt-1 text-muted" style="font-size: 0.75rem; font-style: italic;"></span>
+                                    <span asp-validation-for="PrincipalPart" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-chart-line" style="color: #f59e0b;"></i>
+                                        Interest Part <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="InterestPart" class="form-control input-enhanced mono" readonly
+                                           data-amount-input data-amount-target="interestWords" />
+                                    <span id="interestWords" class="d-block mt-1 text-muted" style="font-size: 0.75rem; font-style: italic;"></span>
+                                    <span asp-validation-for="InterestPart" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-arrow-up" style="color: #ef4444;"></i>
+                                        Loan Debit (Dr)
+                                    </label>
+                                    <input asp-for="LoanDr" class="form-control input-enhanced mono" readonly />
+                                    <span asp-validation-for="LoanDr" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced" style="color: #059669;">
+                                        <i class="fas fa-arrow-down"></i>
+                                        Enter EMI Payment Amount <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="LoanCr" class="form-control input-enhanced mono"
+                                           style="font-weight: 800; font-size: 1.2rem; border-color: #10b981; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);"
+                                           required data-amount-input data-amount-target="loanCrWords" />
+                                    <span id="loanCrWords" class="d-block mt-1 text-success" style="font-weight: 700; font-size: 0.85rem; font-style: italic;"></span>
+                                    <span asp-validation-for="LoanCr" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-balance-scale" style="color: #3b82f6;"></i>
+                                        Current Balance <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Balance" class="form-control input-enhanced mono"
+                                           style="font-weight: 800; font-size: 1.1rem;" readonly
+                                           data-amount-input data-amount-target="balanceWords" />
+                                    <span id="balanceWords" class="d-block mt-1 text-muted" style="font-size: 0.75rem; font-style: italic;"></span>
+                                    <span asp-validation-for="Balance" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="label-enhanced">
+                                        <i class="fas fa-hand-holding-medical" style="color: #8b5cf6;"></i>
+                                        Remaining Principal Balance
+                                    </label>
+                                    <input type="text" class="form-control input-enhanced mono"
+                                           style="font-weight: 800; font-size: 1.1rem;"
+                                           value="@Model.PrincipalBalance" readonly />
+                                </div>
+                            </div>
+
+                            @if (Model.Penalty > 0)
+                            {
+                                <div class="alert alert-danger rounded-3 mt-3" style="border-left: 5px solid #ef4444;">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <i class="fas fa-exclamation-circle" style="font-size: 2rem;"></i>
+                                        <div>
+                                            <h6 style="font-weight: 800; margin-bottom: 0.5rem;">
+                                                Penalty Charged
+                                            </h6>
+                                            <p class="mb-0">
+                                                <strong style="font-size: 1.3rem; color: #991b1b;">₹ @Model.Penalty?.ToString("N2")</strong>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="mt-4 p-3 rounded-3" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border: 2px dashed #10b981;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span style="font-weight: 700; color: #065f46; font-size: 1.1rem;">
+                                        <i class="fas fa-check-double"></i> Total Paid Amount Till Date:
+                                    </span>
+                                    <span class="blink-green mono">
+                                        ₹ @Model.TotalPaidAmount.ToString("N2")
+                                    </span>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Transaction Details Section -->
+                        <fieldset class="fieldset-enhanced">
+                            <legend class="fieldset-legend">
+                                <i class="fas fa-exchange-alt"></i> Transaction Details
+                            </legend>
+
+                            <div class="mb-3">
+                                <label class="label-enhanced">
+                                    <i class="fas fa-wallet" style="color: #8b5cf6;"></i>
+                                    Payment Mode <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="TransactionMode" class="form-select input-enhanced"
+                                        style="font-weight: 700; font-size: 1.1rem;" id="TransactionMode" required>
+                                    <option value="">-- Select Payment Mode --</option>
+                                    <option value="Cash"> Cash</option>
+                                    <option value="UPI"> UPI/Online Transfer</option>
+                                    <option value="BankTransfer"> Bank Transfer</option>
+                                    <option value="Cheque"> Cheque</option>
+                                </select>
+                                <span asp-validation-for="TransactionMode" class="text-danger small"></span>
+                            </div>
+
+                            <!-- UPI Section -->
+                            <div id="UPISection" class="transaction-card" style="display:none;">
+                                <h6 class="mb-3" style="font-weight: 700; color: #8b5cf6;">
+                                    <i class="fas fa-mobile-alt"></i> UPI Payment Details
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="label-enhanced">UPI ID</label>
+                                        <input asp-for="UpiId" class="form-control input-enhanced" placeholder="yourname@upi" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="label-enhanced">UPI Reference Number</label>
+                                        <input asp-for="UpiReferenceNumber" class="form-control input-enhanced mono" placeholder="UTR/Ref Number" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bank Transfer Section -->
+                            <div id="BankSection" class="transaction-card" style="display:none;">
+                                <h6 class="mb-3" style="font-weight: 700; color: #3b82f6;">
+                                    <i class="fas fa-university"></i> Bank Transfer Details
+                                </h6>
+                                <div class="mb-3">
+                                    <label class="label-enhanced">Bank Name</label>
+                                    <input asp-for="BankName" class="form-control input-enhanced" placeholder="Enter Bank Name" />
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="label-enhanced">Account Number</label>
+                                        <input asp-for="AccountNumber" class="form-control input-enhanced mono" placeholder="Account Number" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="label-enhanced">IFSC Code</label>
+                                        <input asp-for="IFSC" class="form-control input-enhanced mono" placeholder="IFSC Code" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cheque Section -->
+                            <div id="ChequeSection" class="transaction-card" style="display:none;">
+                                <h6 class="mb-3" style="font-weight: 700; color: #10b981;">
+                                    <i class="fas fa-money-check"></i> Cheque Details
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="label-enhanced">Cheque Number</label>
+                                        <input asp-for="ChequeNumber" class="form-control input-enhanced mono" placeholder="Cheque No" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="label-enhanced">Cheque Date</label>
+                                        <input asp-for="ChequeDate" class="form-control input-enhanced" type="date" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="label-enhanced">Issuing Bank</label>
+                                        <input asp-for="IssuingBank" class="form-control input-enhanced" placeholder="Bank Name" />
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Notes Section -->
+                        <fieldset class="fieldset-enhanced">
+                            <legend class="fieldset-legend">
+                                <i class="fas fa-sticky-note"></i> Notes & Remarks
+                            </legend>
+
+                            <div class="mb-3">
+                                <label class="label-enhanced">
+                                    <i class="fas fa-info-circle" style="color: #3b82f6;"></i>
+                                    Description
+                                </label>
+                                <input class="form-control input-enhanced" value="@ViewBag.Description" readonly />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="label-enhanced">
+                                    <i class="fas fa-comment-dots" style="color: #f59e0b;"></i>
+                                    Your Remarks (Optional)
+                                </label>
+                                <textarea asp-for="Remarks" class="form-control input-enhanced" rows="3"
+                                          placeholder="Add any additional notes or comments..." style="resize: none;"></textarea>
+                                <span asp-validation-for="Remarks" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Important Guidelines -->
+                            <div class="important-alert alert-warning">
+                                <h6 style="font-weight: 800; margin-bottom: 1rem;">
+                                    <i class="fas fa-lightbulb"></i> Important Payment Guidelines
+                                </h6>
+                                <ul style="margin-bottom: 0; padding-left: 1.5rem; line-height: 1.8;">
+                                    <li><strong>Pay before the 10th</strong> of every month to avoid penalties</li>
+                                    <li>Digital receipts will be generated <strong>instantly</strong> after payment</li>
+                                    <li>Late payments may affect your <strong>credit score</strong></li>
+                                    <li>Contact support for any payment-related queries</li>
+                                </ul>
+                            </div>
+
+                            <div class="row" style="display:none;">
+                                <div class="col-md-6"><input asp-for="CreatedAt" class="form-control" readonly /></div>
+                                <div class="col-md-6"><input asp-for="CreatedBy" class="form-control" readonly /></div>
+                                <div class="col-md-6"><input asp-for="UpdatedAt" class="form-control" readonly /></div>
+                                <div class="col-md-6"><input asp-for="UpdatedBy" class="form-control" readonly /></div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mt-4">
+                            <button type="submit" class="btn btn-success-enhanced btn-enhanced btn-lg" id="btnProcessEMI">
+                                <i class="fas fa-check-circle"></i> Process EMI Payment
+                            </button>
+
+                            <a href="javascript:void(0);" class="btn btn-warning-enhanced btn-enhanced btn-lg"
+                               onclick="confirmFullEMI(@Model.LoanId)">
+                                <i class="fas fa-coins"></i> Pay Full EMI
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="p-4 text-center" style="background: #f9fafb; border-radius: 0 0 24px 24px; border-top: 2px solid #e5e7eb;">
+                    <a asp-action="Index" class="btn btn-outline-enhanced btn-lg">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // Transaction Mode Handler
+        document.getElementById("TransactionMode").addEventListener("change", function () {
+            const mode = this.value;
+            document.getElementById("UPISection").style.display = "none";
+            document.getElementById("BankSection").style.display = "none";
+            document.getElementById("ChequeSection").style.display = "none";
+
+            if (mode === "UPI") document.getElementById("UPISection").style.display = "block";
+            else if (mode === "BankTransfer") document.getElementById("BankSection").style.display = "block";
+            else if (mode === "Cheque") document.getElementById("ChequeSection").style.display = "block";
+        });
+
+        // Form Submission Handler
+        document.getElementById("btnProcessEMI").addEventListener("click", function (e) {
+            e.preventDefault();
+            const form = this.closest("form");
+            const loanCr = document.getElementById("LoanCr").value.trim();
+            const transactionMode = document.getElementById("TransactionMode").value;
+
+            if (!loanCr || isNaN(loanCr) || loanCr <= 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Enter EMI Amount',
+                    text: 'Please enter a valid EMI payment amount.',
+                    confirmButtonColor: '#f59e0b'
+                });
+                document.getElementById("LoanCr").focus();
+                return false;
+            }
+
+            if (!transactionMode) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Select Payment Mode',
+                    text: 'Please select a valid payment mode.',
+                    confirmButtonColor: '#f59e0b'
+                });
+                document.getElementById("TransactionMode").focus();
+                return false;
+            }
+
+            // Mode-specific validation
+            if (transactionMode === "UPI") {
+                const upiId = document.getElementById("UpiId").value.trim();
+                const upiRef = document.getElementById("UpiReferenceNumber").value.trim();
+                if (!upiId || !upiRef) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'UPI Details Missing',
+                        text: 'Please fill UPI ID and Reference Number.',
+                        confirmButtonColor: '#f59e0b'
+                    });
+                    return false;
+                }
+            } else if (transactionMode === "BankTransfer") {
+                const bankName = document.getElementById("BankName").value.trim();
+                const accNo = document.getElementById("AccountNumber").value.trim();
+                const ifsc = document.getElementById("IFSC").value.trim();
+                if (!bankName || !accNo || !ifsc) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Bank Transfer Details Missing',
+                        text: 'Please fill all bank transfer details.',
+                        confirmButtonColor: '#f59e0b'
+                    });
+                    return false;
+                }
+            } else if (transactionMode === "Cheque") {
+                const chequeNo = document.getElementById("ChequeNumber").value.trim();
+                const chequeDate = document.getElementById("ChequeDate").value.trim();
+                const issuingBank = document.getElementById("IssuingBank").value.trim();
+                if (!chequeNo || !chequeDate || !issuingBank) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Cheque Details Missing',
+                        text: 'Please fill all cheque details.',
+                        confirmButtonColor: '#f59e0b'
+                    });
+                    return false;
+                }
+            }
+
+            Swal.fire({
+                title: 'Confirm Payment',
+                text: "Are you sure you want to process this EMI payment?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Pay Now',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#6b7280',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+
+        // Full EMI Payment Confirmation
+        function confirmFullEMI(loanId) {
+            Swal.fire({
+                title: 'Pay Full EMI?',
+                text: "This will close the loan permanently. Are you sure?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#ef4444',
+                confirmButtonText: 'Yes, Pay Full EMI!',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/LoanMasters/FullEMIPayment?loanId=' + loanId;
+                }
+            });
+        }
+    </script>
+}
+
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary-color: #10b981;
+        --secondary-color: #3b82f6;
+        --accent-color: #f59e0b;
+        --danger-color: #ef4444;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+        --dark-color: #1f2937;
+        --light-bg: #f9fafb;
+    }
+
+    * {
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        position: relative;
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+    .container {
+        position: relative;
+        z-index: 1;
+    }
+
+    .mono {
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animated Gradient Background */
+    .gradient-bg {
+        background: linear-gradient(-45deg, #667eea, #764ba2, #10b981, #3b82f6);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+    }
+
+    @@keyframes gradientShift {
+        0% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    /* Glass Morphism Card */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px) saturate(180%);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Member Info Card Animation */
+    .member-info-card {
+        animation: slideInDown 0.8s ease-out;
+    }
+
+    @@keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Marquee Enhancement */
+    .enhanced-marquee {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        padding: 1.25rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        50% {
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.5);
+        }
+    }
+
+    .bukbak {
+        display: inline-block;
+        font-weight: 800;
+        font-size: 24px;
+        animation: bukbak 1s infinite ease-in-out;
+        color: #fef3c7;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    @@keyframes bukbak {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.15);
+            opacity: 0.8;
+        }
+    }
+
+    /* Input Styling */
+    .input-enhanced {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border: 2px solid #f59e0b;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        color: #78350f;
+        transition: all 0.3s ease;
+    }
+
+        .input-enhanced:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-enhanced:read-only {
+            background: linear-gradient(135deg, #fef3c7 0%, #fef3c7 100%);
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+    /* Button Enhancements */
+    .btn-enhanced {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        border-radius: 12px;
+        padding: 0.875rem 2rem;
+    }
+
+        .btn-enhanced::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-enhanced:hover::before {
+            left: 100%;
+        }
+
+        .btn-enhanced:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+    .btn-success-enhanced {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-warning-enhanced {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-outline-enhanced {
+        background: white;
+        border: 2px solid #6b7280;
+        color: #374151;
+    }
+
+    /* Fieldset Styling */
+    .fieldset-enhanced {
+        border: 2px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .fieldset-legend {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Important Message Styling */
+    .important-alert {
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+        animation: slideInUp 0.8s ease-out;
+        border-left: 5px solid;
+    }
+
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        border-left-color: #10b981;
+        color: #065f46;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        border-left-color: #ef4444;
+        color: #991b1b;
+    }
+
+    .alert-warning {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-left-color: #f59e0b;
+        color: #78350f;
+    }
+
+    /* Amount Badge */
+    .amount-badge {
+        display: inline-block;
+        padding: 0.5rem 1.25rem;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    /* Blink Animation for Total Paid */
+    .blink-green {
+        color: #10b981;
+        font-weight: 800;
+        font-size: 1.3rem;
+        animation: blink 1.5s infinite;
+    }
+
+    @@keyframes blink {
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.4;
+        }
+    }
+
+    /* Label Styling */
+    .label-enhanced {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Transaction Mode Cards */
+    .transaction-card {
+        background: white;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-top: 1rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    /* Info Badge */
+    .info-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        border: 2px solid #3b82f6;
+        border-radius: 50px;
+        color: #1e40af;
+        font-weight: 700;
+        font-size: 0.875rem;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .bukbak {
+            font-size: 18px;
+        }
+
+        .amount-badge {
+            font-size: 0.95rem;
+            padding: 0.4rem 1rem;
+        }
+    }
+</style>
+
+
+
+
+
+
+
+
+
+
+@* @using Thrift_Society_Management_PVR_LTD_2026.Helpers
+
+@model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = " Member EMI Payment";
+}
+<script src="~/js/amount-to-words.js"></script>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="card-title mb-0"><i class="fas fa-money-check-alt"></i> @ViewData["Title"]</h2>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <marquee behavior="scroll" direction="left" scrollamount="7"
+                                 style="background:#0f5132; color:#fff; padding:10px; font-size:20px; font-weight:600; border-radius:6px;">
+
+                            Total Paid Amount Till Now :
+                            <span class="bukbak">₹ @Model.TotalPaidAmount.ToString("N2")</span>
+
+                            &nbsp;&nbsp; | &nbsp;&nbsp;
+
+                            EMI Month :
+                            <span class="bukbak">@Model.EMIDate?.ToString("MMMM yyyy")</span>
+
+                        </marquee>
+                    </div>
+                    <h4 class="card-subtitle mb-3 text-muted">Member Loan Ledger Entry</h4>
+                    <hr />
+
+                    <form asp-action="EMIPayMethod" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="MemberId" />
+                        <input type="hidden" asp-for="LoanId" />
+                        <input type="hidden" asp-for="IsDeleted" />
+                        <input type="hidden" asp-for="IsClosed" />
+
+                        <fieldset class="border p-3 mb-4 rounded">
+                            <legend class="w-auto px-2 h6 text-primary">Loan Details</legend>
+                         
+                            <div class="form-group mb-3">
+                                <label asp-for="EMIDate" class="control-label"></label>
+                                <input asp-for="EMIDate" class="form-control input-yellow" readonly />
+                                <span asp-validation-for="EMIDate" class="text-danger"></span>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="border p-3 mb-4 rounded">
+                            <legend class="w-auto px-2 h6 text-primary">Payment & Amount Details</legend>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="PaymentDate" class="control-label"> Payment Date<span style="color:red;">*</span></label>
+                                        <input asp-for="PaymentDate" class="form-control input-yellow" readonly/>
+                                        <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="VoucherNo" class="control-label">Bill No <span style="color:red;">*</span></label>
+                                        <input asp-for="VoucherNo" class="form-control input-yellow" readonly />
+                                        <span asp-validation-for="VoucherNo" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="PayEMIAmount" class="control-label">Your EMI Amount <span style="color:red;">*</span></label>
+                                <input asp-for="PayEMIAmount" class="form-control form-control-lg input-yellow" readonly 
+                                       data-amount-input
+                                       data-amount-target="monthlyIncomeWords" />
+                               
+
+
+                                <span id="monthlyIncomeWords"
+                                      class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                                <span asp-validation-for="PayEMIAmount" class="text-danger"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="PrincipalPart" class="control-label">Principal Part <span style="color:red;">*</span></label>
+                                        <input asp-for="PrincipalPart" class="form-control input-yellow" readonly data-amount-input 
+                                               data-amount-target="monthlyIncomeWords" />
+                                      
+                                        <span id="monthlyIncomeWords"
+                                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                                        <span asp-validation-for="PrincipalPart" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="InterestPart" class="control-label">Interest Part <span style="color:red;">*</span></label>
+                                        <input asp-for="InterestPart" class="form-control input-yellow" readonly data-amount-input 
+                                               data-amount-target="monthlyIncomeWords" />
+                                             
+                                        <span id="monthlyIncomeWords"
+                                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                                        <span asp-validation-for="InterestPart" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="LoanDr" class="control-label"></label>
+                                        <input asp-for="LoanDr" class="form-control input-yellow" readonly />
+                                        <span asp-validation-for="LoanDr" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="LoanCr" class="form-label" style="font-weight:500; color:#0f5132;">
+                                            Please Enter EMI Amount
+                                            <span style="color:red;">*</span>
+                                        </label>
+
+                                        <input asp-for="LoanCr" class="form-control input-yellow" required data-amount-input 
+                                               data-amount-target="monthlyIncomeWords" />
+                                              
+                                        <span id="monthlyIncomeWords"
+                                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                                        <span asp-validation-for="LoanCr" class="text-danger"></span>
+                                    </div>
+                                    <script>
+                                        document.querySelector("form").addEventListener("submit", function (e) {
+                                            const loanCr = document.getElementById("LoanCr").value.trim();
+
+                                            if (loanCr === "" || isNaN(loanCr) || loanCr <= 0) {
+                                                e.preventDefault();
+
+                                                Swal.fire({
+                                                    icon: 'warning',
+                                                    title: 'Enter EMI Amount',
+                                                    text: 'LoanCr cannot be blank or zero.',
+                                                });
+
+                                                document.getElementById("LoanCr").style.border = "2px solid red";
+                                            }
+                                        });
+                                    </script>
+
+                                </div>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="Balance" class="control-label">Current Balance Amount <span style="color:red;">*</span></label>
+                                <input asp-for="Balance" class="form-control input-yellow" readonly data-amount-input 
+                                       data-amount-target="monthlyIncomeWords" />
+                                     
+                                <span id="monthlyIncomeWords"
+                                      class="block mt-2 text-xs font-bold text-indigo-600 italic"></span> <span asp-validation-for="Balance" class="text-danger"></span>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="InterestRate" class="control-label"></label>
+                                        <input asp-for="InterestRate" class="form-control input-yellow" readonly />
+                                        <span asp-validation-for="InterestRate" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Penalty" class="control-label"></label>
+                                        <input asp-for="Penalty" class="form-control input-yellow" readonly data-amount-input
+                                               data-amount-target="monthlyIncomeWords" />
+
+                                        <span id="monthlyIncomeWords"
+                                              class="block mt-2 text-xs font-bold text-indigo-600 italic"></span>
+                                        <span asp-validation-for="Penalty" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-gray-700 font-medium mb-1">Remaining Principal Balance</label>
+                                <input type="text"
+                                       class="w-full px-3 py-2 border rounded-lg bg-gray-100 input-yellow"
+                                      
+                                       value="@Model.PrincipalBalance"
+                                       
+                                       readonly />
+
+                               
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="col-sm-4 fw-bold">Total Paid Amount :</label>
+                                <div class="col-sm-8 blink-green">
+                                    @Model.TotalPaidAmount.ToString("N2")
+                                </div>
+                                <style>
+                                    .blink-green {
+                                        color: #16a34a; 
+                                        font-weight: 600;
+                                        animation: blink 1s infinite;
+                                    }
+
+                                    @@keyframes blink {
+                                        0%
+
+                                    {
+                                        opacity: 1;
+                                    }
+
+                                    50% {
+                                        opacity: .3;
+                                    }
+
+                                    100% {
+                                        opacity: 1;
+                                    }
+
+                                    }
+                                </style>
+
+                            </div>
+
+                        </fieldset>
+
+                        <fieldset class="border p-3 mb-4 rounded">
+                            <legend class="w-auto px-2 h6 text-primary">Transaction Details </legend>
+
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="TransactionMode" class="form-label">Payment Mode  <span style="color:red;">*</span></label>
+                                <select asp-for="TransactionMode" class="form-select" id="TransactionMode" required>
+                                    <option value="">-- Select Mode --</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="UPI">UPI/Online Transfer</option>
+                                    <option value="BankTransfer">Bank Transfer</option>
+                                    <option value="Cheque">Cheque</option>
+                                </select>
+                                <span asp-validation-for="TransactionMode" class="text-danger small"></span>
+                            </div>
+
+                            <!-- UPI SECTION -->
+                            <div id="UPISection" style="display:none;">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="UpiId" class="control-label"></label>
+                                        <input asp-for="UpiId" class="form-control input-yellow" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="UpiReferenceNumber" class="control-label"></label>
+                                        <input asp-for="UpiReferenceNumber" class="form-control input-yellow" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BANK TRANSFER SECTION -->
+                            <div id="BankSection" style="display:none;">
+                                <div class="mb-3">
+                                    <label asp-for="BankName" class="control-label"></label>
+                                    <input asp-for="BankName" class="form-control input-yellow" />
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="AccountNumber" class="control-label"></label>
+                                        <input asp-for="AccountNumber" class="form-control input-yellow" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="IFSC" class="control-label"></label>
+                                        <input asp-for="IFSC" class="form-control input-yellow" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CHEQUE SECTION -->
+                            <div id="ChequeSection" style="display:none;">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label asp-for="ChequeNumber" class="control-label"></label>
+                                        <input asp-for="ChequeNumber" class="form-control input-yellow" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label asp-for="ChequeDate" class="control-label"></label>
+                                        <input asp-for="ChequeDate" class="form-control input-yellow" />
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label asp-for="IssuingBank" class="control-label"></label>
+                                        <input asp-for="IssuingBank" class="form-control input-yellow" />
+                                    </div>
+                                </div>
+                            </div>
+                            <script>
+                                document.getElementById("TransactionMode").addEventListener("change", function () {
+
+                                    let mode = this.value;
+
+                                    // Hide all sections first
+                                    document.getElementById("UPISection").style.display = "none";
+                                    document.getElementById("BankSection").style.display = "none";
+                                    document.getElementById("ChequeSection").style.display = "none";
+
+                                    if (mode === "UPI") {
+                                        document.getElementById("UPISection").style.display = "block";
+                                    }
+                                    else if (mode === "BankTransfer") {
+                                        document.getElementById("BankSection").style.display = "block";
+                                    }
+                                    else if (mode === "Cheque") {
+                                        document.getElementById("ChequeSection").style.display = "block";
+                                    }
+                                    // Cash = nothing to show
+                                });
+                            </script>
+
+                        </fieldset>
+
+
+                        <fieldset class="border p-3 mb-4 rounded">
+                            <legend class="w-auto px-2 h6 text-primary">Notes & Admin</legend>
+                            <div class="form-group mb-3">
+                                <label class="control-label">Description <span style="color:red;">*</span></label>
+                                <input class="form-control input-yellow" value="@ViewBag.Description" readonly />
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Remarks" class="control-label"></label>
+                                <input asp-for="Remarks" placeholder="Please Enter Your Remark If Any" class="form-control input-yellow" />
+                                <span asp-validation-for="Remarks" class="text-danger"></span>
+                            </div>
+                            <div class="important-msg text-start mt-5 @(Model.Penalty > 0 ? "bg-red-100 text-red-700 border border-red-300 p-4 rounded-md" : "bg-yellow-50 text-yellow-700 border border-yellow-200 p-4 rounded-md")">
+                                <h6 class="font-semibold flex items-center gap-2">
+                                    <i class="fas fa-exclamation-circle"></i> Important Notice
+                                </h6>
+
+                                <p>
+                                    1. Pay your EMI before the 10th of every month to avoid penalty.
+                                    @if (Model.Penalty > 0)
+                                    {
+                                        <span class="font-bold text-red-600"> You missed this month's EMI!</span>
+                                    }
+                                </p>
+
+                                <p class="mt-2">
+                                    2. Digital receipts will be generated instantly after payment.
+                                </p>
+
+                                @if (!string.IsNullOrEmpty(Model.Description))
+                                {
+                                    <p class="mt-2 font-medium text-gray-700">@Model.Description</p>
+                                }
+                            </div>
+
+                            <div class="row" style="display:none;">
+                                <div class="col-md-6"><div class="form-group mb-3"><label asp-for="CreatedAt" class="control-label"></label><input asp-for="CreatedAt" class="form-control" readonly /></div></div>
+                                <div class="col-md-6"><div class="form-group mb-3"><label asp-for="CreatedBy" class="control-label"></label><input asp-for="CreatedBy" class="form-control" readonly /></div></div>
+                                <div class="col-md-6"><div class="form-group mb-3"><label asp-for="UpdatedAt" class="control-label"></label><input asp-for="UpdatedAt" class="form-control" readonly /></div></div>
+                                <div class="col-md-6"><div class="form-group mb-3"><label asp-for="UpdatedBy" class="control-label"></label><input asp-for="UpdatedBy" class="form-control" readonly /></div></div>
+                            </div>
+                          
+                        </fieldset>
+
+                        <div class="d-flex justify-content-between mt-4">
+
+                            <button type="submit" class="btn btn-success btn-lg" id="btnProcessEMI">
+                                Process EMI Payment
+                            </button>
+
+                            <a href="javascript:void(0);"
+                               class="btn btn-warning btn-lg"
+                               onclick="confirmFullEMI(@Model.LoanId)">
+                                Pay Full EMI
+                            </a>
+
+                            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+                            <script>
+                                function confirmFullEMI(loanId) {
+                                    Swal.fire({
+                                        title: 'Are you sure?',
+                                        text: "Paying full EMI will close this loan permanently!",
+                                        icon: 'warning',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#3085d6',
+                                        cancelButtonColor: '#d33',
+                                        confirmButtonText: 'Yes, pay full EMI!',
+                                        cancelButtonText: 'Cancel'
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                           
+                                            window.location.href = '/LoanMasters/FullEMIPayment?loanId=' + loanId;
+                                        }
+                                    });
+                                }
+                            </script>
+
+                        </div>
+
+
+                    </form>
+                </div>
+
+                <div class="card-footer text-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+
+<script>
+    document.getElementById("btnProcessEMI").addEventListener("click", function (e) {
+        e.preventDefault(); // Form ko pehle rok lo
+        const form = this.closest("form");
+
+      
+        const loanCr = document.getElementById("LoanCr").value.trim();
+        const transactionMode = document.getElementById("TransactionMode").value;
+
+        if (!loanCr || isNaN(loanCr) || loanCr <= 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Enter EMI Amount',
+                text: 'LoanCr cannot be blank or zero.'
+            });
+            document.getElementById("LoanCr").focus();
+            return false;
+        }
+
+        if (!transactionMode) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Select Transaction Mode',
+                text: 'Please select a valid payment mode.'
+            });
+            document.getElementById("TransactionMode").focus();
+            return false;
+        }
+
+        // Conditional Validation
+        if (transactionMode === "UPI") {
+            const upiId = document.getElementById("UpiId").value.trim();
+            const upiRef = document.getElementById("UpiReferenceNumber").value.trim();
+            if (!upiId || !upiRef) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'UPI Details Missing',
+                    text: 'Please fill UPI ID and Reference Number.'
+                });
+                return false;
+            }
+        } else if (transactionMode === "BankTransfer") {
+            const bankName = document.getElementById("BankName").value.trim();
+            const accNo = document.getElementById("AccountNumber").value.trim();
+            const ifsc = document.getElementById("IFSC").value.trim();
+            if (!bankName || !accNo || !ifsc) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Bank Transfer Details Missing',
+                    text: 'Please fill Bank Name, Account Number and IFSC.'
+                });
+                return false;
+            }
+        } else if (transactionMode === "Cheque") {
+            const chequeNo = document.getElementById("ChequeNumber").value.trim();
+            const chequeDate = document.getElementById("ChequeDate").value.trim();
+            const issuingBank = document.getElementById("IssuingBank").value.trim();
+            if (!chequeNo || !chequeDate || !issuingBank) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Cheque Details Missing',
+                    text: 'Please fill Cheque Number, Cheque Date, and Issuing Bank.'
+                });
+                return false;
+            }
+        }
+
+      
+        Swal.fire({
+            title: 'Confirm Payment',
+            text: "Are you sure you want to process this EMI payment?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Pay EMI',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit(); 
+            }
+        });
+
+    });
+</script>
+<style>
+    .bukbak {
+        display: inline-block;
+        font-weight: 700;
+        font-size: 22px;
+        animation: bukbak 0.8s infinite ease-in-out;
+        color: #ffea00;
+    }
+
+    @@keyframes bukbak {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: scale(1.25);
+            opacity: 0.6;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+
+<style>
+    .input-yellow {
+        background-color: #fff3cd !important; /* light yellow */
+        border: 1px solid #ffc107 !important; /* bootstrap yellow */
+        color: #664d03;
+        font-weight: 600;
+    }
+
+        .input-yellow:read-only {
+            background-color: #fff3cd !important;
+            cursor: not-allowed;
+        }
+</style>
+
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* 
+@model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger    ////1 st page 
+
+@{
+    ViewData["Title"] = "EMIPayMethod";
+}
+
+<h1>EMIPayMethod</h1>
+
+<h4>MemberLoanLedger</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="EMIPayMethod">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="MemberId" class="control-label"></label>
+                <select asp-for="MemberId" class="form-control" asp-items="ViewBag.MemberId"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="LoanId" class="control-label"></label>
+                <select asp-for="LoanId" class="form-control" asp-items="ViewBag.LoanId"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="PaymentDate" class="control-label"></label>
+                <input asp-for="PaymentDate" class="form-control" />
+                <span asp-validation-for="PaymentDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="VoucherNo" class="control-label"></label>
+                <input asp-for="VoucherNo" class="form-control" />
+                <span asp-validation-for="VoucherNo" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LoanDr" class="control-label"></label>
+                <input asp-for="LoanDr" class="form-control" />
+                <span asp-validation-for="LoanDr" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LoanCr" class="control-label"></label>
+                <input asp-for="LoanCr" class="form-control" />
+                <span asp-validation-for="LoanCr" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Balance" class="control-label"></label>
+                <input asp-for="Balance" class="form-control" />
+                <span asp-validation-for="Balance" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="InterestRate" class="control-label"></label>
+                <input asp-for="InterestRate" class="form-control" />
+                <span asp-validation-for="InterestRate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Penalty" class="control-label"></label>
+                <input asp-for="Penalty" class="form-control" />
+                <span asp-validation-for="Penalty" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TransactionMode" class="control-label"></label>
+                <input asp-for="TransactionMode" class="form-control" />
+                <span asp-validation-for="TransactionMode" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PayEMIAmount" class="control-label"></label>
+                <input asp-for="PayEMIAmount" class="form-control" />
+                <span asp-validation-for="PayEMIAmount" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PrincipalPart" class="control-label"></label>
+                <input asp-for="PrincipalPart" class="form-control" />
+                <span asp-validation-for="PrincipalPart" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="InterestPart" class="control-label"></label>
+                <input asp-for="InterestPart" class="form-control" />
+                <span asp-validation-for="InterestPart" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpiId" class="control-label"></label>
+                <input asp-for="UpiId" class="form-control" />
+                <span asp-validation-for="UpiId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpiReferenceNumber" class="control-label"></label>
+                <input asp-for="UpiReferenceNumber" class="form-control" />
+                <span asp-validation-for="UpiReferenceNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="BankName" class="control-label"></label>
+                <input asp-for="BankName" class="form-control" />
+                <span asp-validation-for="BankName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AccountNumber" class="control-label"></label>
+                <input asp-for="AccountNumber" class="form-control" />
+                <span asp-validation-for="AccountNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="IFSC" class="control-label"></label>
+                <input asp-for="IFSC" class="form-control" />
+                <span asp-validation-for="IFSC" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ChequeNumber" class="control-label"></label>
+                <input asp-for="ChequeNumber" class="form-control" />
+                <span asp-validation-for="ChequeNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ChequeDate" class="control-label"></label>
+                <input asp-for="ChequeDate" class="form-control" />
+                <span asp-validation-for="ChequeDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="IssuingBank" class="control-label"></label>
+                <input asp-for="IssuingBank" class="form-control" />
+                <span asp-validation-for="IssuingBank" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Remarks" class="control-label"></label>
+                <input asp-for="Remarks" class="form-control" />
+                <span asp-validation-for="Remarks" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CreatedAt" class="control-label"></label>
+                <input asp-for="CreatedAt" class="form-control" />
+                <span asp-validation-for="CreatedAt" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CreatedBy" class="control-label"></label>
+                <input asp-for="CreatedBy" class="form-control" />
+                <span asp-validation-for="CreatedBy" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpdatedAt" class="control-label"></label>
+                <input asp-for="UpdatedAt" class="form-control" />
+                <span asp-validation-for="UpdatedAt" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpdatedBy" class="control-label"></label>
+                <input asp-for="UpdatedBy" class="form-control" />
+                <span asp-validation-for="UpdatedBy" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsDeleted" /> @Html.DisplayNameFor(model => model.IsDeleted)
+                </label>
+            </div>
+            <div class="form-group">
+                <label asp-for="EMIDate" class="control-label"></label>
+                <input asp-for="EMIDate" class="form-control" />
+                <span asp-validation-for="EMIDate" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsClosed" /> @Html.DisplayNameFor(model => model.IsClosed)
+                </label>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>  *@
+
+
+
+
+
+
+
+
+
+
+
+@* @using ERP_Drift_Society.Models.Loan_Model
+@model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Record New Loan Transaction";
+    var loan = ViewBag.LoanMaster as LoanMaster;
+    // Ensure you have SweetAlert2 and FontAwesome 5+ linked in your layout for icons and popups
+}
+
+
+
+
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+{
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        Swal.fire({
+            icon: 'error',
+            title: 'Validation Error! ', /* Added a simple emoji */
+            html: `<ul style="text-align:left; margin:0; padding-left:18px;">
+                @Html.Raw(string.Join("", ViewData.ModelState.Values
+                                  .SelectMany(v => v.Errors)
+
+                                  .Select(e => $"<li>{e.ErrorMessage}</li>")))
+            </ul>`,
+            confirmButtonColor: '#ef4444' /* Changed to Tailwind red-500 */
+        });
+    });
+</script>
+}
+
+
+
+
+<div class="container mt-5 mb-5">
+    <h1 class="page-title">Record New EMI Transaction </h1>
+    <h4 class="text-secondary fw-light mb-4" style="padding-left: 20px;">Member Loan Ledger Entry</h4>
+    <hr />
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8 form-card">
+            <form id="LoanForm" asp-action="EMIPayMethod" method="post" class="needs-validation" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                @Html.AntiForgeryToken()
+                <div class="audit-fields d-none">
+                    <input type="hidden" asp-for="MemberId" id="MemberId" />
+                    <input type="checkbox" asp-for="IsDeleted" />
+                   
+                </div>
+
+                <p class="form-section-title">Member EMI Transaction Page</p>
+
+
+
+                <div class="row align-items-end">
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label">Member Code</label>
+                        <div class="input-group shadow-sm">
+                            <input type="text" id="MemberCode" class="form-control" placeholder="Enter Member Code" required />
+                            <button id="SearchMember" type="button" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i> Search
+                            </button>
+                            <div class="invalid-feedback">
+                                Please enter a Member Code.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="LoanId" class="form-label">Loan Account</label>
+                        <input asp-for="LoanId" class="form-control bg-light fw-bold text-primary" id="LoanId" readonly />
+                        <span asp-validation-for="LoanId" class="text-danger small"></span>
+                    </div>
+                </div>
+                
+              
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="PaymentDate" class="form-label text-success">
+                            <i class="fas fa-calendar-alt me-1"></i> Payment Date
+                        </label>
+                        <input asp-for="PaymentDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                        <span asp-validation-for="PaymentDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="EMIDate" class="form-label text-info">Scheduled EMI Date</label>
+                        <input asp-for="EMIDate" id="EMIDate"  type="date" class="form-control bg-light text-info fw-bold" readonly />
+                        <span asp-validation-for="EMIDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label text-primary">Loan EMI Status</label>
+                        <div class="emi-status-box">
+                            <p class="m-0">
+                                <strong class="text-secondary">Paid EMI:</strong>
+                                <span id="PaidCount" class="fw-bolder" style="color: #059669; font-size: 1.1rem;">0</span>
+                            </p>
+                            <p class="m-0">
+                                <strong class="text-secondary">Remaining EMI:</strong>
+                                <span id="RemainingCount" class="fw-bolder" style="color: #dc2626; font-size: 1.1rem;">0</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="VoucherNo" class="form-label">Voucher No.</label>
+                        <input asp-for="VoucherNo" class="form-control bg-light" readonly placeholder="Auto-generated" />
+                        <span asp-validation-for="VoucherNo" class="text-danger small"></span>
+                    </div>
+                    <div class="row">
+
+                        <!-- Pay EMI Amount -->
+                        <div class="col-md-4 mb-4">
+                            <label asp-for="PayEMIAmount" class="form-label text-success">
+                                <i class="fas fa-money-bill-wave me-1"></i> Pay Amount
+                            </label>
+                            <input asp-for="PayEMIAmount" type="number" id="Amount" id="PayEMIAmount" step="0.01"
+                                   class="form-control fw-bold form-control-lg text-success"
+                                   placeholder="Enter Amount to Pay" required />
+                            <span asp-validation-for="PayEMIAmount" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Principal Part -->
+                        <div class="col-md-4 mb-4">
+                            <label asp-for="PrincipalPart" class="form-label">Principal Amount</label>
+                            <input asp-for="PrincipalPart" id="PrincipalPart" 
+                                   class="form-control"
+                                   readonly placeholder="Principal Part" />
+                            <span asp-validation-for="PrincipalPart" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Interest Part -->
+                        <div class="col-md-4 mb-4">
+                            <label asp-for="InterestPart" class="form-label">Interest Amount</label>
+                            <input asp-for="InterestPart" id="InterestPart"
+                                   class="form-control"
+                                   readonly placeholder="Interest Part" />
+                            <span asp-validation-for="InterestPart" class="text-danger small"></span>
+                        </div>
+
+                   
+
+
+                     <script>
+                        $(document).ready(function () {
+
+                            // Sync EMIAmount ↔ LoanCr
+                            $('#LoanCr').on('input change', function () {
+                                let amount = parseFloat($(this).val()) || 0;
+                                $('#EMIAmount').val(amount.toFixed(2));
+                            });
+
+                            $('#EMIAmount').on('input change', function () {
+                                let emi = parseFloat($(this).val()) || 0;
+                                $('#LoanCr').val(emi.toFixed(2));
+                            });
+
+                            // Real-time validation
+                            function validateField(selector, min = 0, allowZero = false) {
+                                let val = parseFloat($(selector).val());
+                                if (isNaN(val) || (!allowZero && val <= min)) {
+                                    $(selector).addClass('border-red-500');
+                                    return false;
+                                } else {
+                                    $(selector).removeClass('border-red-500');
+                                    return true;
+                                }
+                            }
+
+                            $('#EMIAmount, #PrincipalPart, #InterestPart').on('input', function () {
+                                validateField(this, 0, this.id === 'InterestPart'); // Interest can be 0
+                            });
+
+                            // Form submission validation
+                            $('form').on('submit', function(e) {
+                                let emiValid = validateField('#EMIAmount');
+                                let principalValid = validateField('#PrincipalPart');
+                                let interestValid = validateField('#InterestPart', 0, true); // interest can be zero
+
+                                // Set error messages
+                                if (!emiValid) $('span[asp-validation-for="EMIAmount"]').text('Please enter a valid EMI amount.');
+                                if (!principalValid) $('span[asp-validation-for="PrincipalPart"]').text('Please enter a valid principal amount.');
+                                if (!interestValid) $('span[asp-validation-for="InterestPart"]').text('Please enter a valid interest amount.');
+
+                                if (!emiValid || !principalValid || !interestValid) e.preventDefault(); // stop submit
+                            });
+
+                        });
+                     </script>
+                    </div>
+                </div>
+
+                <div class="row">
+                   
+               
+                    <div class="col-md-4 mb-4">
+                        <label class="form-label text-danger">Loan Debit (Dr)</label>
+                        <input class="form-control bg-light" value="@Model.LoanDr" readonly />
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label asp-for="LoanCr" class="form-label text-primary">Repayment (Cr)</label>
+                        <input asp-for="LoanCr" type="number" step="0.01" class="form-control bg-light" readonly placeholder="Auto-calculated" />
+                        <span asp-validation-for="LoanCr" class="text-danger small"></span>
+                    </div>
+                </div>
+
+             
+
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <div id="BalanceMovementBox" class="p-3 rounded-3 shadow-sm bg-light border border-info" style="display:none;">
+                            <p class="m-0 text-primary fw-bold">
+                                <i class="fas fa-chart-line me-1"></i> Balance Movement
+                            </p>
+                            <p id="BalanceMovement" class="m-0 text-dark fw-semibold"></p>
+                        </div>
+                    </div>
+                    <script>
+                        $('#Amount, #InterestPart').on('input', function () {
+
+                            let emi = parseFloat($('#Amount').val()) || 0;
+                            let interest = parseFloat($('#InterestPart').val()) || 0;
+
+                            let oldBalance = parseFloat($('#Balance').data('original-balance')) || 0;
+
+                            // Principal = EMI – Interest
+                            let principal = emi - interest;
+                            if (principal < 0) principal = 0;
+
+                            $('#LoanDr').val(principal.toFixed(2)); // Principal
+                            $('#LoanCr').val(emi.toFixed(2));       // EMI Paid
+
+                            // New Balance
+                            let newBalance = oldBalance - principal;
+                            $('#Balance').val(newBalance.toFixed(2));
+
+                            // Show Movement Box
+                            if (emi > 0) {
+                                $('#BalanceMovementBox').show();
+
+                                $('#BalanceMovement').html(`
+                                    Previous Balance: <b class="text-danger">₹${oldBalance.toFixed(2)}</b>
+                                    → Principal Paid: <b class="text-success">₹${principal.toFixed(2)}</b>
+                                    → New Balance: <b class="text-primary">₹${newBalance.toFixed(2)}</b>
+                                `);
+                            } else {
+                                $('#BalanceMovementBox').hide();
+                            }
+                        });
+                    </script>
+
+                    <div class="col-md-4 mb-4">
+                        <label asp-for="Balance" class="form-label fw-bold text-dark">
+                            <i class="fas fa-balance-scale-left me-1"></i> New Balance
+                        </label>
+                        <input asp-for="Balance" type="number" step="0.01" data-original-balance="@Model.Balance" class="form-control bg-info-subtle fw-bold text-dark border-info" readonly placeholder="Auto-calculated" />
+                        <span asp-validation-for="Balance" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <label asp-for="InterestRate" class="form-label">Applicable Rate (%)</label>
+                        <input asp-for="InterestRate" type="number" step="0.01" class="form-control bg-light" id="InterestRate" placeholder="Rate auto-loaded" readonly />
+                        <span asp-validation-for="InterestRate" class="text-danger small"></span>
+                    </div>
+                 
+                </div>
+
+                <p class="form-section-title">Payment Mode & Details</p>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="TransactionMode" class="form-label">Payment Mode</label>
+                        <select asp-for="TransactionMode" class="form-select" id="TransactionMode" required>
+                            <option value="">-- Select Mode --</option>
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI/Online Transfer</option>
+                            <option value="BankTransfer">Bank Transfer</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                        <span asp-validation-for="TransactionMode" class="text-danger small"></span>
+                        <div class="invalid-feedback">
+                            Please select a payment mode.
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="Penalty" class="form-label text-warning">
+                            <i class="fas fa-exclamation-triangle me-1"></i> Penalty / Fine
+                        </label>
+                        <input asp-for="Penalty" type="number" id="Penalty" step="0.01" class="form-control bg-warning-subtle text-danger fw-bold"
+                               placeholder="Auto-calculated (editable if needed)" />
+                        <span asp-validation-for="Penalty" class="text-danger small"></span>
+                        @if (TempData["PenaltyNotice"] != null)
+                        {
+                            <script>
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Late Payment Penalty',
+                                    text: '@TempData["PenaltyNotice"]',
+                                    confirmButtonColor: '#f59e0b'
+                                });
+                            </script>
+                        }
+                        <script>
+                            // EMI Calculate Logic
+                            function calculatePenalty() {
+                                const amount = parseFloat(document.getElementById("Amount").value) || 0;
+                                const emiDateValue = document.getElementById("EMIDate").value;
+                                const penaltyInput = document.getElementById("Penalty");
+
+                                if (!emiDateValue || amount <= 0) {
+                                    penaltyInput.value = "0.00";
+                                    return;
+                                }
+
+                                const emiDate = new Date(emiDateValue);
+                                const today = new Date();
+
+                                const diffTime = today - emiDate;
+                                const daysLate = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+                                // SAME LOGIC AS BACKEND (1 day late = penalty)
+                                if (daysLate >= 1) {
+                                    const monthsLate = Math.max(1, Math.ceil(daysLate / 30));
+                                    const penalty = (amount * 0.03) * monthsLate;
+                                    penaltyInput.value = penalty.toFixed(2);
+                                }
+                                else {
+                                    penaltyInput.value = "0.00";
+                                }
+                            }
+
+                            document.getElementById("Amount").addEventListener("input", calculatePenalty);
+                            document.getElementById("EMIDate").addEventListener("change", calculatePenalty);
+                            window.addEventListener("load", calculatePenalty);
+                        </script>
+
+                    </div>
+                    
+                </div>
+
+                <div id="PaymentDetailsSection" class="payment-details-group" style="display:none;">
+                    <p class="fw-bold mb-3"><i class="fas fa-money-check-alt me-1"></i> Payment Instrument Details</p>
+
+                    <div id="UpiFields" class="row" style="display:none;">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="UpiId" class="form-label">UPI ID</label>
+                            <input asp-for="UpiId" class="form-control" />
+                            <span asp-validation-for="UpiId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="UpiReferenceNumber" class="form-label">UPI Reference Number (UTR)</label>
+                            <input asp-for="UpiReferenceNumber" class="form-control" />
+                            <span asp-validation-for="UpiReferenceNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div id="BankFields" class="row" style="display:none;">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BankName" class="form-label">Bank Name (Sender)</label>
+                            <input asp-for="BankName" class="form-control" />
+                            <span asp-validation-for="BankName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="AccountNumber" class="form-label">Account Number (Sender)</label>
+                            <input asp-for="AccountNumber" class="form-control" />
+                            <span asp-validation-for="AccountNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IFSC" class="form-label">IFSC Code (Sender Bank)</label>
+                            <input asp-for="IFSC" class="form-control" />
+                            <span asp-validation-for="IFSC" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div id="ChequeFields" class="row" style="display:none;">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ChequeNumber" class="form-label">Cheque Number</label>
+                            <input asp-for="ChequeNumber" class="form-control" />
+                            <span asp-validation-for="ChequeNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ChequeDate" class="form-label">Cheque Date</label>
+                            <input asp-for="ChequeDate" type="date" class="form-control" />
+                            <span asp-validation-for="ChequeDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="IssuingBank" class="form-label">Issuing Bank</label>
+                            <input asp-for="IssuingBank" class="form-control" />
+                            <span asp-validation-for="IssuingBank" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="form-section-title">Final Details</p>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label">Short Description</label>
+                    <input asp-for="Description" id="Description" class="form-control" />
+                     
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                    <script>
+                        function updateDescription() {
+                            const emiDateValue = document.getElementById("EMIDate").value;
+                            const amount = parseFloat(document.getElementById("Amount").value) || 0;
+                            const penalty = parseFloat(document.getElementById("Penalty").value) || 0;
+                            const descInput = document.getElementById("Description");
+
+                            if (!emiDateValue) {
+                                descInput.value = "";
+                                return;
+                            }
+
+                            const emiDate = new Date(emiDateValue);
+                            const today = new Date();
+
+                            const diffTime = today - emiDate;
+                            const daysLate = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+                            let desc = "";
+
+                            if (daysLate >= 1 && penalty > 0) {
+                                desc =
+                                    `EMI due on ${emiDate.toLocaleDateString('en-GB', { day: "2-digit", month: "short", year: "numeric" })}. ` +
+                                    `Paid ${daysLate} days late. Penalty ₹${penalty.toFixed(2)} applied.`;
+                            } else {
+                                desc = `EMI paid on time for ${emiDate.toLocaleDateString('en-GB', { day: "2-digit", month: "short", year: "numeric" })}.`;
+                            }
+
+                            descInput.value = desc;
+                        }
+
+                        // Events
+                        document.getElementById("Penalty").addEventListener("input", updateDescription);
+                        document.getElementById("EMIDate").addEventListener("change", updateDescription);
+                        document.getElementById("Amount").addEventListener("input", updateDescription);
+                        window.addEventListener("load", updateDescription);
+                    </script>
+
+                </div>
+
+
+                <div class="mb-4">
+                    <label asp-for="Remarks" class="form-label">Internal Remarks (Optional)</label>
+                    <textarea asp-for="Remarks" class="form-control" rows="2" placeholder="Any internal notes or special instructions..."></textarea>
+                    <span asp-validation-for="Remarks" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check form-switch mb-4 p-3 border rounded bg-light">
+                    <input class="form-check-input" type="checkbox" role="switch" asp-for="IsClosed" id="IsClosedSwitch" style="font-size: 1.5rem;" />
+                    <label class="form-check-label ms-2" for="IsClosedSwitch">
+                        <span class="fw-bold text-dark">@Html.DisplayNameFor(model => model.IsClosed)</span> (Mark loan as fully closed)
+                    </label>
+                </div>
+
+                <div class="d-flex justify-content-between pt-4 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Ledger
+                    </a>
+                    <button type="submit" value="Create" class="btn btn-primary btn-lg shadow-lg">
+                        <i class="fas fa-hand-holding-usd me-1"></i> Record Payment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ... all your existing JavaScript/jQuery code ...
+    $(document).ready(function () {
+        // Search Member by MemberCode (Keep this script)
+        $('#SearchMember').click(function () {
+            const code = $('#MemberCode').val().trim();
+
+            if (code === '') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Enter Member Code',
+                    text: 'Please enter a valid Member Code first!',
+                });
+                return;
+            }
+
+        $.getJSON('/MemberLoanLedgers/GetMemberByCode', { memberCode: code }, function (res) {
+        if (res.success && res.data) {
+            const m = res.data;
+            $('#MemberId').val(m.id);
+            Swal.fire({
+                title: 'Member Found',
+                html: `
+                    <div style="text-align:left;">
+                        <p><strong>Name:</strong> ${m.memberFullName}</p>
+                        <p><strong>Mobile:</strong> ${m.mobileNumber}</p>
+                        <p><strong>Aadhar:</strong> ${m.aadharNumber}</p>
+                    </div>
+                    <div class="mt-3 text-sm text-gray-600">
+                        Fetching active loan details...
+                    </div>
+                `,
+                icon: 'info',
+                showConfirmButton: false,
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            // Step 2: Get Active Loan by Member
+            $.getJSON('/MemberLoanLedgers/GetLoansByMember', { memberId: m.id }, function (loans) {
+                Swal.close();
+
+                if (loans && loans.length > 0) {
+                    const loan = loans[0]; // take first active loan
+
+                    // Set hidden member id
+                    $('#MemberId').val(m.id);
+
+                    // Set and lock LoanId dropdown
+                    $('#LoanId').val(loan.value).prop('', true);
+
+                    // Auto load Loan Details
+                    $.getJSON('/MemberLoanLedgers/GetLoanDetails', { loanId: loan.value }, function (loanRes) {
+                        if (loanRes.success && loanRes.data) {
+                            const d = loanRes.data;
+
+                              // CHECK: Stop if loan is fully paid
+                            if (parseFloat(d.RemainingBalance) <= 0) {
+                                         Swal.fire({
+                                         icon: 'info',
+                                         title: 'Loan Fully Paid',
+                                         text: 'This loan has been fully repaid. Ledger will not be displayed.',
+                                         confirmButtonColor: '#10b981',
+                                         allowOutsideClick: false, // prevent closing by clicking outside
+                                         allowEscapeKey: false      // prevent closing with ESC
+                                        }).then(() => {
+                                            // You can optionally reset fields here if needed
+                                              $('#LoanId').val('').prop('readonly', false);
+                                              $('#Balance').val('');
+                                              $('#MonthlyEMI').val('');
+                                            // Ledger will not load since RemainingBalance is 0
+                                        });
+
+                                         return; // stop further execution
+                                   }
+
+
+                            // Form fields update
+                            $("#LoanDr").val("");
+                            $('#InterestRate').val(parseFloat(d.interestRate || 0).toFixed(2));
+                            $('#Balance').val(parseFloat(d.remainingBalance || 0).toFixed(2))
+                                            .attr('data-original-balance', parseFloat(d.remainingBalance || 0).toFixed(2));
+                            $('#MonthlyEMI').val(parseFloat(d.monthlyEMI || 0).toFixed(2));
+
+                            // Enhanced SweetAlert
+                            Swal.fire({
+                                icon: 'success',
+                                title: '<span style="font-size: 24px; font-weight: 700; color: #1f2937;">Loan Details Loaded Successfully!</span>',
+                                html: `
+                                <div style="font-size: 16px; text-align: left; padding: 10px 0;">
+                                    <div style="
+                                    display: grid;
+                                    grid-template-columns: 1fr 1fr;
+                                    gap: 15px;
+                                    margin-top: 10px;
+                                    border: 1px solid #e5e7eb;
+                                    padding: 15px;
+                                    border-radius: 8px;
+                                    ">
+                                        <div style="border-right: 1px dashed #e5e7eb; padding-right: 15px;">
+                                            <h4 style="color: #4f46e5; font-weight: 600; margin-bottom: 10px; border-bottom: 2px solid #e0e7ff; padding-bottom: 5px;">
+                                            Member Details
+                                            </h4>
+                                            <p style="margin: 5px 0;"><strong>Name:</strong> ${m.memberFullName}</p>
+                                            <p style="margin: 5px 0;"><strong>Mobile:</strong> ${m.mobileNumber}</p>
+                                            <p style="margin: 5px 0;"><strong>Aadhar:</strong> ${m.aadharNumber}</p>
+                                        </div>
+
+                                        <div>
+                                            <h4 style="color: #059669; font-weight: 600; margin-bottom: 10px; border-bottom: 2px solid #d1fae5; padding-bottom: 5px;">
+                                            Loan Details
+                                            </h4>
+                                            <p style="margin: 5px 0;"><strong>Loan ID:</strong> <span style="font-weight: 600;">${loan.value}</span></p>
+                                            <p style="margin: 5px 0;"><strong>Loan Amt (Dr):</strong> <span style="color: #dc2626; font-weight: 700;">₹${parseFloat(d.loanAmount).toFixed(2)}</span></p>
+                                            <p style="margin: 5px 0;"><strong>Interest Rate:</strong> <span style="font-weight: 700;">${parseFloat(d.interestRate).toFixed(2)}%</span></p>
+                                            <p style="margin: 5px 0;"><strong>Remaining Balance:</strong> <span style="color: #10b981; font-weight: 700;">₹${parseFloat(d.remainingBalance).toFixed(2)}</span></p>
+                                        </div>
+                                    </div>
+
+                                    <div style="
+                                    background: #f0f9ff;
+                                    border: 2px solid #93c5fd;
+                                    border-radius: 10px;
+                                    padding: 12px;
+                                    text-align: center;
+                                    font-size: 20px;
+                                    font-weight: 700;
+                                    color: #1e40af;
+                                    margin-top: 20px;
+                                    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+                                    ">
+                                        Monthly EMI: <span style="color: #3b82f6;">₹${parseFloat(d.monthlyEMI).toFixed(2)}</span>
+                                    </div>
+                                </div>
+                                `,
+                                confirmButtonText: 'Continue to Ledger',
+                                confirmButtonColor: '#4f46e5',
+                                width: 600,
+                                padding: '2em',
+                                backdrop: 'rgba(79, 70, 229, 0.2)'
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: ' Loan Details Error',
+                                text: loanRes.message || 'Unable to load loan details. Please check the Loan ID.',
+                                confirmButtonColor: '#dc2626'
+                            });
+                        }
+                    });
+
+                } else {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'No Active Loan Found',
+                        text: 'This member does not have any active loans.'
+                    });
+
+                    $('#LoanId').val('').prop('disabled', false);
+                }
+            });
+
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Member Not Found',
+                text: res.message || 'Please check the Member Code and try again.',
+            });
+            $('#MemberId').val('');
+            $('#LoanId').val('').prop('disabled', false);
+        }
+        });
+
+      });
+
+        // Auto Update Loan Fields (Live Balance Calculation) - KEEP AS IS
+        $('#Amount').on('input', function () {
+            const amount = parseFloat($(this).val()) || 0;
+            const loanDr = parseFloat($('#LoanDr').val()) || 0;
+            const interestRate = parseFloat($('#InterestRate').val()) || 0;
+            const oldBalance = parseFloat($('#Balance').attr('data-original-balance')) || parseFloat($('#Balance').val()) || 0;
+
+            // Save the original balance if not set yet (Important for calculation reset)
+            if (!$('#Balance').attr('data-original-balance')) {
+                $('#Balance').attr('data-original-balance', oldBalance);
+            }
+
+            // Auto update Loan Credit (repayment)
+            $('#LoanCr').val(amount.toFixed(2));
+
+            // Calculate new balance (reduce from old total payable)
+            const newBalance = oldBalance - amount;
+            $('#Balance').val(newBalance.toFixed(2));
+
+            // Simple monthly interest (optional)
+            const monthlyInterest = (loanDr * interestRate) / (100 * 12);
+            $('#Interest').val(monthlyInterest.toFixed(2));
+
+            // If fully paid off
+            if (newBalance <= 0.01) { // Use a small tolerance for floating point math
+                $('#IsClosedSwitch').prop('checked', true);
+                $('#Balance').val('0.00');
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Loan Fully Paid!',
+                    text: 'Congratulations! The loan is now fully repaid.',
+                    timer: 2500,
+                    showConfirmButton: false
+                });
+            } else {
+                $('#IsClosedSwitch').prop('checked', false);
+            }
+        });
+
+
+        // Payment Mode dynamic fields (KEEP AS IS)
+        function togglePaymentDetails() {
+            const mode = $('#TransactionMode').val().toLowerCase();
+            $('#PaymentDetailsSection').hide();
+            $('#UpiFields, #BankFields, #ChequeFields').hide();
+
+            if (mode === 'upi') {
+                $('#PaymentDetailsSection, #UpiFields').slideDown(200);
+            } else if (mode === 'cheque') {
+                $('#PaymentDetailsSection, #ChequeFields').slideDown(200);
+            } else if (mode === 'bank transfer' || mode === 'banktransfer') {
+                $('#PaymentDetailsSection, #BankFields').slideDown(200);
+            }
+        }
+
+        $('#TransactionMode').change(togglePaymentDetails);
+        togglePaymentDetails();
+
+        // Add Bootstrap's built-in validation feedback if needed
+        const form = document.querySelector('.needs-validation');
+        form.addEventListener('submit', function(event) {
+          if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Keep the second search script block as well
+    document.getElementById("SearchMember").addEventListener("click", function () {
+        var memberCode = document.getElementById("MemberCode").value.trim();
+
+        if (!memberCode) {
+            Swal.fire({
+                icon: "warning",
+                title: "Missing Member Code",
+                text: "Please enter a member code!"
+            });
+            return;
+        }
+
+        fetch(`/MemberLoanLedgers/GetLoanDatesByMemberCode?memberCode=${memberCode}`)
+            .then(res => res.json())
+            .then(data => {
+
+                if (data.success) {
+
+                    // Set NEXT EMI Date
+                    document.getElementById("EMIDate").value = data.nextEMIDate;
+
+                    // Set Paid/Remaining EMI Count
+                    document.getElementById("PaidCount").innerText = data.paidEMICount;
+                    document.getElementById("RemainingCount").innerText = data.remainingEMICount;
+                }
+            });
+    });
+
+
+
+
+        $('#Amount').on('input', function () {
+        const amount = parseFloat($(this).val()) || 0;
+        const balance = parseFloat($('#Balance').attr('data-original-balance')) || 0;
+        const interestRate = parseFloat($('#InterestRate').val()) || 0;
+
+        //   Interest Portion
+        const interestPart = (balance * interestRate) / (12 * 100);
+        $('#InterestPart').val(interestPart.toFixed(2));
+
+        //  Principal Portion = Total Pay Amount – Interest
+        const principalPart = amount - interestPart;
+        $('#PrincipalPart').val(principalPart.toFixed(2));
+
+        // Agar principal negative ho jaye
+        if (principalPart < 0) {
+            $('#PrincipalPart').val("0.00");
+        }
+
+        // Old logic: LoanCr = pay amount
+        $('#LoanCr').val(amount.toFixed(2));
+
+        // New Balance = Balance – Principal Portion
+        const newBalance = balance - principalPart;
+        $('#Balance').val(newBalance.toFixed(2));
+
+        // Fully paid logic same as before
+        if (newBalance <= 0.01) {
+            $('#IsClosedSwitch').prop('checked', true);
+            $('#Balance').val('0.00');
+        }
+        else {
+            $('#IsClosedSwitch').prop('checked', false);
+        }
+    });
+
+
+   
+    // when Loan Paid Full then close Account 
+
+        $('#Amount, #InterestPart').on('input', function () {
+
+        let emi = parseFloat($('#Amount').val()) || 0;
+        let interest = parseFloat($('#InterestPart').val()) || 0;
+
+        let oldBalance = parseFloat($('#Balance').data('original-balance')) || 0;
+
+        let principal = emi - interest;
+        if (principal < 0) principal = 0;
+
+        let newBalance = oldBalance - principal;
+        $('#Balance').val(newBalance.toFixed(2));
+
+        //  Auto Close Loan if Balance Reaches 0
+        if (newBalance <= 0) {
+            $('#IsClosedSwitch').prop("checked", true);
+        } else {
+            $('#IsClosedSwitch').prop("checked", false);
+        }
+    });
+
+
+
+
+
+
+        if (newBalance <= 0) {
+        Swal.fire({
+            icon: 'success',
+            title: 'Loan Fully Paid!',
+            text: 'This loan account is now closed.',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }
+
+
+
+
+
+
+</script>
+
+
+<script>
+    $("#LoanForm").on("submit", function (e) {
+
+        let errors = [];
+
+        if ($("#PayEMIAmount").val().trim() === "")
+            errors.push("Please enter EMI Amount");
+
+        if ($("#PrincipalPart").val().trim() === "")
+            errors.push("Please enter Principal Amount");
+
+        if ($("#InterestPart").val().trim() === "")
+            errors.push("Please enter Interest Amount");
+
+        if ($("#Balance").val().trim() === "")
+            errors.push("Please enter Balance");
+
+        if ($("#TransactionMode").val().trim() === "")
+            errors.push("Please select Transaction Mode");
+
+        if ($("#Description").val().trim() === "")
+            errors.push("Please enter Description");
+
+      
+        if (errors.length > 0) {
+            e.preventDefault();
+
+            Swal.fire({
+                icon: "error",
+                title: "Missing Information!",
+                html: errors.join("<br>"),
+                confirmButtonColor: "#d33"
+            });
+
+            return false;
+        }
+
+        return true;
+    });
+</script>
+
+
+<style>
+   
+    .form-card {
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); 
+        background-color: #ffffff; 
+        border: 1px solid #e0e0e0; 
+    }
+
+  
+    .page-title {
+        color: #1f2937;
+        font-weight: 700;
+        margin-bottom: 5px;
+        border-left: 5px solid #4f46e5; 
+        padding-left: 15px;
+        line-height: 1.1;
+    }
+
+   
+    .form-section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #4f46e5; 
+        margin-top: 25px;
+        margin-bottom: 15px !important;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #e0e7ff; 
+    }
+
+   
+    .form-label {
+        font-weight: 600 !important;
+        color: #374151;
+    }
+
+   
+    .form-control, .form-select {
+        border-radius: 8px;
+        padding: 10px 15px;
+        border: 1px solid #d1d5db;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.25);
+        }
+
+        .form-control[readonly], .form-select[readonly] {
+            background-color: #f3f4f6 !important;
+            color: #6b7280;
+        }
+
+  
+    .input-group .btn-primary {
+        background-color: #4f46e5;
+        border-color: #4f46e5;
+        border-radius: 0 8px 8px 0;
+        transition: background-color 0.2s;
+    }
+
+  
+    .emi-status-box {
+        background-color: #f7f9fc;
+        border: 1px solid #dbeafe;
+        border-left: 5px solid #4f46e5;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+        .emi-status-box p {
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+   
+    .btn-primary.btn-lg {
+        background-color: #10b981;
+        border-color: #10b981;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+        .btn-primary.btn-lg:hover {
+            background-color: #059669;
+            border-color: #059669;
+        }
+
+    .btn-outline-secondary {
+        border-color: #9ca3af;
+        color: #6b7280;
+        transition: all 0.2s;
+    }
+
+        .btn-outline-secondary:hover {
+            background-color: #f3f4f6;
+            color: #374151;
+            border-color: #6b7280;
+        }
+
+  
+    .payment-details-group {
+        border: 1px dashed #f59e0b;
+        padding: 20px;
+        border-radius: 8px;
+        background-color: #fffbeb;
+        margin-top: 15px;
+        margin-bottom: 30px;
+    }
+
+        .payment-details-group .fw-bold {
+            color: #d97706 !important;
+            font-size: 1.1rem;
+        }
+
+</style>
+
+ *@
+
+
+
+
+
+
+
+
+
+

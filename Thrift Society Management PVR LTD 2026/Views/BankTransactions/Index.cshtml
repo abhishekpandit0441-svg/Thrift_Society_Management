@@ -1,0 +1,244 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction>
+@{
+    ViewData["Title"] = "Bank Transactions";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+
+<form method="get" asp-action="Index" class="mb-3 d-flex justify-content-between">
+    <div class="input-group w-50">
+        <!-- Search -->
+        <div class="col-md-3">
+            <label class="form-label small fw-bold">Search</label>
+            <input type="text" name="searchString" value="@ViewBag.SearchString"
+                   class="form-control"
+                   placeholder="Member / Account / Description" />
+        </div>
+
+        <!-- Transaction Type -->
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">Type</label>
+            <select name="type" class="form-select">
+                <option value="">All</option>
+                <option value="Credit">Credit</option>
+                <option value="Debit">Debit</option>
+            </select>
+        </div>
+
+        <!-- Status -->
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+                <option value="Deleted">Deleted</option>
+            </select>
+        </div>
+
+        <!-- From Date -->
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">From Date</label>
+            <input type="date" name="fromDate" class="form-control" />
+        </div>
+
+        <!-- To Date -->
+        <div class="col-md-2">
+            <label class="form-label small fw-bold">To Date</label>
+            <input type="date" name="toDate" class="form-control" />
+        </div>
+
+        <!-- Buttons -->
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+
+    </div>
+</form>
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top-4 p-3">
+                <h3 class="mb-0 d-flex align-items-center">
+                    <i class="bi bi-bank2 me-2"></i>Bank Transactions
+                </h3>
+
+              @*   <div class="ms-auto">
+                    <a asp-action="Create" class="btn btn-light text-primary fw-semibold shadow-sm border-0 px-3 py-2 rounded-3">
+                        <i class="bi bi-plus-circle me-1"></i> Create New Transactions
+                    </a>
+                </div> *@
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-light text-uppercase small">
+                        <tr>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Member</th>
+                            <th>LoanID </th>
+                            <th>Type</th>
+                            <th>Mode</th>
+                            <th>Amount (₹)</th>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>UPI / Cheque / Bank</th>
+                            <th>Cheque Photo</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="12" class="text-muted py-4">
+                                    <i class="bi bi-inbox me-2"></i>No transactions found
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr class="@(item.IsBankTransactionDone ? "" : "table-danger pending-row")">
+
+                                    <td class="fw-semibold text-primary">
+                                        @item.FromBankAccount?.AccountHolderName
+                                    </td>
+                                    <td class="fw-semibold text-success">
+                                        @item.ToBankAccount?.AccountName
+                                    </td>
+                                    <td>@item.Member?.MemberCode</td>
+                                    <td>@item.LoanMaster?.Id</td>
+
+                                    <td>
+                                        <span class="badge @(item.TransactionType == Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.TransactionType.Credit ? "bg-success" : "bg-danger")">
+                                            @item.TransactionType
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-secondary">@item.TransactionMode</span>
+                                    </td>
+
+                                    <td class="fw-bold">₹@item.Amount.ToString("N2")</td>
+
+                                    <td>@item.TransactionDate.ToString("dd-MMM-yyyy")</td>
+
+                                    <td class="text-muted small">@item.Description</td>
+
+                                    <td class="text-start small">
+                                        @if (!string.IsNullOrEmpty(item.UpiId))
+                                        {
+                                            <div><i class="bi bi-upc-scan me-1 text-success"></i>@item.UpiId</div>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.UpiReferenceNumber))
+                                        {
+                                            <div><i class="bi bi-hash me-1 text-info"></i>@item.UpiReferenceNumber</div>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.ChequeNumber))
+                                        {
+                                            <div><i class="bi bi-bank me-1 text-warning"></i>Cheque: @item.ChequeNumber</div>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.BankName))
+                                        {
+                                            <div><i class="bi bi-building me-1 text-primary"></i>@item.BankName</div>
+                                        }
+                                       
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.ChequePhoto))
+                                        {
+                                            <img src="@item.ChequePhoto" width="80" height="80" class="rounded-circle" />
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.IsDeleted)
+                                        {
+                                            <span class="badge bg-danger">Deleted</span>
+                                        }
+                                        else if (!item.IsBankTransactionDone)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                 Pending
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">
+                                                 Completed
+                                            </span>
+                                        }
+                                    </td>
+
+
+                                    <td>
+                                        <div class="d-flex justify-content-center">
+                                            <a asp-action="Details" asp-route-id="@item.BankTransactionId"
+                                               class="btn btn-sm btn-outline-info me-1" title="View">
+                                                View
+                                            </a>
+                                            @*   <a asp-action="Edit" asp-route-id="@item.BankTransactionId"
+                                               class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                                Edit
+                                            </a>
+                                          <a asp-action="Delete" asp-route-id="@item.BankTransactionId"
+                                               class="btn btn-sm btn-outline-danger" title="Delete">
+                                                Delete
+                                            </a> *@
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="d-flex justify-content-center mt-4">
+    <nav>
+        <ul class="pagination pagination-lg">
+            @if (ViewBag.CurrentPage > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link" href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1, searchString = ViewBag.SearchString })">Previous</a>
+                </li>
+            }
+
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" href="@Url.Action("Index", new { page = i, searchString = ViewBag.SearchString })">@i</a>
+                </li>
+            }
+
+            @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link" href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1, searchString = ViewBag.SearchString })">Next</a>
+                </li>
+            }
+        </ul>
+    </nav>
+</div>
+<style>
+    .pending-row {
+        background-color: #fff3f3 !important;
+        border-left: 6px solid #dc3545;
+    }
+
+        .pending-row td {
+            font-weight: 500;
+        }
+</style>

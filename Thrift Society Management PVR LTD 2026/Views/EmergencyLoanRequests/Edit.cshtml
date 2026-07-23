@@ -1,0 +1,1094 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanRequest
+
+@{
+    ViewData["Title"] = "Emergency Loan Request";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    /* ── Google Font ── */
+    @@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+        --red: #dc2626;
+        --red2: #ef4444;
+        --orange: #ea580c;
+        --amber: #d97706;
+        --indigo: #4338ca;
+        --blue: #1d4ed8;
+        --teal: #0d9488;
+        --green: #16a34a;
+        --navy: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --bg: #fff7f7;
+        --card: #ffffff;
+        --r: 14px;
+        --sh: 0 4px 24px rgba(220,38,38,.1);
+    }
+
+    .elr-page * {
+        font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+        box-sizing: border-box;
+    }
+
+    /* ── Page wrapper ── */
+    .elr-page {
+        background: linear-gradient(135deg, #fff7f7 0%, #fef2f2 40%, #eff6ff 100%);
+        min-height: 100vh;
+        padding: 28px 20px 48px;
+    }
+
+    /* ── Top bar ── */
+    .elr-topbar {
+        max-width: 920px;
+        margin: 0 auto 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .elr-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .elr-title-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, var(--red), var(--orange));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(220,38,38,.35);
+    }
+
+        .elr-title-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: #fff;
+        }
+
+    .elr-title h1 {
+        font-size: 22px;
+        font-weight: 900;
+        color: var(--navy);
+        line-height: 1.1;
+    }
+
+    .elr-title span {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+    }
+
+    .elr-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--navy);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: background .18s, transform .15s;
+        box-shadow: 0 2px 10px rgba(0,0,0,.15);
+    }
+
+        .elr-back:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+            color: #fff;
+        }
+
+        .elr-back svg {
+            width: 15px;
+            height: 15px;
+        }
+
+    /* ── Member info card ── */
+    .elr-mcard {
+        max-width: 920px;
+        margin: 0 auto 22px;
+        background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+        border: 1.5px solid #c7d2fe;
+        border-radius: var(--r);
+        padding: 18px 22px;
+        box-shadow: 0 2px 12px rgba(67,56,202,.1);
+        animation: slideIn .35s ease;
+    }
+
+    .elr-mcard-hd {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--indigo);
+        margin-bottom: 14px;
+    }
+
+        .elr-mcard-hd svg {
+            width: 16px;
+            height: 16px;
+        }
+
+    .elr-minfo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+    }
+
+    .elr-minfo-item label {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .elr-minfo-item span {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--navy);
+    }
+
+    .elr-status-active {
+        color: var(--green) !important;
+    }
+
+    .elr-status-inactive {
+        color: var(--red) !important;
+    }
+
+    /* ── Main form card ── */
+    .elr-card {
+        max-width: 920px;
+        margin: 0 auto;
+        background: var(--card);
+        border-radius: 18px;
+        box-shadow: 0 8px 40px rgba(220,38,38,.1), 0 2px 8px rgba(0,0,0,.06);
+        overflow: hidden;
+        animation: slideIn .4s ease;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ── Card header strip ── */
+    .elr-card-head {
+        background: linear-gradient(135deg, #dc2626, #ea580c);
+        padding: 20px 28px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .elr-card-head::before {
+            content: '';
+            position: absolute;
+            right: -30px;
+            top: -30px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.08);
+        }
+
+        .elr-card-head::after {
+            content: '';
+            position: absolute;
+            right: 60px;
+            bottom: -40px;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.06);
+        }
+
+        .elr-card-head svg {
+            width: 22px;
+            height: 22px;
+            stroke: rgba(255,255,255,.9);
+        }
+
+        .elr-card-head h2 {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .elr-card-head p {
+            color: rgba(255,255,255,.75);
+            font-size: 12px;
+            margin-top: 1px;
+        }
+
+    /* ── Form body ── */
+    .elr-form-body {
+        padding: 28px 28px 24px;
+    }
+
+    /* ── Section dividers ── */
+    .elr-section {
+        margin-bottom: 26px;
+    }
+
+    .elr-section-title {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: var(--muted);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--border);
+    }
+
+        .elr-section-title svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .elr-section-title.red {
+            color: var(--red);
+            border-color: #fecaca;
+        }
+
+            .elr-section-title.red svg {
+                stroke: var(--red);
+            }
+
+        .elr-section-title.indigo {
+            color: var(--indigo);
+            border-color: #c7d2fe;
+        }
+
+            .elr-section-title.indigo svg {
+                stroke: var(--indigo);
+            }
+
+        .elr-section-title.teal {
+            color: var(--teal);
+            border-color: #99f6e4;
+        }
+
+            .elr-section-title.teal svg {
+                stroke: var(--teal);
+            }
+
+        .elr-section-title.amber {
+            color: var(--amber);
+            border-color: #fde68a;
+        }
+
+            .elr-section-title.amber svg {
+                stroke: var(--amber);
+            }
+
+    /* ── Grid layouts ── */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+
+    .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+    }
+
+    .grid-1 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    @@media(max-width: 640px) {
+        .grid-2, .grid-3 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ── Form fields ── */
+    .fld {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .fld label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+            .fld label svg {
+                width: 13px;
+                height: 13px;
+                stroke: var(--muted);
+            }
+
+            .fld label .req {
+                color: var(--red);
+                font-size: 14px;
+                line-height: 1;
+            }
+
+        .fld input,
+        .fld select,
+        .fld textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--navy);
+            background: #fafafa;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+            .fld input:focus,
+            .fld select:focus,
+            .fld textarea:focus {
+                border-color: var(--red2);
+                background: #fff;
+                box-shadow: 0 0 0 4px rgba(239,68,68,.12);
+            }
+
+            .fld input.is-valid, .fld select.is-valid, .fld textarea.is-valid {
+                border-color: var(--green);
+                background: #f0fdf4;
+                box-shadow: 0 0 0 3px rgba(22,163,74,.1);
+            }
+
+            .fld input.is-invalid, .fld select.is-invalid, .fld textarea.is-invalid {
+                border-color: var(--red);
+                background: #fff5f5;
+                box-shadow: 0 0 0 3px rgba(220,38,38,.1);
+            }
+
+        .fld textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .fld select {
+            cursor: pointer;
+        }
+
+    /* ── Validation messages ── */
+    .val-msg {
+        font-size: 11px;
+        font-weight: 600;
+        min-height: 16px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        opacity: 0;
+        transition: opacity .2s;
+    }
+
+        .val-msg.show {
+            opacity: 1;
+        }
+
+        .val-msg.err {
+            color: var(--red);
+        }
+
+        .val-msg.ok {
+            color: var(--green);
+        }
+
+        .val-msg svg {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+        }
+
+    /* ── Server-side validation summary ── */
+    .elr-vsum {
+        background: linear-gradient(135deg,#fff5f5,#fef2f2);
+        border: 1.5px solid #fecaca;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        color: var(--red);
+        font-weight: 600;
+    }
+
+    /* ── EMI calculator chip ── */
+    .emi-chip {
+        background: linear-gradient(135deg,#ecfdf5,#d1fae5);
+        border: 1.5px solid #6ee7b7;
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--green);
+        display: none;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+        .emi-chip svg {
+            width: 15px;
+            height: 15px;
+            stroke: var(--green);
+        }
+
+        .emi-chip.show {
+            display: flex;
+        }
+
+    /* ── Buttons ── */
+    .elr-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 20px;
+        border-top: 2px solid var(--border);
+        flex-wrap: wrap;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, var(--red), var(--orange));
+        color: #fff;
+        font-size: 14px;
+        font-weight: 800;
+        padding: 12px 28px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 16px rgba(220,38,38,.3);
+        transition: filter .18s, transform .15s, box-shadow .18s;
+        font-family: inherit;
+    }
+
+        .btn-submit:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(220,38,38,.35);
+        }
+
+        .btn-submit svg {
+            width: 17px;
+            height: 17px;
+        }
+
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 12px 24px;
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        transition: background .18s, color .18s;
+        font-family: inherit;
+    }
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+            color: var(--navy);
+        }
+
+        .btn-cancel svg {
+            width: 15px;
+            height: 15px;
+        }
+
+    /* ── Step indicator ── */
+    .steps {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin-bottom: 26px;
+        padding: 16px 20px;
+        background: linear-gradient(135deg,#fff1f2,#fff7ed);
+        border-radius: 12px;
+        border: 1.5px solid #fecaca;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        flex: 1;
+        position: relative;
+    }
+
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 14px;
+            width: 100%;
+            height: 2px;
+            background: #fecaca;
+            z-index: 0;
+        }
+
+    .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #fee2e2;
+        border: 2px solid #fca5a5;
+        color: var(--red);
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+        transition: all .25s;
+    }
+
+    .step.active .step-num {
+        background: linear-gradient(135deg, var(--red), var(--orange));
+        border-color: var(--red);
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(220,38,38,.4);
+    }
+
+    .step.done .step-num {
+        background: linear-gradient(135deg, var(--green), #22c55e);
+        border-color: var(--green);
+        color: #fff;
+    }
+
+    .step-lbl {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .step.active .step-lbl {
+        color: var(--red);
+    }
+
+    .step.done .step-lbl {
+        color: var(--green);
+    }
+
+    @@media(max-width: 500px) {
+        .step-lbl {
+            display: none;
+        }
+    }
+</style>
+
+<div class="elr-page">
+
+
+    <div class="elr-topbar">
+        <div class="elr-title">
+            <div class="elr-title-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+            </div>
+            <div>
+                <h1>Emergency Loan Request</h1>
+                <span>Fill all required details carefully</span>
+            </div>
+        </div>
+        @if (ViewBag.MemberInfo != null)
+        {
+            <a asp-controller="Members" asp-action="MemberDashboard"
+               asp-route-memberCode="@ViewBag.MemberInfo.MemberCode"
+               class="elr-back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                Back to Dashboard
+            </a>
+        }
+        else
+        {
+            <a asp-action="Index" class="elr-back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                Back to List
+            </a>
+        }
+    </div>
+
+
+    @if (ViewBag.MemberInfo != null)
+    {
+        var m = ViewBag.MemberInfo;
+        <div class="elr-mcard">
+            <div class="elr-mcard-hd">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                Member Information
+            </div>
+            <div class="elr-minfo-grid">
+                <div class="elr-minfo-item">
+                    <label>Full Name</label>
+                    <span>@m.MemberFullName</span>
+                </div>
+                <div class="elr-minfo-item">
+                    <label>Member Code</label>
+                    <span>@m.MemberCode</span>
+                </div>
+                <div class="elr-minfo-item">
+                    <label>Mobile</label>
+                    <span>@m.MobileNumber</span>
+                </div>
+                <div class="elr-minfo-item">
+                    <label>Email</label>
+                    <span>@m.Email</span>
+                </div>
+                <div class="elr-minfo-item">
+                    <label>Join Date</label>
+                    <span>@(((DateTime)m.JoinDate).ToString("dd-MMM-yyyy"))</span>
+                </div>
+                <div class="elr-minfo-item">
+                    <label>Status</label>
+                    @if (m.IsActive)
+                    {
+                        <span class="elr-status-active">✔ Active</span>
+                    }
+                    else
+                    {
+                        <span class="elr-status-inactive">✘ Inactive</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+
+    <div class="elr-card">
+
+
+        <div class="elr-card-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+            <div>
+                <h2>Update Emergency Loan Application</h2>
+                <p>All fields marked with * are required</p>
+            </div>
+        </div>
+
+        <div class="elr-form-body">
+
+
+            <div class="steps" id="stepBar">
+                <div class="step active" id="step1">
+                    <div class="step-num">1</div>
+                    <span class="step-lbl">Leader</span>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-num">2</div>
+                    <span class="step-lbl">Loan Details</span>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-num">3</div>
+                    <span class="step-lbl">Reason</span>
+                </div>
+                <div class="step" id="step4">
+                    <div class="step-num">4</div>
+                    <span class="step-lbl">Status</span>
+                </div>
+            </div>
+
+            <form asp-action="Edit" method="post" id="elrForm" novalidate>
+
+                <div asp-validation-summary="ModelOnly" class="elr-vsum"></div>
+                <input type="hidden" asp-for="MemberId" />
+
+
+                <div class="elr-section">
+                    <div class="elr-section-title indigo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                        Society Leader
+                    </div>
+                    <div class="grid-1">
+                        <div class="fld">
+                            <label for="RequestedLeaderId">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                                Requested Leader
+                                <span class="req">*</span>
+                            </label>
+                            <select asp-for="RequestedLeaderId" asp-items="ViewBag.LeaderId"
+                                    id="RequestedLeaderId" data-rule="required">
+                                <option value="">-- Select Society Leader --</option>
+                            </select>
+                            <div class="val-msg" id="vm-RequestedLeaderId"></div>
+                            <span asp-validation-for="RequestedLeaderId" class="val-msg err show"></span>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="elr-section">
+                    <div class="elr-section-title red">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                        Loan Details
+                    </div>
+                    <div class="grid-3">
+                        <div class="fld">
+                            <label for="LoanAmount">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                                Loan Amount (₹)
+                                <span class="req">*</span>
+                            </label>
+                            <input asp-for="LoanAmount" id="LoanAmount" type="number" min="1" step="0.01"
+                                   placeholder="e.g. 50000"
+                                   data-rule="required|min:1|max:500000" />
+                            <div class="val-msg" id="vm-LoanAmount"></div>
+                            <span asp-validation-for="LoanAmount" class="val-msg err show"></span>
+                        </div>
+                        <div class="fld">
+                            <label for="InterestRate">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><circle cx="9.5" cy="9.5" r=".5" fill="currentColor" /><circle cx="14.5" cy="14.5" r=".5" fill="currentColor" /></svg>
+                                Interest Rate (%)
+                                <span class="req">*</span>
+                            </label>
+                            <input asp-for="InterestRate" id="InterestRate" type="number" min="0" max="36" step="0.01"
+                                   placeholder="e.g. 12"
+                                   data-rule="required|min:0|max:36" />
+                            <div class="val-msg" id="vm-InterestRate"></div>
+                            <span asp-validation-for="InterestRate" class="val-msg err show"></span>
+                        </div>
+                        <div class="fld">
+                            <label for="TotalEMIs">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /><path d="M9 16l2 2 4-4" /></svg>
+                                Total EMIs
+                                <span class="req">*</span>
+                            </label>
+                            <input asp-for="TotalEMIs" id="TotalEMIs" type="number" min="1" max="60"
+                                   placeholder="e.g. 12"
+                                   data-rule="required|min:1|max:60" />
+                            <div class="val-msg" id="vm-TotalEMIs"></div>
+                            <span asp-validation-for="TotalEMIs" class="val-msg err show"></span>
+                        </div>
+                    </div>
+
+
+                    <div class="emi-chip" id="emiChip">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                        Approx. Monthly EMI: <strong id="emiAmount">—</strong>
+                        &nbsp;|&nbsp; Total Repayable: <strong id="totalRepay">—</strong>
+                    </div>
+                </div>
+
+
+                <div class="elr-section">
+                    <div class="elr-section-title teal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
+                        Reason for Emergency Loan
+                    </div>
+                    <div class="fld">
+                        <label for="Reason">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                            Reason / Purpose
+                            <span class="req">*</span>
+                        </label>
+                        <textarea asp-for="Reason" id="Reason" rows="3"
+                                  placeholder="Describe the reason for this emergency loan request..."
+                                  data-rule="required|minlen:10|maxlen:500"></textarea>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <div class="val-msg" id="vm-Reason"></div>
+                            <span id="reasonCount" style="font-size:11px;color:var(--muted);margin-left:auto;">0 / 500</span>
+                        </div>
+                        <span asp-validation-for="Reason" class="val-msg err show"></span>
+                    </div>
+                </div>
+
+
+                <div class="elr-section">
+                    <div class="elr-section-title amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                        Status & Action Details
+                    </div>
+                    <div class="grid-3">
+                        <div class="fld">
+                            <label for="Status">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                                Status
+                                <span class="req">*</span>
+                            </label>
+                            <select asp-for="Status" id="Status" data-rule="required">
+                                <option value="">-- Select Status --</option>
+                                <option value="Pending">🟡 Pending</option>
+                                <option value="Approved">🟢 Approved</option>
+                                <option value="Rejected">🔴 Rejected</option>
+                            </select>
+                            <div class="val-msg" id="vm-Status"></div>
+                            <span asp-validation-for="Status" class="val-msg err show"></span>
+                        </div>
+                        <div class="fld">
+                            <label for="RequestedAt">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                                Request Date
+                                <span class="req">*</span>
+                            </label>
+                            <input asp-for="RequestedAt" id="RequestedAt" type="datetime-local"
+                                   data-rule="required" />
+                            <div class="val-msg" id="vm-RequestedAt"></div>
+                            <span asp-validation-for="RequestedAt" class="val-msg err show"></span>
+                        </div>
+                        <div class="fld">
+                            <label for="ActionAt">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                                Create Date
+                            </label>
+                            <input asp-for="ActionAt" id="ActionAt" type="datetime-local" />
+                            <div class="val-msg" id="vm-ActionAt"></div>
+                        </div>
+                    </div>
+                    <div style="margin-top:18px;">
+                        <div class="fld">
+                            <label for="ActionBy">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                                Action By
+                            </label>
+                            <input asp-for="ActionBy" id="ActionBy"
+                                   placeholder="Name of approving officer" />
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="elr-actions">
+                    <a asp-action="Index" class="btn-cancel">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                        Cancel
+                    </a>
+                    <button type="button" onclick="handleSubmit()" class="btn-submit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+                        Submit Emergency Request
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+    const SVG_OK  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const SVG_ERR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+
+    const RULES = {
+        required : (v)       => v.trim() !== ''      || 'This field is required.',
+        min      : (v, n)    => +v >= +n             || `Minimum value is ${n}.`,
+        max      : (v, n)    => +v <= +n             || `Maximum value is ${n}.`,
+        minlen   : (v, n)    => v.trim().length >= +n || `At least ${n} characters required.`,
+        maxlen   : (v, n)    => v.trim().length <= +n || `Maximum ${n} characters allowed.`,
+    };
+
+    function parseRules(ruleStr) {
+        return ruleStr.split('|').map(r => {
+            const [name, arg] = r.split(':');
+            return { name, arg };
+        });
+    }
+
+    function validate(el) {
+        const ruleStr = el.dataset.rule;
+        if (!ruleStr) return true;
+        const vmEl = document.getElementById('vm-' + el.id);
+        const rules = parseRules(ruleStr);
+        for (const { name, arg } of rules) {
+            const fn = RULES[name];
+            if (!fn) continue;
+            const result = fn(el.value, arg);
+            if (result !== true) {
+                el.classList.remove('is-valid'); el.classList.add('is-invalid');
+                if (vmEl) { vmEl.innerHTML = SVG_ERR + result; vmEl.className = 'val-msg err show'; }
+                return false;
+            }
+        }
+        el.classList.remove('is-invalid'); el.classList.add('is-valid');
+        if (vmEl) { vmEl.innerHTML = SVG_OK + 'Looks good!'; vmEl.className = 'val-msg ok show'; }
+        return true;
+    }
+
+    function validateAll() {
+        const fields = document.querySelectorAll('#elrForm [data-rule]');
+        let ok = true;
+        fields.forEach(f => { if (!validate(f)) ok = false; });
+        return ok;
+    }
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+
+        const ra = document.getElementById('RequestedAt');
+        if (ra && !ra.value) {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            ra.value = now.toISOString().slice(0, 16);
+            validate(ra);
+        }
+
+        document.querySelectorAll('#elrForm [data-rule]').forEach(function (el) {
+            el.addEventListener('input',  () => { validate(el); updateSteps(); calcEMI(); });
+            el.addEventListener('change', () => { validate(el); updateSteps(); calcEMI(); });
+            el.addEventListener('blur',   () => { validate(el); updateSteps(); });
+        });
+
+
+        const reason = document.getElementById('Reason');
+        if (reason) {
+            reason.addEventListener('input', function () {
+                document.getElementById('reasonCount').textContent = this.value.length + ' / 500';
+            });
+        }
+
+
+        updateSteps();
+    });
+
+
+    function calcEMI() {
+        const P = parseFloat(document.getElementById('LoanAmount')?.value) || 0;
+        const r = parseFloat(document.getElementById('InterestRate')?.value) || 0;
+        const n = parseInt(document.getElementById('TotalEMIs')?.value)      || 0;
+        const chip = document.getElementById('emiChip');
+
+        if (P > 0 && n > 0) {
+            let emi, total;
+            if (r === 0) {
+                emi = P / n;
+            } else {
+                const rm = r / 12 / 100;
+                emi = P * rm * Math.pow(1 + rm, n) / (Math.pow(1 + rm, n) - 1);
+            }
+            total = emi * n;
+            document.getElementById('emiAmount').textContent  = '₹' + emi.toFixed(2);
+            document.getElementById('totalRepay').textContent = '₹' + total.toFixed(2);
+            chip.classList.add('show');
+        } else {
+            chip.classList.remove('show');
+        }
+    }
+
+
+    function updateSteps() {
+        const leader  = document.getElementById('RequestedLeaderId')?.classList.contains('is-valid');
+        const loan    = document.getElementById('LoanAmount')?.classList.contains('is-valid')
+                     && document.getElementById('InterestRate')?.classList.contains('is-valid')
+                     && document.getElementById('TotalEMIs')?.classList.contains('is-valid');
+        const reason  = document.getElementById('Reason')?.classList.contains('is-valid');
+        const status  = document.getElementById('Status')?.classList.contains('is-valid')
+                     && document.getElementById('RequestedAt')?.classList.contains('is-valid');
+
+        setStep(1, leader ? 'done' : 'active');
+        setStep(2, loan   ? 'done' : (leader   ? 'active' : ''));
+        setStep(3, reason ? 'done' : (loan     ? 'active' : ''));
+        setStep(4, status ? 'done' : (reason   ? 'active' : ''));
+    }
+
+    function setStep(n, state) {
+        const el = document.getElementById('step' + n);
+        if (!el) return;
+        el.className = 'step ' + state;
+    }
+
+
+    function handleSubmit() {
+        const isValid = validateAll();
+        updateSteps();
+
+        if (!isValid) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Validation Error',
+                html: '<p style="font-size:14px;color:#4b5563;">Please fix the highlighted errors before submitting.</p>',
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: 'Fix Errors',
+                customClass: { popup: 'swal-compact' }
+            });
+
+            const first = document.querySelector('#elrForm .is-invalid');
+            if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        const amt  = document.getElementById('LoanAmount')?.value || '—';
+        const emis = document.getElementById('TotalEMIs')?.value  || '—';
+        const rate = document.getElementById('InterestRate')?.value || '—';
+
+        Swal.fire({
+            title: 'Confirm Emergency Loan Request',
+            html: `
+                <div style="text-align:left;font-size:13px;line-height:1.8;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <tr style="border-bottom:1px solid #f1f5f9;">
+                            <td style="padding:6px 4px;color:#64748b;font-weight:600;">Loan Amount</td>
+                            <td style="padding:6px 4px;font-weight:800;color:#0f172a;">₹${parseFloat(amt).toLocaleString('en-IN')}</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #f1f5f9;">
+                            <td style="padding:6px 4px;color:#64748b;font-weight:600;">Interest Rate</td>
+                            <td style="padding:6px 4px;font-weight:800;color:#0f172a;">${rate}%</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px 4px;color:#64748b;font-weight:600;">Total EMIs</td>
+                            <td style="padding:6px 4px;font-weight:800;color:#0f172a;">${emis} months</td>
+                        </tr>
+                    </table>
+                    <p style="margin-top:12px;font-size:12px;color:#64748b;">Please verify all details. This request will be sent for leader approval.</p>
+                </div>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: '⚡ Yes, Submit Request',
+            cancelButtonText: 'Review Again'
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                document.getElementById('elrForm').submit();
+            }
+        });
+    }
+</script>
+

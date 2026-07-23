@@ -1,0 +1,147 @@
+﻿@model List<Thrift_Society_Management_PVR_LTD_2026.DTO.TodayEMIPaymentDto>
+
+@{
+    ViewData["Title"] = "Daily EMI Payments";
+}
+
+<div class="container-fluid mt-3">
+
+    
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-primary">
+            <i class="bi bi-calendar-check"></i> Daily EMI Payments
+        </h4>
+        <span class="badge bg-secondary fs-6">@ViewBag.DisplayDate</span>
+    </div>
+
+    
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label fw-semibold mb-1">Select Date</label>
+                    <input type="date" name="date" value="@ViewBag.SelectedDate"
+                           class="form-control form-control-sm" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+                <div class="col-auto">
+                    <a href="@Url.Action("TodayEMIPayments")" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-clockwise"></i> Today
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary shadow-sm">
+                <div class="card-body py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Total Payments</div>
+                        <div class="fs-5 fw-bold">@ViewBag.TotalCount</div>
+                    </div>
+                    <i class="bi bi-people fs-2 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success shadow-sm">
+                <div class="card-body py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Total EMI Collected</div>
+                        <div class="fs-5 fw-bold">₹ @ViewBag.TotalEMI.ToString("N2")</div>
+                    </div>
+                    <i class="bi bi-cash-stack fs-2 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning shadow-sm">
+                <div class="card-body py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Total Penalty</div>
+                        <div class="fs-5 fw-bold">₹ @ViewBag.TotalPenalty.ToString("N2")</div>
+                    </div>
+                    <i class="bi bi-exclamation-circle fs-2 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered mb-0 align-middle">
+                        <thead class="table-dark text-center">
+                            <tr>
+                                <th>Sr#</th>
+                                <th>Member Code</th>
+                                <th>Member Name</th>
+                                <th>Loan ID</th>
+                                <th>EMI Amount</th>
+                                <th>Penalty</th>
+                                <th>Total Paid</th>
+                                <th>Payment Date</th>
+                                <th>Paid On</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-center">
+                            @{
+                                int sr = 1;
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@sr</td>
+                                    <td><span class="badge bg-secondary">@item.MemberCode</span></td>
+                                    <td class="text-start fw-semibold">@item.MemberName</td>
+                                    <td>@item.LoanId</td>
+                                    <td class="text-success fw-semibold">₹ @item.EMIAmount.ToString("N2")</td>
+                                    <td class="text-danger">
+                                        @if (item.Penalty > 0)
+                                        {
+                                            <span>₹ @item.Penalty.ToString("N2")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td class="fw-bold">₹ @((item.EMIAmount + item.Penalty).ToString("N2"))</td>
+                                    <td>@item.PaymentDate?.ToString("dd MMM yyyy")</td>
+                                    <td class="text-muted small">@item.PaidOn?.ToString("dd MMM yyyy hh:mm tt")</td>
+                                </tr>
+                                sr++;
+                            }
+                        </tbody>
+                        <tfoot class="table-light fw-bold text-center">
+                            <tr>
+                                <td colspan="4">Total</td>
+                                <td class="text-success">₹ @ViewBag.TotalEMI.ToString("N2")</td>
+                                <td class="text-danger">₹ @ViewBag.TotalPenalty.ToString("N2")</td>
+                                <td>₹ @((ViewBag.TotalEMI + ViewBag.TotalPenalty).ToString("N2"))</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1"></i>
+                    <p class="mt-2">No EMI payments found for <strong>@ViewBag.DisplayDate</strong></p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

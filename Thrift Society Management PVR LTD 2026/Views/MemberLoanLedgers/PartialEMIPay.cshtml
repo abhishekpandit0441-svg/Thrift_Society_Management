@@ -1,0 +1,1919 @@
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Partial EMI Payment";
+    var loan = ViewBag.Loan as Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster;
+    var currentEMI = (int)(ViewBag.CurrentEMINumber ?? 1);
+    var totalEMIs = (int)(ViewBag.TotalEMIs ?? 0);
+    var alreadyPaid = (decimal)(ViewBag.AlreadyPaidThisEMI ?? 0);
+    var remainingThisEMI = (decimal)(ViewBag.RemainingThisEMI ?? 0);
+    var fullEMIAmt = (decimal)(ViewBag.FullEMIAmount ?? 0);
+    var loanRemaining = (decimal)(ViewBag.RemainingBalance ?? 0);
+    var penalty = (decimal)(ViewBag.Penalty ?? 0);
+    var principalRemaining = (decimal)(ViewBag.PrincipalRemaining ?? 0);
+    decimal progressPct = fullEMIAmt > 0 ? Math.Round(alreadyPaid / fullEMIAmt * 100, 1) : 0;
+    decimal loanProgressPct = loan != null && loan.TotalPayable > 0
+        ? Math.Round((loan.TotalPayable - loanRemaining) / loan.TotalPayable * 100, 1) : 0;
+    int overdueEMIs = loan?.OverdueEMIs ?? 0;
+    int paidEMIs = loan?.PaidEMIs ?? 0;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link href="~/css/partialemipay.css" rel="stylesheet" />
+
+
+<div class="page-wrap">
+
+   
+    <div class="top-nav">
+        <a asp-action="MemberDashboard"
+           asp-controller="Members"
+           asp-route-memberCode="@ViewBag.MemberCode" class="back-btn">
+            <i class="bi bi-arrow-left"></i> Back to MemberDashboard
+        </a>
+        <div class="pemi-nav-pills">
+            @if (overdueEMIs > 0)
+            {
+                <span class="pill pill-red"><i class="bi bi-exclamation-triangle-fill"></i> @overdueEMIs Overdue EMIs</span>
+            }
+            @if (penalty > 0)
+            {
+                <span class="pill pill-amber"><i class="bi bi-clock-fill"></i> Late Payment</span>
+            }
+            else
+            {
+                <span class="pill pill-green"><i class="bi bi-check-circle-fill"></i> On Time</span>
+            }
+            <span class="pill pill-blue">EMI @currentEMI of @totalEMIs</span>
+        </div>
+    </div>
+
+   
+    <div class="page-title">
+        <h1>Thrift Society <em>EMI Repayment Portal</em></h1>
+        <p>
+            <span><i class="bi bi-hash"></i> Loan #@Model.LoanId</span>
+            <span>·</span>
+            <span><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("dd MMM yyyy")</span>
+            @if (loan?.LoanType != null)
+            {
+                <span>·</span>
+                <span><i class="bi bi-tag"></i> @loan.LoanType Loan</span>
+            }
+        </p>
+    </div>
+
+   
+    <div class="member-card">
+        <div class="mc-inner">
+            <div class="mc-av-col">
+                <div class="mc-av">
+                    <img src="@(!string.IsNullOrEmpty(ViewBag?.Photo) ? Url.Content(ViewBag?.Photo) : "/images/default-user.png")"
+                         alt="Member Photo"
+                         class="relative w-24 h-24 rounded-full object-cover border-4 border-white shadow-2xl" />
+                  
+                    <div class="mc-av-dot"><i class="bi bi-check-lg"></i></div>
+                </div>
+            </div>
+            <div class="mc-info-col">
+                <div class="mc-name">@ViewBag.MemberName</div>
+                <div class="mc-tags">
+                    <span class="mc-tag"><i class="bi bi-person-badge"></i> @ViewBag.MemberCode</span>
+                    <span class="mc-tag"><i class="bi bi-bank"></i> Loan #@Model.LoanId</span>
+                    <span class="mc-tag"><i class="bi bi-percent"></i> @loan?.InterestRate% p.a.</span>
+                    <span class="mc-tag"><i class="bi bi-calendar-event"></i> Since @loan?.StartDate.ToString("MMM yyyy")</span>
+                    <span class="mc-tag"><i class="bi bi-calendar-range"></i> @totalEMIs Month Tenure</span>
+                    <span class="mc-tag"><i class="bi bi-check2-all"></i> @paidEMIs EMIs Paid</span>
+                </div>
+                <div class="mc-bar-row">
+                    <div class="mc-bar-track">
+                        <div class="mc-bar-fill" style="width:@loanProgressPct%"></div>
+                    </div>
+                    <span class="mc-bar-lbl">@loanProgressPct% Repaid</span>
+                </div>
+            </div>
+            <div class="mc-stats-col">
+                <div class="mcs-row">
+                    <span class="mcs-lbl">Loan Amount</span>
+                    <span class="mcs-val blue">₹@((loan?.LoanAmount ?? 0).ToString("N0"))</span>
+                </div>
+                <div class="mc-div"></div>
+                <div class="mcs-row">
+                    <span class="mcs-lbl">Total Payable</span>
+                    <span class="mcs-val">₹@((loan?.TotalPayable ?? 0).ToString("N0"))</span>
+                </div>
+                <div class="mc-div"></div>
+                <div class="mcs-row">
+                    <span class="mcs-lbl">Amount Paid</span>
+                    <span class="mcs-val green">₹@(((loan?.TotalPayable ?? 0) - loanRemaining).ToString("N0"))</span>
+                </div>
+                <div class="mc-div"></div>
+                <div class="mcs-row">
+                    <span class="mcs-lbl">Outstanding</span>
+                    <span class="mcs-val red">₹@loanRemaining.ToString("N0")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <div class="stats-grid">
+        <div class="sbox sb-blue">
+            <div class="sbox-ico"><i class="bi bi-calendar-check"></i></div>
+            <div class="sbox-lbl">Current Installment</div>
+            <div class="sbox-val">#@currentEMI</div>
+            <div class="sbox-sub">of @totalEMIs total EMIs</div>
+        </div>
+        <div class="sbox sb-amber">
+            <div class="sbox-ico"><i class="bi bi-cash-stack"></i></div>
+            <div class="sbox-lbl">Monthly EMI</div>
+            <div class="sbox-val">₹@fullEMIAmt.ToString("N0")</div>
+            <div class="sbox-sub">Fixed installment</div>
+        </div>
+        <div class="sbox sb-green">
+            <div class="sbox-ico"><i class="bi bi-check2-circle"></i></div>
+            <div class="sbox-lbl">Paid This EMI</div>
+            <div class="sbox-val">₹@alreadyPaid.ToString("N0")</div>
+            <div class="sbox-sub">Partial payments made</div>
+        </div>
+        <div class="sbox sb-red">
+            <div class="sbox-ico"><i class="bi bi-hourglass-split"></i></div>
+            <div class="sbox-lbl">Balance Due</div>
+            <div class="sbox-val">₹@remainingThisEMI.ToString("N0")</div>
+            <div class="sbox-sub">Remaining for EMI #@currentEMI</div>
+        </div>
+    </div>
+
+   
+    <div class="prog-card">
+        <div class="pc-head">
+            <div>
+                <div class="pc-ttl">EMI <span>#@currentEMI</span> — Payment Progress</div>
+                <div class="pc-due"><i class="bi bi-calendar-event"></i> Due Date: @loan?.StartDate.AddMonths(currentEMI - 1).ToString("dd MMMM yyyy")</div>
+            </div>
+            <div class="pc-pct" id="progressLabel">@progressPct%</div>
+        </div>
+        <div class="prog-track">
+            <div class="prog-fill" id="progressFill" style="width:@progressPct%"></div>
+        </div>
+        <div class="prog-lbls">
+            <span class="prog-lbl green"><i class="bi bi-check-circle"></i> Paid: ₹@alreadyPaid.ToString("N2")</span>
+            <span class="prog-lbl blue"><i class="bi bi-clock"></i> Remaining: ₹@remainingThisEMI.ToString("N2")</span>
+        </div>
+    </div>
+  
+   
+    @if (penalty > 0)
+    {
+        <div class="alert-penalty">
+            <i class="bi bi-exclamation-triangle-fill al-ico-red"></i>
+            <div>
+                <div class="al-ttl">Late Payment Penalty Applied</div>
+                <div class="al-body">@ViewBag.PenaltyDesc &nbsp;—&nbsp; Penalty Amount: <strong>₹@penalty.ToString("N2")</strong></div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert-ok">
+            <i class="bi bi-check-circle-fill al-ico-grn"></i>
+            Payment is on time — No late penalty applicable!
+        </div>
+    }
+
+  
+    <form asp-action="PartialEMIPay" method="post" id="partialForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MemberId" />
+        <input type="hidden" asp-for="LoanId" />
+        <input type="hidden" asp-for="EMINumber" />
+        <input type="hidden" asp-for="IsDeleted" />
+        <input type="hidden" asp-for="IsClosed" />
+        <input type="hidden" asp-for="IsFullEMIPaid" id="IsFullEMIPaid" />
+
+      
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-head-l">
+                    <div class="sec-step">01</div>
+                    <span class="sec-ttl">Enter Payment Amount</span>
+                </div>
+                <span class="pemi-badge bdg-blue">EMI #@currentEMI of @totalEMIs</span>
+            </div>
+            <div class="sec-body">
+                <label class="f-lbl">Amount to Pay <span class="req">*</span></label>
+                <div class="amt-wrap">
+                    <span class="amt-pre">₹</span>
+                    <input asp-for="LoanCr" type="number" step="0.01" id="payAmount"
+                           placeholder="0.00" class="f-in"
+                           max="@remainingThisEMI" value="@remainingThisEMI" />
+                    <p class="mt-2 text-sm font-semibold text-red-600 flex items-start gap-2">
+                        <i class="bi bi-exclamation-triangle-fill text-red-600"></i>
+                        Please verify the amount carefully before submitting. Once payment is recorded, it cannot be modified or deleted.
+                    </p>
+                </div>
+                <div class="qrow">
+                    <button type="button" class="qbtn" onclick="setAmt(500)">₹500</button>
+                    <button type="button" class="qbtn" onclick="setAmt(1000)">₹1,000</button>
+                    <button type="button" class="qbtn" onclick="setAmt(2000)">₹2,000</button>
+                    <button type="button" class="qbtn" onclick="setAmt(5000)">₹5,000</button>
+                    <button type="button" class="qbtn" onclick="setAmt(@(remainingThisEMI / 2))">
+                        Pay Half — ₹@((remainingThisEMI / 2).ToString("N0"))
+                    </button>
+                    <button type="button" class="qbtn full" onclick="setAmt(@remainingThisEMI)">
+                        <i class="bi bi-check-all"></i> Pay Full Due — ₹@remainingThisEMI.ToString("N0")
+                    </button>
+                </div>
+                <div class="cstrip" id="cstrip"></div>
+                <span asp-validation-for="LoanCr" class="field-error"></span>
+
+                <div class="tiles">
+                    <div class="dtile">
+                        <div class="dtile-l">Monthly EMI (Ref)</div>
+                        <div class="dtile-v blue">₹@fullEMIAmt.ToString("N2")</div>
+                    </div>
+                    <div class="dtile">
+                        <div class="dtile-l">Interest Component</div>
+                        <div class="dtile-v indigo" id="intDisp">₹@(Model.InterestPart?.ToString("N2") ?? "0.00")</div>
+                    </div>
+                    <div class="dtile">
+                        <div class="dtile-l">Principal Component</div>
+                        <div class="dtile-v violet" id="prinDisp">₹@(Model.PrincipalPart?.ToString("N2") ?? "0.00")</div>
+                    </div>
+                    <div class="dtile">
+                        <div class="dtile-l">Loan Balance After Pay</div>
+                        <div class="dtile-v" id="balDisp">₹@(Model.Balance?.ToString("N2") ?? "0.00")</div>
+                    </div>
+                    <div class="dtile">
+                        <div class="dtile-l">Principal Balance</div>
+                        <div class="dtile-v" id="pbDisp">₹@(Model.PrincipalBalance?.ToString("N2") ?? "0.00")</div>
+                    </div>
+                    <div class="dtile">
+                        <div class="dtile-l">Late Penalty</div>
+                        <div class="dtile-v @(penalty > 0 ? "red" : "green")">
+                            @(penalty > 0 ? $"₹{penalty:N2}" : "None ✓")
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" asp-for="InterestPart" id="intField" />
+                <input type="hidden" asp-for="PrincipalPart" id="prinField" />
+                <input type="hidden" asp-for="Balance" id="balField" />
+                <input type="hidden" asp-for="PrincipalBalance" id="pbField" />
+                <input type="hidden" asp-for="LoanDr" id="drField" />
+                <input type="hidden" asp-for="InterestRate" value="@Model.InterestRate" />
+                <input type="hidden" asp-for="EMIDate" value="@Model.EMIDate?.ToString("yyyy-MM-ddTHH:mm:ss")" />
+                <input type="hidden" asp-for="TotalPaidAmount" id="tpField" />
+                <input type="hidden" asp-for="CumulativePaid" value="@Model.CumulativePaid" />
+                <input type="hidden" asp-for="PayEMIAmount" value="@fullEMIAmt" />
+                <input type="hidden" asp-for="VoucherNo" />
+                <input type="hidden" asp-for="PaymentDate" />
+            </div>
+        </div>
+
+        <!-- PAYMENT HISTORY -->
+        @if (alreadyPaid > 0)
+        {
+            <div class="sec-card">
+                <div class="sec-head">
+                    <div class="sec-head-l">
+                        <div class="sec-step" style="background:var(--green-d);border-color:var(--green-m);color:var(--green)">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <span class="sec-ttl">Previous Payments for EMI #@currentEMI</span>
+                    </div>
+                    <span class="pemi-badge bdg-green">₹@alreadyPaid.ToString("N2") paid so far</span>
+                </div>
+                <div style="overflow-x:auto">
+                    <table class="htable">
+                        <thead>
+                            <tr>
+                                <th>Payment Date</th>
+                                <th>Voucher No.</th>
+                                <th>Amount Paid</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in loan?.MemberLoanLedgers?
+                                                    .Where(x => x.EMINumber == currentEMI && !x.IsDeleted)
+                                                    .OrderBy(x => x.Id) ?? Enumerable.Empty<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>())
+                            {
+                                <tr>
+                                    <td>@entry.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                    <td>@entry.VoucherNo</td>
+                                    <td class="cr">₹@entry.LoanCr.ToString("N2")</td>
+                                    <td>
+                                        @if (entry.IsFullEMIPaid)
+                                        {
+                                            <span class="pemi-badge bdg-green">Full EMI</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="pemi-badge bdg-amber">Partial</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- STEP 2 — PAYMENT METHOD -->
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-head-l">
+                    <div class="sec-step">02</div>
+                    <span class="sec-ttl">Select Payment Method</span>
+                </div>
+                <span class="pemi-badge bdg-violet">Required</span>
+            </div>
+            <div class="sec-body">
+                <div>
+                    <label class="f-lbl">Payment Method <span class="req">*</span></label>
+                    <select asp-for="TransactionMode" id="TransactionMode" class="f-sel" required>
+                        <option value="">— Choose Payment Method —</option>
+                        <option value="Cash"> Cash</option>
+                        <option value="UPI"> UPI / Online Transfer</option>
+                        <option value="BankTransfer"> Bank Transfer (NEFT / IMPS)</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                    <span asp-validation-for="TransactionMode" class="field-error"></span>
+                </div>
+
+                <div id="UPISection" class="mode-sec">
+                    <div class="mode-sec-ttl"><i class="bi bi-phone-fill"></i> UPI Transaction Details</div>
+                    <div class="fg">
+                        <div>
+                            <label class="f-lbl">UPI ID</label>
+                            <input asp-for="UpiId" class="f-in" placeholder="example@upi" />
+                        </div>
+                        <div>
+                            <label class="f-lbl">Reference / UTR Number</label>
+                            <input asp-for="UpiReferenceNumber" class="f-in" placeholder="12-digit UTR number" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="BankSection" class="mode-sec">
+                    <div class="mode-sec-ttl"><i class="bi bi-bank2"></i> Bank Transfer Details</div>
+                    <div class="fg">
+                        <div class="s2">
+                            <label class="f-lbl">Bank Name</label>
+                            <input asp-for="BankName" class="f-in" placeholder="e.g. State Bank of India, HDFC Bank" />
+                        </div>
+                        <div>
+                            <label class="f-lbl">Account Number</label>
+                            <input asp-for="AccountNumber" class="f-in" placeholder="Account number" />
+                        </div>
+                        <div>
+                            <label class="f-lbl">IFSC Code</label>
+                            <input asp-for="IFSC" class="f-in" placeholder="e.g. SBIN0001234" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ChequeSection" class="mode-sec">
+                    <div class="mode-sec-ttl"><i class="bi bi-file-earmark-text-fill"></i> Cheque Details</div>
+                    <div class="fg">
+                        <div>
+                            <label class="f-lbl">Cheque Number</label>
+                            <input asp-for="ChequeNumber" class="f-in" placeholder="Cheque number" />
+                        </div>
+                        <div>
+                            <label class="f-lbl">Cheque Date</label>
+                            <input asp-for="ChequeDate" type="date" class="f-in" />
+                        </div>
+                        <div class="s2">
+                            <label class="f-lbl">Issuing Bank</label>
+                            <input asp-for="IssuingBank" class="f-in" placeholder="Bank name as printed on cheque" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3 — NOTES & REMARKS -->
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-head-l">
+                    <div class="sec-step">03</div>
+                    <span class="sec-ttl">Notes &amp; Remarks</span>
+                </div>
+                <span class="pemi-badge bdg-green">Optional</span>
+            </div>
+            <div class="sec-body">
+                <div class="fg">
+                    <div class="s2">
+                        <label class="f-lbl">Transaction Reference (Auto-generated)</label>
+                        <input type="text" asp-for="Description" readonly class="f-in" value="@ViewBag.PenaltyDesc" />
+                    </div>
+                    <div class="s2">
+                        <label class="f-lbl">Additional Remarks</label>
+                        <textarea asp-for="Remarks" class="f-ta"
+                                  placeholder="Add any notes or comments here..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="form-footer">
+
+                <input type="hidden" asp-for="CreatedAt" value="@DateTime.Now.ToString("o")" />
+                <input type="hidden" asp-for="CreatedBy" value="@(User.Identity?.Name ?? "Admin")" />
+
+                <div style="background:#f8f9ff; padding:12px 16px; border-radius:10px; border:1px solid #eee; margin-top:10px;">
+
+                    <div style="font-size:0.85rem; color:#555; margin-bottom:4px;">
+                        <i class="bi bi-clock"></i>
+                        <strong>Created At:</strong>
+                        @(Model.CreatedAt == default
+                                                ? DateTime.Now.ToString("dd MMM yyyy hh:mm tt")
+                                                : Model.CreatedAt.ToString("dd MMM yyyy hh:mm tt"))
+                    </div>
+
+                    <div style="font-size:0.85rem; color:#555;">
+                        <i class="bi bi-person"></i>
+                        <strong>Record By:</strong>
+                        @(string.IsNullOrEmpty(Model.CreatedBy)
+                                                ? (User.Identity?.Name ?? "Admin")
+                                                : Model.CreatedBy)
+                    </div>
+
+                </div>
+
+                <a asp-action="Index" asp-controller="LoanMasters" class="btn-cancel">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+
+                <button type="button" id="saveBtn" class="btn-pay">
+                    <i class="bi bi-check-lg"></i> Save Payment
+                </button>
+
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const fullEMI   = @fullEMIAmt;
+            const aPaid     = @alreadyPaid;
+            const remDue    = @remainingThisEMI;
+            const loanRem   = @loanRemaining;
+            const pen       = @penalty;
+            const prevBal   = @(Model.Balance ?? 0);
+            const prevPBal  = @(Model.PrincipalBalance ?? 0);
+            const iRate     = @(Model.InterestRate ?? 0);
+            const remPrin   = @principalRemaining;
+            const emiNum    = @currentEMI;
+
+            const payEl  = document.getElementById('payAmount');
+            const pFill  = document.getElementById('progressFill');
+            const pLbl   = document.getElementById('progressLabel');
+            const strip  = document.getElementById('cstrip');
+            const fflag  = document.getElementById('IsFullEMIPaid');
+
+            const fmt = n => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            window.setAmt = (a) => { payEl.value = Math.min(parseFloat(a), remDue).toFixed(2); calc(); };
+
+            function calc() {
+                const val  = parseFloat(payEl.value) || 0;
+                const safe = Math.min(val, loanRem);
+                const cum  = aPaid + safe;
+                const pct  = Math.min(100, fullEMI > 0 ? (cum / fullEMI) * 100 : 0);
+                pFill.style.width = pct.toFixed(1) + '%';
+                pLbl.textContent  = pct.toFixed(1) + '%';
+                const done = cum >= fullEMI;
+                fflag.value = done ? 'true' : 'false';
+
+                strip.className = 'cstrip';
+                strip.innerHTML = '';
+                if (val > 0) {
+                    if (done) {
+                        strip.className = 'cstrip complete';
+                        strip.innerHTML = '<i class="bi bi-check-circle-fill"></i>&nbsp; This payment will fully complete EMI #' + emiNum + '!';
+                    } else {
+                        strip.className = 'cstrip partial';
+                        strip.innerHTML = '<i class="bi bi-hourglass-split"></i>&nbsp; Partial payment — still ₹' + fmt(Math.max(0, fullEMI - cum)) + ' remaining to complete EMI #' + emiNum;
+                    }
+                }
+
+                const fullInt  = Math.round((remPrin * iRate) / 1200 * 100) / 100;
+                const fullPrin = Math.max(0, fullEMI - fullInt);
+                const ratio    = fullEMI > 0 ? safe / fullEMI : 0;
+                const iP = done ? fullInt  : Math.round(fullInt  * ratio * 100) / 100;
+                const pP = done ? fullPrin : Math.round(fullPrin * ratio * 100) / 100;
+
+                document.getElementById('intField').value  = iP.toFixed(2);
+                document.getElementById('prinField').value = pP.toFixed(2);
+                document.getElementById('intDisp').textContent  = '₹' + fmt(iP);
+                document.getElementById('prinDisp').textContent = '₹' + fmt(pP);
+
+                const nBal  = Math.max(0, prevBal - safe);
+                const nPBal = Math.max(0, prevPBal - pP);
+                document.getElementById('balField').value = nBal.toFixed(2);
+                document.getElementById('pbField').value  = nPBal.toFixed(2);
+                document.getElementById('drField').value  = nBal.toFixed(2);
+                document.getElementById('balDisp').textContent = '₹' + fmt(nBal);
+                document.getElementById('pbDisp').textContent  = '₹' + fmt(nPBal);
+                document.getElementById('tpField').value = (safe + (done ? pen : 0)).toFixed(2);
+            }
+
+            payEl.addEventListener('input', calc);
+            calc();
+
+            document.getElementById('TransactionMode').addEventListener('change', function () {
+                ['UPISection','BankSection','ChequeSection'].forEach(id => document.getElementById(id).style.display = 'none');
+                if      (this.value === 'UPI')          document.getElementById('UPISection').style.display  = 'block';
+                else if (this.value === 'BankTransfer') document.getElementById('BankSection').style.display = 'block';
+                else if (this.value === 'Cheque')       document.getElementById('ChequeSection').style.display = 'block';
+            });
+
+            document.getElementById('saveBtn').addEventListener('click', function () {
+                const v    = parseFloat(payEl.value) || 0;
+                const mode = document.getElementById('TransactionMode').value;
+                const done = document.getElementById('IsFullEMIPaid').value === 'true';
+                const ml   = { Cash:'💵 Cash', UPI:'📱 UPI', BankTransfer:'🏦 Bank Transfer', Cheque:'📃 Cheque' };
+
+                if (v <= 0) { Swal.fire({ icon:'warning', title:'Amount Required', text:'Please enter the payment amount.', confirmButtonColor:'#2563eb' }); payEl.focus(); return; }
+                if (!mode)  { Swal.fire({ icon:'warning', title:'Payment Method Required', text:'Please select a payment method.', confirmButtonColor:'#2563eb' }); return; }
+
+                if (mode === 'UPI') {
+                    if (!document.querySelector('[name="UpiId"]')?.value?.trim() || !document.querySelector('[name="UpiReferenceNumber"]')?.value?.trim())
+                        { Swal.fire({ icon:'warning', title:'UPI Details Incomplete', text:'Please enter UPI ID and Reference Number.', confirmButtonColor:'#2563eb' }); return; }
+                } else if (mode === 'BankTransfer') {
+                    if (!document.querySelector('[name="BankName"]')?.value?.trim() || !document.querySelector('[name="AccountNumber"]')?.value?.trim() || !document.querySelector('[name="IFSC"]')?.value?.trim())
+                        { Swal.fire({ icon:'warning', title:'Bank Details Incomplete', text:'Please fill Bank Name, Account Number and IFSC Code.', confirmButtonColor:'#2563eb' }); return; }
+                } else if (mode === 'Cheque') {
+                    if (!document.querySelector('[name="ChequeNumber"]')?.value?.trim() || !document.querySelector('[name="ChequeDate"]')?.value?.trim() || !document.querySelector('[name="IssuingBank"]')?.value?.trim())
+                        { Swal.fire({ icon:'warning', title:'Cheque Details Incomplete', text:'Please fill Cheque Number, Date and Issuing Bank.', confirmButtonColor:'#2563eb' }); return; }
+                }
+
+                Swal.fire({
+                    title: done
+                        ? '<span style="color:#059669;font-family:Plus Jakarta Sans,sans-serif">Full EMI Payment — Confirm</span>'
+                        : '<span style="color:#b45309;font-family:Plus Jakarta Sans,sans-serif">Partial Payment — Confirm</span>',
+                    html: `<div style="font-family:Fira Code,monospace;font-size:13px;text-align:left">
+                        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e1e7f0">
+                            <span style="color:#94a3b8">Member</span>
+                            <span style="font-weight:700;color:#0f172a">@ViewBag.MemberName</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e1e7f0">
+                            <span style="color:#94a3b8">Pay Amount</span>
+                            <span style="color:#2563eb;font-weight:700;font-size:1.1em">₹${fmt(v)}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e1e7f0">
+                            <span style="color:#94a3b8">EMI Status</span>
+                            <span style="color:${done ? '#059669' : '#b45309'};font-weight:700">${done ? '✅ Full EMI Paid' : '⏳ Partial Payment'}</span>
+                        </div>
+                        ${pen > 0 && done ? `<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e1e7f0"><span style="color:#94a3b8">Late Penalty</span><span style="color:#dc2626;font-weight:700">₹${fmt(pen)}</span></div>` : ''}
+                        <div style="display:flex;justify-content:space-between;padding:9px 0">
+                            <span style="color:#94a3b8">Payment Method</span>
+                            <span style="color:#4f46e5;font-weight:700">${ml[mode]}</span>
+                        </div>
+                    </div>`,
+                    icon: done ? 'success' : 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Confirm & Save',
+                    cancelButtonText:  'Go Back',
+                    reverseButtons: true,
+                    confirmButtonColor: '#2563eb',
+                    cancelButtonColor:  '#94a3b8'
+                }).then(r => { if (r.isConfirmed) document.getElementById('partialForm').submit(); });
+            });
+        })();
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Partial EMI Payment";
+    var loan = ViewBag.Loan as ERP_Drift_Society.Models.Loan_Model.LoanMaster;
+    var currentEMI = (int)(ViewBag.CurrentEMINumber ?? 1);
+    var totalEMIs = (int)(ViewBag.TotalEMIs ?? 0);
+    var alreadyPaid = (decimal)(ViewBag.AlreadyPaidThisEMI ?? 0);
+    var remainingThisEMI = (decimal)(ViewBag.RemainingThisEMI ?? 0);
+    var fullEMIAmt = (decimal)(ViewBag.FullEMIAmount ?? 0);
+    var loanRemaining = (decimal)(ViewBag.RemainingBalance ?? 0);
+    var penalty = (decimal)(ViewBag.Penalty ?? 0);
+    decimal progressPct = fullEMIAmt > 0 ? Math.Round(alreadyPaid / fullEMIAmt * 100, 1) : 0;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<style>
+    :root {
+        --bg: #0d1117;
+        --surface: #161b24;
+        --card: #1c2333;
+        --border: #262f3e;
+        --border-b: #2e3a50;
+        --teal: #00b896;
+        --teal-d: rgba(0,184,150,.12);
+        --teal-m: rgba(0,184,150,.3);
+        --amber: #f59e0b;
+        --amber-d: rgba(245,158,11,.12);
+        --amber-m: rgba(245,158,11,.3);
+        --violet: #8b5cf6;
+        --violet-d: rgba(139,92,246,.12);
+        --green: #10b981;
+        --green-d: rgba(16,185,129,.12);
+        --green-m: rgba(16,185,129,.3);
+        --red: #f43f5e;
+        --red-d: rgba(244,63,94,.12);
+        --red-m: rgba(244,63,94,.3);
+        --sky: #38bdf8;
+        --text: #e2e8f0;
+        --text-m: #94a3b8;
+        --text-s: #4a5568;
+        --mono: 'IBM Plex Mono',monospace;
+        --sans: 'IBM Plex Sans',sans-serif;
+    }
+
+    body {
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--text);
+    }
+
+    /* ─ PAGE ─ */
+    .pemi-page {
+        max-width: 860px;
+        margin: 40px auto 80px;
+        padding: 0 20px;
+    }
+
+    /* ─ BACK ─ */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: .74rem;
+        font-weight: 600;
+        color: var(--text-m);
+        text-decoration: none;
+        padding: 7px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition: all .2s;
+        margin-bottom: 28px;
+    }
+
+        .back-link:hover {
+            color: var(--teal);
+            border-color: var(--teal);
+            background: var(--teal-d);
+        }
+
+        .back-link svg {
+            width: 14px;
+            height: 14px;
+            transition: transform .2s;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+    /* ─ PAGE TITLE ─ */
+    .page-title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .page-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg,#1e3a5f,#0d2137);
+        border: 1px solid var(--border-b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--amber);
+        box-shadow: 0 4px 14px rgba(245,158,11,.2);
+    }
+
+    .page-title h1 {
+        font-family: 'Bebas Neue',sans-serif;
+        font-size: 1.8rem;
+        letter-spacing: .04em;
+        color: var(--text);
+    }
+
+    .page-title p {
+        font-size: .8rem;
+        color: var(--text-m);
+        margin-top: 2px;
+    }
+
+    /* ─ CARD ─ */
+    .pemi-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .pemi-header {
+        padding: 16px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .pemi-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .dot-amber {
+        background: var(--amber);
+        box-shadow: 0 0 0 3px var(--amber-d);
+    }
+
+    .dot-teal {
+        background: var(--teal);
+        box-shadow: 0 0 0 3px var(--teal-d);
+    }
+
+    .dot-red {
+        background: var(--red);
+        box-shadow: 0 0 0 3px var(--red-d);
+    }
+
+    .dot-green {
+        background: var(--green);
+        box-shadow: 0 0 0 3px var(--green-d);
+    }
+
+    .dot-violet {
+        background: var(--violet);
+        box-shadow: 0 0 0 3px var(--violet-d);
+    }
+
+    .pemi-header-left span {
+        font-family: var(--mono);
+        font-size: .68rem;
+        font-weight: 600;
+        color: var(--text-m);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .section-badge {
+        font-family: var(--mono);
+        font-size: .62rem;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 6px;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .badge-amber {
+        background: var(--amber-d);
+        color: var(--amber);
+        border: 1px solid var(--amber-m);
+    }
+
+    .badge-teal {
+        background: var(--teal-d);
+        color: var(--teal);
+        border: 1px solid var(--teal-m);
+    }
+
+    .badge-red {
+        background: var(--red-d);
+        color: var(--red);
+        border: 1px solid var(--red-m);
+    }
+
+    .badge-green {
+        background: var(--green-d);
+        color: var(--green);
+        border: 1px solid var(--green-m);
+    }
+
+    .pemi-body {
+        padding: 24px;
+    }
+
+    /* ─ STATS ROW ─ */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:640px) {
+        .stats-row
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    }
+
+    .stat-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+        }
+
+    .stat-amber::before {
+        background: var(--amber);
+    }
+
+    .stat-teal::before {
+        background: var(--teal);
+    }
+
+    .stat-red::before {
+        background: var(--red);
+    }
+
+    .stat-green::before {
+        background: var(--green);
+    }
+
+    .stat-label {
+        font-family: var(--mono);
+        font-size: .6rem;
+        font-weight: 600;
+        color: var(--text-s);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .stat-val {
+        font-family: 'Bebas Neue',sans-serif;
+        font-size: 1.35rem;
+        letter-spacing: .03em;
+        line-height: 1;
+    }
+
+    .stat-amber .stat-val {
+        color: var(--amber);
+    }
+
+    .stat-teal .stat-val {
+        color: var(--teal);
+    }
+
+    .stat-red .stat-val {
+        color: var(--red);
+    }
+
+    .stat-green .stat-val {
+        color: var(--green);
+    }
+
+    .stat-sub {
+        font-family: var(--mono);
+        font-size: .65rem;
+        color: var(--text-s);
+        margin-top: 3px;
+    }
+
+    /* ─ EMI PROGRESS BAR ─ */
+    .emi-progress-wrap {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+    }
+
+    .emi-prog-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+        .emi-prog-header span {
+            font-family: var(--mono);
+            font-size: .7rem;
+            font-weight: 600;
+            color: var(--text-m);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .emi-prog-header strong {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 1.1rem;
+            color: var(--amber);
+            letter-spacing: .03em;
+        }
+
+    .prog-track {
+        width: 100%;
+        height: 10px;
+        background: rgba(255,255,255,.06);
+        border-radius: 100px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .prog-fill {
+        height: 100%;
+        border-radius: 100px;
+        background: linear-gradient(90deg, var(--amber), var(--green));
+        transition: width .6s cubic-bezier(.4,0,.2,1);
+        position: relative;
+    }
+
+        .prog-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 0 3px rgba(16,185,129,.3);
+        }
+
+    .prog-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-family: var(--mono);
+        font-size: .68rem;
+        color: var(--text-s);
+    }
+
+        .prog-labels .paid-label {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .prog-labels .due-label {
+            color: var(--amber);
+            font-weight: 600;
+        }
+
+    /* ─ PARTIAL HISTORY TABLE ─ */
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--mono);
+        font-size: .78rem;
+    }
+
+        .history-table th {
+            padding: 8px 12px;
+            text-align: left;
+            color: var(--text-s);
+            font-size: .62rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,.03);
+            color: var(--text-m);
+        }
+
+            .history-table td.credit {
+                color: var(--green);
+                font-weight: 600;
+            }
+
+    .history-empty {
+        text-align: center;
+        padding: 20px;
+        font-family: var(--mono);
+        font-size: .75rem;
+        color: var(--text-s);
+    }
+
+    /* ─ ALERT BOXES ─ */
+    .alert-penalty {
+        background: rgba(244,63,94,.08);
+        border: 1px solid var(--red-m);
+        border-left: 3px solid var(--red);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+        .alert-penalty i {
+            color: var(--red);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+    .alert-penalty-text {
+        flex: 1;
+    }
+
+        .alert-penalty-text h6 {
+            font-family: var(--mono);
+            font-size: .72rem;
+            font-weight: 600;
+            color: var(--red);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .alert-penalty-text p {
+            font-size: .82rem;
+            color: var(--text-m);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+    .alert-ok {
+        background: rgba(16,185,129,.06);
+        border: 1px solid var(--green-m);
+        border-left: 3px solid var(--green);
+        border-radius: 10px;
+        padding: 12px 18px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: .75rem;
+        color: var(--green);
+        font-weight: 600;
+    }
+
+    /* ─ GRID ─ */
+    .pemi-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .pemi-span-2 {
+        grid-column: span 2;
+    }
+    @@media(max - width:600px) {
+        .pemi-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .pemi-span-2 {
+        grid-column: span 1;
+    }
+
+    }
+
+    /* ─ FIELD ─ */
+    .pemi-field label {
+        display: block;
+        font-family: var(--mono);
+        font-size: .64rem;
+        font-weight: 600;
+        color: var(--text-s);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+    }
+
+    .req {
+        color: var(--red);
+        margin-left: 2px;
+    }
+
+    .pemi-input, .pemi-select {
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: .88rem;
+        outline: none;
+        transition: border-color .2s,box-shadow .2s;
+        appearance: none;
+    }
+
+        .pemi-input::placeholder {
+            color: var(--text-s);
+        }
+
+        .pemi-input:focus, .pemi-select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px var(--teal-m);
+        }
+
+        .pemi-input[readonly] {
+            background: rgba(0,0,0,.15);
+            color: var(--text-m);
+            cursor: not-allowed;
+        }
+
+    /* PARTIAL AMOUNT INPUT — special */
+    .partial-amount-wrap {
+        position: relative;
+    }
+
+    .partial-prefix {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--mono);
+        font-size: .9rem;
+        font-weight: 700;
+        color: var(--amber);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .partial-amount-wrap .pemi-input {
+        padding-left: 28px;
+        font-family: var(--mono);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--amber);
+        border-color: var(--amber-m);
+        background: var(--amber-d);
+    }
+
+        .partial-amount-wrap .pemi-input:focus {
+            border-color: var(--amber);
+            box-shadow: 0 0 0 3px var(--amber-m);
+        }
+
+    /* QUICK PAY BUTTONS */
+    .quick-pay {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .quick-btn {
+        padding: 5px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: .72rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-m);
+        transition: all .2s;
+        letter-spacing: .04em;
+    }
+
+        .quick-btn:hover {
+            border-color: var(--amber);
+            color: var(--amber);
+            background: var(--amber-d);
+        }
+
+        .quick-btn.full {
+            border-color: var(--green);
+            color: var(--green);
+            background: var(--green-d);
+        }
+
+            .quick-btn.full:hover {
+                background: rgba(16,185,129,.2);
+            }
+
+    /* COMPLETION PREVIEW */
+    .completion-strip {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-family: var(--mono);
+        font-size: .76rem;
+        transition: all .3s;
+    }
+
+        .completion-strip.will-complete {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--green-d);
+            border-color: var(--green-m);
+            color: var(--green);
+        }
+
+        .completion-strip.partial-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--amber-d);
+            border-color: var(--amber-m);
+            color: var(--amber);
+        }
+
+    .field-error {
+        font-size: .72rem;
+        color: var(--red);
+        margin-top: 5px;
+        font-weight: 500;
+    }
+
+    /* PEMI SELECT */
+    .pemi-select {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px;
+    }
+
+        .pemi-select option {
+            background: var(--card);
+        }
+
+    /* SECTION BLOCKS inside payment mode */
+    .mode-section {
+        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+        margin-top: 12px;
+    }
+
+        .mode-section h6 {
+            font-family: var(--mono);
+            font-size: .68rem;
+            font-weight: 600;
+            color: var(--text-m);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+    /* FOOTER */
+    .pemi-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 20px 24px;
+        background: rgba(0,0,0,.15);
+        border-top: 1px solid var(--border);
+    }
+
+    .btn-cancel {
+        padding: 10px 22px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-m);
+        font-family: var(--sans);
+        font-size: .85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-cancel:hover {
+            border-color: var(--border-b);
+            color: var(--text);
+        }
+
+    .btn-pay {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 28px;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(135deg, var(--amber), #d97706);
+        color: #000;
+        font-family: 'Bebas Neue',sans-serif;
+        font-size: .95rem;
+        letter-spacing: .06em;
+        cursor: pointer;
+        transition: all .2s;
+        box-shadow: 0 4px 14px rgba(245,158,11,.35);
+    }
+
+        .btn-pay:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(245,158,11,.45);
+        }
+
+        .btn-pay svg {
+            width: 15px;
+            height: 15px;
+        }
+</style>
+
+<div class="pemi-page">
+
+    <a asp-action="Index" asp-controller="LoanMasters" class="back-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+        </svg>
+        Back to Loans
+    </a>
+
+    <div class="page-title">
+        <div class="page-icon"><i class="bi bi-wallet2"></i></div>
+        <div>
+            <h1>Partial EMI Payment</h1>
+            <p>@ViewBag.MemberName (@ViewBag.MemberCode) — Loan #@Model.LoanId</p>
+        </div>
+    </div>
+
+   
+    <div class="stats-row">
+        <div class="stat-box stat-amber">
+            <div class="stat-label">Current EMI</div>
+            <div class="stat-val">#@currentEMI / @totalEMIs</div>
+            <div class="stat-sub">Due: @loan?.StartDate.AddMonths(currentEMI).ToString("dd MMM yyyy")</div>
+        </div>
+        <div class="stat-box stat-teal">
+            <div class="stat-label">Full EMI Amount</div>
+            <div class="stat-val">₹@fullEMIAmt.ToString("N0")</div>
+            <div class="stat-sub">Monthly installment</div>
+        </div>
+        <div class="stat-box stat-green">
+            <div class="stat-label">Paid This EMI</div>
+            <div class="stat-val">₹@alreadyPaid.ToString("N0")</div>
+            <div class="stat-sub">Partial payments</div>
+        </div>
+        <div class="stat-box stat-red">
+            <div class="stat-label">Still Due</div>
+            <div class="stat-val">₹@remainingThisEMI.ToString("N0")</div>
+            <div class="stat-sub">Loan: ₹@loanRemaining.ToString("N0")</div>
+        </div>
+    </div>
+
+  
+    <div class="emi-progress-wrap">
+        <div class="emi-prog-header">
+            <span>EMI #@currentEMI Progress</span>
+            <strong>@progressPct%</strong>
+        </div>
+        <div class="prog-track">
+            <div class="prog-fill" id="progressFill"
+                 style="width:@progressPct%"></div>
+        </div>
+        <div class="prog-labels">
+            <span class="paid-label">Paid: ₹@alreadyPaid.ToString("N2")</span>
+            <span class="due-label">Remaining: ₹@remainingThisEMI.ToString("N2")</span>
+        </div>
+    </div>
+
+   
+    @if (penalty > 0)
+    {
+        <div class="alert-penalty">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div class="alert-penalty-text">
+                <h6>Late Payment Penalty!</h6>
+                <p>@ViewBag.PenaltyDesc — Penalty: <strong style="color:var(--red)">₹@penalty.ToString("N2")</strong></p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert-ok">
+            <i class="bi bi-check-circle-fill"></i>
+            On time payment — koi penalty nahi!
+        </div>
+    }
+
+    <form asp-action="PartialEMIPay" method="post" id="partialForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MemberId" />
+        <input type="hidden" asp-for="LoanId" />
+        <input type="hidden" asp-for="EMINumber" />
+        <input type="hidden" asp-for="IsDeleted" />
+        <input type="hidden" asp-for="IsClosed" />
+        <input type="hidden" asp-for="IsFullEMIPaid" id="IsFullEMIPaid" />
+
+      
+        <div class="pemi-card">
+            <div class="pemi-header">
+                <div class="pemi-header-left">
+                    <span class="dot dot-amber"></span>
+                    <span>01 — Payment Amount</span>
+                </div>
+                <span class="section-badge badge-amber">EMI #@currentEMI of @totalEMIs</span>
+            </div>
+            <div class="pemi-body">
+
+              
+                <div class="pemi-field" style="margin-bottom:18px">
+                    <label>Pay Amount (Partial ya Full) <span class="req">*</span></label>
+
+                    <div class="partial-amount-wrap">
+                        <span class="partial-prefix">₹</span>
+                        <input asp-for="LoanCr" type="number" step="0.01"
+                               id="payAmount"
+                               placeholder="Amount enter karo..."
+                               class="pemi-input"
+                               max="@remainingThisEMI"
+                               value="@remainingThisEMI" />
+                    </div>
+
+                   
+                    <div class="quick-pay">
+                        <button type="button" class="quick-btn" onclick="setAmount(500)">₹500</button>
+                        <button type="button" class="quick-btn" onclick="setAmount(1000)">₹1,000</button>
+                        <button type="button" class="quick-btn" onclick="setAmount(2000)">₹2,000</button>
+                        <button type="button" class="quick-btn"
+                                onclick="setAmount(@(remainingThisEMI / 2))">
+                            Half (₹@((remainingThisEMI / 2).ToString("N0")))
+                        </button>
+                        <button type="button" class="quick-btn full"
+                                onclick="setAmount(@remainingThisEMI)">
+                            Full Due (₹@remainingThisEMI.ToString("N0"))
+                        </button>
+                    </div>
+
+                   
+                    <div class="completion-strip" id="completionStrip"></div>
+
+                    <span asp-validation-for="LoanCr" class="field-error"></span>
+                </div>
+
+                <div class="pemi-grid">
+                    <div class="pemi-field">
+                        <label>Full EMI Amount (Ref)</label>
+                        <input asp-for="PayEMIAmount" type="number" readonly class="pemi-input"
+                               value="@fullEMIAmt" />
+                    </div>
+                    <div class="pemi-field">
+                        <label>Penalty (Auto)</label>
+                        <input asp-for="Penalty" type="number" id="penaltyField" readonly class="pemi-input"
+                               value="@penalty" />
+                    </div>
+                    <div class="pemi-field">
+                        <label>Interest Part (Auto)</label>
+                        <input asp-for="InterestPart" type="number" id="interestPartField" step="0.01" readonly class="pemi-input"
+                               value="@Model.InterestPart" />
+                    </div>
+                    <div class="pemi-field">
+                        <label>Principal Part (Auto)</label>
+                        <input asp-for="PrincipalPart" type="number" id="principalPartField" step="0.01" readonly class="pemi-input"
+                               value="@Model.PrincipalPart" />
+                    </div>
+                    <div class="pemi-field">
+                        <label>Voucher No</label>
+                        <input asp-for="VoucherNo" readonly class="pemi-input" />
+                    </div>
+                    <div class="pemi-field">
+                        <label>Payment Date</label>
+                        <input asp-for="PaymentDate" readonly class="pemi-input" />
+                    </div>
+                    <div class="pemi-field">
+                        <label>Running Balance (After Pay)</label>
+                        <input asp-for="Balance" type="number" id="balanceField" step="0.01" readonly class="pemi-input"
+                               value="@Model.Balance" />
+                    </div>
+                    <div class="pemi-field">
+                        <label>Principal Balance (After Pay)</label>
+                        <input asp-for="PrincipalBalance" type="number" id="principalBalField" step="0.01" readonly class="pemi-input"
+                               value="@Model.PrincipalBalance" />
+                    </div>
+                    <input type="hidden" asp-for="LoanDr" id="loanDrField" value="@Model.LoanDr" />
+                    <input type="hidden" asp-for="InterestRate" value="@Model.InterestRate" />
+                    <input type="hidden" asp-for="EMIDate" value="@Model.EMIDate?.ToString("yyyy-MM-ddTHH:mm:ss")" />
+                    <input type="hidden" asp-for="TotalPaidAmount" id="totalPaidField" value="@Model.TotalPaidAmount" />
+                    <input type="hidden" asp-for="CumulativePaid" value="@Model.CumulativePaid" />
+                    <input type="hidden" asp-for="PrincipalBalance" />
+                    <input type="hidden" asp-for="Balance" />
+                </div>
+
+            </div>
+        </div>
+
+      
+        @if (alreadyPaid > 0)
+        {
+            <div class="pemi-card">
+                <div class="pemi-header">
+                    <div class="pemi-header-left">
+                        <span class="dot dot-teal"></span>
+                        <span>EMI #@currentEMI — Partial Payment History</span>
+                    </div>
+                    <span class="section-badge badge-teal">@alreadyPaid.ToString("N2") paid</span>
+                </div>
+                <div class="pemi-body" style="padding:0">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Voucher</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in loan?.MemberLoanLedgers?
+                                                    .Where(x => x.EMINumber == currentEMI && !x.IsDeleted)
+                                                    .OrderBy(x => x.Id) ?? Enumerable.Empty<ERP_Drift_Society.Models.Members_Model.MemberLoanLedger>())
+                            {
+                                <tr>
+                                    <td>@entry.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                    <td>@entry.VoucherNo</td>
+                                    <td class="credit">₹@entry.LoanCr.ToString("N2")</td>
+                                    <td>
+                                        @if (entry.IsFullEMIPaid)
+                                        {
+                                            <span class="section-badge badge-green">Full</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="section-badge badge-amber">Partial</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+     
+        <div class="pemi-card">
+            <div class="pemi-header">
+                <div class="pemi-header-left">
+                    <span class="dot dot-violet"></span>
+                    <span>02 — Payment Mode</span>
+                </div>
+            </div>
+            <div class="pemi-body">
+                <div class="pemi-grid">
+                    <div class="pemi-field pemi-span-2">
+                        <label asp-for="TransactionMode">Payment Mode <span class="req">*</span></label>
+                        <select asp-for="TransactionMode" id="TransactionMode" class="pemi-select" required>
+                            <option value="">— Select Mode —</option>
+                            <option value="Cash">💵 Cash</option>
+                            <option value="UPI">📱 UPI / Online</option>
+                            <option value="BankTransfer">🏦 Bank Transfer</option>
+                            <option value="Cheque">📃 Cheque</option>
+                        </select>
+                        <span asp-validation-for="TransactionMode" class="field-error"></span>
+                    </div>
+                </div>
+
+               
+                <div id="UPISection" class="mode-section">
+                    <h6><i class="bi bi-phone"></i> UPI Details</h6>
+                    <div class="pemi-grid">
+                        <div class="pemi-field">
+                            <label asp-for="UpiId">UPI ID</label>
+                            <input asp-for="UpiId" class="pemi-input" placeholder="yourname@upi" />
+                        </div>
+                        <div class="pemi-field">
+                            <label asp-for="UpiReferenceNumber">UPI Reference No</label>
+                            <input asp-for="UpiReferenceNumber" class="pemi-input" placeholder="UTR/Ref Number" />
+                        </div>
+                    </div>
+                </div>
+
+              
+                <div id="BankSection" class="mode-section">
+                    <h6><i class="bi bi-bank"></i> Bank Transfer Details</h6>
+                    <div class="pemi-grid">
+                        <div class="pemi-field pemi-span-2">
+                            <label asp-for="BankName">Bank Name</label>
+                            <input asp-for="BankName" class="pemi-input" placeholder="Bank name" />
+                        </div>
+                        <div class="pemi-field">
+                            <label asp-for="AccountNumber">Account Number</label>
+                            <input asp-for="AccountNumber" class="pemi-input" placeholder="Account no." />
+                        </div>
+                        <div class="pemi-field">
+                            <label asp-for="IFSC">IFSC Code</label>
+                            <input asp-for="IFSC" class="pemi-input" placeholder="IFSC" />
+                        </div>
+                    </div>
+                </div>
+
+               
+                <div id="ChequeSection" class="mode-section">
+                    <h6><i class="bi bi-file-earmark-text"></i> Cheque Details</h6>
+                    <div class="pemi-grid">
+                        <div class="pemi-field">
+                            <label asp-for="ChequeNumber">Cheque No.</label>
+                            <input asp-for="ChequeNumber" class="pemi-input" placeholder="Cheque number" />
+                        </div>
+                        <div class="pemi-field">
+                            <label asp-for="ChequeDate">Cheque Date</label>
+                            <input asp-for="ChequeDate" type="date" class="pemi-input" />
+                        </div>
+                        <div class="pemi-field pemi-span-2">
+                            <label asp-for="IssuingBank">Issuing Bank</label>
+                            <input asp-for="IssuingBank" class="pemi-input" placeholder="Bank name" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    
+        <div class="pemi-card">
+            <div class="pemi-header">
+                <div class="pemi-header-left">
+                    <span class="dot dot-green"></span>
+                    <span>03 — Remarks</span>
+                </div>
+            </div>
+            <div class="pemi-body">
+                <div class="pemi-grid">
+                    <div class="pemi-field pemi-span-2">
+                        <label>Description (Auto)</label>
+                        <input type="text" asp-for="Description" readonly class="pemi-input"
+                               value="@ViewBag.PenaltyDesc" />
+                    </div>
+                    <div class="pemi-field pemi-span-2">
+                        <label asp-for="Remarks">Remarks (Optional)</label>
+                        <textarea asp-for="Remarks" rows="2" class="pemi-input"
+                                  style="resize:none;min-height:60px"
+                                  placeholder="Extra notes..."></textarea>
+                    </div>
+                    <input type="hidden" asp-for="CreatedAt" value="@DateTime.Now.ToString("o")" />
+                    <input type="hidden" asp-for="CreatedBy" value="Admin" />
+                </div>
+            </div>
+            <div class="pemi-footer">
+                <a asp-action="Index" asp-controller="LoanMasters" class="btn-cancel">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+                <button type="button" id="savePartialBtn" class="btn-pay">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Save Payment
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function(){
+            const fullEMI       = @fullEMIAmt;
+            const alreadyPaid   = @alreadyPaid;
+            const remainingDue  = @remainingThisEMI;
+            const loanRemaining = @loanRemaining;
+            const penaltyAmt    = @penalty;
+            const prevBalance   = @Model.Balance;
+            const prevPrinBal   = @Model.PrincipalBalance;
+            const interestRate  = @Model.InterestRate;
+            const remainPrincipal = @ViewBag.PrincipalRemaining;
+
+            const payEl    = document.getElementById('payAmount');
+            const progFill = document.getElementById('progressFill');
+            const strip    = document.getElementById('completionStrip');
+            const fullFlag = document.getElementById('IsFullEMIPaid');
+
+            // ── Quick pay set ──
+            window.setAmount = function(amt) {
+                payEl.value = Math.min(parseFloat(amt).toFixed(2), remainingDue).toFixed(2);
+                onAmountChange();
+            };
+
+            // ── Live recalculate on amount change ──
+            function onAmountChange() {
+                const val = parseFloat(payEl.value) || 0;
+                const safePay = Math.min(val, loanRemaining);
+
+                // Progress bar
+                const cumulative = alreadyPaid + safePay;
+                const pct = Math.min(100, (cumulative / fullEMI) * 100);
+                progFill.style.width = pct.toFixed(1) + '%';
+
+                // EMI complete check
+                const willComplete = cumulative >= fullEMI;
+                fullFlag.value = willComplete ? 'true' : 'false';
+
+                // Completion strip
+                if (val <= 0) {
+                    strip.className = 'completion-strip';
+                    strip.innerHTML = '';
+                } else if (willComplete) {
+                    strip.className = 'completion-strip will-complete';
+                    strip.innerHTML = '<i class="bi bi-check-circle-fill"></i>&nbsp; Yeh payment se EMI #@currentEMI COMPLETE ho jayegi! ✓';
+                } else {
+                    const stillDue = Math.max(0, fullEMI - cumulative).toFixed(2);
+                    strip.className = 'completion-strip partial-left';
+                    strip.innerHTML = `<i class="bi bi-hourglass-split"></i>&nbsp; Partial payment. Still due: ₹${stillDue} for EMI #@currentEMI`;
+                }
+
+                // Proportional interest/principal split
+                const ratio = safePay / fullEMI;
+                const fullIntPart = Math.round((remainPrincipal * interestRate) / 1200 * 100) / 100;
+                const fullPrinPart = Math.max(0, fullEMI - fullIntPart);
+
+                let intPart, prinPart;
+                if (willComplete) {
+                    intPart  = fullIntPart;
+                    prinPart = fullPrinPart;
+                } else {
+                    intPart  = Math.round(fullIntPart  * ratio * 100) / 100;
+                    prinPart = Math.round(fullPrinPart * ratio * 100) / 100;
+                }
+
+                document.getElementById('interestPartField').value  = intPart.toFixed(2);
+                document.getElementById('principalPartField').value = prinPart.toFixed(2);
+
+                // Balance updates
+                const newBal     = Math.max(0, prevBalance - safePay);
+                const newPrinBal = Math.max(0, prevPrinBal - prinPart);
+                document.getElementById('balanceField').value      = newBal.toFixed(2);
+                document.getElementById('principalBalField').value = newPrinBal.toFixed(2);
+                document.getElementById('loanDrField').value       = newBal.toFixed(2);
+
+                // Total paid
+                const totalPay = safePay + (willComplete ? penaltyAmt : 0);
+                document.getElementById('totalPaidField').value = totalPay.toFixed(2);
+            }
+
+            payEl.addEventListener('input', onAmountChange);
+            onAmountChange(); // run on load
+
+            // ── Payment mode toggle ──
+            document.getElementById('TransactionMode').addEventListener('change', function () {
+                ['UPISection','BankSection','ChequeSection'].forEach(id =>
+                    document.getElementById(id).style.display = 'none');
+                if (this.value === 'UPI')          document.getElementById('UPISection').style.display = 'block';
+                else if (this.value === 'BankTransfer') document.getElementById('BankSection').style.display = 'block';
+                else if (this.value === 'Cheque')   document.getElementById('ChequeSection').style.display = 'block';
+            });
+
+            // ── Save button ──
+            document.getElementById('savePartialBtn').addEventListener('click', function() {
+                const payVal = parseFloat(payEl.value) || 0;
+                const mode   = document.getElementById('TransactionMode').value;
+                const isComplete = document.getElementById('IsFullEMIPaid').value === 'true';
+
+                if (payVal <= 0) {
+                    Swal.fire({ icon:'warning', title:'Amount Required',
+                        text:'Koi amount enter karo.', background:'#1c2333', color:'#e2e8f0', iconColor:'#f59e0b' });
+                    payEl.focus(); return;
+                }
+                if (!mode) {
+                    Swal.fire({ icon:'warning', title:'Payment Mode Select Karo',
+                        text:'UPI, Cash, Bank ya Cheque select karo.', background:'#1c2333', color:'#e2e8f0', iconColor:'#f59e0b' });
+                    return;
+                }
+
+                // Mode-specific validation
+                if (mode === 'UPI') {
+                    const upiId  = document.querySelector('[name="UpiId"]')?.value?.trim();
+                    const upiRef = document.querySelector('[name="UpiReferenceNumber"]')?.value?.trim();
+                    if (!upiId || !upiRef) {
+                        Swal.fire({ icon:'warning', title:'UPI Details Incomplete',
+                            text:'UPI ID aur Reference Number dono bharo.', background:'#1c2333', color:'#e2e8f0', iconColor:'#f59e0b' });
+                        return;
+                    }
+                } else if (mode === 'BankTransfer') {
+                    const bk  = document.querySelector('[name="BankName"]')?.value?.trim();
+                    const acc = document.querySelector('[name="AccountNumber"]')?.value?.trim();
+                    const ifc = document.querySelector('[name="IFSC"]')?.value?.trim();
+                    if (!bk || !acc || !ifc) {
+                        Swal.fire({ icon:'warning', title:'Bank Details Incomplete',
+                            text:'Bank, Account Number aur IFSC sab bharo.', background:'#1c2333', color:'#e2e8f0', iconColor:'#f59e0b' });
+                        return;
+                    }
+                } else if (mode === 'Cheque') {
+                    const cNo  = document.querySelector('[name="ChequeNumber"]')?.value?.trim();
+                    const cDt  = document.querySelector('[name="ChequeDate"]')?.value?.trim();
+                    const cBk  = document.querySelector('[name="IssuingBank"]')?.value?.trim();
+                    if (!cNo || !cDt || !cBk) {
+                        Swal.fire({ icon:'warning', title:'Cheque Details Incomplete',
+                            text:'Cheque Number, Date aur Bank sab bharo.', background:'#1c2333', color:'#e2e8f0', iconColor:'#f59e0b' });
+                        return;
+                    }
+                }
+
+                Swal.fire({
+                    title: isComplete ? 'EMI #@currentEMI Complete!' : 'Partial Payment Confirm',
+                    html: `
+                        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:left">
+                            <table style="width:100%;border-collapse:collapse">
+                                <tr style="border-bottom:1px solid #262f3e">
+                                    <td style="padding:7px 0;color:#94a3b8">Pay Amount</td>
+                                    <td style="color:#f59e0b;font-weight:700">₹${payVal.toFixed(2)}</td>
+                                </tr>
+                                <tr style="border-bottom:1px solid #262f3e">
+                                    <td style="padding:7px 0;color:#94a3b8">EMI Status</td>
+                                    <td style="color:${isComplete ? '#10b981' : '#f59e0b'};font-weight:700">
+                                        ${isComplete ? '✅ Full EMI Paid' : '⏳ Partial Payment'}
+                                    </td>
+                                </tr>
+                                ${penaltyAmt > 0 && isComplete ? `
+                                <tr style="border-bottom:1px solid #262f3e">
+                                    <td style="padding:7px 0;color:#94a3b8">Penalty</td>
+                                    <td style="color:#f43f5e;font-weight:700">₹${penaltyAmt.toFixed(2)}</td>
+                                </tr>` : ''}
+                                <tr>
+                                    <td style="padding:7px 0;color:#94a3b8">Mode</td>
+                                    <td style="color:#38bdf8;font-weight:600">${mode}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    `,
+                    icon: isComplete ? 'success' : 'question',
+                    background:'#1c2333', color:'#e2e8f0',
+                    iconColor: isComplete ? '#10b981' : '#f59e0b',
+                    showCancelButton: true,
+                    confirmButtonText: 'Haan, Save Karo',
+                    cancelButtonText:  'Cancel',
+                    reverseButtons: true,
+                    buttonsStyling: false,
+                    customClass: {
+                        confirmButton: 'btn-pay',
+                        cancelButton:  'btn-cancel'
+                    }
+                }).then(r => { if (r.isConfirmed) document.getElementById('partialForm').submit(); });
+            });
+
+        })();
+    </script>
+}
+ *@

@@ -1,0 +1,909 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDRequest>
+
+@{
+    ViewData["Title"] = "FD Requests List | Thrift Society";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --gold: #c9a84c;
+        --gold-light: #f0d080;
+        --deep: #0f1b2d;
+        --navy: #162236;
+        --card-bg: #1a2942;
+        --surface: #1e2f48;
+        --border: rgba(201,168,76,0.25);
+        --text-main: #e8e4d9;
+        --text-muted: #8a9ab5;
+    }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--deep);
+        color: var(--text-main);
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+        background: linear-gradient(90deg, var(--navy), #1a2f50, var(--navy));
+        border-bottom: 2px solid var(--gold);
+        border-top: 2px solid var(--gold);
+        padding: 8px 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .marquee-wrap::before, .marquee-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 80px;
+            z-index: 2;
+        }
+
+        .marquee-wrap::before {
+            left: 0;
+            background: linear-gradient(to right, var(--navy), transparent);
+        }
+
+        .marquee-wrap::after {
+            right: 0;
+            background: linear-gradient(to left, var(--navy), transparent);
+        }
+
+    .marquee-track {
+        display: flex;
+        animation: scrollLeft 34s linear infinite;
+        white-space: nowrap;
+    }
+
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+    .marquee-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 40px;
+        color: var(--gold-light);
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+        .marquee-item .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+    @@keyframes scrollLeft {
+        0% {
+            transform: translateX(0);
+        }
+
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    /* ── SOCIETY HEADER ── */
+    .society-header {
+        background: linear-gradient(135deg, var(--navy) 0%, #0d1a2e 60%, #162236 100%);
+        border-bottom: 1px solid var(--border);
+        padding: 24px 32px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .society-header::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+    .logo-wrap {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .logo-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--gold), #a07828);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+        position: relative;
+        flex-shrink: 0;
+    }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 14px;
+        }
+
+    .society-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--gold-light);
+        line-height: 1.2;
+    }
+
+    .society-tagline {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-top: 3px;
+    }
+
+    .header-stats {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .stat-pill {
+        background: rgba(201,168,76,0.1);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 18px;
+        text-align: center;
+    }
+
+        .stat-pill .val {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gold);
+            display: block;
+        }
+
+        .stat-pill .lbl {
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb-bar {
+        padding: 10px 32px;
+        background: var(--deep);
+        font-size: 12px;
+        color: var(--text-muted);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+        .breadcrumb-bar a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .breadcrumb-bar span {
+            margin: 0 6px;
+            opacity: 0.5;
+        }
+
+    /* ── MAIN CARD ── */
+    .main-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    }
+
+    /* ── PAGE TITLE BAR ── */
+    .page-title-bar {
+        background: var(--card-bg);
+        border-bottom: 1px solid var(--border);
+        padding: 18px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .page-title-bar h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+    /* ── STAT CARDS ── */
+    .stat-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding: 20px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stat-card.gold-card {
+            background: linear-gradient(135deg, #a07828, var(--gold));
+            border-color: var(--gold-light);
+        }
+
+    .sc-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .sc-val {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--gold);
+    }
+
+    .gold-card .sc-val {
+        color: var(--deep);
+    }
+
+    .sc-lbl {
+        font-size: 10px;
+        color: var(--text-muted);
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin-top: 2px;
+    }
+
+    .gold-card .sc-lbl {
+        color: rgba(15,27,45,0.7);
+    }
+
+    .action-badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: rgba(243,156,18,0.2);
+        color: #f39c12;
+        border-bottom-left-radius: 10px;
+        padding: 4px 10px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border: 1px solid rgba(243,156,18,0.3);
+        border-top: 0;
+        border-right: 0;
+    }
+
+    /* ── FILTER ── */
+    .filter-section {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 24px;
+    }
+
+        .filter-section .form-control,
+        .filter-section .form-select,
+        .filter-section input[type="date"] {
+            background: var(--navy);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 13px;
+            height: 40px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+            .filter-section .form-control::placeholder {
+                color: var(--text-muted);
+            }
+
+            .filter-section .form-control:focus, .filter-section .form-select:focus, .filter-section input[type="date"]:focus {
+                background: var(--navy);
+                border-color: var(--gold);
+                box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+                color: var(--text-main);
+                outline: none;
+            }
+
+            .filter-section .form-select option {
+                background: var(--navy);
+            }
+
+            .filter-section input[type="date"]::-webkit-calendar-picker-indicator {
+                filter: invert(0.6) sepia(1) saturate(3) hue-rotate(10deg);
+            }
+
+    .btn-gold {
+        background: linear-gradient(135deg, var(--gold), #a07828);
+        border: none;
+        color: var(--deep);
+        font-weight: 600;
+        font-size: 13px;
+        border-radius: 8px;
+        height: 40px;
+        letter-spacing: 0.3px;
+        transition: all 0.2s;
+        box-shadow: 0 2px 12px rgba(201,168,76,0.3);
+        cursor: pointer;
+    }
+
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+            color: var(--deep);
+        }
+
+    /* ── TABLE ── */
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .fd-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13.5px;
+    }
+
+        .fd-table thead tr {
+            background: linear-gradient(90deg, #0d1a2e, var(--navy));
+        }
+
+        .fd-table thead th {
+            padding: 14px 16px;
+            color: var(--gold);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .fd-table tbody tr {
+            transition: background 0.18s;
+        }
+
+            .fd-table tbody tr:hover {
+                background: rgba(201,168,76,0.05);
+            }
+
+            .fd-table tbody tr.row-opened {
+                background: rgba(46,204,113,0.05);
+            }
+
+        .fd-table tbody td {
+            padding: 14px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+    .member-name {
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--text-main);
+    }
+
+    .amount-val {
+        font-family: 'Playfair Display', serif;
+        font-size: 15px;
+        color: var(--gold-light);
+        font-weight: 700;
+    }
+
+    .freq-tag {
+        font-size: 11px;
+        color: var(--text-muted);
+    }
+
+    .pay-mode {
+        font-size: 13px;
+        color: var(--text-main);
+        font-weight: 500;
+    }
+
+    .pay-ref {
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .badge-status {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        border: 1px solid;
+    }
+
+    .badge-opened {
+        background: rgba(46,204,113,0.12);
+        color: #2ecc71;
+        border-color: rgba(46,204,113,0.3);
+    }
+
+    .badge-pending {
+        background: rgba(243,156,18,0.12);
+        color: #f39c12;
+        border-color: rgba(243,156,18,0.3);
+    }
+
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        transition: all 0.2s;
+        text-decoration: none;
+        border: 1px solid transparent;
+    }
+
+    .ab-view {
+        background: rgba(138,154,181,0.12);
+        color: var(--text-muted);
+        border-color: var(--border);
+    }
+
+        .ab-view:hover {
+            background: rgba(52,152,219,0.2);
+            color: #3498db;
+            border-color: rgba(52,152,219,0.4);
+        }
+
+    .ab-edit {
+        background: rgba(99,102,241,0.12);
+        color: #818cf8;
+        border-color: rgba(99,102,241,0.3);
+    }
+
+        .ab-edit:hover {
+            background: rgba(99,102,241,0.25);
+            color: #818cf8;
+        }
+
+    .ab-open {
+        background: linear-gradient(135deg, var(--gold), #a07828);
+        color: var(--deep);
+        border: none;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+        .ab-open:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(201,168,76,0.4);
+        }
+
+    .fd-opened-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(46,204,113,0.12);
+        color: #2ecc71;
+        border: 1px solid rgba(46,204,113,0.3);
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .date-val {
+        font-size: 13px;
+        color: var(--text-main);
+    }
+
+    .leader-val {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    /* Empty + Pagination */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+        .empty-state i {
+            font-size: 48px;
+            opacity: 0.25;
+            display: block;
+            margin-bottom: 14px;
+        }
+
+    .pagination .page-link {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        border-radius: 8px !important;
+        margin: 0 3px;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+
+        .pagination .page-item.active .page-link, .pagination .page-link:hover {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--deep);
+        }
+
+    @@media (max-width: 768px) {
+        .stat-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .header-stats {
+            gap: 12px;
+        }
+    }
+</style>
+
+<!-- ══ MARQUEE ══ -->
+<div class="marquee-wrap">
+    <div class="marquee-track">
+        @for (int m = 0; m < 2; m++)
+        {
+            <span class="marquee-item"><span class="dot"></span>🏦 Thrift Society PVR Ltd. — Empowering Members Through Secure Savings</span>
+            <span class="marquee-item"><span class="dot"></span>📋 FD requests must be verified by Society Leader before account opening</span>
+            <span class="marquee-item"><span class="dot"></span>💰 Interest calculation starts only after FD account is officially opened</span>
+            <span class="marquee-item"><span class="dot"></span>⚠️ Member details and payment reference must be verified before approval</span>
+            <span class="marquee-item"><span class="dot"></span>🔒 All FD records are audit-logged and cannot be modified after opening</span>
+            <span class="marquee-item"><span class="dot"></span>📞 Support: society@thriftpvr.in | +91-XXXXX-XXXXX</span>
+            <span class="marquee-item"><span class="dot"></span>✅ Minimum FD tenure is 3 months — maximum up to 60 months</span>
+        }
+    </div>
+</div>
+
+<!-- ══ SOCIETY HEADER ══ -->
+<div class="society-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="logo-wrap">
+            <div class="logo-icon">🏛️</div>
+            <div>
+                <div class="society-name">Thrift Society PVR Ltd.</div>
+                <div class="society-tagline">ERP Drift — Fixed Deposit Request Management</div>
+            </div>
+        </div>
+        <div class="header-stats">
+            <div class="stat-pill">
+                <span class="val">@Model.Count()</span>
+                <span class="lbl">Total</span>
+            </div>
+            <div class="stat-pill">
+                <span class="val" style="color:#f39c12;">@Model.Count(x => !(x.CreatedFDs != null && x.CreatedFDs.Any()))</span>
+                <span class="lbl">Pending</span>
+            </div>
+            <div class="stat-pill">
+                <span class="val" style="color:#2ecc71;">@Model.Count(x => x.CreatedFDs != null && x.CreatedFDs.Any())</span>
+                <span class="lbl">FD Opened</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ BREADCRUMB ══ -->
+<div class="breadcrumb-bar">
+    <a href="#">🏠 Dashboard</a>
+    <span>›</span>
+    <a href="#">Fixed Deposits</a>
+    <span>›</span>
+    <span style="color:var(--text-main);">FD Requests</span>
+</div>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div class="container-fluid py-4 px-3 px-md-4">
+    <div class="main-card">
+
+        <!-- Title Bar -->
+        <div class="page-title-bar">
+            <div>
+                <h4><i class="fas fa-landmark me-2" style="color:var(--gold);font-size:18px;"></i>Fixed Deposit Requests</h4>
+                <small style="color:var(--text-muted);">Manage and verify member FD applications</small>
+            </div>
+            <span style="font-size:12px;color:var(--text-muted);">
+                <i class="fas fa-clock me-1"></i> @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")
+            </span>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stat-cards">
+            <div class="stat-card">
+                <div class="sc-icon" style="background:rgba(52,152,219,0.12);color:#3498db;">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div>
+                    <div class="sc-val">@Model.Count()</div>
+                    <div class="sc-lbl">Total Requests</div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="border-color:rgba(243,156,18,0.35);">
+                <div class="action-badge">⚡ Action Required</div>
+                <div class="sc-icon" style="background:rgba(243,156,18,0.12);color:#f39c12;">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div>
+                    <div class="sc-val" style="color:#f39c12;">@Model.Count(x => !(x.CreatedFDs != null && x.CreatedFDs.Any()))</div>
+                    <div class="sc-lbl">Pending Opening</div>
+                </div>
+            </div>
+
+            <div class="stat-card gold-card">
+                <div class="sc-icon" style="background:rgba(15,27,45,0.2);color:var(--deep);">
+                    <i class="fas fa-piggy-bank"></i>
+                </div>
+                <div>
+                    <div class="sc-val">@Model.Count(x => x.CreatedFDs != null && x.CreatedFDs.Any())</div>
+                    <div class="sc-lbl">FD Accounts Opened</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="filter-section">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text" style="background:var(--navy);border:1px solid var(--border);color:var(--gold);border-right:0;height:40px;">
+                            <i class="fas fa-search" style="font-size:12px;"></i>
+                        </span>
+                        <input type="text" name="search" value="@Context.Request.Query["search"]"
+                               class="form-control" style="border-left:0;" placeholder="Search Member Code...">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="Pending">⏳ Pending</option>
+                        <option value="Verified">✅ Verified</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="fromDate" class="form-control" placeholder="From Date">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="toDate" class="form-control" placeholder="To Date">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn-gold w-100">
+                        <i class="fas fa-filter me-1"></i> Filter
+                    </button>
+                </div>
+                <div class="col-md-1">
+                    <a href="@Url.Action("Index")" class="btn w-100" style="height:40px;background:transparent;border:1px solid var(--border);color:var(--text-muted);font-size:13px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;"
+                       onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'"
+                       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">
+                        <i class="fas fa-undo"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <table class="fd-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Member</th>
+                        <th>Amount</th>
+                        <th>Tenure</th>
+                        <th>Rate</th>
+                        <th>Frequency</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th>Created By</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int srNo = 1;
+                    }
+                    @foreach (var item in Model)
+                    {
+                        bool isFDOpened = item.CreatedFDs != null && item.CreatedFDs.Any();
+                        <tr class="@(isFDOpened ? "row-opened" : "")">
+                            <td style="color:var(--text-muted);font-size:12px;">@srNo</td>
+
+                            <td>
+                                <div class="member-name">@Html.DisplayFor(m => item.Member.MemberFullName)</div>
+                            </td>
+
+                            <td>
+                                <div class="amount-val">₹@item.Amount.ToString("N2")</div>
+                            </td>
+
+                            <td>
+                                <span style="color:var(--text-main);font-weight:600;">@item.TenureMonths</span>
+                                <small style="color:var(--text-muted);"> mo</small>
+                            </td>
+
+                            <td>
+                                <span style="color:var(--gold);font-weight:700;">@item.InterestRate</span>
+                                <small style="color:var(--text-muted);">%</small>
+                            </td>
+
+                            <td>
+                                <span class="freq-tag">@item.InterestFrequency</span>
+                            </td>
+
+                            <td>
+                                <div class="pay-mode">@item.PaymentMode</div>
+                                <div class="pay-ref">📎 Ref: @item.PaymentReference</div>
+                            </td>
+
+                            <td>
+                                @if (isFDOpened)
+                                {
+                                    <span class="badge-status badge-opened">✅ FD Opened</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-status badge-pending">⏳ Pending</span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="date-val">📅 @item.CreatedAt.ToString("dd MMM yyyy")</div>
+                            </td>
+
+                            <td>
+                                <div class="leader-val">👤 @item.CreatedByLeader?.LeaderName</div>
+                            </td>
+
+                            <td>
+                                <div class="d-flex justify-content-center align-items-center gap-1 flex-wrap">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="action-btn ab-view" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+
+                                    @if (!isFDOpened)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn ab-edit" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" onclick="confirmOpenFD(@item.Id)" class="action-btn ab-open">
+                                            <i class="fas fa-plus-circle me-1"></i> Open FD
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="fd-opened-badge">
+                                            <i class="fas fa-check-circle"></i> FD Opened
+                                        </span>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                        srNo++;
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <p style="font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:13px;">No FD Requests Found</p>
+                <p style="font-size:12px;margin-top:4px;">Try adjusting your filters or search terms.</p>
+            </div>
+        }
+
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <span style="font-size:12px;color:var(--text-muted);">Page @ViewBag.Page of @ViewBag.TotalPages</span>
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        @if (ViewBag.Page > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="?page=@(ViewBag.Page - 1)">
+                                    <i class="fas fa-chevron-left" style="font-size:11px;"></i>
+                                </a>
+                            </li>
+                        }
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(ViewBag.Page == i ? "active" : "")">
+                                <a class="page-link" href="?page=@i">@i</a>
+                            </li>
+                        }
+                        @if (ViewBag.Page < ViewBag.TotalPages)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="?page=@(ViewBag.Page + 1)">
+                                    <i class="fas fa-chevron-right" style="font-size:11px;"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmOpenFD(fdRequestId) {
+            Swal.fire({
+                background: '#1a2942', color: '#e8e4d9',
+                title: '<span style="color:#c9a84c;font-family:Playfair Display,serif;">Open FD Account</span>',
+                html: `
+                    <div style="font-size:14px;color:#8a9ab5;line-height:1.8;">
+                        <p>Are you sure you want to <strong style="color:#e8e4d9;">open a new FD account</strong> for this member?</p>
+                        <p style="color:#f39c12;">⚠️ Please verify all member details before proceeding.</p>
+                        <p style="font-size:12px;color:#6b7280;">This will redirect you to the FD creation page.</p>
+                    </div>`,
+                icon: 'question', iconColor: '#c9a84c',
+                showCancelButton: true,
+                confirmButtonText: '✅ Yes, Open FD',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#c9a84c',
+                cancelButtonColor: '#374151',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = `/FDMasters/Create?fdRequestId=${fdRequestId}`;
+                }
+            });
+        }
+    </script>
+}

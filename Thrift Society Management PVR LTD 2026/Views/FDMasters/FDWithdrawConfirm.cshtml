@@ -1,0 +1,915 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.WithdrawViewModel
+
+@{
+    ViewData["Title"] = "FD Withdrawal — Review & Confirm";
+    ViewBag.StepFDSelected = true;
+    ViewBag.StepBankDone = true;
+    ViewBag.StepConfirmDone = true;
+
+    bool isEarly = ViewBag.IsEarlyWithdrawal == true;
+    decimal principal = (decimal)(ViewBag.PrincipalAmount ?? 0m);
+    decimal accrued = (decimal)(ViewBag.AccruedInterest ?? 0m);
+    decimal penalty = (decimal)(ViewBag.Penalty ?? 0m);
+    decimal netAmount = (decimal)(ViewBag.MaturityAmount ?? 0m);
+    decimal penaltyPct = (decimal)(ViewBag.EarlyWithdrawalPenaltyPercent ?? 0m);
+
+    var ci = new System.Globalization.CultureInfo("en-IN");
+    string Fmt(decimal v) => v.ToString("N0", ci);
+
+    string accNo = Model.SocietyLeader?.AccountNumber ?? "";
+    string accMasked = accNo.Length >= 4 ? "****" + accNo[^4..] : accNo;
+
+    string toAccNo = Model.BankTransaction?.ToBankAccount?.AccountNumber ?? "";
+    string toAccMasked = toAccNo.Length >= 4 ? "****" + toAccNo[^4..] : toAccNo;
+}
+
+@await Html.PartialAsync("_FDWithdrawBankAccountTransfer", Model)
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+    :root {
+        --ink: #1a1a2e;
+        --ink-soft: #4a4a6a;
+        --paper: #fafaf8;
+        --cream: #f5f3ef;
+        --gold: #c9a84c;
+        --gold-lite: #f5e9c8;
+        --red: #c0392b;
+        --red-lite: #fdecea;
+        --green: #1a6645;
+        --green-lite: #e8f5ee;
+        --border: rgba(0,0,0,0.07);
+        --shadow-sm: 0 2px 12px rgba(26,26,46,0.06);
+        --shadow-md: 0 6px 32px rgba(26,26,46,0.10);
+        --radius: 16px;
+        --radius-sm: 10px;
+    }
+
+    /* Reset only within this page scope */
+    .fdw-page * {
+        box-sizing: border-box;
+    }
+
+    .fdw-page {
+        background: var(--cream);
+        min-height: 100vh;
+        font-family: 'DM Sans', sans-serif;
+        color: var(--ink);
+        background-image: radial-gradient(ellipse 80% 60% at 90% -10%, rgba(201,168,76,0.07) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at -5% 80%, rgba(26,102,69,0.05) 0%, transparent 50%);
+    }
+
+    /* ── TICKER ── */
+    .fdw-ticker {
+        background: #fff8e7;
+        border-bottom: 1.5px solid #f0d98c;
+        overflow: hidden;
+        padding: 10px 0;
+    }
+
+    .fdw-ticker-inner {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        animation: fdwTicker 35s linear infinite;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #7a5c00;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+        .fdw-ticker-inner i {
+            color: var(--gold);
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+    @@keyframes fdwTicker {
+        from {
+            transform: translateX(100vw);
+        }
+
+        to {
+            transform: translateX(-100%);
+        }
+    }
+
+    /* ── HEADER ── */
+    .fdw-header {
+        padding: 32px 0 16px;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-inline: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+        .fdw-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .fdw-header p {
+            color: var(--ink-soft);
+            font-size: 0.88rem;
+            margin-top: 4px;
+        }
+
+    .fdw-badge-early {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--red-lite);
+        color: var(--red);
+        border: 1.5px solid #f5c6c2;
+        border-radius: 30px;
+        padding: 6px 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .fdw-badge-matured {
+        background: #fff8e7;
+        color: #b8860b;
+        border-color: #f0d98c;
+    }
+
+    /* ── PROGRESS STEPS ── */
+    .fdw-steps {
+        max-width: 1100px;
+        margin: 0 auto 24px;
+        padding-inline: 24px;
+        display: flex;
+        align-items: center;
+    }
+
+    .fdw-step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .fdw-step-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        transition: all 0.3s;
+    }
+
+    .fdw-step.done .fdw-step-circle {
+        background: var(--green);
+        color: #fff;
+    }
+
+    .fdw-step.active .fdw-step-circle {
+        background: var(--ink);
+        color: #fff;
+        box-shadow: 0 0 0 4px rgba(26,26,46,0.12);
+    }
+
+    .fdw-step.idle .fdw-step-circle {
+        background: #e5e5e5;
+        color: #aaa;
+    }
+
+    .fdw-step-label {
+        font-size: 0.76rem;
+        font-weight: 500;
+        color: var(--ink-soft);
+        white-space: nowrap;
+    }
+
+    .fdw-step.done .fdw-step-label,
+    .fdw-step.active .fdw-step-label {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    .fdw-step-line {
+        flex: 1;
+        height: 2px;
+        background: #e0e0e0;
+        margin: 0 6px;
+        border-radius: 2px;
+    }
+
+        .fdw-step-line.done {
+            background: var(--green);
+        }
+
+    /* ── LAYOUT ── */
+    .fdw-layout {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 24px 60px;
+        display: grid;
+        grid-template-columns: 1fr 330px;
+        gap: 22px;
+        align-items: start;
+    }
+
+    @@media (max-width: 900px) {
+        .fdw-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ── CARD ── */
+    .fdw-card {
+        background: #fff;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin-bottom: 20px;
+        animation: fdwFadeUp 0.4s ease both;
+    }
+
+        .fdw-card:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+
+        .fdw-card:nth-child(2) {
+            animation-delay: 0.12s;
+        }
+
+    @@keyframes fdwFadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fdw-card-head {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .fdw-card-head h6 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+            .fdw-card-head h6 i {
+                color: var(--gold);
+            }
+
+    .fdw-fd-tag {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--ink-soft);
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 10px;
+        letter-spacing: 0.5px;
+    }
+
+    .fdw-card-body {
+        padding: 22px;
+    }
+
+    /* ── INFO GRID ── */
+    .fdw-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+    }
+
+    @@media (max-width: 680px) {
+        .fdw-info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .fdw-divider {
+        grid-column: 1/-1;
+        border: none;
+        border-top: 1px dashed var(--border);
+        margin: 2px 0;
+    }
+
+    .fdw-info-item .lbl {
+        font-size: 0.67rem;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #9fa3b1;
+        margin-bottom: 5px;
+    }
+
+    .fdw-info-item .val {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+        .fdw-info-item .val.gold {
+            color: var(--gold);
+        }
+
+    /* Status badges */
+    .fdw-badge {
+        display: inline-block;
+        padding: 3px 11px;
+        border-radius: 20px;
+        font-size: 0.74rem;
+        font-weight: 600;
+    }
+
+    .fdw-badge-active {
+        background: var(--green-lite);
+        color: var(--green);
+    }
+
+    .fdw-badge-closed {
+        background: var(--red-lite);
+        color: var(--red);
+    }
+
+    .fdw-badge-matured {
+        background: #fff8e7;
+        color: #b8860b;
+    }
+
+    /* ── ALERT EARLY ── */
+    .fdw-alert {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        border-radius: var(--radius-sm);
+        padding: 13px 17px;
+        margin-bottom: 20px;
+        font-size: 0.82rem;
+        line-height: 1.5;
+    }
+
+    .fdw-alert-warn {
+        background: var(--red-lite);
+        border: 1.5px solid #f5c6c2;
+        color: #8b2020;
+    }
+
+    .fdw-alert i {
+        font-size: 1.05rem;
+        margin-top: 1px;
+        flex-shrink: 0;
+        color: var(--red);
+    }
+
+    .fdw-alert strong {
+        color: var(--red);
+    }
+
+    /* ── BANK CARDS ── */
+    .fdw-transfer-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+    }
+
+    .fdw-bank-box {
+        flex: 1;
+        min-width: 190px;
+        background: #f8fbff;
+        border: 1.5px solid #d0e4f7;
+        border-radius: var(--radius-sm);
+        padding: 15px 18px;
+    }
+
+        .fdw-bank-box.to {
+            background: #f0faf5;
+            border-color: #a8dfc0;
+        }
+
+        .fdw-bank-box .bk-role {
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #9fa3b1;
+            margin-bottom: 7px;
+        }
+
+        .fdw-bank-box .bk-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .fdw-bank-box .bk-sub {
+            font-size: 0.76rem;
+            color: var(--ink-soft);
+            margin-top: 4px;
+        }
+
+    .fdw-arrow {
+        width: 34px;
+        height: 34px;
+        background: #fff;
+        border: 2px solid #d0e4f7;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #4a90d9;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+    }
+
+    /* Mode chip */
+    .fdw-mode-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #e8f4ff;
+        border: 1px solid #bdd9f5;
+        color: #1565c0;
+        border-radius: 20px;
+        padding: 3px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    /* Remarks strip */
+    .fdw-remarks {
+        background: var(--cream);
+        border-radius: var(--radius-sm);
+        padding: 11px 15px;
+        font-size: 0.81rem;
+        color: var(--ink-soft);
+        border-left: 3px solid var(--gold);
+        margin-top: 16px;
+    }
+
+        .fdw-remarks strong {
+            color: var(--ink);
+        }
+
+    /* ── SUMMARY SIDEBAR ── */
+    .fdw-summary {
+        background: var(--ink);
+        color: #fff;
+        border-radius: var(--radius);
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+        box-shadow: var(--shadow-md);
+        animation: fdwFadeUp 0.4s 0.18s ease both;
+    }
+
+    .fdw-sum-head {
+        padding: 18px 22px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+        .fdw-sum-head h6 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 0;
+        }
+
+        .fdw-sum-head p {
+            font-size: 0.76rem;
+            color: rgba(255,255,255,0.45);
+            margin-top: 2px;
+        }
+
+    .fdw-sum-body {
+        padding: 22px;
+    }
+
+    .fdw-sum-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 9px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        font-size: 0.86rem;
+    }
+
+        .fdw-sum-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .fdw-sum-row .sl {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .fdw-sum-row .sv {
+            font-weight: 600;
+        }
+
+            .fdw-sum-row .sv.plus {
+                color: #5de09b;
+            }
+
+            .fdw-sum-row .sv.minus {
+                color: #f07070;
+            }
+
+    .fdw-net-box {
+        margin-top: 18px;
+        background: linear-gradient(135deg, #c9a84c 0%, #e8c96b 100%);
+        border-radius: var(--radius-sm);
+        padding: 16px 18px;
+    }
+
+        .fdw-net-box .net-lbl {
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(26,26,46,0.6);
+            margin-bottom: 5px;
+        }
+
+        .fdw-net-box .net-amt {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1;
+        }
+
+        .fdw-net-box .net-sub {
+            font-size: 0.7rem;
+            color: rgba(26,26,46,0.5);
+            margin-top: 5px;
+        }
+
+    .fdw-btn-confirm {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 18px;
+        padding: 13px;
+        background: #fff;
+        color: var(--ink);
+        border: none;
+        border-radius: var(--radius-sm);
+        font-size: 0.88rem;
+        font-weight: 700;
+        font-family: 'DM Sans', sans-serif;
+        cursor: pointer;
+        letter-spacing: 0.3px;
+        transition: all 0.2s ease;
+    }
+
+        .fdw-btn-confirm:hover {
+            background: var(--gold-lite);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+    .fdw-disclaimer {
+        font-size: 0.68rem;
+        color: rgba(255,255,255,0.28);
+        text-align: center;
+        margin-top: 12px;
+        line-height: 1.5;
+    }
+
+    /* Info row for transfer meta */
+    .fdw-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    @@media (max-width: 680px) {
+        .fdw-meta-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+
+<div class="fdw-page">
+
+    <!-- TICKER -->
+    <div class="fdw-ticker">
+        <div class="fdw-ticker-inner">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <strong>Important Notice:</strong>&nbsp;
+            Please verify all bank account details and transaction modes before final confirmation.&nbsp;•&nbsp;
+            Early withdrawals attract a <strong>@penaltyPct%</strong> penalty as per society norms.&nbsp;•&nbsp;
+            Net payout will be credited within 24 working hours.&nbsp;•&nbsp;
+            For queries, contact your society branch.&nbsp;•&nbsp;
+            This transaction is irreversible once confirmed.
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="fdw-header">
+        <div>
+            <h1>
+                <i class="bi bi-shield-check" style="color:var(--green);font-size:1.4rem;vertical-align:-2px;margin-right:10px;"></i>
+                Review Withdrawal
+            </h1>
+            <p>Verify all fixed deposit &amp; bank transaction details before confirming</p>
+        </div>
+        @if (isEarly)
+        {
+            <span class="fdw-badge-early"><i class="bi bi-clock-history"></i> Early Closure</span>
+        }
+        else
+        {
+            <span class="fdw-badge-early fdw-badge-matured"><i class="bi bi-check-circle"></i> Matured FD</span>
+        }
+    </div>
+
+    <!-- PROGRESS STEPS -->
+    <div class="fdw-steps">
+        <div class="fdw-step done">
+            <div class="fdw-step-circle"><i class="bi bi-check2"></i></div>
+            <span class="fdw-step-label">FD Selected</span>
+        </div>
+        <div class="fdw-step-line done"></div>
+        <div class="fdw-step done">
+            <div class="fdw-step-circle"><i class="bi bi-check2"></i></div>
+            <span class="fdw-step-label">Bank Details</span>
+        </div>
+        <div class="fdw-step-line done"></div>
+        <div class="fdw-step active">
+            <div class="fdw-step-circle">3</div>
+            <span class="fdw-step-label">Confirm</span>
+        </div>
+        <div class="fdw-step-line"></div>
+        <div class="fdw-step idle">
+            <div class="fdw-step-circle">4</div>
+            <span class="fdw-step-label">Receipt</span>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="fdw-layout">
+
+        <!-- ── LEFT COLUMN ── -->
+        <div>
+
+            @if (isEarly)
+            {
+                <div class="fdw-alert fdw-alert-warn">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <div>
+                        <strong>Early Withdrawal Warning:</strong>
+                        This FD has not yet reached its maturity date.
+                        A penalty of <strong>@penaltyPct%</strong> will be applied on the requested amount as per society policy.
+                        The deducted amount is non-refundable once confirmed.
+                    </div>
+                </div>
+            }
+
+            <!-- FD & MEMBER DETAILS -->
+            <div class="fdw-card">
+                <div class="fdw-card-head">
+                    <h6><i class="bi bi-person-badge"></i> FD &amp; Member Details</h6>
+                    <span class="fdw-fd-tag">FD: @ViewBag.FDNumber</span>
+                </div>
+                <div class="fdw-card-body">
+                    <div class="fdw-info-grid">
+
+                        <div class="fdw-info-item">
+                            <div class="lbl">Member Name</div>
+                            <div class="val">@ViewBag.MemberName</div>
+                        </div>
+                        <div class="fdw-info-item">
+                            <div class="lbl">Member Code</div>
+                            <div class="val">@ViewBag.Membercode</div>
+                        </div>
+                        <div class="fdw-info-item">
+                            <div class="lbl">FD Status</div>
+                            <div class="val">
+                                @{
+                                    var st = Model.FDMaster?.Status.ToString() ?? "";
+                                    var stClass = st switch
+                                    {
+                                        "Active" => "fdw-badge fdw-badge-active",
+                                        "Closed" => "fdw-badge fdw-badge-closed",
+                                        "Matured" => "fdw-badge fdw-badge-matured",
+                                        _ => "fdw-badge"
+                                    };
+                                }
+                                <span class="@stClass">@st</span>
+                            </div>
+                        </div>
+                        <div class="fdw-info-item">
+                            <div class="lbl">Interest Rate</div>
+                            <div class="val gold">@ViewBag.InterestRate% P.A.</div>
+                        </div>
+
+                        <hr class="fdw-divider" />
+
+                        <div class="fdw-info-item">
+                            <div class="lbl">Start Date</div>
+                            <div class="val">@ViewBag.StartDate</div>
+                        </div>
+                        <div class="fdw-info-item">
+                            <div class="lbl">Maturity Date</div>
+                            <div class="val">@ViewBag.MaturityDate</div>
+                        </div>
+                        <div class="fdw-info-item">
+                            <div class="lbl">Tenure</div>
+                            <div class="val">@ViewBag.TenureMonths Months</div>
+                        </div>
+                        <div class="fdw-info-item">
+                            <div class="lbl">Deposit Type</div>
+                            <div class="val">Standard FD</div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRANSFER DETAILS -->
+            <div class="fdw-card">
+                <div class="fdw-card-head">
+                    <h6><i class="bi bi-bank"></i> Transfer Destination Details</h6>
+                </div>
+                <div class="fdw-card-body">
+
+                    <!-- Meta row: mode, date, ref -->
+                    <div class="fdw-meta-grid">
+                        <div class="fdw-info-item">
+                            <div class="lbl">Transfer Mode</div>
+                            <div class="val">
+                                <span class="fdw-mode-chip">
+                                    <i class="bi bi-lightning-charge-fill"></i>
+                                    @Model.BankTransaction?.TransactionMode
+                                </span>
+                            </div>
+                        </div>
+                        <div class="fdw-info-item">
+                            <div class="lbl">Transaction Date</div>
+                            <div class="val">
+                                @Model.BankTransaction?.TransactionDate.ToString("dd MMM, yyyy")
+                            </div>
+                        </div>
+                        @if (Model.BankTransaction?.TransactionMode == TransactionMode.UPI && !string.IsNullOrEmpty(Model.BankTransaction?.UpiId))
+                        {
+                            <div class="fdw-info-item">
+                                <div class="lbl">UPI ID</div>
+                                <div class="val" style="color:#1565c0;">@Model.BankTransaction.UpiId</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="fdw-info-item">
+                                <div class="lbl">Reference No.</div>
+                                <div class="val" style="font-size:0.8rem;color:var(--ink-soft);">
+                                    @(Model.BankTransaction?.UpiReferenceNumber ?? "—")
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- FROM → TO -->
+                    <div class="fdw-transfer-row">
+                        <div class="fdw-bank-box">
+                            <div class="bk-role">Society Debit Account</div>
+                            <div class="bk-name">@Model.SocietyLeader?.AccountHolderName</div>
+                            <div class="bk-sub">
+                                @Model.SocietyLeader?.BankName &nbsp;|&nbsp;
+                                A/C @accMasked &nbsp;|&nbsp;
+                                IFSC: @Model.SocietyLeader?.IFSC
+                            </div>
+                        </div>
+
+                        <div class="fdw-arrow">
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+
+                        <div class="fdw-bank-box to">
+                            <div class="bk-role">Recipient Account</div>
+                            @if (Model.BankTransaction?.ToBankAccount != null)
+                            {
+                                <div class="bk-name">@Model.BankTransaction.ToBankAccount.AccountName</div>
+                                <div class="bk-sub">
+                                    @Model.BankTransaction.ToBankAccount.BankName &nbsp;|&nbsp;
+                                    A/C @toAccMasked &nbsp;|&nbsp;
+                                    IFSC: @Model.BankTransaction.ToBankAccount.IFSC
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="bk-name" style="color:var(--ink-soft);">N/A — Cash Payment</div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Remarks -->
+                    @if (!string.IsNullOrEmpty(Model.BankTransaction?.Description))
+                    {
+                        <div class="fdw-remarks">
+                            <strong>Remarks:</strong> @Model.BankTransaction.Description
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── RIGHT SIDEBAR ── -->
+        <div>
+            <div class="fdw-summary">
+                <div class="fdw-sum-head">
+                    <h6>Financial Summary</h6>
+                    <p>Breakdown of your payout</p>
+                </div>
+                <div class="fdw-sum-body">
+
+                    <div class="fdw-sum-row">
+                        <span class="sl">Principal Amount</span>
+                        <span class="sv">₹ @Fmt(principal)</span>
+                    </div>
+                    <div class="fdw-sum-row">
+                        <span class="sl">Accrued Interest (+)</span>
+                        <span class="sv plus">+ ₹ @Fmt(accrued)</span>
+                    </div>
+                    @if (penalty > 0)
+                    {
+                        <div class="fdw-sum-row">
+                            <span class="sl">Early Exit Penalty (−)</span>
+                            <span class="sv minus">− ₹ @Fmt(penalty)</span>
+                        </div>
+                    }
+
+                    <div class="fdw-net-box">
+                        <div class="net-lbl">Net Settlement Amount</div>
+                        <div class="net-amt">₹ @Fmt(netAmount)</div>
+                        <div class="net-sub">*Final amount after all deductions</div>
+                    </div>
+
+                    <button class="fdw-btn-confirm" onclick="window.print()">
+                        <i class="bi bi-printer-fill"></i>
+                        Confirm &amp; Generate Receipt
+                    </button>
+
+                    <p class="fdw-disclaimer">
+                        By confirming, you acknowledge this withdrawal is final and all deductions have been reviewed.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /fdw-layout -->
+
+</div><!-- /fdw-page -->
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if (TempData["WithdrawSuccess"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'FD Withdrawal Successful!',
+            html: `
+                <b>FD No:</b> @TempData["FDNumber"] <br>
+                <b>Amount:</b> ₹@TempData["WithdrawAmount"] <br>
+                <b>Date:</b> @TempData["TransactionDate"] <br>
+                <b>Mode:</b> @TempData["TransactionMode"] <br>
+                <b>Bank:</b> @TempData["ToBank"]
+            `,
+            confirmButtonColor: '#1a6645'
+        });
+    </script>
+}

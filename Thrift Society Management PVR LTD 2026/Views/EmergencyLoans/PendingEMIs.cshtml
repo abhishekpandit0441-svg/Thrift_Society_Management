@@ -1,0 +1,170 @@
+﻿@model List<Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.PendingEMIViewModel>
+
+@{
+    ViewData["Title"] = "Pending EMIs";
+}
+
+<style>
+    .marquee-container {
+        background: #fff3cd;
+        border-radius: 8px;
+        border: 1px solid #ffeeba;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .custom-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+        .custom-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+        }
+
+    .fw-500 {
+        font-weight: 500;
+    }
+
+    .society-info-box {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-left: 5px solid #0d6efd;
+    }
+</style>
+
+<div class="container-fluid py-3">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="mb-0 text-dark fw-bold">
+            Pending EMI Collections
+            <span class="badge bg-danger ms-2">@Model.Count due</span>
+        </h5>
+        <a asp-action="Index" class="btn btn-sm btn-outline-primary px-3 shadow-sm">All Approved Loans</a>
+    </div>
+
+    <div class="marquee-container d-flex align-items-center p-2 mb-3">
+        <span class="badge bg-warning text-dark me-2 p-2 fw-bold"><i class="bi bi-megaphone-fill"></i> ANNOUNCEMENT:</span>
+        <marquee class="text-danger fw-500" behavior="scroll" direction="left" scrollamount="6">
+            Dear Operators, please prioritize the collection of accounts marked as "Critical (30d+)". Remind members that timely repayments help the society serve more emergency requests! Late penalties are automatically calculated daily.
+        </marquee>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="card custom-card bg-white shadow-sm text-center py-3">
+                <div class="text-muted small text-uppercase fw-bold">Total Pending EMIs</div>
+                <div class="fs-3 fw-bold text-danger">@Model.Count</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card custom-card bg-white shadow-sm text-center py-3">
+                <div class="text-muted small text-uppercase fw-bold">Total Due Amount</div>
+                <div class="fs-3 fw-bold text-warning">
+                    ₹@Model.Sum(x => x.TotalDue).ToString("N2")
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card custom-card bg-white shadow-sm text-center py-3">
+                <div class="text-muted small text-uppercase fw-bold">Critical (30d+)</div>
+                <div class="fs-3 fw-bold text-danger">
+                    @Model.Count(x => x.OverdueDays >= 30)
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card custom-card bg-white shadow-sm text-center py-3">
+                <div class="text-muted small text-uppercase fw-bold">Penalty Amount</div>
+                <div class="fs-3 fw-bold text-secondary">
+                    ₹@Model.Sum(x => x.PenaltyAmount).ToString("N2")
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3 society-info-box">
+        <div class="card-body p-3">
+            <div class="row align-items-center">
+                <div class="col-md-1 text-center d-none d-md-block">
+                    <i class="bi bi-info-circle-fill text-primary" style="font-size: 2.5rem;"></i>
+                </div>
+                <div class="col-md-11">
+                    <h6 class="text-primary fw-bold mb-1">Loan Society Guidelines & Information</h6>
+                    <p class="text-muted mb-0 small">
+                        * Members are liable to pay their EMIs on or before the **@DateTime.Now.ToString("dd")th** of every month.
+                        * Defaulters exceeding 30 days will face restrictions on future emergency loans.
+                        * For manual ledger rectifications or settlement queries, please reach out to the central admin desk directly.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="ps-3">Member</th>
+                        <th>Loan ID</th>
+                        <th>EMI Amount</th>
+                        <th>Due Date</th>
+                        <th>Overdue Days</th>
+                        <th>Penalty</th>
+                        <th>Total Due</th>
+                        <th>EMI Progress</th>
+                        <th>Severity</th>
+                        <th class="pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-500 text-dark">@item.MemberName</div>
+                                <small class="text-muted">#@item.MemberId</small>
+                            </td>
+                            <td><small class="text-muted">#@item.LoanId</small></td>
+                            <td class="font-monospace fw-bold text-dark">₹@item.EMIAmount.ToString("N2")</td>
+                            <td><small class="fw-500">@item.DueDate.ToString("dd MMM yyyy")</small></td>
+                            <td>
+                                @if (item.OverdueDays == 0)
+                                {
+                                    <span class="text-success fw-500">Aaj</span>
+                                }
+                                else
+                                {
+                                    <span class="text-@item.SeverityClass fw-bold">@item.OverdueDays din</span>
+                                }
+                            </td>
+                            <td class="font-monospace text-danger">
+                                @(item.PenaltyAmount > 0 ? "₹" + item.PenaltyAmount.ToString("N2") : "—")
+                            </td>
+                            <td class="font-monospace fw-bold text-dark">₹@item.TotalDue.ToString("N2")</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress" style="width:70px;height:6px; border-radius:10px;">
+                                        <div class="progress-bar bg-@item.SeverityClass"
+                                             style="width:@(item.PaidEMIs * 100 / item.TotalEMIs)%"></div>
+                                    </div>
+                                    <small class="text-muted fw-500">@item.PaidEMIs/@item.TotalEMIs</small>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-@item.SeverityClass px-2 py-1">@item.SeverityLabel</span>
+                            </td>
+                            <td class="pe-3">
+                                <div class="btn-group">
+                                    <a asp-action="CollectEMI" asp-route-loanId="@item.LoanId"
+                                       class="btn btn-sm btn-success shadow-sm">Collect</a>
+                                    <a asp-action="Ledger" asp-route-loanId="@item.LoanId"
+                                       class="btn btn-sm btn-outline-secondary shadow-sm">Ledger</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

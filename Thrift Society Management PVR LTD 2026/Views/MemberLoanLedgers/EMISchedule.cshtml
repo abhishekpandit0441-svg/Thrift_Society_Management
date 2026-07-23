@@ -1,0 +1,134 @@
+@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>
+@{
+    ViewData["Title"] = "EMI Schedule";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<h3 class="text-xl font-semibold mb-2 text-blue-700">
+    EMI Pay Schedule for @ViewBag.MemberFullName
+</h3>
+<p class="text-sm text-gray-600 mb-4">
+    Loan Period: <strong>@ViewBag.StartDate → @ViewBag.EndDate</strong>
+</p>
+
+<div class="bg-white p-6 rounded-3xl shadow-lg border border-gray-100 mt-4">
+    <div class="flex justify-between items-center mb-3">
+        <h3 class="text-2xl font-semibold text-blue-800">
+            EMI Schedule — @ViewBag.MemberName (@ViewBag.MemberCode)
+        </h3>
+        @if (Model != null && Model.Any())
+        {
+            @if (Model != null && Model.Any())
+            {
+                <a asp-action="MemberEMIHistory"
+                   asp-route-memberId="@Model.First().MemberId"
+                   class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase transition">
+                    <i class="fas fa-history"></i>
+                    EMI History
+                </a>
+            }
+        }
+        <span class="text-sm text-gray-500">Loan ID: @ViewBag.LoanNo</span>
+    </div>
+
+    <!-- Table -->
+    <table class="table table-bordered table-striped mt-4 align-middle">
+        <thead class="table-primary">
+            <tr>
+                <th>#</th>
+                <th>EMI Date</th>
+                <th>Payment Date</th>
+                <th>EMI Amount (₹)</th>
+                <th>Penalty3%/M (₹)</th>
+                <th>Total Pay</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                int index = 1;
+                foreach (var item in Model)
+                {
+                    var status = (item.Penalty ?? 0) > 0 ? "Payment Ok" : "Loan Amount Paid On Time";
+                    var statusClass = (item.Penalty ?? 0) > 0 ? "text-danger fw-semibold" : "text-success fw-semibold";
+                    <tr>
+                        <td>@index</td>
+                        <td>
+                            @if (item.PayEMIAmount > 0)
+                            {
+                                @item.EMIDate?.ToString("dd-MMM-yyyy")
+                            }
+                        </td>
+                        <td>@item.PaymentDate.ToString("dd-MMM-yyyy")</td>
+                      
+                        <td>
+                            @(item.PayEMIAmount > 0
+                                                ? item.PayEMIAmount.ToString("N2")
+                                                : item.LoanMaster?.LoanAmount.ToString("N2"))
+                          </td>
+                        <td class="@(item.Penalty > 0 ? "text-danger" : "text-muted")">
+                            @(item.Penalty > 0 ? $"₹{item.Penalty:N2}" : "—")
+                        </td>
+                        <td>₹@item.TotalPaidAmount.ToString("N2")</td>
+                        <td class="@statusClass">
+                            <span class="blink-dot" style="background-color: @((item.Penalty ?? 0) > 0 ? "#dc3545" : "#16a34a"); box-shadow: 0 0 6px @((item.Penalty ?? 0) > 0 ? "rgba(220,53,69,0.6)" : "rgba(22,163,74,0.6)");" aria-hidden="true"></span>
+                            @status
+                        </td>
+                    </tr>
+                    index++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No EMI payments found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<style>
+   
+    .blink-dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+        vertical-align: middle;
+        background-color: #16a34a;
+        box-shadow: 0 0 6px rgba(22,163,74,0.6);
+        animation: blink 1s infinite;
+        transform-origin: center;
+    }
+
+  
+    @@keyframes blink {
+        0%
+
+    {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.25;
+        transform: scale(0.85);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .blink-dot
+
+    {
+        animation: none;
+    }
+
+    }
+</style>

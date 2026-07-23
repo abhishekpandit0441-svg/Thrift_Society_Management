@@ -1,0 +1,55 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Emergency_Loan.EmergencyLoanLedgerVM
+@{
+    ViewData["Title"] = "Emergency Loan Ledger";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5>
+            Emergency Loan Ledger
+            <small class="text-muted">(@Model.MemberName - @Model.MemberCode)</small>
+        </h5>
+
+        <div class="row mt-3">
+            <div class="col-md-3"><b>Loan Amount:</b> ₹@Model.LoanAmount</div>
+            <div class="col-md-3"><b>Monthly EMI:</b> ₹@Model.MonthlyEMI</div>
+            <div class="col-md-3"><b>Total Payable:</b> ₹@Model.TotalPayable</div>
+            <div class="col-md-3"><b>Remaining:</b> ₹@Model.Remaining</div>
+        </div>
+    </div>
+</div>
+
+<table class="table table-bordered table-sm mt-3">
+    <thead class="table-light">
+        <tr>
+            <th>Date</th>
+            <th>Due Date</th>
+            <th>Debit (EMI)</th>
+            <th>Penalty</th>
+            <th>Credit</th>
+            <th>Balance</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Ledgers)
+        {
+            <tr>
+                <td>@row.Date.ToString("dd-MM-yyyy")</td>
+                <td>@row.DueDate?.ToString("dd-MM-yyyy")</td>
+                <td class="text-end">@row.Debit</td>
+                <td class="text-end text-danger">@row.Penalty</td>
+                <td class="text-end">@row.Credit</td>
+                <td class="text-end fw-bold">@row.Balance</td>
+                <td>@row.Particulars</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="MemberDashboard"
+   asp-controller="Members"
+   asp-route-memberCode="@Model.MemberCode"
+   class="btn btn-secondary btn-sm">
+    Back to Dashboard
+</a>

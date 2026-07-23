@@ -1,0 +1,186 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.SocietyLeader>
+
+@{
+    ViewData["Title"] = "Society Leaders";
+}
+
+<div class="container-fluid mt-4">
+
+        
+    <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded shadow-sm"
+         style="background: linear-gradient(90deg,#4e73df,#36b9cc); color:white;">
+
+        <div>
+            <h3 class="mb-0 fw-bold">
+                <i class="fa-solid fa-users me-2"></i> Society Leaders Management
+            </h3>
+            <small>Manage society leaders and their bank information</small>
+        </div>
+
+        <a asp-action="AddSocietyLeader" class="btn btn-light fw-bold shadow-sm">
+            <i class="fa-solid fa-plus me-1"></i> Add New Leader
+        </a>
+
+    </div>
+
+
+    
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
+            <i class="fa-solid fa-circle-check me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+
+    
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+                    <input type="text" id="searchInput"
+                           class="form-control"
+                           placeholder="🔍 Search by Name or Mobile">
+                </div>
+
+                <div class="col-md-3">
+                    <select id="designationFilter" class="form-control">
+                        <option value="">All Designations</option>
+                        @foreach (var d in Model.Select(x => x.Designation).Distinct())
+                        {
+                            <option value="@d">@d</option>
+                        }
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+
+    
+    <div class="card shadow border-0">
+
+        <div class="card-body">
+
+            <table class="table table-hover table-bordered align-middle" id="leaderTable">
+
+                <thead style="background:#4e73df;color:white;">
+                    <tr>
+                        <th>Photo</th>
+                        <th>Name</th>
+                        <th>Designation</th>
+                        <th>Mobile</th>
+                        <th>Email</th>
+                        <th>Bank Details</th>
+                        <th width="160">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                <img src="@item.Photo"
+                                     width="60"
+                                     height="60"
+                                     style="border-radius:8px; object-fit:cover; border:2px solid #ddd;" />
+                            </td>
+
+                            <td class="fw-bold">@item.LeaderName</td>
+
+                            <td>
+                                <span class="badge bg-info text-dark">
+                                    @item.Designation
+                                </span>
+                            </td>
+
+                            <td>@item.MobileNumber</td>
+
+                            <td>@item.Email</td>
+
+                            <td>
+                                <strong>@item.BankName</strong><br />
+                                <small>A/C: @item.AccountNumber</small><br />
+                                <small>IFSC: @item.IFSC</small>
+                            </td>
+
+                            <td>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-info text-white">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-warning">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const searchInput = document.getElementById("searchInput");
+    const designationFilter = document.getElementById("designationFilter");
+    const table = document.getElementById("leaderTable");
+
+    searchInput.addEventListener("keyup", filterTable);
+    designationFilter.addEventListener("change", filterTable);
+
+    function filterTable() {
+
+        const search = searchInput.value.toLowerCase();
+        const designation = designationFilter.value.toLowerCase();
+
+        const rows = table.getElementsByTagName("tr");
+
+        for (let i = 1; i < rows.length; i++) {
+
+            const name = rows[i].cells[1].innerText.toLowerCase();
+            const mobile = rows[i].cells[3].innerText.toLowerCase();
+            const desig = rows[i].cells[2].innerText.toLowerCase();
+
+            const matchSearch = name.includes(search) || mobile.includes(search);
+            const matchDesignation = designation === "" || desig.includes(designation);
+
+            rows[i].style.display = (matchSearch && matchDesignation) ? "" : "none";
+        }
+
+    }
+
+</script>

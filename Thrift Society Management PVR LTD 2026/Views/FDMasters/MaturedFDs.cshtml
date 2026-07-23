@@ -1,0 +1,106 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model
+@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDMaster>
+
+@{
+    ViewData["Title"] = "Matured FDs - परिपक्व FD";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-3">
+        <i class="fas fa-calendar-check text-warning"></i>
+        Matured Fixed Deposits
+        <span class="badge bg-danger ms-2">@Model.Count() Records</span>
+    </h3>
+
+    <table class="table table-bordered table-hover table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>FD Number</th>
+                <th>Member Name</th>
+                <th>Member Code</th>
+                <th>Principal Amount</th>
+                <th>Maturity Amount</th>
+                <th>Start Date</th>
+                <th>Maturity Date</th>
+                <th>Days Overdue</th>
+                <th>Interest Rate</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int sr = 1;
+            }
+            @foreach (var fd in Model)
+            {
+                var overdueDays = (DateTime.Now - fd.MaturityDate!.Value).Days;
+
+                <tr class="@(fd.Status == FDStatus.Matured ? "table-warning" : "table-danger")">
+                    <td>@sr</td>
+                    <td><strong>@fd.FDNumber</strong></td>
+                    <td>@fd.Member?.MemberFullName</td>
+                    <td>@fd.Member?.MemberCode</td>
+                    <td class="text-end">₹ @fd.PrincipalAmount.ToString("N2")</td>
+                    <td class="text-end text-success fw-bold">
+                        ₹ @fd.MaturityAmount?.ToString("N2")
+                    </td>
+                    <td>@fd.StartDate.ToString("dd-MM-yyyy")</td>
+                    <td class="text-danger fw-bold">
+                        @fd.MaturityDate?.ToString("dd-MM-yyyy")
+                    </td>
+                    <td>
+                        @if (overdueDays > 0)
+                        {
+                            <span class="badge bg-danger">@overdueDays days overdue</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Today</span>
+                        }
+                    </td>
+                    <td>@fd.InterestRate %</td>
+                    <td>
+                        @if (fd.Status == FDStatus.Matured)
+                        {
+                            <span class="badge bg-warning text-dark">Matured</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Active (Expired)</span>
+                        }
+                    </td>
+                    <td class="d-flex gap-1">
+
+                        <a asp-action="Details" asp-route-id="@fd.Id"
+                           class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i>
+                        </a>
+
+                        <form asp-action="RenewFD" method="get" style="display:inline;">
+                            <input type="hidden" name="id" value="@fd.Id" />
+
+                            <select name="renewalType" class="form-select form-select-sm">
+                                <option value="1">Principal</option>
+                                <option value="2">Principal + Interest</option>
+                            </select>
+
+                            <button type="submit" class="btn btn-sm btn-success mt-1">
+                                <i class="fas fa-sync"></i> Renew
+                            </button>
+                        </form>
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-success text-center">
+            <i class="fas fa-check-circle"></i> Koi bhi Matured FD nahi hai abhi.
+        </div>
+    }
+</div>

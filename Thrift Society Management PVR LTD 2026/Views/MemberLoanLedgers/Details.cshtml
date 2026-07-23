@@ -1,0 +1,1883 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Helpers
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Loan Ledger Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    double totalMonths = ViewBag.TotalMonths ?? 1;
+    double paidEmi = ViewBag.PaidEMI ?? 0;
+    double progressPercent = Math.Min(100, (paidEmi / totalMonths) * 100);
+    bool isClosed = Model.LoanMaster?.IsClosed ?? false;
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+    * {
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .mono {
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    :root {
+        --ink: #0d1117;
+        --paper: #f6f8fa;
+        --surface: #ffffff;
+        --border: #e1e4e8;
+        --muted: #6e7681;
+        --accent: #1a7f64;
+        --accent-light: #eafaf6;
+        --accent-mid: #c3efe6;
+        --danger: #cf222e;
+        --danger-light: #fff0f0;
+        --warning: #9a6700;
+        --warning-light: #fff8c5;
+        --info: #0969da;
+        --info-light: #ddf4ff;
+        --purple: #6639ba;
+        --purple-light: #fbefff;
+    }
+
+    body {
+        background-color: var(--paper);
+        background-image: radial-gradient(circle at 20% 20%, rgba(26,127,100,0.06) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(102,57,186,0.05) 0%, transparent 50%);
+        min-height: 100vh;
+        color: var(--ink);
+    }
+
+    /* ── Page wrapper ── */
+    .page-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+    }
+
+    /* ── Entrance animations ── */
+    @@keyframes rise {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .rise-1 {
+        animation: rise .45s ease both;
+    }
+
+    .rise-2 {
+        animation: rise .45s .08s ease both;
+    }
+
+    .rise-3 {
+        animation: rise .45s .16s ease both;
+    }
+
+    .rise-4 {
+        animation: rise .45s .24s ease both;
+    }
+
+    .rise-5 {
+        animation: rise .45s .32s ease both;
+    }
+
+    /* ── Top banner ── */
+    .top-banner {
+        background: var(--ink);
+        border-radius: 16px;
+        padding: 24px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .top-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(26,127,100,0.25) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .top-banner::after {
+            content: '';
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(102,57,186,0.12);
+            pointer-events: none;
+        }
+
+    .banner-logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .banner-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+    }
+
+    .banner-sub {
+        font-size: 11px;
+        font-weight: 500;
+        color: rgba(255,255,255,0.5);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .banner-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .banner-tag {
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: rgba(255,255,255,0.65);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+        letter-spacing: .04em;
+    }
+
+    .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .pill-voucher {
+        background: rgba(102,57,186,0.25);
+        color: #c49af8;
+        border: 1px solid rgba(196,154,248,0.25);
+    }
+
+    .pill-date {
+        background: rgba(255,255,255,0.08);
+        color: rgba(255,255,255,0.65);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .dot-active {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #3fb950;
+        box-shadow: 0 0 6px #3fb950;
+    }
+
+    /* ── Cards ── */
+    .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+        transition: box-shadow .2s;
+    }
+
+        .card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06);
+        }
+
+    .card-head {
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .card-head-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .card-head-title {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    /* ── Grid utilities ── */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+    }
+
+    .grid-top {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 16px;
+    }
+
+    .grid-mid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    @@media (max-width: 900px) {
+        .grid-top, .grid-mid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+    @@media (max-width: 600px) {
+        .grid-2, .grid-3
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    /* ── Stat tiles ── */
+    .tile {
+        border-radius: 10px;
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        background: var(--paper);
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+        .tile:hover {
+            border-color: #adb5bd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+    .tile-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .tile-label i {
+            font-size: 11px;
+        }
+
+    .tile-value {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1;
+    }
+
+        .tile-value.lg {
+            font-size: 22px;
+        }
+
+        .tile-value.sm {
+            font-size: 14px;
+        }
+
+    /* ── Color variants for tiles ── */
+    .tile-green {
+        background: var(--accent-light);
+        border-color: var(--accent-mid);
+    }
+
+        .tile-green .tile-label {
+            color: var(--accent);
+        }
+
+        .tile-green .tile-value {
+            color: #15643f;
+        }
+
+    .tile-red {
+        background: var(--danger-light);
+        border-color: #ffc1c3;
+    }
+
+        .tile-red .tile-label {
+            color: var(--danger);
+        }
+
+        .tile-red .tile-value {
+            color: var(--danger);
+        }
+
+    .tile-yellow {
+        background: var(--warning-light);
+        border-color: #e3b341;
+    }
+
+        .tile-yellow .tile-label {
+            color: var(--warning);
+        }
+
+        .tile-yellow .tile-value {
+            color: var(--warning);
+        }
+
+    .tile-blue {
+        background: var(--info-light);
+        border-color: #96c9f4;
+    }
+
+        .tile-blue .tile-label {
+            color: var(--info);
+        }
+
+        .tile-blue .tile-value {
+            color: var(--info);
+        }
+
+    .tile-purple {
+        background: var(--purple-light);
+        border-color: #d2b2f8;
+    }
+
+        .tile-purple .tile-label {
+            color: var(--purple);
+        }
+
+        .tile-purple .tile-value {
+            color: var(--purple);
+        }
+
+    .tile-dark {
+        background: #f0f2f5;
+        border-color: #d0d5dd;
+    }
+
+        .tile-dark .tile-label {
+            color: #475467;
+        }
+
+        .tile-dark .tile-value {
+            color: var(--ink);
+        }
+
+    /* ── Progress card ── */
+    .progress-card {
+        background: var(--ink);
+        border-radius: 14px;
+        padding: 22px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .progress-card::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(26,127,100,0.18);
+            pointer-events: none;
+        }
+
+        .progress-card::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(102,57,186,0.14);
+            pointer-events: none;
+        }
+
+    .prog-track {
+        background: rgba(255,255,255,0.12);
+        border-radius: 99px;
+        height: 8px;
+        overflow: hidden;
+    }
+
+    .prog-fill {
+        height: 8px;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #3fb950, #26d97a);
+        transition: width 1.2s cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 0 10px rgba(63,185,80,0.4);
+    }
+
+    /* ── Member photo ring ── */
+    .member-photo {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--border);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    /* ── Status badge ── */
+    .status-open {
+        background: #e6ffed;
+        color: #1a7f64;
+        border: 1.5px solid #aef1d0;
+    }
+
+    .status-closed {
+        background: var(--danger-light);
+        color: var(--danger);
+        border: 1.5px solid #ffc1c3;
+    }
+
+    /* ── Divider ── */
+    .sep {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 0;
+    }
+
+    /* ── Remarks block ── */
+    .remark-block {
+        background: var(--paper);
+        border-left: 3px solid var(--accent);
+        border-radius: 0 10px 10px 0;
+        padding: 14px 18px;
+        font-size: 14px;
+        color: #444;
+        line-height: 1.7;
+        font-style: italic;
+    }
+
+    /* ── Footer bar ── */
+    .footer-bar {
+        background: var(--ink);
+        border-radius: 12px;
+        padding: 14px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .footer-bar .meta-item {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .footer-bar .meta-item strong {
+                color: #fff;
+            }
+
+        .footer-bar .sep-v {
+            color: rgba(255,255,255,0.2);
+        }
+
+    /* ── Action buttons ── */
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all .2s;
+        white-space: nowrap;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+        }
+
+    .btn-print {
+        background: var(--surface);
+        color: var(--ink);
+        border: 1.5px solid var(--border);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+        .btn-print:hover {
+            border-color: #adb5bd;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+    .btn-export {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(26,127,100,0.3);
+    }
+
+        .btn-export:hover {
+            background: #15643f;
+            box-shadow: 0 4px 16px rgba(26,127,100,0.4);
+        }
+
+    .btn-back {
+        background: var(--ink);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+        .btn-back:hover {
+            background: #1c2128;
+        }
+
+    .btn-list {
+        background: transparent;
+        color: var(--info);
+        border: 1.5px solid #96c9f4;
+    }
+
+        .btn-list:hover {
+            background: var(--info-light);
+        }
+
+    /* ── Closed banner ── */
+    .closed-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #e6ffed;
+        color: #1a7f64;
+        border: 1.5px solid #aef1d0;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .06em;
+    }
+
+    /* ── Inline icon circle ── */
+    .ic {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 12px;
+    }
+
+    .ic-green {
+        background: var(--accent-mid);
+        color: var(--accent);
+    }
+
+    .ic-red {
+        background: #ffc1c3;
+        color: var(--danger);
+    }
+
+    .ic-yellow {
+        background: #fde68a;
+        color: #92400e;
+    }
+
+    .ic-blue {
+        background: #bfdbfe;
+        color: #1d4ed8;
+    }
+
+    .ic-purple {
+        background: #e9d5ff;
+        color: #7c3aed;
+    }
+
+    .ic-gray {
+        background: #e5e7eb;
+        color: #374151;
+    }
+
+    .ic-ink {
+        background: rgba(255,255,255,0.12);
+        color: #fff;
+    }
+
+    .ic-teal {
+        background: #99f6e4;
+        color: #0f766e;
+    }
+</style>
+
+<div class="page-wrap">
+
+    
+    <div class="top-banner rise-1">
+        <div style="display:flex;align-items:center;gap:16px;flex:1;min-width:220px;">
+            <div class="banner-logo">
+                <img src="~/images/logo.png" alt="Logo" style="width:28px;height:28px;object-fit:contain;"
+                     onerror="this.style.display='none'" />
+            </div>
+            <div>
+                <div class="banner-sub">Thrift Society Management · PVR LTD</div>
+                <div class="banner-title">Loan Transaction Ledger</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</div>
+            </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="dot-active"></div>
+                <span style="font-size:11px;color:rgba(255,255,255,0.5);font-weight:600;">System Active</span>
+            </div>
+            <span class="badge-pill pill-voucher">
+                <i class="fas fa-receipt" style="font-size:10px;"></i>
+                Voucher: @Model.VoucherNo
+            </span>
+            <span class="badge-pill pill-date">
+                <i class="fas fa-calendar-day" style="font-size:10px;"></i>
+                @Model.PaymentDate.ToString("dd MMM yyyy")
+            </span>
+        </div>
+
+        <div style="width:100%;">
+            <div class="banner-tags">
+                <span class="banner-tag">Savings &amp; Loans</span>
+                <span class="banner-tag">Fixed Deposits</span>
+                <span class="banner-tag">Share Management</span>
+                <span class="banner-tag">Member Services</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="height:20px;"></div>
+
+    
+    <div class="grid-top rise-2">
+
+        
+        <div class="card">
+            <div class="card-head" style="background:var(--paper);">
+                <div class="card-head-icon ic-gray"><i class="fas fa-user"></i></div>
+                <span class="card-head-title" style="color:var(--ink);">Member Profile</span>
+                <span class="mono" style="margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);background:var(--border);padding:3px 10px;border-radius:6px;">@Model.Member.MemberCode</span>
+            </div>
+            <div class="card-body">
+                
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+                    <img src="@(!string.IsNullOrEmpty(Model.Member?.PhotoPath)
+                                                             ? Url.Content(Model.Member.PhotoPath)
+                                                             : Url.Content("~/images/default-user.png"))"
+                         alt="Member Photo" class="member-photo" />
+                    <div>
+                        <div style="font-size:19px;font-weight:800;color:var(--ink);line-height:1.2;">@Model.Member?.MemberFullName</div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+                            <i class="fas fa-phone" style="margin-right:5px;color:var(--accent);font-size:10px;"></i>@Model.Member?.MobileNumber
+                        </div>
+                    </div>
+                </div>
+                <hr class="sep" style="margin-bottom:16px;">
+                <div class="grid-2">
+                    <div class="tile tile-blue">
+                        <div class="tile-label"><i class="fas fa-id-card"></i> Aadhar Number</div>
+                        <div class="tile-value sm mono">@Model.Member?.AadharNumber</div>
+                    </div>
+                    <div class="tile tile-yellow">
+                        <div class="tile-label"><i class="fas fa-calendar-alt"></i> Loan Tenure</div>
+                        <div class="tile-value sm">@Model.LoanMaster?.StartDate.ToString("MMM yyyy") – @Model.LoanMaster?.EndDate?.ToString("MMM yyyy")</div>
+                    </div>
+                    <div class="tile tile-dark" style="grid-column:1/-1;">
+                        <div class="tile-label"><i class="fas fa-landmark"></i> Loan Account ID</div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                            <span class="tile-value sm mono">@Model.LoanMaster?.Id</span>
+                            <span class="badge-pill @(isClosed ? "status-closed" : "status-open")" style="font-size:11px;padding:3px 12px;border-radius:20px;">
+                                <i class="fas @(isClosed ? "fa-lock" : "fa-lock-open")" style="font-size:9px;"></i>
+                                @(isClosed ? "Closed" : "Active")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="progress-card rise-2">
+            <div style="position:relative;z-index:1;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="ic ic-ink"><i class="bi bi-pie-chart-fill" style="font-size:14px;"></i></div>
+                        <span style="font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;">Repayment Progress</span>
+                    </div>
+                    @if (isClosed)
+                    {
+                        <span class="closed-pill"><i class="bi bi-check-circle-fill" style="font-size:11px;"></i> LOAN CLOSED</span>
+                    }
+                </div>
+
+                
+                <div style="margin-bottom:14px;">
+                    <div style="display:flex;align-items:baseline;gap:6px;">
+                        <span style="font-size:52px;font-weight:900;line-height:1;">@ViewBag.PaidEMI</span>
+                        <span style="font-size:22px;font-weight:400;opacity:.5;">/ @ViewBag.TotalMonths</span>
+                    </div>
+                    <div style="font-size:11px;opacity:.55;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:2px;">EMIs Completed</div>
+                </div>
+
+                
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+                    <div class="prog-track" style="flex:1;">
+                        <div class="prog-fill" style="width:@progressPercent%"></div>
+                    </div>
+                    <span style="font-size:14px;font-weight:800;min-width:38px;text-align:right;">@progressPercent.ToString("0")%</span>
+                </div>
+
+                
+                <div class="grid-2">
+                    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px 14px;">
+                        <div style="font-size:10px;font-weight:700;opacity:.6;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px;">Remaining EMIs</div>
+                        @if (isClosed)
+                        {
+                            <div style="font-size:16px;font-weight:800;color:#3fb950;">✓ All Clear</div>
+                        }
+                        else
+                        {
+                            <div style="font-size:20px;font-weight:900;">@ViewBag.RemainingEMI <span style="font-size:13px;font-weight:400;opacity:.55;">left</span></div>
+                        }
+                    </div>
+                    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px 14px;">
+                        <div style="font-size:10px;font-weight:700;opacity:.6;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px;">Monthly EMI</div>
+                        <div style="font-size:17px;font-weight:900;">@CurrencyHelper.INR(Model.PayEMIAmount)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="height:16px;"></div>
+
+    
+    <div class="grid-mid rise-3">
+
+        
+        <div class="card">
+            <div class="card-head" style="background:var(--accent-light);">
+                <div class="card-head-icon ic-green"><i class="bi bi-cash-stack"></i></div>
+                <span class="card-head-title" style="color:#15643f;">Balance Overview</span>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+
+                <div style="display:flex;align-items:center;justify-content:space-between;" class="tile tile-yellow">
+                    <div>
+                        <div class="tile-label"><i class="fas fa-coins"></i> Total Loan Amount</div>
+                        <div class="tile-value lg">@CurrencyHelper.INR(Model.LoanMaster.LoanAmount)</div>
+                    </div>
+                    <div class="ic" style="width:40px;height:40px;border-radius:10px;background:#fde68a;color:#92400e;font-size:16px;flex-shrink:0;">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;" class="tile tile-dark">
+                    <div>
+                        <div class="tile-label"><i class="fas fa-calculator"></i> Total Payable</div>
+                        <div class="tile-value lg">@CurrencyHelper.INR(Model.LoanMaster.TotalPayable)</div>
+                    </div>
+                    <div class="ic" style="width:40px;height:40px;border-radius:10px;background:#e5e7eb;color:#374151;font-size:16px;flex-shrink:0;">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;" class="tile tile-red">
+                    <div>
+                        <div class="tile-label"><i class="bi bi-graph-down-arrow"></i> Outstanding Principal</div>
+                        <div class="tile-value lg">@CurrencyHelper.INR(Model.PrincipalBalance ?? 0)</div>
+                    </div>
+                    <div class="ic" style="width:40px;height:40px;border-radius:10px;background:#ffc1c3;color:var(--danger);font-size:16px;flex-shrink:0;">
+                        <i class="bi bi-graph-down-arrow"></i>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;" class="tile tile-purple">
+                    <div>
+                        <div class="tile-label"><i class="bi bi-wallet2"></i> Amount Remaining</div>
+                        <div class="tile-value lg">@CurrencyHelper.INR(Model.Balance ?? 0)</div>
+                    </div>
+                    <div class="ic" style="width:40px;height:40px;border-radius:10px;background:#e9d5ff;color:#7c3aed;font-size:16px;flex-shrink:0;">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="card">
+            <div class="card-head" style="background:#fff8f0;">
+                <div class="card-head-icon ic-yellow"><i class="bi bi-receipt"></i></div>
+                <span class="card-head-title" style="color:#92400e;">Transaction Breakdown</span>
+            </div>
+            <div class="card-body">
+                <div class="grid-2" style="margin-bottom:12px;">
+
+                    <div class="tile tile-dark">
+                        <div class="tile-label"><i class="fas fa-piggy-bank"></i> Principal</div>
+                        <div class="tile-value mono">₹@((Model.PrincipalPart ?? 0).ToString("N2"))</div>
+                    </div>
+
+                    <div class="tile tile-blue">
+                        <div class="tile-label"><i class="fas fa-percentage"></i> Interest (@Model.InterestRate%)</div>
+                        <div class="tile-value mono">₹@((Model.InterestPart ?? 0).ToString("N2"))</div>
+                    </div>
+
+                    <div class="tile @(Model.Penalty > 0 ? "tile-red" : "")">
+                        <div class="tile-label"><i class="fas fa-exclamation-triangle"></i> Penalty</div>
+                        <div class="tile-value mono @(Model.Penalty > 0 ? "" : "")">₹@((Model.Penalty ?? 0).ToString("N2"))</div>
+                    </div>
+
+                    <div class="tile tile-green">
+                        <div class="tile-label"><i class="fas fa-check-circle"></i> Paid This Month</div>
+                        <div class="tile-value mono">@CurrencyHelper.INR(Model.TotalPaidAmount)</div>
+                    </div>
+                </div>
+
+                
+                <div style="background:linear-gradient(135deg,#0f766e,#0d9488);border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:36px;height:36px;background:rgba(255,255,255,0.15);border-radius:9px;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-chart-line" style="color:#fff;font-size:14px;"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.65);letter-spacing:.07em;text-transform:uppercase;">Cumulative Total</div>
+                            <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.9);">All Payments Made</div>
+                        </div>
+                    </div>
+                    <div style="font-size:24px;font-weight:900;color:#fff;">@CurrencyHelper.INR(Model.CumulativePaid)</div>
+                </div>
+
+                
+                <div class="tile @(isClosed ? "tile-red" : "tile-green")" style="display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="ic @(isClosed ? "ic-red" : "ic-green")">
+                            <i class="fas @(isClosed ? "fa-lock" : "fa-lock-open")"></i>
+                        </div>
+                        <span style="font-size:13px;font-weight:700;">Account Status</span>
+                    </div>
+                    <span class="badge-pill @(isClosed ? "status-closed" : "status-open")" style="font-size:12px;">
+                        @(isClosed ? "Closed" : "Active / Open")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="height:16px;"></div>
+
+    
+    <div class="card rise-4">
+        <div class="card-head" style="background:var(--purple-light);">
+            <div class="card-head-icon ic-purple"><i class="bi bi-credit-card-2-front"></i></div>
+            <span class="card-head-title" style="color:var(--purple);">Payment Information</span>
+        </div>
+        <div class="card-body">
+            <div class="grid-3" style="margin-bottom:16px;">
+
+                
+                <div class="tile tile-purple">
+                    <div class="tile-label"><i class="bi bi-wallet2"></i> Mode of Payment</div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+                        <div class="ic ic-purple"><i class="fas fa-credit-card" style="font-size:11px;"></i></div>
+                        <span style="font-size:16px;font-weight:800;color:var(--purple);">@Model.TransactionMode</span>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.UpiReferenceNumber))
+                {
+                    <div class="tile tile-green">
+                        <div class="tile-label"><i class="fas fa-qrcode"></i> UPI Transaction ID</div>
+                        <div class="mono" style="font-size:13px;font-weight:700;color:#15643f;margin-top:6px;word-break:break-all;">@Model.UpiReferenceNumber</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.AccountNumber))
+                {
+                    <div class="tile tile-blue">
+                        <div class="tile-label"><i class="fas fa-university"></i> Bank Account</div>
+                        <div style="margin-top:6px;">
+                            <div style="font-size:14px;font-weight:800;color:var(--info);">@Model.BankName</div>
+                            <div class="mono" style="font-size:12px;color:var(--muted);margin-top:2px;">@Model.AccountNumber</div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Transaction Remarks</div>
+                <div class="remark-block">@Model.Description</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="height:16px;"></div>
+
+    
+    <div class="footer-bar rise-4">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+            <div class="meta-item">
+                <i class="fas fa-user-plus" style="color:#3fb950;font-size:11px;"></i>
+                <span><strong>Created:</strong> @Model.CreatedAt.ToString("g")</span>
+                <span class="sep-v">·</span>
+                <span><strong>@Model.CreatedBy</strong></span>
+            </div>
+            <span class="sep-v">|</span>
+            <div class="meta-item">
+                <i class="fas fa-user-edit" style="color:#79c0ff;font-size:11px;"></i>
+                <span><strong>Updated:</strong> @Model.UpdatedAt?.ToString("g")</span>
+                <span class="sep-v">·</span>
+                <span><strong>@Model.UpdatedBy</strong></span>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;background:rgba(63,185,80,0.12);border:1px solid rgba(63,185,80,0.25);border-radius:20px;padding:6px 14px;">
+            <i class="bi bi-shield-check" style="color:#3fb950;font-size:13px;"></i>
+            <span style="font-size:11px;font-weight:800;color:#3fb950;letter-spacing:.06em;text-transform:uppercase;">Verified Transaction</span>
+        </div>
+    </div>
+
+    <div style="height:32px;"></div>
+
+    
+    <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;" class="rise-5">
+
+        <a asp-action="GenerateReceipt" asp-route-id="@Model.Id" class="btn-action btn-print">
+            <i class="bi bi-printer" style="font-size:15px;"></i>
+            Print Receipt
+        </a>
+
+        <a asp-action="ExportMemberExcel" asp-route-memberId="@Model.Member.Id" class="btn-action btn-export">
+            <i class="fas fa-file-excel" style="font-size:13px;"></i>
+            Export Ledger
+        </a>
+
+        <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@Model.Member.MemberCode" class="btn-action btn-back">
+            <i class="bi bi-grid" style="font-size:14px;"></i>
+            Member Dashboard
+        </a>
+
+        <a asp-action="Index" class="btn-action btn-list">
+            <i class="bi bi-arrow-left" style="font-size:13px;"></i>
+            Back to List
+        </a>
+    </div>
+
+</div>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            title: '<span style="font-size:20px;font-weight:800;">Success!</span>',
+            html: '<div style="font-size:14px;margin-top:6px;color:#334155;">@TempData["SuccessMessage"]</div>',
+            icon: 'success',
+            iconColor: '#1a7f64',
+            confirmButtonText: '<i class="fas fa-check" style="margin-right:6px;"></i> Done',
+            confirmButtonColor: '#1a7f64',
+            background: '#ffffff',
+            showClass:  { popup: 'animate__animated animate__fadeInUp' },
+            hideClass:  { popup: 'animate__animated animate__fadeOutDown' },
+            customClass: { popup: 'rounded-3xl shadow-2xl', confirmButton: 'rounded-xl px-6 py-2.5 font-bold text-sm' }
+        });
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* 
+@using Thrift_Society_Management_PVR_LTD_2026.Helpers
+@model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Loan Ledger Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    // Calculate progress percentage for the UI
+    double totalMonths = ViewBag.TotalMonths ?? 1;
+    double paidEmi = ViewBag.PaidEMI ?? 0;
+    double progressPercent = (paidEmi / totalMonths) * 100;
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8 animate__animated animate__fadeIn">
+
+    <div class="text-center mb-10">
+        <h2 class="text-4xl font-extrabold text-slate-800 mb-2">
+            Loan <span class="text-indigo-600">Transaction Ledger</span>
+        </h2>
+        <div class="flex items-center justify-center gap-2">
+            <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm font-semibold">
+                Voucher: @Model.VoucherNo
+            </span>
+            <span class="text-gray-400">|</span>
+            <span class="text-gray-500 font-medium">Date: @Model.PaymentDate.ToString("dd MMM yyyy")</span>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto space-y-6">
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                    <h5 class="text-lg font-bold text-slate-700 flex items-center">
+                        <i class="bi bi-person-badge text-indigo-600 me-2"></i> Member Profile
+                    </h5>
+                    <span class="text-xs font-extrabold text-slate-600 uppercase tracking-wider">
+                        Member Code: @Model.Member.MemberCode
+                    </span>
+
+                </div>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Member Full Name</p>
+                        <p class="text-lg font-bold text-slate-800">@Model.Member?.MemberFullName</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Contact Number</p>
+                        <p class="text-lg font-bold text-slate-800">@Model.Member?.MobileNumber</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Aadhar Number</p>
+                        <p class="text-lg font-bold text-slate-800 tracking-wider">@Model.Member?.AadharNumber</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase mb-1">Loan Tenure</p>
+                        <p class="text-sm font-bold text-slate-600">
+                            @Model.LoanMaster?.StartDate.ToString("MMM yyyy") - @Model.LoanMaster?.EndDate?.ToString("MMM yyyy")
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-indigo-600 rounded-2xl shadow-lg p-6 text-white flex flex-col justify-between">
+                <div>
+                    <h5 class="text-lg font-bold mb-4 opacity-90 flex items-center">
+                        <i class="bi bi-pie-chart-fill me-2"></i> Repayment Progress
+                    </h5>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-3xl font-black">@ViewBag.PaidEMI <span class="text-sm font-normal opacity-70">/ @ViewBag.TotalMonths</span></span>
+                        <span class="text-sm font-bold bg-indigo-500 px-2 py-1 rounded">@progressPercent.ToString("0")%</span>
+                    </div>
+                    <div class="w-full bg-indigo-800 rounded-full h-3 mb-6">
+                        <div class="bg-green-400 h-3 rounded-full shadow-[0_0_10px_rgba(74,222,128,0.5)]" style="width: @progressPercent%"></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-center">
+                    <div class="bg-indigo-500 bg-opacity-30 rounded-lg p-2 border border-indigo-400 border-opacity-30">
+                        <p class="text-[10px] uppercase font-bold opacity-80">Remaining</p>
+                        <p class="text-xl font-bold">@CurrencyHelper.INR(ViewBag.RemainingEMI)</p>
+                    </div>
+                    <div class="bg-indigo-500 bg-opacity-30 rounded-lg p-2 border border-indigo-400 border-opacity-30">
+                        <p class="text-[10px] uppercase font-bold opacity-80">Monthly EMI</p>
+                        <p class="text-xl font-bold">@CurrencyHelper.INR(Model.PayEMIAmount)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h5 class="text-lg font-bold text-slate-700 mb-6 flex items-center">
+                    <i class="bi bi- cash-stack text-green-600 me-2"></i> Balance Overview
+                </h5>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="text-slate-500 font-medium">Total Loan Amount</span>
+                        <span class="text-xl font-bold text-slate-800 input-yellow"> @CurrencyHelper.INR(Model.LoanMaster.LoanAmount)</span>
+                    </div>
+                    <div class="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="text-slate-500 font-medium">Total Loan Amount To Paid</span>
+                        <span class="text-xl font-bold text-slate-800 input-yellow"> @CurrencyHelper.INR(Model.LoanMaster.TotalPayable)</span>
+                    </div>
+                    <div class="relative group overflow-hidden flex justify-between items-center p-5 bg-white rounded-2xl border border-indigo-100 shadow-sm transition-all hover:shadow-indigo-200/50 hover:shadow-lg">
+                        <div class="flex items-center gap-4 group cursor-default">
+                         
+                            <div class="relative flex-shrink-0">
+                              
+                                <div class="absolute inset-0 bg-indigo-500 rounded-lg blur-md opacity-20 group-hover:opacity-40 transition-opacity animate-pulse"></div>
+
+                              
+                                <div class="relative p-2.5 bg-gradient-to-br from-indigo-600 to-blue-700 rounded-lg text-white shadow-xl shadow-indigo-200/50 transform group-hover:scale-110 transition-transform duration-300">
+                                    <i class="bi bi-wallet2 text-lg"></i>
+                                </div>
+                            </div>
+
+                           
+                            <div class="flex flex-col">
+                                <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.25em] leading-tight mb-0.5">
+                                    Finance Summary
+                                </span>
+                                <span class="text-slate-700 font-extrabold text-[13px] uppercase tracking-wide group-hover:text-indigo-600 transition-colors">
+                                    Amount Remaining to be Paid
+                                </span>
+                            </div>
+                        </div>
+
+                      
+                        <div class="relative">
+                            <span class="absolute inset-0 blur-lg bg-indigo-400/40 rounded-full animate-pulse"></span>
+                            <span class="relative text-3xl font-black text-indigo-700 tracking-tighter" style="text-shadow: 0 0 15px rgba(79, 70, 229, 0.3);">
+                                @CurrencyHelper.INR(Model.Balance ?? 0)
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="relative group overflow-hidden flex justify-between items-center p-5 bg-white rounded-2xl border border-red-100 shadow-sm mt-4 transition-all hover:shadow-red-200/50 hover:shadow-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 bg-red-600 rounded-lg text-white shadow-lg shadow-red-200">
+                                <i class="bi bi-graph-down-arrow"></i>
+                            </div>
+                            <span class="text-slate-600 font-extrabold uppercase text-xs tracking-wider">Principal Outstanding Balance</span>
+                        </div>
+
+                       
+                        <div class="relative">
+                            <span class="absolute inset-0 blur-lg bg-red-400/40 rounded-full animate-pulse"></span>
+                            <span class="relative text-3xl font-black text-red-600 tracking-tighter" style="text-shadow: 0 0 15px rgba(220, 38, 38, 0.3);">
+                                @CurrencyHelper.INR(Model.PrincipalBalance ?? 0)
+                            </span>
+                        </div>
+                    </div>
+                   
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h5 class="text-lg font-bold text-slate-700 mb-6 flex items-center">
+                    <i class="bi bi-receipt text-amber-500 me-2"></i> Transaction Breakdown
+                </h5>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-3 border border-slate-100 rounded-lg">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Principal Amount</p>
+                        <p class="text-lg font-bold text-slate-700">₹@((Model.PrincipalPart ?? 0).ToString("N2"))</p>
+                    </div>
+                    <div class="p-3 border border-slate-100 rounded-lg">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Interest Amount (@Model.InterestRate%)</p>
+                        <p class="text-lg font-bold text-blue-600">₹@((Model.InterestPart ?? 0).ToString("N2"))</p>
+                    </div>
+                    <div class="p-3 border border-slate-100 rounded-lg">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Penalty</p>
+                        <p class="text-lg font-bold @(Model.Penalty > 0 ? "text-red-500" : "text-slate-400")">₹@((Model.Penalty ?? 0).ToString("N2"))</p>
+                    </div>
+                    <div class="p-3 bg-green-50 border border-green-100 rounded-lg">
+                        <p class="text-xs font-bold text-green-600 uppercase">Total Paid Amount This Mounth </p>
+                        <p class="text-xl font-black text-green-700">@CurrencyHelper.INR(Model.TotalPaidAmount)</p>
+                    </div>
+                    <div class="p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                        <p class="text-xs font-bold text-blue-600 uppercase">Total Paid Amount </p>
+                        <p class="text-xl font-black text-blue-700">@CurrencyHelper.INR(Model.CumulativePaid)</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 rounded-xl @(Model.IsClosed ? "bg-red-50 border border-red-200" : "bg-emerald-50 border border-emerald-200") flex items-center justify-between">
+                    <span class="text-sm font-bold uppercase tracking-wider">Account Status</span>
+                    <span class="px-4 py-1 rounded-full text-xs font-black uppercase @(Model.IsClosed ? "bg-red-500 text-white" : "bg-emerald-500 text-white")">
+                        @(Model.IsClosed ? "Closed" : "Active / Open")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 px-6 py-3 border-b border-slate-200">
+                <h5 class="text-md font-bold text-slate-600 flex items-center uppercase tracking-wider">
+                    <i class="bi bi-credit-card-2-front me-2"></i> Payment Information
+                </h5>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase mb-2">Mode of Payment</p>
+                        <div class="flex items-center">
+                            <i class="bi bi-wallet2 text-indigo-500 text-xl me-2"></i>
+                            <span class="font-bold text-slate-700">@Model.TransactionMode</span>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.UpiReferenceNumber))
+                    {
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-2">UPI Transaction ID</p>
+                            <span class="font-mono bg-slate-100 px-2 py-1 rounded text-slate-700">@Model.UpiReferenceNumber</span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.AccountNumber))
+                    {
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-2">Bank Account</p>
+                            <span class="font-bold text-slate-700">@Model.BankName (@Model.AccountNumber)</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="mt-8">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-2">Transaction Remarks</p>
+                    <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-indigo-400 italic text-slate-600">
+                        "@Model.Description"
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 flex flex-wrap justify-between items-center text-[11px] text-slate-400 uppercase font-bold border border-slate-200">
+            <div class="flex gap-4">
+                <span>Created: @Model.CreatedAt.ToString("g") by @Model.CreatedBy</span>
+                <span>Updated: @Model.UpdatedAt?.ToString("g") by @Model.UpdatedBy</span>
+            </div>
+            <div class="flex items-center">
+                <i class="bi bi-shield-check me-1 text-green-500"></i> Verified Transaction
+            </div>
+        </div>
+
+    </div>
+
+    <div class="flex justify-center flex-wrap gap-4 mt-12 pb-10">
+        <a asp-action="GenerateReceipt" asp-route-id="@Model.Id"
+           class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold py-3 px-8 rounded-xl shadow-sm transition flex items-center group">
+            <i class="bi bi-printer text-indigo-600 me-2 group-hover:scale-110 transition"></i> Print Receipt
+        </a>
+
+        <a asp-action="ExportMemberExcel" asp-route-memberId="@Model.Member.Id"
+           class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition flex items-center">
+            <i class="fas fa-file-excel me-2"></i> Export Ledger
+        </a>
+
+        <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@Model.Member.MemberCode"
+           class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition flex items-center">
+            <i class="bi bi-arrow-left-short text-2xl me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+<style>
+    body {
+        background-color: #f8fafc;
+    }
+
+    .container {
+        max-width: 1200px;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            title: '<span style="font-size:22px; font-weight:600;">Success!</span>',
+            html: '<div style="font-size:16px; margin-top:8px;">@TempData["SuccessMessage"]</div>',
+            icon: 'success',
+            iconColor: '#22c55e',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#22c55e',
+            background: '#ffffff',
+            color: '#333',
+            showClass: {
+                popup: 'animate__animated animate__fadeInDown'
+            },
+            hideClass: {
+                popup: 'animate__animated animate__fadeOutUp'
+            }
+        });
+    </script>
+}
+
+
+
+
+<style>
+    .input-yellow {
+        background-color: #fff3cd !important; /* light yellow */
+        border: 1px solid #ffc107 !important; /* bootstrap yellow */
+        color: #664d03;
+        font-weight: 600;
+    }
+
+        .input-yellow:read-only {
+            background-color: #fff3cd !important;
+            cursor: not-allowed;
+        }
+</style> *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Members_Model.MemberLoanLedger
+
+@{
+    ViewData["Title"] = "Loan Ledger Details";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+
+<div class="container mx-auto p-4 sm:p-6 lg:p-8">
+
+    <h2 class="text-4xl font-extrabold text-indigo-700 mb-2 text-center">
+        Loan Transaction Details
+    </h2>
+   
+
+    <p class="text-center text-gray-500 mb-8">Detailed view of the member's loan ledger entry (Voucher No: <span class="font-bold text-indigo-600">@Model.VoucherNo</span>)</p>
+
+    <div class="bg-white p-6 md:p-10 rounded-xl shadow-2xl border-t-8 border-indigo-500 max-w-5xl mx-auto">
+
+        <h4 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-2">
+            Member Loan Ledger
+        </h4>
+
+        <div class="mb-8 p-6 bg-indigo-50 rounded-xl border border-indigo-200 shadow-inner">
+            <h5 class="text-xl font-bold text-indigo-700 mb-4 border-b border-indigo-300 pb-2 flex items-center">
+                <i class="bi bi-person-lines-fill me-3"></i> Member & Loan Summary
+            </h5>
+
+            <dl class="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-5 text-gray-700">
+
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.Member.MemberCode)
+                    </dt>
+                    <dd class="text-gray-900 font-bold text-lg mt-0.5">
+                        @Html.DisplayFor(model => model.Member.MemberCode)
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Member Name</dt>
+                    <dd class="text-gray-900 font-bold text-lg mt-0.5">
+                        @Model.Member?.MemberFullName
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500 tracking-wider">Aadhar No</dt>
+                    <dd class="text-gray-900 font-bold text-lg mt-0.5 tracking-[4px]">
+                        @Model.Member?.AadharNumber
+                    </dd>
+                </div>
+
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Mobile No</dt>
+                    <dd class="text-gray-900 font-bold text-lg mt-0.5">
+                        @Model.Member?.MobileNumber
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.LoanMaster.LoanAmount)
+                    </dt>
+                    <dd class="text-green-700 font-bold text-xl mt-0.5">
+                        @Html.DisplayFor(model => model.LoanMaster.LoanAmount)
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Transaction Date</dt>
+                    <dd class="text-gray-900 font-semibold text-lg mt-0.5">
+                        @Model.PaymentDate.ToString("dd-MMM-yyyy")
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Loan Start Date</dt>
+                    <dd class="text-gray-900 font-semibold text-lg mt-0.5">
+                        @Model.LoanMaster?.StartDate.ToString("dd-MMM-yyyy")
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Loan End Date</dt>
+                    <dd class="text-gray-900 font-semibold text-lg mt-0.5">
+                        @Model.LoanMaster?.EndDate?.ToString("dd-MMM-yyyy")
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-red-600  tracking-wider">
+                        EMI Date (For This EMI)
+                    </dt>
+
+                    <dd class="text-red-800 font-extrabold text-2xl mt-0.5">
+                        @Model.EMIDate?.ToString("dd-MMM-yyyy")
+                    </dd>
+                </div>
+
+
+            </dl>
+
+            <div class="mt-6 p-5 border rounded-xl bg-white border-indigo-200 shadow-md md:col-span-3">
+                <h3 class="text-xl font-bold text-indigo-700 mb-3 flex items-center"><i class="bi bi-bar-chart-fill me-2"></i> Loan EMI Progress</h3>
+                <div class="grid grid-cols-3 gap-6 text-center">
+                    <div class="border-r border-gray-200">
+                        <span class="text-gray-600 block mb-1  text-xs font-semibold">Total EMI Months</span>
+                        <span class="font-extrabold text-indigo-900 text-3xl">@ViewBag.TotalMonths</span>
+                    </div>
+                    <div class="border-r border-gray-200">
+                        <span class="text-gray-600 block mb-1  text-xs font-semibold">Paid EMI</span>
+                        <span class="font-extrabold text-green-600 text-3xl">@ViewBag.PaidEMI</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600 block mb-1  text-xs font-semibold">Remaining EMI</span>
+                        <span class="font-extrabold text-red-600 text-3xl">@ViewBag.RemainingEMI</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-8 p-6 bg-gray-50 rounded-xl border border-gray-200 shadow-inner">
+            <h5 class="text-xl font-bold text-gray-700 mb-4 border-b border-gray-300 pb-2 flex items-center">
+                <i class="bi bi-cash-stack me-3"></i> Financial Breakdown
+            </h5>
+            <dl class="grid grid-cols-1 md:grid-cols-4 gap-x-8 gap-y-6 text-gray-700">
+
+                <div class="flex flex-col md:col-span-2 p-3 bg-indigo-100 rounded-lg shadow-inner">
+                    <dt class="font-medium text-sm text-indigo-600  tracking-wider">
+                        Current Loan Balance @Html.DisplayNameFor(model => model.Balance)
+                    </dt>
+                    <dd class="text-indigo-800 font-extrabold text-3xl">
+                        ₹@Html.DisplayFor(model => model.Balance)
+                    </dd>
+                </div>
+                <div class="flex flex-col md:col-span-2 p-3 bg-red-100 rounded-lg shadow-inner">
+                    <dt class="font-medium text-sm text-red-600  tracking-wider">
+                        Remaining Principal Balance
+                    </dt>
+                    <dd class="text-red-800 font-extrabold text-3xl">
+                        ₹@Html.DisplayFor(model => model.PrincipalBalance)
+                       @*  ₹@ViewBag.BalanceNet.ToString("N2") *
+                    </dd>
+                </div>
+
+
+                <div class="flex flex-col p-3 bg-white rounded-lg border">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.LoanDr) (Loan Taken)
+                    </dt>
+                    <dd class="text-red-600 font-bold text-xl">
+                        ₹@Html.DisplayFor(model => model.LoanDr)
+                    </dd>
+                </div>
+                <div class="flex flex-col p-3 bg-white rounded-lg border">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.LoanCr) (Loan Paid)
+                    </dt>
+                    <dd class="text-green-600 font-bold text-xl">
+                        ₹@Html.DisplayFor(model => model.LoanCr)
+                    </dd>
+                </div>
+                <div class="flex flex-col p-3 bg-white rounded-lg border">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        Monthly EMI Amount To Pay
+                    </dt>
+                    <dd class="text-blue-600 font-bold text-xl">
+                        ₹@Html.DisplayFor(model => model.PayEMIAmount)
+                    </dd>
+                </div>
+                <div class="flex flex-col p-3 bg-white rounded-lg border">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Loan Credited (Total Paid)</dt>
+                    <dd class="text-emerald-700 font-extrabold text-xl tracking-wide">
+                        ₹@ViewBag.TotalLoanCr.ToString("N2")
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="mb-8 p-6 bg-yellow-50 rounded-xl border border-yellow-300 shadow-inner">
+            <h5 class="text-xl font-bold text-yellow-800 mb-4 border-b border-yellow-300 pb-2 flex items-center">
+                <i class="bi bi-wallet-fill me-3"></i> Charges & EMI Breakdown
+            </h5>
+
+            <dl class="grid grid-cols-1 md:grid-cols-4 gap-x-8 gap-y-6 text-gray-700">
+
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.InterestRate)
+                    </dt>
+                    <dd class="text-gray-900 font-bold text-xl">
+                        @(Model.InterestRate?.ToString("N2") ?? "0.00")%
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">EMI Amount</dt>
+                    <dd class="text-yellow-700 font-bold text-xl">
+                        ₹@((Model.PayEMIAmount).ToString("N2"))
+                    </dd>
+                </div>
+
+                
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Interest Amount</dt>
+                    <dd class="text-blue-700 font-bold text-xl">
+                        ₹@((Model.InterestPart ?? 0).ToString("N2"))
+                    </dd>
+                </div>
+
+                
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Principal (Mule Amount)</dt>
+                    <dd class="text-yellow-700 font-bold text-xl">
+                        ₹@((Model.PrincipalPart ?? 0).ToString("N2"))
+                    </dd>
+                </div>
+              
+
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.Penalty)
+                    </dt>
+                    <dd class="@(Model.Penalty > 0 ? "text-red-600 font-bold text-xl" : "text-gray-500 text-xl")">
+                        ₹@(Model.Penalty?.ToString("N2") ?? "0.00")
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Total Pay Amount </dt>
+                    <dd class="text-green-600 font-extrabold text-2xl">
+                        ₹@(((Model?.TotalPaidAmount ?? 0).ToString("N2")))
+                    </dd>
+                </div>
+              *   <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">Principal (Mule Amount)</dt>
+                    <dd class="text-yellow-700 font-bold text-xl">
+                        ₹@(((Model?.Amount ?? 0) - (Model.InterestPart ?? 0)).ToString("N2"))
+                    </dd>
+                </div> *
+               
+            </dl>
+        </div>
+      *   <p><b>Bank:</b> @ViewBag.BankName</p>
+        <p><b>Account No:</b> @ViewBag.AccountNumber</p>
+
+        <p><b>Total Payable:</b> @ViewBag.TotalPayable</p>
+        <p><b>Total Paid:</b> @ViewBag.TotalLoanCr</p>
+        <p><b>Remaining:</b> @ViewBag.BalanceNet</p>
+
+        <p><b>Total EMI:</b> @ViewBag.TotalMonths</p>
+        <p><b>Paid EMI:</b> @ViewBag.PaidEMI</p>
+        <p><b>Remaining EMI:</b> @ViewBag.RemainingEMI</p> *
+
+        <div class="mb-8 p-6 bg-white rounded-xl border border-gray-200 shadow-inner">
+            <h5 class="text-xl font-bold text-gray-700 mb-4 border-b border-gray-300 pb-2 flex items-center">
+                <i class="bi bi-receipt-cutoff me-3"></i> Payment & Description
+            </h5>
+            <dl class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-6 text-gray-700">
+
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.TransactionMode)
+                    </dt>
+                    <dd class="text-gray-900 font-bold text-lg">
+                        @Html.DisplayFor(model => model.TransactionMode)
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.IsClosed)
+                    </dt>
+                    <dd class="text-gray-900 text-lg">
+                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full
+            @(Model.IsClosed
+                                              ? "bg-red-100 text-red-800"    
+                                              : "bg-green-100 text-green-800")">
+                         
+
+                            @(Model.IsClosed ? "YES (Closed)" : "NO (Open)")
+                        </span>
+                    </dd>
+                </div>
+
+                <div class="flex flex-col md:col-span-3">
+                    <dt class="font-medium text-sm text-gray-500  tracking-wider">
+                        @Html.DisplayNameFor(model => model.Description)
+                    </dt>
+                    <dd class="text-gray-900 bg-gray-100 p-4 rounded-lg italic text-base border border-gray-200 mt-1">
+                        @Html.DisplayFor(model => model.Description)
+                    </dd>
+                </div>
+            </dl>
+
+            @if (!string.IsNullOrEmpty(Model.UpiReferenceNumber))
+            {
+                <div class="mt-8 pt-4 border-t border-gray-200">
+                    <h6 class="text-lg font-bold text-indigo-600 mb-4 flex items-center"><i class="bi bi-phone-fill me-2"></i> UPI Details</h6>
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-gray-700">
+                        <div class="flex flex-col">
+                            <dt class="font-medium text-sm text-gray-500 uppercase tracking-wider">@Html.DisplayNameFor(model => model.UpiId)</dt>
+                            <dd class="text-gray-900 font-medium text-base">@Html.DisplayFor(model => model.UpiId)</dd>
+                        </div>
+                        <div class="flex flex-col">
+                            <dt class="font-medium text-sm text-gray-500 uppercase tracking-wider">@Html.DisplayNameFor(model => model.UpiReferenceNumber)</dt>
+                            <dd class="text-gray-900 font-medium text-base">@Html.DisplayFor(model => model.UpiReferenceNumber)</dd>
+                        </div>
+                    </dl>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.AccountNumber))
+            {
+                <div class="mt-8 pt-4 border-t border-gray-200">
+                    <h6 class="text-lg font-bold text-indigo-600 mb-4 flex items-center"><i class="bi bi-bank me-2"></i> Bank Details</h6>
+                    <dl class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-4 text-gray-700">
+                        <div class="flex flex-col">
+                            <dt class="font-medium text-sm text-gray-500 uppercase tracking-wider">@Html.DisplayNameFor(model => model.BankName)</dt>
+                            <dd class="text-gray-900 font-medium text-base">@Html.DisplayFor(model => model.BankName)</dd>
+                        </div>
+                        <div class="flex flex-col">
+                            <dt class="font-medium text-sm text-gray-500 uppercase tracking-wider">@Html.DisplayNameFor(model => model.AccountNumber)</dt>
+                            <dd class="text-gray-900 font-medium text-base">@Html.DisplayFor(model => model.AccountNumber)</dd>
+                        </div>
+                        <div class="flex flex-col">
+                            <dt class="font-medium text-sm text-gray-500 uppercase tracking-wider">@Html.DisplayNameFor(model => model.IFSC)</dt>
+                            <dd class="text-gray-900 font-medium text-base">@Html.DisplayFor(model => model.IFSC)</dd>
+                        </div>
+                    </dl>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.ChequeNumber))
+            {
+                <div class="mt-8 pt-4 border-t border-gray-200">
+                    <h6 class="text-lg font-bold text-indigo-600 mb-4 flex items-center"><i class="bi bi-journal-check me-2"></i> Cheque Details</h6>
+                    <dl class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-4 text-gray-700">
+                        <div class="flex flex-col">
+                            <dt class="font-medium text-sm text-gray-500 uppercase tracking-wider">@Html.DisplayNameFor(model => model.ChequeNumber)</dt>
+                            <dd class="text-gray-900 font-medium text-base">@Html.DisplayFor(model => model.ChequeNumber)</dd>
+                        </div>
+                        <div class="flex flex-col">
+                            <dt class="font-medium text-sm text-gray-500 uppercase tracking-wider">@Html.DisplayNameFor(model => model.ChequeDate)</dt>
+                            <dd class="text-gray-900 font-medium text-base">@Html.DisplayFor(model => model.ChequeDate)</dd>
+                        </div>
+                        <div class="flex flex-col">
+                            <dt class="font-medium text-sm text-gray-500 uppercase tracking-wider">@Html.DisplayNameFor(model => model.IssuingBank)</dt>
+                            <dd class="text-gray-900 font-medium text-base">@Html.DisplayFor(model => model.IssuingBank)</dd>
+                        </div>
+                    </dl>
+                </div>
+            }
+        </div>
+
+        <div class="p-6 bg-gray-100 rounded-xl border border-gray-300 shadow-inner">
+            <h5 class="text-xl font-bold text-gray-700 mb-4 border-b border-gray-300 pb-2 flex items-center">
+                <i class="bi bi-clock-history me-3"></i> System Audit Info
+            </h5>
+            <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm text-gray-700">
+                <div class="flex flex-col">
+                    <dt class="font-medium text-gray-500 uppercase tracking-wider">
+                        @Html.DisplayNameFor(model => model.CreatedAt)
+                    </dt>
+                    <dd class="text-gray-900 font-medium">
+                        @Html.DisplayFor(model => model.CreatedAt)
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-gray-500 uppercase tracking-wider">
+                        @Html.DisplayNameFor(model => model.CreatedBy)
+                    </dt>
+                    <dd class="text-gray-900 font-medium">
+                        @Html.DisplayFor(model => model.CreatedBy)
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-gray-500 uppercase tracking-wider">
+                        @Html.DisplayNameFor(model => model.UpdatedAt)
+                    </dt>
+                    <dd class="text-gray-900 font-medium">
+                        @Html.DisplayFor(model => model.UpdatedAt)
+                    </dd>
+                </div>
+                <div class="flex flex-col">
+                    <dt class="font-medium text-gray-500 uppercase tracking-wider">
+                        @Html.DisplayNameFor(model => model.UpdatedBy)
+                    </dt>
+                    <dd class="text-gray-900 font-medium">
+                        @Html.DisplayFor(model => model.UpdatedBy)
+                    </dd>
+                </div>
+                <div class="flex flex-col md:col-span-2">
+                    <dt class="font-medium text-gray-500 uppercase tracking-wider">
+                        @Html.DisplayNameFor(model => model.IsDeleted)
+                    </dt>
+                    <dd class="text-gray-900 font-medium">
+                        @Html.DisplayFor(model => model.IsDeleted)
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+    </div>
+
+    <div class="flex justify-center flex-wrap gap-4 mt-8">
+        <a asp-action="GenerateReceipt" asp-route-id="@Model.Id"
+           class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow-lg transition duration-150 ease-in-out transform hover:scale-105 flex items-center">
+            <i class="bi bi-file-earmark-pdf-fill me-2"></i> Download Receipt
+        </a>
+        <a asp-action="ExportMemberExcel" asp-route-memberId="@Model.Member.Id"
+           class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-lg shadow-lg transition duration-150 ease-in-out transform hover:scale-105 flex items-center">
+            <i class="fas fa-file-excel me-2"></i> Export All Loan Records
+        </a>
+      @*   <a asp-action="Edit" asp-route-id="@Model.Id"
+           class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow-lg transition duration-150 ease-in-out transform hover:scale-105 flex items-center">
+            <i class="bi bi-pencil-square me-2"></i> Edit
+        </a> 
+        <a asp-action="Index"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg shadow-lg transition duration-150 ease-in-out transform hover:scale-105 flex items-center">
+            <i class="bi bi-arrow-left me-2"></i> Back to List
+        </a>*
+
+        <a asp-controller="Members"
+           asp-action="MemberDashboard"
+           asp-route-memberCode="@Model.Member.MemberCode"
+           class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg shadow-lg transition duration-150 ease-in-out transform hover:scale-105 flex items-center">
+            <i class="bi bi-arrow-left me-2"></i> Back to Member Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+<script>...</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            title: '<span style="font-size:22px; font-weight:600;">Success!</span>',
+            html: '<div style="font-size:16px; margin-top:8px;">@TempData["SuccessMessage"]</div>',
+            icon: 'success',
+            iconColor: '#22c55e',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#22c55e',
+            background: '#ffffff',
+            color: '#333',
+            showClass: {
+                popup: 'animate__animated animate__fadeInDown'
+            },
+            hideClass: {
+                popup: 'animate__animated animate__fadeOutUp'
+            }
+        });
+    </script>
+}
+ *@

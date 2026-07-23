@@ -1,0 +1,550 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster
+
+@{
+    ViewData["Title"] = "Loan Details — Thrift Society ERP";
+
+    var ledgers = (Model.MemberLoanLedgers ?? Enumerable.Empty<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>())
+                    .Where(x => !x.IsDeleted)
+                    .OrderByDescending(x => x.Id)
+                    .ToList();
+
+    decimal totalCollected = ledgers.Sum(x => x.LoanCr);
+    decimal totalPenaltyPaid = ledgers.Sum(x => x.Penalty ?? 0);
+    decimal remaining = Math.Max(0, Model.TotalPayable - totalCollected);
+    decimal progressPct = Model.TotalPayable > 0
+                                ? Math.Min(100, Math.Round((totalCollected / Model.TotalPayable) * 100, 1))
+                                : 0;
+    int paidEMIs = ledgers.Count(x => x.IsFullEMIPaid);
+    int pendingEMIs = Math.Max(0, Model.DurationMonths - paidEMIs);
+
+    string tempMemberName = TempData["MemberName"]?.ToString() ?? string.Empty;
+    string tempMemberId = TempData["MemberId"]?.ToString() ?? string.Empty;
+    object tmpLoanAmtObj = TempData["LoanAmount"];
+    object tmpPaidAmtObj = TempData["PaidAmount"];
+    decimal loanAmtTemp = 0m, paidAmtTemp = 0m;
+    if (tmpLoanAmtObj is decimal dL) loanAmtTemp = dL; else decimal.TryParse(tmpLoanAmtObj?.ToString(), out loanAmtTemp);
+    if (tmpPaidAmtObj is decimal dP) paidAmtTemp = dP; else decimal.TryParse(tmpPaidAmtObj?.ToString(), out paidAmtTemp);
+    bool hasTempData = !string.IsNullOrEmpty(tempMemberName) || loanAmtTemp > 0 || TempData["LoanId"] != null;
+
+    string initials = "??";
+    if (!string.IsNullOrEmpty(Model.Member?.MemberFullName))
+    {
+        var parts = Model.Member.MemberFullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        initials = parts.Length >= 2
+            ? $"{parts[0][0]}{parts[^1][0]}".ToUpper()
+            : parts[0][..Math.Min(2, parts[0].Length)].ToUpper();
+    }
+
+    
+    DateTime nextDue = ledgers.Any()
+        ? ledgers.First().PaymentDate.AddMonths(1)
+        : Model.StartDate.AddMonths(1);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loan #@Model.Id — @Model.Member?.MemberFullName | Thrift Society ERP</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:opsz,wght@@9..40,300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="~/css/loandetailspage.css" rel="stylesheet" />
+  
+</head>
+<body>
+    <div class="app-shell">
+
+   
+       
+
+        
+        <div class="print-header" style="padding: 10mm 12mm 0;">
+            <div>
+                <div style="font-size:18px;font-weight:700;color:var(--blue)">Thrift Society ERP</div>
+                <div style="font-size:11px;color:var(--text3)">Loan Statement — @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</div>
+            </div>
+            <div style="text-align:right">
+                <div style="font-size:13px;font-weight:700">Loan #@Model.Id</div>
+                <div style="font-size:11px;color:var(--text3)">@Model.Member?.MemberCode</div>
+            </div>
+        </div>
+
+        
+        <main class="content">
+
+            
+            <div class="card hero fu d1">
+                <div class="hero-top">
+
+                    
+                    <div class="member-row">
+                        <div class="avatar">
+                            @if (!string.IsNullOrEmpty(Model.Member?.PhotoPath))
+                            {
+                                <img src="@Url.Content(Model.Member.PhotoPath)" alt="Photo" />
+                            }
+                            else
+                            {
+                                @initials
+                            }
+                        </div>
+                        <div>
+                            <div class="member-name">@Model.Member?.MemberFullName</div>
+                            <div class="member-code">@Model.Member?.MemberCode</div>
+                            <div class="badge-row">
+                                <span class="pill pill-blue mono" style="font-size:11px;">@paidEMIs / @Model.DurationMonths EMIs Paid</span>
+                                @if (!Model.IsClosed && pendingEMIs > 0)
+                                {
+                                    <span class="pill pill-red" style="font-size:11px;">@pendingEMIs Pending</span>
+                                }
+                                @if (Model.IsClosed)
+                                {
+                                    <span class="pill pill-gray" style="font-size:11px;">✓ Settled</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="amount-box">
+                        <div class="amount-lbl">Total Payable</div>
+                        <div class="amount-val">₹@Model.TotalPayable.ToString("N2")</div>
+                        <div class="amount-sub">@Model.InterestRate% per annum interest</div>
+                    </div>
+                </div>
+
+                
+                <div class="progress-wrap">
+                    <div class="progress-labels">
+                        <span>Collected ₹@totalCollected.ToString("N2")</span>
+                        <strong>@progressPct% Paid</strong>
+                        <span>Total ₹@Model.TotalPayable.ToString("N2")</span>
+                    </div>
+                    <div class="track">
+                        <div class="fill" id="heroFill" style="width:@progressPct%"></div>
+                    </div>
+                </div>
+
+                
+                @if (!Model.IsClosed)
+                {
+                    <div class="action-row">
+                        <a asp-controller="MemberLoanLedgers" asp-action="PartialEMIPay"
+                           asp-route-loanId="@Model.Id" class="btn btn-green">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Pay Monthly EMI
+                        </a>
+                        <a asp-controller="LoanMasters" asp-action="FullEMIPayment"
+                           asp-route-loanId="@Model.Id" class="btn btn-blue">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Pay Full Amount
+                        </a>
+                        <a asp-controller="Members" asp-action="MemberDashboard"
+                           asp-route-memberCode="@Model.Member?.MemberCode" class="btn btn-default">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            Back to Member
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="action-row">
+                        <a asp-controller="Members" asp-action="MemberDashboard"
+                           asp-route-memberCode="@Model.Member?.MemberCode" class="btn btn-default">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            Back to Member Dashboard
+                        </a>
+                    </div>
+                }
+            </div>
+
+            
+            <div class="stats-grid fu d2">
+                <div class="card stat-card stat-blue">
+                    <div class="stat-lbl">Loan Amount</div>
+                    <div class="stat-val" style="color:var(--blue)">₹@Model.LoanAmount.ToString("N2")</div>
+                    <div class="stat-sub">Principal disbursed</div>
+                </div>
+                <div class="card stat-card stat-gold">
+                    <div class="stat-lbl">Monthly EMI</div>
+                    <div class="stat-val" style="color:var(--gold)">₹@Model.MonthlyEMI.ToString("N2")</div>
+                    <div class="stat-sub">per month × @Model.DurationMonths</div>
+                </div>
+                <div class="card stat-card stat-green">
+                    <div class="stat-lbl">Total Collected</div>
+                    <div class="stat-val" style="color:var(--green)">₹@totalCollected.ToString("N2")</div>
+                    <div class="mini-track">
+                        <div class="mini-fill" style="width:@progressPct%;background:var(--green)"></div>
+                    </div>
+                </div>
+                <div class="card stat-card @(remaining > 0 && !Model.IsClosed ? "stat-red" : "stat-green")">
+                    <div class="stat-lbl">Remaining</div>
+                    <div class="stat-val" style="color:@(remaining > 0 && !Model.IsClosed ? "var(--red)" : "var(--green)")">
+                        ₹@remaining.ToString("N2")
+                    </div>
+                    <div style="margin-top:7px;">
+                        @if (remaining <= 0 || Model.IsClosed)
+                        {
+                            <span class="pill pill-green" style="font-size:10px;">Cleared ✓</span>
+                        }
+                        else
+                        {
+                            <span class="pill pill-red" style="font-size:10px;">Due</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card fu d3">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue)">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Loan Information
+                    </div>
+                    <div class="card-sub">
+                        Disbursed @Model.StartDate.ToString("dd MMM yyyy")
+                        @if (Model.EndDate.HasValue)
+                        {
+                            <text>· Matures @Model.EndDate.Value.ToString("MMM yyyy")</text>
+                        }
+                    </div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-cell">
+                        <div class="info-key">Start Date</div>
+                        <div class="info-val">@Model.StartDate.ToString("dd MMM yyyy")</div>
+                    </div>
+                    <div class="info-cell">
+                        <div class="info-key">End Date</div>
+                        <div class="info-val">@(Model.EndDate?.ToString("dd MMM yyyy") ?? "—")</div>
+                    </div>
+                    <div class="info-cell">
+                        <div class="info-key">Duration</div>
+                        <div class="info-val">@Model.DurationMonths Months</div>
+                    </div>
+                    <div class="info-cell">
+                        <div class="info-key">Interest Rate</div>
+                        <div class="info-val" style="color:var(--gold)">@Model.InterestRate% p.a.</div>
+                    </div>
+                    <div class="info-cell">
+                        <div class="info-key">Penalty / Month</div>
+                        <div class="info-val" style="color:var(--red)">₹@Model.PenaltyPerMonth.ToString("N2")</div>
+                    </div>
+                    <div class="info-cell">
+                        <div class="info-key">Loan Type</div>
+                        <div class="info-val">@(Model.LoanType?.ToString() ?? "—")</div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card fu d4">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue)">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        EMI Ledger
+                        <span class="pill pill-gray" style="font-size:10px;margin-left:4px;">@ledgers.Count entries</span>
+                    </div>
+                    <div class="ledger-summary">
+                        <div class="ls-item">
+                            <div class="ls-lbl">Collected</div>
+                            <div class="ls-val" style="color:var(--green)">₹@totalCollected.ToString("N2")</div>
+                        </div>
+                        @if (totalPenaltyPaid > 0)
+                        {
+                            <div class="ls-item">
+                                <div class="ls-lbl">Penalty Paid</div>
+                                <div class="ls-val" style="color:var(--red)">₹@totalPenaltyPaid.ToString("N2")</div>
+                            </div>
+                        }
+                        <div class="ls-item">
+                            <div class="ls-lbl">Remaining</div>
+                            <div class="ls-val" style="color:@(remaining > 0 ? "var(--red)" : "var(--green)")">₹@remaining.ToString("N2")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    @if (!ledgers.Any())
+                    {
+                        <div style="padding:50px; text-align:center; color:var(--text3);">
+                            <svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                 style="margin:0 auto 10px;display:block;opacity:.35">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                            <div style="font-size:14px;font-weight:500;color:var(--text2);">Koi transaction nahi mili</div>
+                            <div style="font-size:12px;margin-top:4px;">Abhi tak koi EMI pay nahi hui</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <table class="ledger-table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>EMI #</th>
+                                    <th>Payment Date</th>
+                                    <th>EMI Date</th>
+                                    <th>Voucher</th>
+                                    <th>Amount Paid</th>
+                                    <th>Principal</th>
+                                    <th>Interest</th>
+                                    <th>Penalty</th>
+                                    <th>Balance</th>
+                                    <th>Mode</th>
+                                    <th>Status</th>
+                                    <th>Description</th>
+                                    <th>Action By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    int rowNo = ledgers.Count;
+                                }
+                                @foreach (var item in ledgers)
+                                {
+                                    <tr>
+                                        <td class="mono" style="color:var(--text3);font-size:11px;">@rowNo</td>
+                                        <td>
+                                            <span class="pill pill-blue mono" style="font-size:11px;">@item.EMINumber</span>
+                                        </td>
+                                        <td class="mono" style="font-size:12px;white-space:nowrap;">
+                                            @item.PaymentDate.ToString("dd MMM yyyy")
+                                        </td>
+                                        <td class="mono" style="font-size:12px;white-space:nowrap;">
+                                            @item.EMIDate?.ToString("dd MMM yyyy")
+                                        </td>
+                                        <td class="mono" style="font-size:11px;color:var(--text2);">@item.VoucherNo</td>
+                                        <td>
+                                            <span class="mono" style="font-weight:700;color:var(--green);font-size:13px;">
+                                                ₹@item.LoanCr.ToString("N2")
+                                            </span>
+                                        </td>
+                                        <td class="mono" style="color:var(--blue);font-size:12px;">
+                                            @(item.PrincipalPart.HasValue ? "₹" + item.PrincipalPart.Value.ToString("N2") : "—")
+                                        </td>
+                                        <td class="mono" style="color:var(--gold);font-size:12px;">
+                                            @(item.InterestPart.HasValue ? "₹" + item.InterestPart.Value.ToString("N2") : "—")
+                                        </td>
+                                        <td class="mono" style="font-size:12px;color:@(item.Penalty > 0 ? "var(--red)" : "var(--text3)");">
+                                            @(item.Penalty > 0 ? "₹" + item.Penalty.Value.ToString("N2") : "—")
+                                        </td>
+                                        <td class="mono" style="font-size:12px;">
+                                            @(item.Balance.HasValue ? "₹" + item.Balance.Value.ToString("N2") : "—")
+                                        </td>
+                                        <td>
+                                            @{
+                                                string modeLabel = item.TransactionMode?.ToString() ?? "—";
+                                                string modeIcon = modeLabel switch
+                                                {
+                                                    "Cash" => "💵",
+                                                    "UPI" => "📱",
+                                                    "BankTransfer" => "🏦",
+                                                    "Cheque" => "📄",
+                                                    _ => ""
+                                                };
+                                            }
+                                            @if (item.TransactionMode.HasValue)
+                                            {
+                                                <span class="pill pill-gray" style="font-size:10px;">@modeIcon @modeLabel</span>
+                                            }
+                                            else
+                                            {
+                                                <span style="color:var(--text3);">—</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.IsClosed)
+                                            {
+                                                <span class="pill pill-red" style="font-size:10px;">Closed</span>
+                                            }
+                                            else if (item.IsFullEMIPaid)
+                                            {
+                                                <span class="pill pill-green" style="font-size:10px;">✓ Paid</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="pill pill-gold" style="font-size:10px;">Partial</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div style="font-size:11px;color:var(--text2);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+                                                 title="@item.Description">
+                                                @item.Description
+                                            </div>
+                                        </td>
+                                        <td class="mono" style="font-size:12px;white-space:nowrap;">
+                                            @item.CreatedBy
+                                        </td>
+                                    </tr>
+                                    rowNo--;
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" style="color:var(--text2);font-size:11px;">Totals</td>
+                                    <td style="color:var(--green);">₹@totalCollected.ToString("N2")</td>
+                                    <td style="color:var(--blue);">₹@ledgers.Sum(x => x.PrincipalPart ?? 0).ToString("N2")</td>
+                                    <td style="color:var(--gold);">₹@ledgers.Sum(x => x.InterestPart ?? 0).ToString("N2")</td>
+                                    <td style="color:var(--red);">₹@totalPenaltyPaid.ToString("N2")</td>
+                                    <td colspan="4"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    }
+                </div>
+            </div>
+
+            
+            @if (Model.IsClosed)
+            {
+                <div class="notice-bar notice-red fu d5">
+                    <div class="notice-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="notice-title">Loan Fully Closed</div>
+                        <div class="notice-sub">
+                            Yeh loan puri tarah settle ho chuka hai. Updated on @Model.UpdatedAt?.ToString("dd MMM yyyy").
+                        </div>
+                    </div>
+                </div>
+            }
+            else if (!Model.IsClosed && pendingEMIs > 0)
+            {
+                <div class="notice-bar notice-green fu d5">
+                    <div class="notice-icon">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="notice-title">
+                            Loan is on schedule — @paidEMIs of @Model.DurationMonths EMIs completed successfully
+                        </div>
+                        <div class="notice-sub">
+                            Next EMI due: @nextDue.ToString("dd MMM yyyy") &nbsp;·&nbsp;
+                            ₹@Model.MonthlyEMI.ToString("N2") &nbsp;·&nbsp;
+                            @pendingEMIs EMIs remaining
+                            @if (Model.EndDate.HasValue)
+                            {
+                                <text>&nbsp;·&nbsp; Est. closure: @Model.EndDate.Value.ToString("MMM yyyy")</text>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+                
+            <div style="display:none" class="print-footer">
+                <div style="padding: 0 12mm; margin-top:16px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:10px; color:var(--text3);">
+                    <span>ERP Drift Society — Loan Statement</span>
+                    <span>Loan #@Model.Id | @Model.Member?.MemberFullName | Printed: @DateTime.Now.ToString("dd MMM yyyy")</span>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+  
+
+</body>
+</html>
+    
+<script>
+    
+    window.addEventListener('load', () => {
+        const fill = document.getElementById('heroFill');
+        if (fill) {
+            const target = fill.style.width;
+            fill.style.width = '0';
+            requestAnimationFrame(() => {
+                setTimeout(() => { fill.style.width = target; }, 80);
+            });
+        }
+    });
+
+        
+    function printPDF() {
+        document.querySelectorAll('.print-header, .print-footer').forEach(el => {
+            el.style.display = el.classList.contains('print-footer') ? 'block' : 'flex';
+        });
+        window.print();
+        setTimeout(() => {
+            document.querySelectorAll('.print-header, .print-footer').forEach(el => {
+                el.style.display = 'none';
+            });
+        }, 1200);
+    }
+
+        
+    @if (hasTempData)
+    {
+                <text>
+                Swal.fire({
+                    title: '✅ Payment Successful!',
+                    html: `<div style="text-align:left;font-size:14px;line-height:2.2;">
+                        <b>Member:</b> @tempMemberName<br>
+                        <b>Member ID:</b> @tempMemberId<br>
+                        <hr style="margin:8px 0;border-color:#e2e8f0"/>
+                        <b>Loan ID:</b> @(TempData["LoanId"] ?? "-")<br>
+                        <b>Loan Amount:</b> ₹@loanAmtTemp.ToString("N2")<br>
+                        <b>Paid:</b> ₹@paidAmtTemp.ToString("N2")
+                    </div>`,
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#1d4ed8',
+                    width: '420px',
+                    borderRadius: '12px'
+                });
+                </text>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+                <text>
+                Swal.fire({
+                    toast: true, position: 'top-end', icon: 'success',
+                    title: '@Html.Raw(TempData["SuccessMessage"]?.ToString()?.Replace("'", "\\'"))',
+                    showConfirmButton: false, timer: 4500, timerProgressBar: true
+                });
+                </text>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+                <text>
+                Swal.fire({
+                    toast: true, position: 'top-end', icon: 'error',
+                    title: '@Html.Raw(TempData["ErrorMessage"]?.ToString()?.Replace("'", "\\'"))',
+                    showConfirmButton: false, timer: 4500
+                });
+                </text>
+    }
+</script>

@@ -1,0 +1,988 @@
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster
+
+@{
+    ViewData["Title"] = "Apply New Loan Application";
+    ViewBag.MemberCreated = false;
+    ViewBag.BankAdded = false;
+}
+
+@Html.Partial("_LoanAndBankTranssaction")
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            'loan-blue': '#1e40af',
+            'emi-green': '#059669',
+            'interest-yellow': '#d97706',
+            'payable-red': '#dc2626',
+            'header-indigo': '#312e81',
+          },
+          boxShadow: { 'glow': '0 0 25px rgba(59, 130, 246, 0.4)' }
+        }
+      }
+    }
+</script>
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+    
+    :root {
+        --primary: #1e40af;
+        --primary2: #3b82f6;
+        --green: #059669;
+        --green2: #10b981;
+        --amber: #d97706;
+        --amber2: #f59e0b;
+        --teal: #0d9488;
+        --teal2: #14b8a6;
+        --purple: #6d28d9;
+        --purple2: #8b5cf6;
+        --rose: #dc2626;
+        --orange: #ea580c;
+        --navy: #1e1b4b;
+        --muted: #4b5563;
+        --border: #e5e7eb;
+        --card: #ffffff;
+        --bg: #f3f4f6;
+    }
+
+    /* Keyframes for Marquee */
+    @@keyframes marquee {
+        0% { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+    }
+    .animate-marquee {
+        animation: marquee 25s linear infinite;
+    }
+    .animate-marquee:hover {
+        animation-play-state: paused;
+    }
+
+    /* Stepper Styling */
+    .cl-steps {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        padding: 1rem 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .cl-step {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        position: relative;
+    }
+
+    .cl-step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: -50%;
+        top: 14px;
+        width: 100%;
+        height: 2px;
+        background: #cbd5e1;
+        z-index: 0;
+    }
+
+    .cl-snum {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        border: 2px solid #cbd5e1;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .cl-step.active .cl-snum {
+        background: linear-gradient(135deg, var(--primary), var(--primary2));
+        border-color: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+    }
+
+    .cl-step.done .cl-snum {
+        background: linear-gradient(135deg, var(--green), var(--green2));
+        border-color: var(--green);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+    }
+
+    .cl-slbl {
+        font-size: 10px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .cl-step.active .cl-slbl {
+        color: var(--primary);
+    }
+
+    .cl-step.done .cl-slbl {
+        color: var(--green);
+    }
+
+    /* Validation and Live Feedback */
+    .vm {
+        font-size: 11px;
+        font-weight: 600;
+        min-height: 16px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        opacity: 0;
+        margin-top: 4px;
+        transition: opacity 0.15s ease-in-out;
+    }
+    .vm.show {
+        opacity: 1;
+    }
+    .vm.err {
+        color: var(--rose);
+    }
+    .vm.ok {
+        color: var(--green);
+    }
+
+    .fld input.is-valid, .fld select.is-valid {
+        border-color: var(--green) !important;
+        background-color: #f0fdf4 !important;
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1) !important;
+    }
+    .fld input.is-invalid, .fld select.is-invalid {
+        border-color: var(--rose) !important;
+        background-color: #fef2f2 !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
+    }
+
+    /* Calculated Fields (EMI, Interest, Payable) */
+    .calc-field {
+        border-color: #a7f3d0 !important;
+        background-color: #f0fdf4 !important;
+        color: var(--green) !important;
+        font-weight: 800 !important;
+    }
+    .calc-field-amber {
+        border-color: #fde68a !important;
+        background-color: #fffbeb !important;
+        color: var(--amber) !important;
+        font-weight: 800 !important;
+    }
+    .calc-field-blue {
+        border-color: #bfdbfe !important;
+        background-color: #eff6ff !important;
+        color: var(--primary) !important;
+        font-weight: 800 !important;
+    }
+
+    /* Info Alerts */
+    .cl-vsum {
+        background: #fef2f2;
+        border: 1px solid #fca5a5;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.5rem;
+        font-size: 13px;
+        color: var(--rose);
+        font-weight: 600;
+    }
+
+    /* Toggle switches */
+    .cl-switch-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .cl-switch-wrap input[type=checkbox] {
+        width: 38px;
+        height: 20px;
+        accent-color: var(--primary);
+        cursor: pointer;
+    }
+    .cl-switch-wrap label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e1b4b;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Terms checkbox */
+    .cl-agree-wrap input[type=checkbox] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary);
+        cursor: pointer;
+    }
+
+    /* Helper utility classes for responsive grids */
+    .fld {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .fld > label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+</style>
+
+<div class="font-sans max-w-5xl mx-auto p-4 md:p-8 bg-gray-50 min-h-screen">
+
+    <!-- Topbar/Header -->
+    <div class="bg-gradient-to-r from-indigo-800 to-blue-700 text-white flex flex-col md:flex-row justify-between items-center px-8 py-6 rounded-t-3xl shadow-lg">
+        <div>
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-white/10 rounded-xl">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="12" y1="1" x2="12" y2="23" />
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-wide">Apply Loan Application</h1>
+                    <p class="text-xs text-indigo-100 mt-0.5">Member verification required before loan creation</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 mt-2 text-xs text-indigo-200">
+                <span class="font-bold text-white">PVR Thrift Society Ltd.</span>
+                <span>•</span>
+                <span>Reg No: TS-45821</span>
+                <span>•</span>
+                <span>Delhi</span>
+            </div>
+        </div>
+        <div class="mt-4 md:mt-0">
+            <a asp-controller="LoanMasters" asp-action="Index" class="bg-white hover:bg-indigo-50 text-indigo-900 font-bold px-4 py-2 rounded-xl shadow transition text-sm flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="15 18 9 12 15 6" />
+                </svg>
+                Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Ticker Info Banner -->
+    <div class="bg-indigo-950 text-amber-300 px-6 py-2.5 flex items-center gap-3 overflow-hidden shadow-md">
+        <span class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1 uppercase tracking-wider whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Info
+        </span>
+        <div class="flex-1 overflow-hidden relative h-5">
+            <span class="absolute whitespace-nowrap text-xs font-semibold animate-marquee">
+                ✅ Member must be KYC verified &nbsp;•&nbsp;
+                🔐 Member Code verification is mandatory &nbsp;•&nbsp;
+                📊 EMI is auto-calculated &nbsp;•&nbsp;
+                ⚠️ Enter payment amount carefully &nbsp;•&nbsp;
+                🏦 Updating loan requires bank detail verification &nbsp;•&nbsp;
+                🔒 Interest rate will be locked after creation
+            </span>
+        </div>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="bg-white shadow-2xl rounded-b-3xl overflow-hidden p-6 md:p-8">
+
+        <!-- Card Header Info -->
+        <div class="border-b border-gray-100 pb-4 mb-6">
+            <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-file-invoice text-indigo-600"></i> Loan Application Form
+            </h2>
+            <p class="text-xs text-gray-500 mt-1">All fields marked <span class="text-red-500 font-bold">*</span> are required &nbsp;|&nbsp; Type: <span class="font-bold text-indigo-600">@Model.LoanType</span></p>
+        </div>
+
+        <!-- Stepper Indicator -->
+        <div class="cl-steps" id="stepBar">
+            <div class="cl-step active" id="clStep1">
+                <div class="cl-snum">1</div>
+                <span class="cl-slbl">Member</span>
+            </div>
+            <div class="cl-step" id="clStep2">
+                <div class="cl-snum">2</div>
+                <span class="cl-slbl">Loan Params</span>
+            </div>
+            <div class="cl-step" id="clStep3">
+                <div class="cl-snum">3</div>
+                <span class="cl-slbl">Repayment</span>
+            </div>
+            <div class="cl-step" id="clStep4">
+                <div class="cl-snum">4</div>
+                <span class="cl-slbl">Terms</span>
+            </div>
+        </div>
+
+        <!-- Loan Request Details if active -->
+        @if (ViewBag.LoanRequest != null)
+        {
+            var req = ViewBag.LoanRequest;
+            <div class="bg-indigo-50 border-l-4 border-indigo-600 rounded-xl p-4 mb-6 shadow-sm">
+                <h5 class="font-bold text-indigo-900 text-sm mb-2 flex items-center gap-1">
+                    <i class="fas fa-info-circle"></i> Pending Loan Request Details
+                </h5>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs text-indigo-950">
+                    <p><strong>Member:</strong> @req.Member.MemberFullName</p>
+                    <p><strong>Member Code:</strong> @req.Member.MemberCode</p>
+                    <p><strong>Loan Amount:</strong> <span class="font-bold">₹@req.LoanAmount.ToString("N2")</span></p>
+                    <p><strong>Interest:</strong> @req.InterestRate%</p>
+                    <p><strong>Duration:</strong> @req.DurationMonths Months</p>
+                    <p><strong>Reason:</strong> @req.Reason</p>
+                </div>
+            </div>
+        }
+
+        <!-- Main Form -->
+        <form asp-controller="LoanMasters" asp-action="Create" method="post" id="createLoanForm" novalidate>
+            <div asp-validation-summary="ModelOnly" class="cl-vsum"></div>
+
+            <!-- SECTION 1: Member Verification -->
+            <div class="border border-gray-100 rounded-2xl p-4 md:p-6 mb-6 bg-gray-50/50">
+                <div class="text-xs font-bold text-indigo-700 uppercase tracking-wider border-b border-indigo-100 pb-2 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    Member Verification
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                            Member Code <span class="text-red-500">*</span>
+                        </label>
+                        <div class="flex shadow-sm rounded-xl overflow-hidden">
+                            <input type="text" id="MemberCode" name="MemberCode"
+                                   placeholder="e.g. MEM2024000021"
+                                   class="flex-1 w-full px-4 py-2.5 border-2 border-gray-200 rounded-l-xl focus:border-indigo-500 focus:outline-none font-semibold text-gray-900 bg-white"
+                                   value="@Model.Member?.MemberCode"
+                                   data-rule="required" />
+                            <button type="button" class="bg-gradient-to-r from-indigo-700 to-blue-600 hover:brightness-105 text-white font-bold px-5 py-2.5 rounded-r-xl transition flex items-center gap-2" onclick="fetchMember()">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                                Search
+                            </button>
+                        </div>
+                        <div class="vm" id="vm-MemberCode"></div>
+                    </div>
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                            Loan Amount (₹) <span class="text-red-500">*</span>
+                        </label>
+                        <input asp-for="LoanAmount" id="LoanAmount" readonly
+                               placeholder="Auto-filled after member search"
+                               class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-semibold text-gray-700 bg-gray-100 cursor-not-allowed" />
+                        <span id="LoanAmountWords" class="text-[11px] font-bold text-indigo-600 mt-1"></span>
+                        <span asp-validation-for="LoanAmount" class="vm err show"></span>
+                    </div>
+                </div>
+
+                <input type="hidden" id="MemberId" name="MemberId" value="@(Model?.MemberId ?? 0)" />
+
+                <!-- Member Found Card Details -->
+                <div class="hidden border border-green-200 bg-green-50/50 rounded-xl p-4 mt-6 animate-pulse-once" id="memberDetails">
+                    <div class="text-sm font-bold text-green-700 flex items-center gap-2 mb-3">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                        Member Found Successfully ✔
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-3 rounded-lg border border-green-100 shadow-sm">
+                            <span class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Member Full Name</span>
+                            <span class="text-xs font-extrabold text-gray-800" id="MemberName">—</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-green-100 shadow-sm">
+                            <span class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Mobile Number</span>
+                            <span class="text-xs font-extrabold text-gray-800" id="MemberMobile">—</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-green-100 shadow-sm">
+                            <span class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Aadhar Number</span>
+                            <span class="text-xs font-extrabold text-gray-800" id="MemberAadhar">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Loan Parameters -->
+            <div class="border border-gray-100 rounded-2xl p-4 md:p-6 mb-6 bg-gray-50/50">
+                <div class="text-xs font-bold text-amber-700 uppercase tracking-wider border-b border-amber-100 pb-2 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><circle cx="9.5" cy="9.5" r=".5" fill="currentColor" /><circle cx="14.5" cy="14.5" r=".5" fill="currentColor" /></svg>
+                    Loan Parameters
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><circle cx="9.5" cy="9.5" r=".5" fill="currentColor" /><circle cx="14.5" cy="14.5" r=".5" fill="currentColor" /></svg>
+                            Interest Rate (%) <span class="text-red-500">*</span>
+                        </label>
+                        <input asp-for="InterestRate" type="number" id="InterestRate"
+                               step="0.01" min="0" max="36"
+                               placeholder="e.g. 12"
+                               class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-semibold text-gray-900 bg-white focus:border-indigo-500 focus:outline-none"
+                               data-rule="required|min:0|max:36" />
+                        <div class="vm" id="vm-InterestRate"></div>
+                        <span asp-validation-for="InterestRate" class="vm err show"></span>
+                    </div>
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                            Duration (Months) <span class="text-red-500">*</span>
+                        </label>
+                        <input asp-for="DurationMonths" type="number" id="DurationMonths"
+                               min="1" max="360"
+                               placeholder="e.g. 24"
+                               class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-semibold text-gray-900 bg-white focus:border-indigo-500 focus:outline-none"
+                               data-rule="required|min:1|max:360" />
+                        <div class="vm" id="vm-DurationMonths"></div>
+                        <span asp-validation-for="DurationMonths" class="vm err show"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Calculated Repayment -->
+            <div class="border border-gray-100 rounded-2xl p-4 md:p-6 mb-6 bg-gray-50/50">
+                <div class="text-xs font-bold text-green-700 uppercase tracking-wider border-b border-green-100 pb-2 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
+                    Calculated Repayment
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="fld">
+                        <label class="font-bold text-green-700">
+                            <svg class="w-3.5 h-3.5 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>
+                            Monthly EMI
+                        </label>
+                        <input asp-for="MonthlyEMI" id="MonthlyEMI" readonly class="w-full px-4 py-2.5 border-2 rounded-xl calc-field" />
+                        <span asp-validation-for="MonthlyEMI" class="vm err show"></span>
+                    </div>
+                    <div class="fld">
+                        <label class="font-bold text-amber-700">
+                            <svg class="w-3.5 h-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                            Total Interest
+                        </label>
+                        <input asp-for="TotalInterest" id="TotalInterest" readonly class="w-full px-4 py-2.5 border-2 rounded-xl calc-field-amber" />
+                        <span asp-validation-for="TotalInterest" class="vm err show"></span>
+                    </div>
+                    <div class="fld">
+                        <label class="font-bold text-indigo-700">
+                            <svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2" /><path d="M19 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v2" /></svg>
+                            Total Payable
+                        </label>
+                        <input asp-for="TotalPayable" id="TotalPayable" readonly class="w-full px-4 py-2.5 border-2 rounded-xl calc-field-blue" />
+                        <span asp-validation-for="TotalPayable" class="vm err show"></span>
+                    </div>
+                </div>
+
+                <!-- EMI Summary Panel -->
+                <div class="hidden grid-cols-2 sm:grid-cols-5 gap-4 border border-green-200 bg-green-50/50 rounded-xl p-4 mt-6" id="emiSummary">
+                    <div class="bg-white p-3 rounded-lg border border-green-100 shadow-sm">
+                        <span class="text-[9px] font-bold text-gray-400 block mb-1">Principal</span>
+                        <span class="text-xs font-black text-gray-800" id="sumPrincipal">—</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-green-100 shadow-sm">
+                        <span class="text-[9px] font-bold text-gray-400 block mb-1">Monthly EMI</span>
+                        <span class="text-xs font-black text-green-700" id="sumEMI">—</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-green-100 shadow-sm">
+                        <span class="text-[9px] font-bold text-gray-400 block mb-1">Total Interest</span>
+                        <span class="text-xs font-black text-amber-700" id="sumInterest">—</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-green-100 shadow-sm">
+                        <span class="text-[9px] font-bold text-gray-400 block mb-1">Total Repayable</span>
+                        <span class="text-xs font-black text-indigo-700" id="sumTotal">—</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-green-100 shadow-sm col-span-2 sm:col-span-1">
+                        <span class="text-[9px] font-bold text-gray-400 block mb-1">End Date</span>
+                        <span class="text-xs font-black text-gray-800" id="sumEndDate">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: Dates & Additional Info -->
+            <div class="border border-gray-100 rounded-2xl p-4 md:p-6 mb-6 bg-gray-50/50">
+                <div class="text-xs font-bold text-teal-700 uppercase tracking-wider border-b border-teal-100 pb-2 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                    Dates & Additional Info
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                            Transaction Date <span class="text-red-500">*</span>
+                        </label>
+                        <input asp-for="TranstionDate" readonly
+                               value="@(Model?.TranstionDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))"
+                               class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-semibold text-gray-700 bg-gray-100 cursor-not-allowed" />
+                    </div>
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M8 2v4m8-4v4M3 10h18" /><circle cx="8" cy="16" r="1" fill="currentColor" /></svg>
+                            Start Date <span class="text-red-500">*</span>
+                        </label>
+                        <input asp-for="StartDate" id="StartDate" type="date"
+                               value="@(Model?.StartDate.ToString("yyyy-MM-dd") ?? "")"
+                               class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-semibold text-gray-900 bg-white focus:border-indigo-500 focus:outline-none"
+                               data-rule="required" />
+                        <div class="vm" id="vm-StartDate"></div>
+                        <span asp-validation-for="StartDate" class="vm err show"></span>
+                    </div>
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M8 2v4m8-4v4M3 10h18" /><path d="M9 16l2 2 4-4" /></svg>
+                            End Date
+                        </label>
+                        <input asp-for="EndDate" id="EndDate" type="date" readonly
+                               value="@(Model?.EndDate?.ToString("yyyy-MM-dd") ?? "")"
+                               class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-semibold text-gray-700 bg-gray-100 cursor-not-allowed" />
+                    </div>
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                            Pay Loan Actually
+                        </label>
+                        <input asp-for="PayLoanAmountActualy" readonly
+                               value="@(Model?.PayLoanAmountActualy.ToString("F2") ?? "0.00")"
+                               class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-semibold text-gray-750 bg-gray-100 cursor-not-allowed" />
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="fld">
+                        <label class="text-gray-700 font-bold">
+                            <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /></svg>
+                            Loan Type
+                        </label>
+                        <input value="@Model.LoanType?.ToString()" readonly
+                               class="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl font-semibold text-gray-750 bg-gray-100 cursor-not-allowed" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 5: Status -->
+            <div class="border border-gray-100 rounded-2xl p-4 md:p-6 mb-6 bg-gray-50/50">
+                <div class="text-xs font-bold text-purple-700 uppercase tracking-wider border-b border-purple-100 pb-2 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                    Status
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="cl-switch-wrap">
+                        <input class="w-9 h-5 rounded-full accent-indigo-650 cursor-pointer" type="checkbox" role="switch" asp-for="IsActive" checked id="IsActive" />
+                        <label for="IsActive" class="text-indigo-950 font-bold text-xs flex items-center gap-1">
+                            <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                            @Html.DisplayNameFor(model => model.IsActive)
+                        </label>
+                    </div>
+                    <div class="cl-switch-wrap">
+                        <input class="w-9 h-5 rounded-full accent-gray-400 cursor-not-allowed" type="checkbox" role="switch" asp-for="IsClosed" disabled id="IsClosed" />
+                        <label for="IsClosed" class="text-gray-450 font-bold text-xs flex items-center gap-1">
+                            <svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                            @Html.DisplayNameFor(model => model.IsClosed)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 6: Terms & Agreement -->
+            <div class="border border-gray-150 rounded-2xl overflow-hidden mb-8">
+                <div class="bg-gray-100 px-4 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-200">
+                    Terms of Agreement
+                </div>
+                <div class="bg-white p-4 max-h-[180px] overflow-y-auto">
+                    <ul class="space-y-2.5 text-xs text-gray-600">
+                        <li class="flex items-start gap-2 border-b border-dashed border-gray-100 pb-2">
+                            <svg class="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                            <span>Loan once created <strong class="text-gray-900">cannot be deleted</strong> from the ledger.</span>
+                        </li>
+                        <li class="flex items-start gap-2 border-b border-dashed border-gray-100 pb-2">
+                            <svg class="w-4 h-4 text-indigo-650 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                            <span>Interest rate will be <strong class="text-gray-900">locked</strong> and cannot be modified later.</span>
+                        </li>
+                        <li class="flex items-start gap-2 border-b border-dashed border-gray-100 pb-2">
+                            <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                            <span>Late payment may attract <strong class="text-gray-900">penalties</strong> as per society norms.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /><polyline points="16 11 18 13 22 9" /></svg>
+                            <span>Approval is subject to valid <strong class="text-gray-900">KYC</strong> and society rules.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 border-t border-gray-150 px-4 py-3">
+                    <div class="flex items-center gap-2 cl-agree-wrap">
+                        <input type="checkbox" id="ConfirmCheck" class="w-4 h-4 rounded text-indigo-650 cursor-pointer" />
+                        <label for="ConfirmCheck" class="text-xs font-bold text-gray-800 cursor-pointer select-none">I have read and agree to all terms & conditions above.</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata Details block -->
+            <input type="hidden" asp-for="CreatedAt" />
+            <input type="hidden" asp-for="CreatedBy" />
+            
+            <div class="border-t border-gray-100 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-4 text-[11px] text-gray-400 font-semibold bg-gray-50 px-4 py-2 rounded-xl">
+                    <span>Created At: @Model.CreatedAt.ToString("g")</span>
+                    <span>•</span>
+                    <span>Created By: @Model.CreatedBy</span>
+                </div>
+
+                <!-- Submit / Cancel actions -->
+                <div class="flex gap-3">
+                    <a asp-action="Index" class="bg-gray-150 hover:bg-gray-200 text-gray-700 font-bold px-5 py-2.5 rounded-xl transition text-sm flex items-center gap-2">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6" /></svg>
+                        Cancel
+                    </a>
+                    <button type="button" id="createLoanBtn" class="bg-gradient-to-r from-green-600 to-emerald-600 hover:brightness-105 text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+                        Create Loan
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+     
+        const SVG_OK  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg>`;
+        const SVG_ERR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+
+        const RULES = {
+            required: v       => v.trim()!==''   || 'This field is required.',
+            min:     (v,n)    => +v >= +n        || `Minimum value is ${n}.`,
+            max:     (v,n)    => +v <= +n        || `Maximum value is ${n}.`,
+            minlen:  (v,n)    => v.trim().length>=+n || `At least ${n} characters required.`,
+        };
+
+        function parseRules(str){ return str.split('|').map(r=>{ const [name,arg]=r.split(':'); return{name,arg}; }); }
+
+        function validateField(el){
+            if(!el.dataset.rule) return true;
+            const vm = document.getElementById('vm-'+el.id);
+            for(const {name,arg} of parseRules(el.dataset.rule)){
+                const fn=RULES[name]; if(!fn) continue;
+                const res=fn(el.value,arg);
+                if(res!==true){
+                    el.classList.remove('is-valid'); el.classList.add('is-invalid');
+                    if(vm){vm.innerHTML=SVG_ERR+res; vm.className='vm err show';}
+                    return false;
+                }
+            }
+            el.classList.remove('is-invalid'); el.classList.add('is-valid');
+            if(vm){vm.innerHTML=SVG_OK+'Looks good!'; vm.className='vm ok show';}
+            return true;
+        }
+
+        function validateAll(){
+            let ok=true;
+            document.querySelectorAll('#createLoanForm [data-rule]').forEach(f=>{ if(!validateField(f)) ok=false; });
+            return ok;
+        }
+
+     
+        function numToWords(n){
+            if(!n||n===0) return '';
+            const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine',
+                      'Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen',
+                      'Seventeen','Eighteen','Nineteen'];
+            const b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            function t(num){
+                if(num<20) return a[num];
+                if(num<100) return b[Math.floor(num/10)]+(num%10?' '+a[num%10]:'');
+                return a[Math.floor(num/100)]+' Hundred'+(num%100?' '+t(num%100):'');
+            }
+            n=Math.floor(n); if(n===0) return 'Zero';
+            let s='';
+            const cr=Math.floor(n/10000000); n%=10000000;
+            const lac=Math.floor(n/100000);  n%=100000;
+            const th=Math.floor(n/1000);     n%=1000;
+            if(cr) s+=t(cr)+' Crore ';
+            if(lac) s+=t(lac)+' Lakh ';
+            if(th) s+=t(th)+' Thousand ';
+            if(n) s+=t(n);
+            return s.trim()+' Rupees Only';
+        }
+
+      
+        function calcEMI(){
+            const P   = parseFloat($('#LoanAmount').val()) || 0;
+            const r   = parseFloat($('#InterestRate').val()) || 0;
+            const n   = parseInt($('#DurationMonths').val()) || 0;
+            const sd  = $('#StartDate').val();
+
+            if(P>0 && r>0 && n>0){
+                const interest = (P * r * (n/12)) / 100;
+                const total    = P + interest;
+                const emi      = total / n;
+
+                $('#MonthlyEMI').val(emi.toFixed(2));
+                $('#TotalInterest').val(interest.toFixed(2));
+                $('#TotalPayable').val(total.toFixed(2));
+
+                // Update summary
+                $('#sumPrincipal').text('₹'+P.toLocaleString('en-IN'));
+                $('#sumEMI').text('₹'+emi.toFixed(2));
+                $('#sumInterest').text('₹'+interest.toFixed(2));
+                $('#sumTotal').text('₹'+total.toFixed(2));
+
+                if(sd){
+                    const s = new Date(sd);
+                    if(!isNaN(s)){
+                        const e=new Date(s); e.setMonth(e.getMonth()+n);
+                        const endStr=e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0');
+                        $('#EndDate').val(endStr);
+                        $('#sumEndDate').text(e.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}));
+                    }
+                }
+                $('#emiSummary').addClass('show').removeClass('hidden').addClass('grid');
+            } else {
+                $('#MonthlyEMI,#TotalInterest,#TotalPayable,#EndDate').val('');
+                $('#emiSummary').removeClass('show').addClass('hidden').removeClass('grid');
+            }
+            updateSteps();
+        }
+
+      
+        function fetchMember(){
+            const code = $('#MemberCode').val().trim();
+            if(!code){
+                Swal.fire({icon:'warning',title:'Enter Member Code',text:'Please enter a member code to search.',confirmButtonColor:'#1d4ed8'});
+                return;
+            }
+            $.getJSON('/LoanMasters/GetMemberDetailsByCode',{memberCode:code},function(res){
+                if(res && res.memberId){
+                    $('#MemberName').text(res.memberName);
+                    $('#MemberMobile').text(res.mobile);
+                    $('#MemberAadhar').text(res.aadhar);
+                    $('#memberDetails').addClass('show').removeClass('hidden');
+                    $('#MemberId').val(res.memberId);
+                    document.getElementById('MemberCode').classList.add('is-valid');
+                    const vm=document.getElementById('vm-MemberCode');
+                    if(vm){vm.innerHTML=SVG_OK+'Member verified!';vm.className='vm ok show';}
+
+                    $.ajax({
+                        url:'/LoanMasters/GetOpeningBalance', type:'GET',
+                        data:{memberId:res.memberId},
+                        success:function(data){
+                            const amt=parseFloat(data)||0;
+                            $('#LoanAmount').val(amt.toFixed(2));
+                            $('#LoanAmountWords').text(numToWords(amt));
+                            calcEMI();
+                        }
+                    });
+                } else {
+                    $('#memberDetails').removeClass('show').addClass('hidden');
+                    $('#MemberId').val('');
+                    $('#LoanAmount').val('');
+                    $('#LoanAmountWords').text('');
+                    document.getElementById('MemberCode').classList.add('is-invalid');
+                    Swal.fire({icon:'error',title:'Member Not Found',text:'No member found with that code. Please verify and try again.',confirmButtonColor:'#1d4ed8'});
+                }
+            }).fail(function(){
+                Swal.fire({icon:'error',title:'Server Error',text:'Could not fetch member details. Please try again.',confirmButtonColor:'#dc2626'});
+            });
+        }
+
+       
+        function updateSteps(){
+            const memberOk = document.getElementById('MemberCode')?.classList.contains('is-valid') && $('#MemberId').val()>0;
+            const loanOk   = document.getElementById('InterestRate')?.classList.contains('is-valid')
+                          && document.getElementById('DurationMonths')?.classList.contains('is-valid');
+            const calcOk   = !!($('#MonthlyEMI').val()) && !!($('#StartDate').val());
+            const terms    = document.getElementById('ConfirmCheck')?.checked;
+
+            function setS(n,s){ const e=document.getElementById('clStep'+n); if(e) e.className='cl-step '+s; }
+            setS(1, memberOk?'done':'active');
+            setS(2, loanOk?'done':(memberOk?'active':''));
+            setS(3, calcOk?'done':(loanOk?'active':''));
+            setS(4, terms?'done':(calcOk?'active':''));
+        }
+
+      
+        $(document).ready(function(){
+
+            // Enter on member code → fetch
+            $('#MemberCode').on('keypress', function(e){ if(e.which===13){ e.preventDefault(); fetchMember(); } });
+
+            // Live validation
+            document.querySelectorAll('#createLoanForm [data-rule]').forEach(function(el){
+                el.addEventListener('input',  ()=>{ validateField(el); updateSteps(); calcEMI(); });
+                el.addEventListener('change', ()=>{ validateField(el); updateSteps(); calcEMI(); });
+                el.addEventListener('blur',   ()=>{ validateField(el); updateSteps(); });
+            });
+
+            // Recalc on start date change
+            $('#StartDate').on('change', calcEMI);
+
+            // Terms checkbox → update steps
+            $('#ConfirmCheck').on('change', updateSteps);
+
+            // Initial
+            updateSteps();
+
+            // Auto-fetch if MemberCode has value on page load
+            if ($('#MemberCode').val().trim() !== '') {
+                fetchMember();
+            }
+
+            /* ── SUBMIT BUTTON ── */
+            document.getElementById('createLoanBtn').addEventListener('click', function(){
+
+                const isValid = validateAll();
+                updateSteps();
+
+                const memberId   = $('#MemberId').val();
+                const loanAmount = parseFloat($('#LoanAmount').val())||0;
+                const rate       = parseFloat($('#InterestRate').val())||0;
+                const months     = parseInt($('#DurationMonths').val())||0;
+                const startDate  = $('#StartDate').val();
+
+                if(!memberId || memberId==0){
+                    Swal.fire({icon:'warning',title:'Member Required',text:'Please search and select a valid member before creating a loan.',confirmButtonColor:'#1d4ed8'}); return;
+                }
+                if(loanAmount<=0){
+                    Swal.fire({icon:'warning',title:'Invalid Amount',text:'Loan amount must be greater than zero.',confirmButtonColor:'#d97706'}); return;
+                }
+                if(!isValid){
+                    Swal.fire({icon:'error',title:'Validation Error',text:'Please fill all required fields correctly.',confirmButtonColor:'#dc2626'});
+                    const first=document.querySelector('#createLoanForm .is-invalid');
+                    if(first) first.scrollIntoView({behavior:'smooth',block:'center'});
+                    return;
+                }
+                if(!document.getElementById('ConfirmCheck').checked){
+                    Swal.fire({icon:'warning',title:'Agreement Required',text:'You must accept the terms & conditions before proceeding.',confirmButtonColor:'#7c3aed'}); return;
+                }
+                if(!startDate){
+                    Swal.fire({icon:'warning',title:'Start Date',text:'Please choose a valid start date.',confirmButtonColor:'#0d9488'}); return;
+                }
+
+                const data = {
+                    memberCode: document.getElementById('MemberCode')?.value||'—',
+                    memberName: document.getElementById('MemberName')?.innerText||'—',
+                    amount:     loanAmount,
+                    interest:   rate,
+                    duration:   months,
+                    startDate:  startDate,
+                    endDate:    document.getElementById('EndDate')?.value||'—',
+                    emi:        document.getElementById('MonthlyEMI')?.value||'0',
+                    totalInt:   document.getElementById('TotalInterest')?.value||'0',
+                    totalPay:   document.getElementById('TotalPayable')?.value||'0'
+                };
+
+                Swal.fire({
+                    title: '<div style="font-size:20px;font-weight:900;color:#0f172a;">Loan Confirmation</div>',
+                    icon: 'question',
+                    width: 680,
+                    showCancelButton: true,
+                    confirmButtonText: '✅ Approve & Create Loan',
+                    cancelButtonText:  'Review Again',
+                    confirmButtonColor: '#16a34a',
+                    cancelButtonColor:  '#64748b',
+                    reverseButtons: true,
+                    html: `
+                        <div style="text-align:left;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;">
+                            <div style="background:linear-gradient(135deg,#0f172a,#1e3a6e);border-radius:10px 10px 0 0;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:0;">
+                                <div>
+                                    <div style="font-size:10px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Member Name</div>
+                                    <div style="font-size:16px;font-weight:900;color:#fff;">${data.memberName}</div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="font-size:10px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:.06em;">Member Code</div>
+                                    <div style="font-size:16px;font-weight:800;color:#60a5fa;">${data.memberCode}</div>
+                                </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #e2e8f0;border-top:none;border-radius:0 0 10px 10px;overflow:hidden;margin-bottom:14px;">
+                                <div style="padding:12px 14px;border-right:1px solid #f1f5f9;">
+                                    <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;">Principal</div>
+                                    <div style="font-size:17px;font-weight:900;color:#0f172a;">₹${data.amount.toLocaleString('en-IN')}</div>
+                                </div>
+                                <div style="padding:12px 14px;border-right:1px solid #f1f5f9;">
+                                    <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;">Interest</div>
+                                    <div style="font-size:17px;font-weight:900;color:#1d4ed8;">${data.interest}%</div>
+                                </div>
+                                <div style="padding:12px 14px;">
+                                    <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;">Duration</div>
+                                    <div style="font-size:17px;font-weight:900;color:#0f172a;">${data.duration} Mo</div>
+                                </div>
+                            </div>
+                            <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:10px;padding:14px 16px;margin-bottom:12px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                    <span style="font-size:12px;color:#15803d;font-weight:600;">Monthly EMI</span>
+                                    <span style="font-size:18px;font-weight:900;color:#14532d;">₹ ${data.emi}</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;font-size:11px;color:#16a34a;">
+                                    <span>Total Repayable (Principal + Interest)</span>
+                                    <strong>₹ ${data.totalPay}</strong>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:10px;margin-bottom:12px;">
+                                <div style="flex:1;padding:10px 12px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+                                    <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:3px;">Start Date</div>
+                                    <div style="font-size:13px;font-weight:700;color:#1e293b;">📅 ${data.startDate}</div>
+                                </div>
+                                <div style="flex:1;padding:10px 12px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+                                    <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:3px;">End Date</div>
+                                    <div style="font-size:13px;font-weight:700;color:#1e293b;">📅 ${data.endDate}</div>
+                                </div>
+                            </div>
+                            <div style="background:#fff5f5;border:1px solid #fecaca;border-radius:8px;padding:9px 12px;font-size:11px;color:#dc2626;font-weight:700;text-align:center;">
+                                🔒 This will generate a formal loan schedule and update all ledgers. Action cannot be undone.
+                            </div>
+                        </div>
+                    `
+                }).then(function(result){
+                    if(result.isConfirmed){
+                        const btn=document.getElementById('createLoanBtn');
+                        btn.disabled=true;
+                        btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Processing...';
+                        const form=document.getElementById('createLoanForm');
+                        if(typeof form.requestSubmit==='function') form.requestSubmit();
+                        else form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded',function(){
+                Swal.fire({
+                    icon:'error',
+                    title:'Loan Already Active',
+                    text:'@TempData["ErrorMessage"]',
+                    confirmButtonColor:'#dc2626',
+                    confirmButtonText:'OK'
+                }).then(()=>{ window.history.back(); });
+            });
+        </script>
+    }
+}

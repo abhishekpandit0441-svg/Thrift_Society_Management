@@ -1,0 +1,526 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>
+
+@{
+    ViewData["Title"] = "Loan Ledger";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    decimal emi = ViewBag.EMIAmount ?? 0;
+    int duration = ViewBag.DurationMonths ?? 0;
+    decimal totalToPay = emi * duration;
+}
+
+<style>
+    .ll-wrap {
+        padding: 1.5rem;
+    }
+
+    .ll-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 1.25rem;
+    }
+
+    .ll-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #0C447C;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .ll-title span {
+            font-size: 13px;
+            font-weight: 400;
+            color: #888780;
+            background: #F1EFE8;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+    .btn-pdf {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        background: #A32D2D;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+        .btn-pdf:hover {
+            background: #791F1F;
+            color: #fff;
+        }
+
+    /* Summary Cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(6,minmax(0,1fr));
+        gap: 10px;
+        margin-bottom: 1.5rem;
+    }
+    @@media(max - width:900px) {
+        .summary-grid
+
+    {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    }
+    @@media(max - width:550px) {
+        .summary-grid
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+
+    .s-card {
+        border-radius: 10px;
+        padding: 12px 14px;
+        border: 0.5px solid;
+    }
+
+        .s-card .lbl {
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-bottom: 4px;
+        }
+
+        .s-card .val {
+            font-size: 17px;
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+    .c-blue {
+        background: #E6F1FB;
+        border-color: #85B7EB;
+    }
+
+        .c-blue .lbl {
+            color: #185FA5;
+        }
+
+        .c-blue .val {
+            color: #0C447C;
+        }
+
+    .c-green {
+        background: #EAF3DE;
+        border-color: #97C459;
+    }
+
+        .c-green .lbl {
+            color: #3B6D11;
+        }
+
+        .c-green .val {
+            color: #27500A;
+        }
+
+    .c-amber {
+        background: #FAEEDA;
+        border-color: #EF9F27;
+    }
+
+        .c-amber .lbl {
+            color: #854F0B;
+        }
+
+        .c-amber .val {
+            color: #633806;
+        }
+
+    .c-red {
+        background: #FCEBEB;
+        border-color: #F09595;
+    }
+
+        .c-red .lbl {
+            color: #A32D2D;
+        }
+
+        .c-red .val {
+            color: #791F1F;
+        }
+
+    .c-purple {
+        background: #EEEDFE;
+        border-color: #AFA9EC;
+    }
+
+        .c-purple .lbl {
+            color: #534AB7;
+        }
+
+        .c-purple .val {
+            color: #3C3489;
+        }
+
+    .c-teal {
+        background: #E1F5EE;
+        border-color: #5DCAA5;
+    }
+
+        .c-teal .lbl {
+            color: #0F6E56;
+        }
+
+        .c-teal .val {
+            color: #085041;
+        }
+
+    /* Table */
+    .tbl-wrap {
+        background: #fff;
+        border: 0.5px solid #D3D1C7;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .tbl-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+    thead tr:first-child th {
+        background: #0C447C;
+        color: #E6F1FB;
+        padding: 10px 12px;
+        text-align: left;
+        font-weight: 500;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        white-space: nowrap;
+    }
+
+    thead tr.opening-row td {
+        background: #E6F1FB;
+        color: #0C447C;
+        font-weight: 600;
+        font-family: monospace;
+        padding: 8px 12px;
+        font-size: 13px;
+        border-bottom: 0.5px solid #B5D4F4;
+    }
+
+    tbody tr {
+        border-bottom: 0.5px solid #F1EFE8;
+        transition: background .1s;
+    }
+
+        tbody tr:hover {
+            background: #F9FAFB;
+        }
+
+    tbody td {
+        padding: 9px 12px;
+        color: #2C2C2A;
+        vertical-align: middle;
+    }
+
+    .td-date {
+        color: #5F5E5A;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .td-emi {
+        color: #0C447C;
+        font-weight: 500;
+        font-family: monospace;
+    }
+
+    .td-interest {
+        color: #A32D2D;
+        font-family: monospace;
+    }
+
+    .td-principal {
+        color: #27500A;
+        font-weight: 500;
+        font-family: monospace;
+    }
+
+    .td-penalty {
+        color: #633806;
+        font-family: monospace;
+    }
+
+    .td-paid {
+        color: #0C447C;
+        font-weight: 500;
+        font-family: monospace;
+    }
+
+    .td-balance {
+        color: #2C2C2A;
+        font-weight: 500;
+        font-family: monospace;
+    }
+
+    .badge-paid {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+        background: #EAF3DE;
+        color: #27500A;
+        border: 0.5px solid #97C459;
+    }
+
+    .badge-bank {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+        background: #E6F1FB;
+        color: #0C447C;
+        border: 0.5px solid #85B7EB;
+    }
+
+    .total-row td {
+        background: #F1EFE8;
+        font-weight: 600;
+        padding: 10px 12px;
+        font-family: monospace;
+        font-size: 13px;
+        border-top: 1.5px solid #D3D1C7;
+    }
+
+    .total-lbl {
+        color: #5F5E5A;
+        font-family: inherit;
+        text-align: center;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        background: #0C447C;
+        color: #fff;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: #08335c;
+            color: #fff;
+        }
+</style>
+
+<div class="ll-wrap">
+
+    
+    <div class="ll-header">
+        <div class="ll-title">
+            Loan Ledger
+            <span>@ViewBag.MemberName &nbsp;|&nbsp; @ViewBag.MemberCode</span>
+        </div>
+        <a asp-controller="Members"
+           asp-action="MemberDashboard"
+           asp-route-memberCode="@ViewBag.MemberCode"
+           class="btn-back">
+            ← Back To Dashboard
+        </a>
+        <a class="btn-pdf"
+           href="/MemberLoanLedgers/LoanLedgerPDF?loanId=@ViewBag.LoanId&memberId=@Model.FirstOrDefault()?.MemberId">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <path d="M3 2h7l3 3v9H3V2z" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" />
+                <path d="M10 2v4h4M5 9h6M5 11.5h4" stroke="#fff" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+            Download PDF
+        </a>
+    </div>
+
+    
+    @if (ViewBag.LoanAmount != null)
+    {
+        <div class="summary-grid">
+            <div class="s-card c-green">
+                <div class="lbl">Loan Amount</div>
+                <div class="val">₹@((decimal)ViewBag.LoanAmount)</div>
+            </div>
+            <div class="s-card c-blue">
+                <div class="lbl">Start Date</div>
+                <div class="val" style="font-size:14px;">@((ViewBag.LoanStartDate as DateTime?)?.ToString("dd MMM yyyy"))</div>
+            </div>
+            <div class="s-card c-purple">
+                <div class="lbl">Duration</div>
+                <div class="val">@ViewBag.DurationMonths <span style="font-size:12px;font-weight:400;">months</span></div>
+            </div>
+            <div class="s-card c-amber">
+                <div class="lbl">Monthly EMI</div>
+                <div class="val">₹@(ViewBag.EMIAmount != null ? ((decimal)ViewBag.EMIAmount).ToString("N2") : "0.00")</div>
+            </div>
+            <div class="s-card c-red">
+                <div class="lbl">Total Payable</div>
+                <div class="val">₹@totalToPay.ToString("N2")</div>
+            </div>
+            <div class="s-card c-teal">
+                <div class="lbl">Remaining</div>
+                <div class="val">₹@ViewBag.Remaining</div>
+            </div>
+        </div>
+    }
+
+    
+    <div class="tbl-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Transaction Date</th>
+                    <th>EMI Date</th>
+                    <th>EMI Amount</th>
+                    <th>Interest</th>
+                    <th>Principal</th>
+                    <th>Penalty</th>
+                    <th>Paid Amount</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                </tr>
+                <tr class="opening-row">
+                    <td colspan="6" style="color:#5F5E5A;font-size:11px;font-family:inherit;font-weight:500;">Opening Balance</td>
+                    <td>₹@((decimal)ViewBag.LoanAmount)</td>
+                    <td colspan="2"></td>
+                </tr>
+            </thead>
+
+            <tbody>
+                @{
+                    decimal totalEMI = 0;
+                    decimal totalInterest = 0;
+                    decimal totalPrincipal = 0;
+                    decimal totalPenalty = 0;
+                    decimal totalPaid = 0;
+                }
+
+                @foreach (var item in Model)
+                {
+                    totalEMI += item.PayEMIAmount;
+                    totalInterest += item.InterestPart ?? 0;
+                    totalPrincipal += item.PrincipalPart ?? 0;
+                    totalPenalty += item.Penalty ?? 0;
+                    totalPaid += item.LoanCr;
+
+                    <tr>
+                        <td class="td-date">@item.PaymentDate.ToString("dd-MM-yyyy")</td>
+                        <td class="td-date">@item.EMIDate?.ToString("dd-MM-yyyy")</td>
+                        <td class="td-emi">₹@item.PayEMIAmount.ToString("N2")</td>
+                        <td class="td-interest">₹@((item.InterestPart ?? 0).ToString("N2"))</td>
+                        <td class="td-principal">₹@((item.PrincipalPart ?? 0).ToString("N2"))</td>
+                        <td class="td-penalty">@(item.Penalty > 0 ? "₹" + item.Penalty.Value.ToString("N2") : "—")</td>
+                        <td class="td-paid">₹@item.LoanCr.ToString("N2")</td>
+                        <td class="td-balance">
+                            @((item.Balance ?? 0) <= 0 ? "₹0.00" : "₹" + item.Balance.Value.ToString("N2"))
+                        </td>
+                        <td>
+                            @if (item.LoanCr > 0)
+                            {
+                                <span class="badge-paid">Paid</span>
+                            }
+                            else
+                            {
+                                <span class="badge-bank">Bank Transfer</span>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                <tr class="total-row">
+                    <td class="total-lbl" colspan="2">Total</td>
+                    <td class="td-emi">₹@totalEMI.ToString("N2")</td>
+                    <td class="td-interest">₹@totalInterest.ToString("N2")</td>
+                    <td class="td-principal">₹@totalPrincipal.ToString("N2")</td>
+                    <td class="td-penalty">₹@totalPenalty.ToString("N2")</td>
+                    <td class="td-paid">₹@totalPaid.ToString("N2")</td>
+                    <td colspan="2"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        
+        let loanAmount = '@ViewBag.LoanAmount';
+        let emiAmount = '@ViewBag.EMIAmount';
+        let duration = '@ViewBag.DurationMonths';
+        let remaining = '@ViewBag.Remaining';
+        let totalPay = '@totalToPay';
+        let memberName = '@ViewBag.MemberName';
+        let memberCode = '@ViewBag.MemberCode';
+
+        Swal.fire({
+            title: '<span class="text-xl font-bold text-slate-800">Loan Summary Details</span>',
+            html: `
+                <div class="mt-4 border-t border-gray-100 pt-4 text-left font-sans text-sm tracking-tight text-gray-700">
+                    <div class="mb-4 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                        <p class="flex justify-between mb-1">
+                            <span class="text-gray-500">Member Name:</span>
+                            <span class="font-semibold text-slate-900">${memberName}</span>
+                        </p>
+                        <p class="flex justify-between">
+                            <span class="text-gray-500">Member Code:</span>
+                            <span class="font-mono font-medium text-blue-700">${memberCode}</span>
+                        </p>
+                    </div>
+
+                    <div class="space-y-2 px-1">
+                        <div class="flex justify-between border-b border-gray-50 pb-1">
+                            <span>Loan Amount</span>
+                            <span class="font-semibold">₹${loanAmount}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-1">
+                            <span>Monthly EMI</span>
+                            <span class="font-semibold">₹${emiAmount}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-1">
+                            <span>Duration</span>
+                            <span class="font-semibold">${duration} Months</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-1">
+                            <span>Total Payable</span>
+                            <span class="font-semibold text-slate-900">₹${totalPay}</span>
+                        </div>
+                        <div class="flex justify-between pt-1">
+                            <span class="font-bold text-red-600 uppercase tracking-wider text-xs">Remaining Balance</span>
+                            <span class="font-bold text-red-600 text-lg">₹${remaining}</span>
+                        </div>
+                    </div>
+                </div>
+            `,
+            confirmButtonText: 'View Full Ledger',
+            confirmButtonColor: '#0C447C',  
+            showCloseButton: true,
+            width: '450px',
+            customClass: {
+                popup: 'rounded-xl shadow-2xl',
+                confirmButton: 'px-6 py-2 text-sm font-medium rounded-md'
+            },
+            buttonsStyling: true
+        });
+    });
+</script>

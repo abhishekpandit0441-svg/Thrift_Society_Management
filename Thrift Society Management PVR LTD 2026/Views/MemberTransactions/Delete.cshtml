@@ -1,0 +1,89 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberTransaction
+
+@{
+    ViewData["Title"] = "Delete Transaction";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+
+            <div class="card border-danger shadow mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="mb-0"><i class="fas fa-trash-alt"></i> Delete Transaction</h1>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title text-danger mb-4">
+                        <i class="fas fa-exclamation-triangle"></i> Are you absolutely sure you want to delete this transaction?
+                    </h3>
+                    <p class="text-muted">Review the details below carefully before confirming.</p>
+                    <hr />
+
+                    <h5 class="card-subtitle mb-3 text-primary">Transaction Details #@Model.Id</h5>
+
+                    <dl class="row detail-list border p-3 rounded bg-light">
+                        @* --- Essential Transaction Details --- *@
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Member)</dt>
+                        <dd class="col-sm-8">
+                            <strong>@Html.DisplayFor(model => model.Member.MemberFullName)</strong> <br />
+                            <small class="text-muted">@Html.DisplayFor(model => model.Member.Email)</small>
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Amount)</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                var typeClass = Model.TransactionType.ToString().ToLower() == "credit" ? "text-success" : "text-danger";
+                            }
+                            <span class="h5 @typeClass">
+                                @Html.DisplayFor(model => model.Amount)
+                            </span>
+                            <span class="badge badge-secondary ml-2">@Html.DisplayFor(model => model.TransactionType)</span>
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.TransactionDate)</dt>
+                        <dd class="col-sm-8">
+                            @Model.TransactionDate.ToString("dd MMMM, yyyy @ hh:mm tt")
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Description)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.Description)</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.PaymentMode)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.PaymentMode)</dd>
+
+                        @* --- Other Details (Kept smaller for focus) --- *@
+                        <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.ReferenceNumber)</dt>
+                        <dd class="col-sm-8 text-muted">@Html.DisplayFor(model => model.ReferenceNumber)</dd>
+
+                        <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.LedgerAccount)</dt>
+                        <dd class="col-sm-8 text-muted">@Html.DisplayFor(model => model.LedgerAccount)</dd>
+
+                        <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.ApprovedBy)</dt>
+                        <dd class="col-sm-8 text-muted">@Html.DisplayFor(model => model.ApprovedBy)</dd>
+
+                        <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+                        <dd class="col-sm-8 text-muted">@Html.DisplayFor(model => model.CreatedAt)</dd>
+
+                        @* Note: BalanceAfterTransaction is usually not important on delete confirmation *@
+                    </dl>
+                </div>
+
+                <div class="card-footer text-center">
+                    <form asp-action="Delete">
+                        @* Hidden field for the ID is critical for the Delete action *@
+                        <input type="hidden" asp-for="Id" />
+
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-exclamation-circle"></i> Confirm Deletion
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-secondary btn-lg ml-3">
+                            <i class="fas fa-arrow-left"></i> Cancel and Back to List
+                        </a>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

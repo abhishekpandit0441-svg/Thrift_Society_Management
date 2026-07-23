@@ -1,0 +1,1377 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.ShareLedger
+
+@{
+    ViewData["Title"] = "Share Money Update";
+}
+
+<div class="share-page">
+
+    <a asp-controller="Members" asp-action="Ledger" asp-route-memberId="@ViewBag.Member?.Id" class="back-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+        </svg>
+        Back to Member Ledger
+    </a>
+
+    <div class="page-title">
+        <div class="page-icon"><i class="bi bi-pie-chart-fill"></i></div>
+        <div>
+            <h1>Updated Share Money Entry</h1>
+            <p>Update deposit/withdraw + automatic FY interest posting to CD</p>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" id="shareForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="MemberId" />
+
+        <div class="sh-card">
+            <div class="sh-card-header">
+                <span class="dot dot-amber"></span>
+                <span>01 — Member Selection</span>
+            </div>
+            <div class="sh-card-body">
+                <div class="sh-grid">
+                    <div class="sh-field sh-span-2">
+                        <label asp-for="MemberId">Member <span class="req">*</span></label>
+                        <select asp-for="MemberId" asp-items="ViewBag.Members"
+                                id="MemberId" disabled
+                                class="sh-select">
+                            <option value="">— Select Member —</option>
+                        </select>
+                        <input type="hidden" asp-for="MemberId" />
+                        <span asp-validation-for="MemberId" class="field-error"></span>
+                    </div>
+
+
+                    <div id="memberStrip" class="member-strip sh-span-2">
+                        <h4>Member Details</h4>
+                        <div class="ms-grid">
+                            <div class="ms-item"><span>Member Code</span><div id="mdCode">—</div></div>
+                            <div class="ms-item"><span>Full Name</span><div id="mdName">—</div></div>
+                            <div class="ms-item"><span>Mobile</span><div id="mdMobile">—</div></div>
+                            <div class="ms-item"><span>Father/Husband</span><div id="mdFather">—</div></div>
+                            <div class="ms-item"><span>Aadhaar</span><div id="mdAadhar">—</div></div>
+                            <div class="ms-item"><span>Current Share Balance</span><div id="mdShareBal" class="balance-teal">₹0.00</div></div>
+
+                            <div class="ms-item"><span>Joining Date</span><div id="mdJoiningDate">@ViewBag.Member.JoinDate?.ToString("dd-MMM-yyyy")</div></div>
+                            <div class="ms-item"><span>Total CD Balance</span><div id="mdCdBalance" class="balance-violet">—</div></div>
+                            <div class="ms-item"><span>Loan Status</span><div id="mdLoanStatus">—</div></div>
+                            <div class="ms-item"><span>Share Certificate No.</span><div id="mdCertNo">—</div></div>
+                        </div>
+
+
+                        <div class="ms-summary-bar">
+                            <div class="ms-summary-item">
+                                <i class="bi bi-calendar3"></i>
+                                <span>Joined: <strong id="sumJoined">—</strong></span>
+                            </div>
+                            <div class="ms-summary-item">
+                                <i class="bi bi-wallet2"></i>
+                                <span>Share Bal: <strong id="sumShareBal" class="balance-teal">₹0.00</strong></span>
+                            </div>
+                            <div class="ms-summary-item">
+                                <i class="bi bi-piggy-bank"></i>
+                                <span>CD Bal: <strong id="sumCdBal" class="balance-violet">—</strong></span>
+                            </div>
+                            <div class="ms-summary-item">
+                                <i class="bi bi-bank"></i>
+                                <span>Loan: <strong id="sumLoan">—</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sh-card">
+            <div class="sh-card-header">
+                <span class="dot dot-teal"></span>
+                <span>02 — Transaction Details</span>
+            </div>
+            <div class="sh-card-body">
+                <div class="sh-grid">
+
+                    <div class="sh-field">
+                        <label asp-for="Date">Transaction Date <span class="req">*</span></label>
+                        <input asp-for="Date" type="date" id="txnDate" class="sh-input" />
+                        <span asp-validation-for="Date" class="field-error"></span>
+                    </div>
+
+                    <div class="sh-field">
+                        <label asp-for="Status">Share Status</label>
+
+                        <select asp-for="Status" asp-items="ViewBag.ShareStatuses" class="sh-select" disabled></select>
+
+
+                        <input type="hidden" asp-for="Status" />
+                    </div>
+                    <div class="sh-field">
+                        <label asp-for="Credit">Deposit (Credit) Amount</label>
+                        <div class="sh-amount-wrap credit">
+                            <span class="sh-prefix prefix-credit">+</span>
+                            <input asp-for="Credit" type="number" step="0.01" id="creditAmt"
+                                   placeholder="0.00" value="0" class="sh-input" />
+                        </div>
+                        <span asp-validation-for="Credit" class="field-error"></span>
+                    </div>
+
+                    <div class="sh-field">
+                        <label asp-for="Debit">Withdraw (Debit) Amount</label>
+                        <div class="sh-amount-wrap debit">
+                            <span class="sh-prefix prefix-debit">−</span>
+                            <input asp-for="Debit" type="number" step="0.01" id="debitAmt"
+                                   placeholder="0.00" value="0" class="sh-input" />
+                        </div>
+                        <span asp-validation-for="Debit" class="field-error"></span>
+                    </div>
+
+                    <div class="sh-field">
+                        <label asp-for="InterestRateApplied">Annual Interest Rate % <span class="req">*</span></label>
+                        <div class="sh-amount-wrap rate">
+                            <span class="sh-prefix prefix-rate">%</span>
+                            <input asp-for="InterestRateApplied" type="number" step="0.01" id="interestRate"
+                                   placeholder="e.g. 10.00" class="sh-input"
+                                   value="@(ViewBag.SuggestedRate > 0 ? ViewBag.SuggestedRate : "")" />
+                        </div>
+                        <span asp-validation-for="InterestRateApplied" class="field-error"></span>
+                    </div>
+
+                    <div class="sh-field">
+                        <label>New Share Balance (Auto)</label>
+                        <input type="number" id="newBalance" readonly
+                               class="sh-input"
+                               value="@(ViewBag.LastBalance ?? 0)" />
+                    </div>
+
+                    <div class="sh-span-2" id="interestPreviewWrap">
+                        <div id="interestPreview" class="interest-preview">
+                            <div class="ip-header">
+                                <i class="bi bi-lightning-charge-fill"></i>
+                                <span>FY Interest Auto-Calculation Preview</span>
+                            </div>
+                            <div class="ip-grid">
+                                <div class="ip-item"><span>Financial Year</span><div id="ip-fy">—</div></div>
+                                <div class="ip-item"><span>FY End Date</span><div id="ip-fyend">—</div></div>
+                                <div class="ip-item"><span>Holding Days</span><div id="ip-days">—</div></div>
+                                <div class="ip-item highlight"><span>Interest Amount</span><div id="ip-amt">₹0.00</div></div>
+                            </div>
+                            <div class="ip-formula" id="ip-formula">—</div>
+                            <div class="ip-cd-note">
+                                <i class="bi bi-arrow-right-circle-fill"></i>
+                                <span>This interest amount will automatically be posted to the Compulsory Deposit when you save the entry.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <div class="sh-card">
+            <div class="sh-card-header">
+                <span class="dot dot-violet"></span>
+                <span>03 — Particulars &amp; Audit</span>
+            </div>
+            <div class="sh-card-body">
+                <div class="sh-grid">
+                    <div class="sh-field sh-span-2">
+                        <label asp-for="Particulars">Particulars / Remarks</label>
+                        <textarea asp-for="Particulars" id="particulars" class="sh-textarea"
+                                  placeholder="Auto-generated kiya jayega, ya manually type karo…" rows="3"></textarea>
+                        <span asp-validation-for="Particulars" class="field-error"></span>
+                    </div>
+                    <div class="sh-field sh-span-2">
+                        <label asp-for="CreatedBy">Recorded By</label>
+                        <input asp-for="CreatedBy" class="sh-input"
+                               value="Thrift Society Pvt. Ltd., New Delhi" />
+                    </div>
+                </div>
+            </div>
+            <div class="sh-footer">
+                <button type="reset" id="resetBtn" class="sh-btn-reset">Reset</button>
+                <button type="button" id="saveBtn" class="sh-btn-save">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Update Entry
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+            const memberSel = $('#MemberId');
+            const creditEl  = $('#creditAmt');
+            const debitEl   = $('#debitAmt');
+            const rateEl    = $('#interestRate');
+            const dateEl    = $('#txnDate');
+            const balanceEl = $('#newBalance');
+
+            let lastShareBalance = @((decimal)(ViewBag.LastBalance ?? 0));
+
+            // ── Balance Recalculation ──────────────────────────────────
+            function updateBalance() {
+                const c = parseFloat(creditEl.val()) || 0;
+                const d = parseFloat(debitEl.val())  || 0;
+                balanceEl.val((lastShareBalance + c - d).toFixed(2));
+            }
+
+            // ── Interest Preview ──────────────────────────────────────
+            let previewTimer = null;
+            function triggerInterestPreview() {
+                clearTimeout(previewTimer);
+                previewTimer = setTimeout(async () => {
+                    const amount = parseFloat(creditEl.val()) || 0;
+                    const rate   = parseFloat(rateEl.val())   || 0;
+                    const date   = dateEl.val();
+                    if (amount <= 0 || rate <= 0 || !date) {
+                        $('#interestPreview').removeClass('visible');
+                        return;
+                    }
+                    const url = '@Url.Action("PreviewInterest", "ShareLedgers")'
+                        + `?amount=${amount}&rate=${rate}&date=${date}`;
+                    const res  = await fetch(url, { cache: 'no-store' });
+                    const data = await res.json();
+                    if (data.success) {
+                        $('#ip-fy').text(data.fyLabel);
+                        $('#ip-fyend').text(data.fyEnd);
+                        $('#ip-days').text(data.days + ' days');
+                        $('#ip-amt').text('₹' + parseFloat(data.interest).toFixed(2));
+                        $('#ip-formula').text(data.formula);
+                        $('#interestPreview').addClass('visible');
+                    }
+                }, 500);
+            }
+
+            // ── Member Details Fetch ──────────────────────────────────
+            async function fetchMemberDetails(memberId) {
+                if (!memberId) { $('#memberStrip').removeClass('visible'); return; }
+                try {
+                    const url  = '@Url.Action("GetMemberDetails", "CompulsoryDepositLedgers")' + '?memberId=' + memberId;
+                    const res  = await fetch(url);
+                    const data = await res.json();
+                    if (data.success && data.member) {
+                        const m = data.member;
+                        $('#mdCode').text(m.memberCode || '—');
+                        $('#mdName').text(m.memberFullName || '—');
+                        $('#mdMobile').text(m.mobileNumber || '—');
+                        $('#mdFather').text(m.fatherOrHusbandName || '—');
+                        $('#mdAadhar').text(m.aadharNumber || '—');
+                        const joiningDate = m.JoinDate ? new Date(m.JoinDate).toLocaleDateString('en-IN') : '—';
+                        $('#mdJoiningDate').text(joiningDate);
+                        $('#sumJoined').text(joiningDate);
+                        const cdBal = m.totalCdBalance != null ? '₹' + parseFloat(m.totalCdBalance).toFixed(2) : '—';
+                        $('#mdCdBalance').text(cdBal);
+                        $('#sumCdBal').text(cdBal);
+                        const loanStatus = m.hasActiveLoan ? '⚠ Active Loan' : (m.loanStatus || 'No Loan');
+                        const loanClass  = m.hasActiveLoan ? 'status-active-loan' : 'status-no-loan';
+                        $('#mdLoanStatus').html(`<span class="${loanClass}">${loanStatus}</span>`);
+                        $('#sumLoan').html(`<span class="${loanClass}">${loanStatus}</span>`);
+                        $('#mdCertNo').text(m.shareCertificateNo || m.certificateNumber || '—');
+                        $('#memberStrip').addClass('visible');
+                    }
+                } catch (e) { console.error(e); }
+            }
+
+            async function fetchLastShareBalance(memberId) {
+                if (!memberId) { lastShareBalance = 0; balanceEl.val('0.00'); return; }
+                try {
+                    const url  = '@Url.Action("GetLastShareBalance", "ShareLedgers")' + '?memberId=' + memberId;
+                    const res  = await fetch(url, { cache: 'no-store' });
+                    const data = await res.json();
+                    lastShareBalance = parseFloat(data.lastBalance) || 0;
+                    const formatted = '₹' + lastShareBalance.toFixed(2);
+                    $('#mdShareBal').text(formatted);
+                    $('#sumShareBal').text(formatted);
+                    updateBalance();
+                } catch (e) { console.error(e); }
+            }
+
+            // ── Field Validation Helpers ──────────────────────────────
+            function markInvalid($el, msg) {
+                $el.addClass('sh-invalid').removeClass('sh-valid');
+                let fb = $el.closest('.sh-field, .sh-amount-wrap').find('.field-error');
+                if (!fb.length) fb = $el.next('.field-error');
+                fb.text(msg).show();
+            }
+
+            function markValid($el) {
+                $el.removeClass('sh-invalid').addClass('sh-valid');
+                let fb = $el.closest('.sh-field, .sh-amount-wrap').find('.field-error');
+                if (!fb.length) fb = $el.next('.field-error');
+                fb.text('').hide();
+            }
+
+            function clearState($el) {
+                $el.removeClass('sh-invalid sh-valid');
+                let fb = $el.closest('.sh-field, .sh-amount-wrap').find('.field-error');
+                fb.text('').hide();
+            }
+
+            // ── Live Blur Validation ──────────────────────────────────
+            dateEl.on('blur change', function () {
+                const val = $(this).val();
+                if (!val) { markInvalid($(this), 'Transaction date is required.'); return; }
+                const chosen = new Date(val);
+                const today  = new Date();
+                today.setHours(23, 59, 59, 999);
+                if (chosen > today) { markInvalid($(this), 'Transaction date cannot be a future date.'); return; }
+                markValid($(this));
+            });
+
+            rateEl.on('blur input', function () {
+                const val = parseFloat($(this).val());
+                if (!$(this).val().trim()) { markInvalid($(this), 'Interest rate is required.'); return; }
+                if (isNaN(val) || val <= 0)  { markInvalid($(this), 'Interest rate must be greater than 0.'); return; }
+                if (val > 100)               { markInvalid($(this), 'Interest rate cannot exceed 100%.'); return; }
+                markValid($(this));
+            });
+
+            creditEl.on('blur input', function () {
+                const c = parseFloat($(this).val()) || 0;
+                const d = parseFloat(debitEl.val()) || 0;
+                if (c < 0) { markInvalid($(this), 'Deposit amount cannot be negative.'); return; }
+                if (c > 0 && d > 0) { markInvalid($(this), 'Only one of Deposit or Withdraw can be filled at a time.'); return; }
+                clearState($(this));
+            });
+
+            debitEl.on('blur input', function () {
+                const d = parseFloat($(this).val()) || 0;
+                const c = parseFloat(creditEl.val()) || 0;
+                if (d < 0) { markInvalid($(this), 'Withdraw amount cannot be negative.'); return; }
+                if (d > 0 && c > 0) { markInvalid($(this), 'Only one of Deposit or Withdraw can be filled at a time.'); return; }
+                if (d > 0 && d > lastShareBalance) { markInvalid($(this), `Withdraw amount (₹${d.toFixed(2)}) exceeds current share balance (₹${lastShareBalance.toFixed(2)}).`); return; }
+                clearState($(this));
+            });
+
+            // ── Full Form Validation ──────────────────────────────────
+            function validateAll() {
+                const errors = [];
+
+                // 1. Member
+                const memberId = memberSel.val();
+                if (!memberId) {
+                    markInvalid(memberSel, 'Please select a member.');
+                    errors.push('Member is required.');
+                } else { markValid(memberSel); }
+
+                // 2. Transaction Date
+                const dateVal = dateEl.val();
+                if (!dateVal) {
+                    markInvalid(dateEl, 'Transaction date is required.');
+                    errors.push('Transaction date is required.');
+                } else {
+                    const chosen = new Date(dateVal);
+                    const today  = new Date(); today.setHours(23,59,59,999);
+                    if (chosen > today) {
+                        markInvalid(dateEl, 'Transaction date cannot be a future date.');
+                        errors.push('Transaction date cannot be a future date.');
+                    } else { markValid(dateEl); }
+                }
+
+                // 3. Credit / Debit — at least one must be > 0
+                const credit = parseFloat(creditEl.val()) || 0;
+                const debit  = parseFloat(debitEl.val())  || 0;
+
+                if (credit === 0 && debit === 0) {
+                    markInvalid(creditEl, 'Enter either a Deposit or Withdraw amount.');
+                    markInvalid(debitEl,  'Enter either a Deposit or Withdraw amount.');
+                    errors.push('Either Deposit or Withdraw amount is required.');
+                } else if (credit > 0 && debit > 0) {
+                    markInvalid(creditEl, 'Only one of Deposit or Withdraw can be entered.');
+                    markInvalid(debitEl,  'Only one of Deposit or Withdraw can be entered.');
+                    errors.push('Only one of Deposit or Withdraw can be entered at a time.');
+                } else {
+                    if (credit < 0) { markInvalid(creditEl, 'Deposit amount cannot be negative.'); errors.push('Deposit amount cannot be negative.'); }
+                    else clearState(creditEl);
+
+                    if (debit < 0) { markInvalid(debitEl, 'Withdraw amount cannot be negative.'); errors.push('Withdraw amount cannot be negative.'); }
+                    else if (debit > lastShareBalance) {
+                        markInvalid(debitEl, `Withdraw amount (₹${debit.toFixed(2)}) exceeds current share balance (₹${lastShareBalance.toFixed(2)}).`);
+                        errors.push('Withdraw amount exceeds current share balance.');
+                    } else clearState(debitEl);
+                }
+
+                // 4. Interest Rate
+                const rate = parseFloat(rateEl.val());
+                if (!rateEl.val().trim()) {
+                    markInvalid(rateEl, 'Annual interest rate is required.');
+                    errors.push('Interest rate is required.');
+                } else if (isNaN(rate) || rate <= 0) {
+                    markInvalid(rateEl, 'Interest rate must be greater than 0.');
+                    errors.push('Interest rate must be greater than 0.');
+                } else if (rate > 100) {
+                    markInvalid(rateEl, 'Interest rate cannot exceed 100%.');
+                    errors.push('Interest rate cannot exceed 100%.');
+                } else { markValid(rateEl); }
+
+                // 5. New Balance — cannot go negative
+                const newBal = parseFloat(balanceEl.val()) || 0;
+                if (newBal < 0) {
+                    errors.push('Resulting share balance cannot be negative.');
+                }
+
+                return errors;
+            }
+
+            // ── Save Button ───────────────────────────────────────────
+            document.getElementById('saveBtn').addEventListener('click', function () {
+                const errors = validateAll();
+
+                if (errors.length > 0) {
+                    // Scroll to first invalid field
+                    const firstInvalid = $('.sh-invalid').first();
+                    if (firstInvalid.length) {
+                        $('html, body').animate({ scrollTop: firstInvalid.offset().top - 130 }, 350);
+                    }
+
+                    const errorList = errors.map(e => `<li style="margin:4px 0;color:#dc2626;">• ${e}</li>`).join('');
+                    Swal.fire({
+                        title: 'Please fix the following errors',
+                        html: `<ul style="text-align:left;padding:0 8px;list-style:none;font-size:13.5px;line-height:1.7">${errorList}</ul>`,
+                        icon: 'error',
+                        confirmButtonText: 'OK, Fix It',
+                        background: '#ffffff',
+                        color: '#111827',
+                        buttonsStyling: false,
+                        customClass: { confirmButton: 'sh-btn-save' }
+                    });
+                    return;
+                }
+
+                // ── Confirm Dialog ────────────────────────────────────
+                const credit = parseFloat(creditEl.val()) || 0;
+                const debit  = parseFloat(debitEl.val())  || 0;
+                const bal    = parseFloat(balanceEl.val()) || 0;
+                const ipAmt  = document.getElementById('ip-amt')?.innerText  ?? '₹0.00';
+                const ipFy   = document.getElementById('ip-fy')?.innerText   ?? '—';
+
+                const interestLine = (credit > 0 && (parseFloat(rateEl.val()) || 0) > 0)
+                    ? `<tr><td style="color:#d97706;padding:6px 0">FY Interest to CD</td><td style="color:#d97706;font-weight:700">${ipAmt} (${ipFy})</td></tr>`
+                    : `<tr><td style="padding:6px 0;color:#6b7280">FY Interest</td><td style="color:#6b7280">N/A</td></tr>`;
+
+                Swal.fire({
+                    title: 'Confirm Entry',
+                    html: `
+                        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;text-align:left">
+                            <table style="width:100%;border-collapse:collapse">
+                                <tr style="border-bottom:1px solid #e5e7eb">
+                                    <td style="padding:6px 0;color:#6b7280">Deposit (Credit)</td>
+                                    <td style="color:#059669;font-weight:700">₹${credit.toFixed(2)}</td>
+                                </tr>
+                                <tr style="border-bottom:1px solid #e5e7eb">
+                                    <td style="padding:6px 0;color:#6b7280">Withdraw (Debit)</td>
+                                    <td style="color:#dc2626;font-weight:700">₹${debit.toFixed(2)}</td>
+                                </tr>
+                                <tr style="border-bottom:1px solid #e5e7eb">
+                                    <td style="padding:6px 0;color:#6b7280">New Share Balance</td>
+                                    <td style="color:#0891b2;font-weight:700">₹${bal.toFixed(2)}</td>
+                                </tr>
+                                ${interestLine}
+                            </table>
+                            <div style="margin-top:12px;padding:8px 12px;background:#fef2f2;border-radius:6px;color:#dc2626;font-size:11px;border:1px solid #fecaca">
+                                ⚠ Once saved, this entry cannot be undone.
+                            </div>
+                        </div>`,
+                    icon: 'warning',
+                    background: '#ffffff',
+                    color: '#1f2937',
+                    iconColor: '#d97706',
+                    showCancelButton: true,
+                    confirmButtonText: 'Save Entry',
+                    cancelButtonText: 'Cancel',
+                    reverseButtons: true,
+                    buttonsStyling: false,
+                    customClass: {
+                        confirmButton: 'sh-btn-save',
+                        cancelButton:  'sh-btn-reset',
+                    }
+                }).then(r => { if (r.isConfirmed) document.getElementById('shareForm').submit(); });
+            });
+
+
+            $(document).ready(function () {
+
+                $('.field-error').hide();
+
+                const preSelected = memberSel.val();
+                if (preSelected) {
+                    fetchMemberDetails(preSelected);
+                    fetchLastShareBalance(preSelected);
+                }
+
+                memberSel.on('change', function () {
+                    fetchMemberDetails($(this).val());
+                    fetchLastShareBalance($(this).val());
+                    if ($(this).val()) markValid($(this));
+                });
+
+                creditEl.on('input', function () {
+                    debitEl.val(0); clearState(debitEl);
+                    updateBalance();
+                    triggerInterestPreview();
+                });
+
+                debitEl.on('input', function () {
+                    creditEl.val(0); clearState(creditEl);
+                    updateBalance();
+                    $('#interestPreview').removeClass('visible');
+                });
+
+                rateEl.on('input', triggerInterestPreview);
+                dateEl.on('change', triggerInterestPreview);
+            });
+
+        })();
+    </script>
+}
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bg: #f3f4f6;
+        --surface: #ffffff;
+        --card: #ffffff;
+        --border: #e5e7eb;
+        --border-b: #d1d5db;
+        --teal: #0891b2;
+        --teal-d: rgba(8,145,178,.08);
+        --teal-m: rgba(8,145,178,.25);
+        --amber: #d97706;
+        --amber-d: rgba(217,119,6,.08);
+        --violet: #7c3aed;
+        --violet-d: rgba(124,58,237,.08);
+        --green: #059669;
+        --green-d: rgba(5,150,105,.08);
+        --red: #dc2626;
+        --red-d: rgba(220,38,38,.08);
+        --text: #111827;
+        --text-m: #4b5563;
+        --text-s: #9ca3af;
+        --mono: 'IBM Plex Mono', monospace;
+        --sans: 'IBM Plex Sans', sans-serif;
+    }
+
+    body {
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--text);
+    }
+
+    .share-page {
+        max-width: 860px;
+        margin: 40px auto 80px;
+        padding: 0 20px;
+    }
+
+    /* BACK LINK */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: .75rem;
+        font-weight: 600;
+        color: var(--text-m);
+        text-decoration: none;
+        padding: 7px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition: all .2s;
+        margin-bottom: 28px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+        .back-link:hover {
+            color: var(--teal);
+            border-color: var(--teal);
+            background: var(--teal-d);
+        }
+
+        .back-link svg {
+            width: 14px;
+            height: 14px;
+            transition: transform .2s;
+        }
+
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+
+    /* PAGE TITLE */
+    .page-title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .page-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        border: 1px solid #fcd34d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--amber);
+        box-shadow: 0 4px 14px rgba(217,119,6,.15);
+    }
+
+    .page-title h1 {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 1.8rem;
+        letter-spacing: .04em;
+        color: var(--text);
+    }
+
+    .page-title p {
+        font-size: .8rem;
+        color: var(--text-m);
+        margin-top: 2px;
+    }
+
+    /* CARD */
+    .sh-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+    }
+
+    .sh-card-header {
+        padding: 16px 24px;
+        background: #f9fafb;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .sh-card-header .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+    .dot-amber {
+        background: var(--amber);
+        box-shadow: 0 0 0 3px rgba(217,119,6,.2);
+    }
+
+    .dot-teal {
+        background: var(--teal);
+        box-shadow: 0 0 0 3px rgba(8,145,178,.2);
+    }
+
+    .dot-violet {
+        background: var(--violet);
+        box-shadow: 0 0 0 3px rgba(124,58,237,.2);
+    }
+
+    .sh-card-header span {
+        font-family: var(--mono);
+        font-size: .68rem;
+        font-weight: 600;
+        color: var(--text-m);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .sh-card-body {
+        padding: 24px;
+    }
+
+    /* GRID */
+    .sh-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .sh-span-2 {
+        grid-column: span 2;
+    }
+
+    @@media(max-width:640px) {
+        .sh-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sh-span-2 {
+            grid-column: span 1;
+        }
+    }
+
+    /* FIELD */
+    .sh-field label {
+        display: block;
+        font-family: var(--mono);
+        font-size: .7rem;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+    }
+
+        .sh-field label .req {
+            color: var(--red);
+            margin-left: 2px;
+        }
+
+    .sh-input, .sh-select, .sh-textarea {
+        width: 100%;
+        padding: 10px 14px;
+        background: #f9fafb;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: .88rem;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+        appearance: none;
+    }
+
+        .sh-input::placeholder, .sh-textarea::placeholder {
+            color: var(--text-s);
+        }
+
+        .sh-input:focus, .sh-select:focus, .sh-textarea:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px var(--teal-m);
+            background: #ffffff;
+        }
+
+        .sh-input[readonly] {
+            background: #ecfdf5;
+            border-color: rgba(5,150,105,.3);
+            color: var(--green);
+            font-family: var(--mono);
+            font-weight: 700;
+            cursor: not-allowed;
+        }
+
+    .sh-select {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px;
+    }
+
+        .sh-select option {
+            background: #ffffff;
+            color: var(--text);
+        }
+
+    .sh-textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .field-error {
+        font-size: .72rem;
+        color: var(--red);
+        margin-top: 5px;
+        font-weight: 500;
+        display: block;
+    }
+
+    /* AMOUNT WRAP */
+    .sh-amount-wrap {
+        position: relative;
+    }
+
+    .sh-prefix {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--mono);
+        font-size: .85rem;
+        font-weight: 700;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .sh-amount-wrap .sh-input {
+        padding-left: 28px;
+        font-family: var(--mono);
+    }
+
+    .prefix-credit {
+        color: var(--green);
+    }
+
+    .prefix-debit {
+        color: var(--red);
+    }
+
+    .prefix-rate {
+        color: var(--amber);
+    }
+
+    .sh-amount-wrap.credit .sh-input:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px var(--green-d);
+    }
+
+    .sh-amount-wrap.debit .sh-input:focus {
+        border-color: var(--red);
+        box-shadow: 0 0 0 3px var(--red-d);
+    }
+
+    .sh-amount-wrap.rate .sh-input:focus {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 3px var(--amber-d);
+    }
+
+    /* MEMBER DETAILS STRIP */
+    .member-strip {
+        display: none;
+        background: linear-gradient(135deg, rgba(8,145,178,.05), rgba(8,145,178,.02));
+        border: 1px solid var(--teal-m);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-top: 4px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .member-strip.visible {
+            display: block;
+        }
+
+        .member-strip::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--teal), rgba(8,145,178,.3));
+        }
+
+        .member-strip h4 {
+            font-family: var(--mono);
+            font-size: .6rem;
+            font-weight: 600;
+            color: var(--teal);
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+    .ms-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    @@media(max-width:700px) {
+        .ms-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media(max-width:420px) {
+        .ms-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .ms-item span {
+        font-size: .64rem;
+        color: var(--text-s);
+        font-family: var(--mono);
+        display: block;
+        margin-bottom: 2px;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .ms-item div {
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .balance-teal {
+        color: var(--teal) !important;
+    }
+
+    .balance-violet {
+        color: var(--violet) !important;
+    }
+
+    /* Loan status badges */
+    .status-active-loan {
+        display: inline-block;
+        padding: 2px 8px;
+        background: #fef2f2;
+        color: var(--red);
+        border: 1px solid #fecaca;
+        border-radius: 99px;
+        font-size: .72rem;
+        font-weight: 700;
+    }
+
+    .status-no-loan {
+        display: inline-block;
+        padding: 2px 8px;
+        background: #f0fdf4;
+        color: var(--green);
+        border: 1px solid #bbf7d0;
+        border-radius: 99px;
+        font-size: .72rem;
+        font-weight: 700;
+    }
+
+    /* MEMBER SUMMARY BAR */
+    .ms-summary-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+    }
+
+    .ms-summary-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: .78rem;
+        color: var(--text-m);
+    }
+
+        .ms-summary-item i {
+            color: var(--teal);
+            font-size: .85rem;
+        }
+
+        .ms-summary-item strong {
+            color: var(--text);
+        }
+
+    /* INTEREST PREVIEW */
+    .interest-preview {
+        display: none;
+        background: linear-gradient(135deg, rgba(217,119,6,.07), rgba(217,119,6,.02));
+        border: 1px solid rgba(217,119,6,.3);
+        border-radius: 12px;
+        padding: 18px 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .interest-preview.visible {
+            display: block;
+        }
+
+        .interest-preview::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--amber), rgba(217,119,6,.3));
+        }
+
+    .ip-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+        .ip-header i {
+            color: var(--amber);
+            font-size: 1rem;
+        }
+
+        .ip-header span {
+            font-family: var(--mono);
+            font-size: .65rem;
+            font-weight: 600;
+            color: var(--amber);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+    .ip-grid {
+        display: grid;
+        grid-template-columns: repeat(2,1fr);
+        gap: 14px;
+    }
+
+    @@media(max-width:500px) {
+        .ip-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .ip-item span {
+        font-size: .68rem;
+        color: var(--text-s);
+        font-family: var(--mono);
+        display: block;
+        margin-bottom: 2px;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+    }
+
+    .ip-item div {
+        font-family: var(--mono);
+        font-size: .9rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .ip-item.highlight div {
+        color: var(--amber);
+        font-size: 1.1rem;
+    }
+
+    .ip-formula {
+        margin-top: 14px;
+        padding: 10px 14px;
+        background: rgba(0,0,0,.04);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: .75rem;
+        color: var(--text-m);
+        border-left: 2px solid var(--amber);
+    }
+
+    .ip-cd-note {
+        margin-top: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: .78rem;
+        color: #0e7490;
+        font-weight: 500;
+        background: #ecfeff;
+        border: 1px solid #a5f3fc;
+        padding: 10px 14px;
+        border-radius: 8px;
+    }
+
+        .ip-cd-note i {
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+    /* FOOTER */
+    .sh-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 20px 24px;
+        background: #f9fafb;
+        border-top: 1px solid var(--border);
+    }
+
+    .sh-btn-reset {
+        padding: 10px 22px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-m);
+        font-family: var(--sans);
+        font-size: .85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+        .sh-btn-reset:hover {
+            border-color: var(--border-b);
+            color: var(--text);
+        }
+
+    .sh-btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 28px;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(135deg, var(--amber), #b45309);
+        color: #ffffff;
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: .95rem;
+        letter-spacing: .06em;
+        cursor: pointer;
+        transition: all .2s;
+        box-shadow: 0 4px 14px rgba(217,119,6,.3);
+    }
+
+        .sh-btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(217,119,6,.4);
+        }
+
+        .sh-btn-save svg {
+            width: 15px;
+            height: 15px;
+        }
+
+
+    /* Validation states */
+    .sh-input.sh-invalid,
+    .sh-select.sh-invalid,
+    .sh-textarea.sh-invalid {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+        background-color: #fff5f5 !important;
+    }
+
+    .sh-input.sh-valid,
+    .sh-select.sh-valid,
+    .sh-textarea.sh-valid {
+        border-color: #059669 !important;
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.10) !important;
+    }
+
+    .field-error {
+        display: block;
+        font-size: .72rem;
+        color: #dc2626;
+        margin-top: 5px;
+        font-weight: 500;
+    }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Member_ShareMoney_Model.ShareLedger
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create Share Ledger" : "Edit Share Ledger";
+}
+
+<div class="max-w-5xl mx-auto mt-6 px-4">
+
+  
+ 
+    <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white p-5 rounded-2xl shadow-lg mb-5">
+        <h2 class="text-2xl font-bold">@ViewData["Title"]</h2>
+        <p class="text-sm opacity-90">Manage member share deposits & interest calculation easily</p>
+    </div>
+
+   
+    <div class="grid md:grid-cols-3 gap-4 mb-5">
+        <div class="bg-green-500 text-white p-4 rounded-xl shadow">
+            <div class="text-xs">Share Deposit</div>
+            <div class="font-bold text-lg">Increase Balance 💰</div>
+        </div>
+        <div class="bg-purple-500 text-white p-4 rounded-xl shadow">
+            <div class="text-xs">Interest System</div>
+            <div class="font-bold text-lg">Auto Calculation ⚡</div>
+        </div>
+        <div class="bg-red-500 text-white p-4 rounded-xl shadow">
+            <div class="text-xs">Withdraw</div>
+            <div class="font-bold text-lg">Reduce Balance 💸</div>
+        </div>
+    </div>
+
+   
+    <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 p-4 rounded-xl mb-5 text-sm">
+        <b>📌 Thrift Society Info:</b><br />
+        • Members regularly deposit money as savings.<br />
+        • Interest is calculated till financial year end (March 31).<br />
+        • Share balance represents total member contribution.<br />
+        • All entries should be verified before submission.
+    </div>
+
+   
+    <form asp-action="@ViewContext.RouteData.Values["action"]" method="post"
+          class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 space-y-5">
+
+        @Html.AntiForgeryToken()
+
+        @if (Model.Id != 0)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+       
+        <div>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Member Account</label>
+            <select asp-for="MemberId" asp-items="ViewBag.Members"
+                    class="w-full rounded-lg border-gray-300 p-3 bg-gray-100 cursor-not-allowed" disabled>
+            </select>
+            <input type="hidden" asp-for="MemberId" />
+        </div>
+
+       
+        <div>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Date</label>
+            <input asp-for="Date" type="date"
+                   class="w-full rounded-lg border-gray-300 p-3 focus:ring-2 focus:ring-blue-400" />
+        </div>
+
+    
+        <div class="grid md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl">
+
+         
+            <div>
+                <label class="text-xs text-red-600 font-bold">Debit (-)</label>
+                <input asp-for="Debit" readonly value="0.00"
+                       class="w-full bg-gray-100 p-2 rounded-lg text-right font-mono" />
+            </div>
+
+          
+            <div>
+                <label class="text-xs text-green-600 font-bold">Share Deposit (+)</label>
+                <input asp-for="Credit" id="Credit" type="number"
+                       class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-green-400 font-mono" />
+            </div>
+
+          
+            <div>
+                <label class="text-xs text-purple-600 font-bold">Interest Rate (%)</label>
+                <input asp-for="InterestRateApplied" id="InterestRateApplied"
+                       class="w-full border p-2 rounded-lg font-mono" />
+            </div>
+
+            
+            <div>
+                <label class="text-xs text-purple-600 font-bold">Interest ₹</label>
+                <input asp-for="LastComputedInterestAmount" id="InterestAmount"
+                       class="w-full bg-gray-100 p-2 rounded-lg font-mono" readonly />
+            </div>
+
+           
+            <div>
+                <label class="text-xs text-blue-700 font-bold">Balance</label>
+                <input asp-for="Balance" id="Balance"
+                       class="w-full bg-blue-50 p-2 rounded-lg font-bold text-blue-800" />
+            </div>
+
+        </div>
+
+        
+        <div>
+            <label class="text-xs font-bold text-gray-600 uppercase">Share Status</label>
+            <select asp-for="Status" asp-items="ViewBag.ShareStatuses"
+                    class="w-full rounded-lg border-gray-300 p-3 focus:ring-2 focus:ring-blue-400" disabled>
+            </select>
+            <input type="hidden" asp-for="Status" />
+        </div>
+
+     
+        <div>
+            <label class="text-xs font-bold text-gray-600 uppercase">Particulars</label>
+            <textarea asp-for="Particulars" id="Particulars"
+                      class="w-full border p-3 rounded-lg"></textarea>
+        </div>
+
+      
+        <div class="flex justify-between items-center">
+            <button type="submit"
+                    class="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-2 rounded-lg shadow hover:scale-105 transition">
+                💾 Save Entry
+            </button>
+
+            <a asp-action="Index"
+               class="text-gray-600 hover:text-black font-medium">
+                ← Back
+            </a>
+        </div>
+    </form>
+  
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+   
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        function calculateInterest() {
+            const credit = parseFloat($('#Credit').val()) || 0;
+            const rate = parseFloat($('#InterestRateApplied').val()) || 0;
+
+            const today = new Date();
+            let fyEndYear = (today.getMonth() + 1) >= 4
+                ? today.getFullYear() + 1
+                : today.getFullYear();
+
+            const fyEnd = new Date(fyEndYear, 2, 31);
+            const days = Math.max(0, Math.ceil((fyEnd - today) / (1000 * 60 * 60 * 24)));
+
+            const interest = ((credit * rate * days) / 36500).toFixed(2);
+            $('#InterestAmount').val(interest);
+        }
+
+        $('#Credit, #InterestRateApplied').on('input', calculateInterest);
+    </script>
+    
+
+}
+ *@

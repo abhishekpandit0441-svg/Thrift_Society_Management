@@ -1,0 +1,82 @@
+﻿@{
+    ViewData["Title"] = "FD Request Submitted";
+    var memberCode = ViewBag.MemberCode as string;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow-lg border-0 text-center">
+                <div class="card-body p-5">
+
+                    <div class="mb-4">
+                        <i class="bi bi-hourglass-split text-warning live-icon"></i>
+                    </div>
+
+                 
+                    <h3 class="fw-bold text-success">
+                        FD Request Submitted Successfully!
+                    </h3>
+
+                    <p class="mt-3 text-muted fs-5">
+                        Your Fixed Deposit request has been received and is currently
+                        <strong>under verification process</strong> by the Thrift Society team.
+                    </p>
+
+                    <p class="text-muted">
+                        You will be notified once the verification is completed.
+                        Thank you for your patience.
+                    </p>
+
+                 
+                    <div class="mt-4">
+                        <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@memberCode"
+                           class="btn btn-primary px-4 py-2">
+                             Back to Dashboard
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<style>
+    .live-icon {
+        font-size: 60px;
+        animation: flipHourglass 1.5s infinite ease-in-out;
+    }
+
+    @@keyframes flipHourglass {
+        0%
+
+    {
+        transform: rotate(0deg);
+        opacity: 0.6;
+    }
+
+    50% {
+        transform: rotate(180deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: rotate(360deg);
+        opacity: 0.6;
+    }
+
+    }
+</style>
+@if (TempData["Success"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: '😀 Wow...',
+            text: ' @TempData["Success"]',
+            confirmButtonColor: '#e11d48'
+        });
+    </script>
+}

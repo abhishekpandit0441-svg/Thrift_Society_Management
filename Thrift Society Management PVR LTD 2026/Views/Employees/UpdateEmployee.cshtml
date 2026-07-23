@@ -1,0 +1,1332 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Office_Model.Employee
+@{
+    ViewData["Title"] = "Update Employee | Thrift Society";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    :root {
+        --gold: #b8860b;
+        --gold-mid: #d4a017;
+        --gold-pale: #fdf8ec;
+        --white: #ffffff;
+        --off-white: #f9f7f2;
+        --cream: #f4efe4;
+        --border: #e8dfc8;
+        --text-dark: #1a1208;
+        --text-mid: #4a3f28;
+        --text-muted: #8a7a5a;
+        --shadow-sm: 0 1px 3px rgba(184,134,11,0.1);
+        --shadow-md: 0 4px 16px rgba(184,134,11,0.12);
+        --shadow-lg: 0 8px 32px rgba(184,134,11,0.15);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--off-white);
+        color: var(--text-dark);
+        margin: 0;
+    }
+
+    .top-bar {
+        height: 4px;
+        background: linear-gradient(90deg, var(--gold), #e8c547, var(--gold));
+    }
+
+    .page-wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 16px 60px;
+    }
+
+    .society-badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+        padding: 10px 20px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        width: fit-content;
+    }
+
+    .sb-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--gold), var(--gold-mid));
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .sb-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 14px;
+        color: var(--gold);
+        font-weight: 700;
+    }
+
+    .sb-sub {
+        font-size: 10px;
+        color: var(--text-muted);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-top: 1px;
+    }
+
+    .main-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--gold) 0%, #c8990e 50%, #a07808 100%);
+        padding: 32px 36px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 180px;
+            height: 180px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+
+        .card-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+            .card-header h2 .hicon {
+                width: 46px;
+                height: 46px;
+                background: rgba(255,255,255,0.2);
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 20px;
+            }
+
+        .card-header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            margin: 8px 0 0 58px;
+            position: relative;
+            z-index: 1;
+        }
+
+    .form-body {
+        padding: 36px;
+    }
+
+    .form-section {
+        margin-bottom: 36px;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Playfair Display', serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--gold);
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 12px;
+        margin-bottom: 22px;
+    }
+
+        .section-title .sicon {
+            width: 32px;
+            height: 32px;
+            background: var(--gold-pale);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--gold);
+        }
+
+    .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+    }
+
+    .two-col-bottom {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    @@media (max-width: 640px) {
+        .form-grid-2, .form-grid-3, .two-col-bottom {
+            grid-template-columns: 1fr;
+        }
+
+        .form-body {
+            padding: 20px;
+        }
+
+        .card-header {
+            padding: 24px 20px;
+        }
+    }
+
+    .field-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .field-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-mid);
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+
+        .field-label .req {
+            color: #c0392b;
+            margin-left: 2px;
+        }
+
+    .field-input, .field-select {
+        background: var(--white);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: 14px;
+        color: var(--text-dark);
+        font-family: 'DM Sans', sans-serif;
+        transition: all 0.2s;
+        width: 100%;
+        box-shadow: var(--shadow-sm);
+    }
+
+        .field-input::placeholder {
+            color: #c8b98a;
+        }
+
+        .field-input:focus, .field-select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(184,134,11,0.12);
+            outline: none;
+            background: var(--gold-pale);
+        }
+
+        .field-input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.4) sepia(1) saturate(2) hue-rotate(5deg);
+            opacity: 0.7;
+        }
+
+    .field-error {
+        font-size: 11px;
+        color: #c0392b;
+        margin-top: 3px;
+    }
+
+    .input-icon-wrap {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gold);
+        font-size: 13px;
+        pointer-events: none;
+    }
+
+    .input-icon-wrap .field-input {
+        padding-left: 36px;
+    }
+
+    .net-salary-wrap {
+        margin-top: 20px;
+    }
+
+    .net-salary-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #1a7a42;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .net-salary-display {
+        background: linear-gradient(135deg, #f0faf4, #e8f7ee);
+        border: 2px solid #2ecc71;
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #1a7a42;
+        font-family: 'Playfair Display', serif;
+    }
+
+    .photo-upload-area {
+        background: var(--cream);
+        border: 2px dashed var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        text-align: center;
+    }
+
+    .photo-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        justify-content: center;
+    }
+
+    .photo-tab {
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1.5px solid var(--border);
+        background: var(--white);
+        color: var(--text-muted);
+        transition: all 0.2s;
+    }
+
+        .photo-tab.active {
+            background: linear-gradient(135deg, var(--gold), var(--gold-mid));
+            color: white;
+            border-color: transparent;
+        }
+
+    .photo-preview-box {
+        min-height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .cam-placeholder-icon {
+        font-size: 44px;
+        color: var(--border);
+    }
+
+    .cam-placeholder-text {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .cam-btns {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .cam-btn {
+        border: none;
+        border-radius: 9px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .cam-btn-gold {
+        background: linear-gradient(135deg, var(--gold), var(--gold-mid));
+        color: white;
+    }
+
+    .cam-btn-green {
+        background: linear-gradient(135deg, #27ae60, #2ecc71);
+        color: white;
+    }
+
+    .cam-btn-orange {
+        background: linear-gradient(135deg, #e67e22, #f39c12);
+        color: white;
+    }
+
+    .cam-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .file-drop-wrap {
+        position: relative;
+    }
+
+    .file-drop-zone {
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: var(--white);
+        position: relative;
+    }
+
+        .file-drop-zone:hover {
+            border-color: var(--gold);
+            background: var(--gold-pale);
+        }
+
+        .file-drop-zone input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+        }
+
+    .file-drop-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+    }
+
+    .file-drop-icon {
+        font-size: 32px;
+        color: var(--gold);
+    }
+
+    .file-drop-text {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .file-drop-hint {
+        font-size: 11px;
+        color: var(--text-muted);
+        opacity: 0.7;
+    }
+
+    .status-card {
+        background: linear-gradient(135deg, #f0faf4, #e4f6ec);
+        border: 2px solid rgba(46,204,113,0.3);
+        border-radius: 16px;
+        padding: 28px 24px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .status-check-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+        .status-check-row input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: #27ae60;
+            cursor: pointer;
+        }
+
+    .status-check-label {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a7a42;
+        cursor: pointer;
+    }
+
+    .status-desc {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 12px;
+        line-height: 1.6;
+    }
+
+    .form-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        padding-top: 28px;
+        margin-top: 8px;
+        border-top: 2px solid var(--border);
+        flex-wrap: wrap;
+    }
+
+    .btn-back {
+        background: var(--white);
+        border: 1.5px solid var(--border);
+        color: var(--text-mid);
+        border-radius: 12px;
+        padding: 11px 24px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+
+        .btn-back:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: var(--gold-pale);
+        }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--gold), var(--gold-mid));
+        border: none;
+        color: white;
+        border-radius: 12px;
+        padding: 11px 32px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        box-shadow: 0 4px 16px rgba(184,134,11,0.35);
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(184,134,11,0.45);
+        }
+
+    .validation-summary {
+        background: #fff5f5;
+        border: 1.5px solid #e74c3c;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 24px;
+        font-size: 13px;
+        color: #c0392b;
+    }
+
+        .validation-summary ul {
+            margin: 6px 0 0 18px;
+            padding: 0;
+        }
+
+    /* ── PREVIEW POPUP STYLES ── */
+    .preview-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        .preview-table th {
+            background: #fdf8ec;
+            color: #b8860b;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e8dfc8;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 40%;
+        }
+
+        .preview-table td {
+            padding: 8px 12px;
+            color: #1a1208;
+            border-bottom: 1px solid #f0ebe0;
+            font-weight: 500;
+        }
+
+        .preview-table tr:last-child th, .preview-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    .preview-section-head {
+        background: linear-gradient(135deg, #b8860b, #d4a017);
+        color: white;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 7px 12px;
+        border-radius: 6px;
+        margin: 12px 0 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .preview-photo {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 3px solid #b8860b;
+        object-fit: cover;
+    }
+
+    .preview-photo-placeholder {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 3px dashed #e8dfc8;
+        background: #fdf8ec;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+    }
+
+    .badge-active {
+        background: #e8f7ee;
+        color: #1a7a42;
+        border: 1px solid rgba(46,204,113,0.3);
+        border-radius: 14px;
+        padding: 2px 10px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .badge-inactive {
+        background: #fff5f5;
+        color: #c0392b;
+        border: 1px solid rgba(192,57,43,0.3);
+        border-radius: 14px;
+        padding: 2px 10px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .badge-net {
+        background: #f0faf9;
+        color: #1a7a5a;
+        border: 1px solid rgba(26,188,156,0.3);
+        border-radius: 10px;
+        padding: 2px 10px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .confirm-check-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: #fdf8ec;
+        border: 1.5px solid #e8dfc8;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-top: 14px;
+        cursor: pointer;
+    }
+
+        .confirm-check-row input {
+            width: 18px;
+            height: 18px;
+            accent-color: #b8860b;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .confirm-check-row label {
+            font-size: 13px;
+            color: #4a3f28;
+            font-weight: 600;
+            cursor: pointer;
+            line-height: 1.5;
+        }
+
+    .swal2-popup.preview-popup {
+        border: 2px solid #e8dfc8 !important;
+        border-radius: 18px !important;
+    }
+
+    .preview-popup .swal2-html-container {
+        padding: 0 20px 4px !important;
+        text-align: left !important;
+    }
+</style>
+
+<div class="top-bar"></div>
+
+<div class="page-wrap">
+    <div class="society-badge">
+        <div class="sb-icon">🏛️</div>
+        <div>
+            <div class="sb-name">Thrift Society PVR Ltd.</div>
+            <div class="sb-sub">ERP Thrift Society — Employee Management</div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <div class="card-header">
+            <h2>
+                <span class="hicon"><i class="fas fa-user-plus"></i></span>
+                Update Employee
+            </h2>
+            <p>Fill all required details carefully to register a new employee in the system.</p>
+        </div>
+
+        <div class="form-body">
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="validation-summary">
+                    <strong>⚠️ Please fix the following errors:</strong>
+                    <ul>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+
+            <form id="employeeForm"
+                  asp-action="UpdateEmployee"
+                  asp-route-id="@Model.EmployeeId"
+                  method="post"
+                  enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="EmployeeId" />
+
+                <input type="hidden" asp-for="ProfileImagePath" />
+                <div class="form-section">
+                    <div class="section-title">
+                        <div class="sicon"><i class="fas fa-id-card-alt"></i></div>
+                        Personal Details
+                    </div>
+                    <div class="form-grid-2">
+
+                        <div class="field-wrap">
+                            <label class="field-label">Full Name <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user input-icon"></i>
+
+                                <input asp-for="FullName" id="FullName" class="field-input" placeholder="Enter full name" />
+                            </div>
+                            <span asp-validation-for="FullName" class="field-error"></span>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Date of Birth</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-calendar-alt input-icon"></i>
+                                <input asp-for="DateOfBirth" id="DateOfBirth" type="date" class="field-input" />
+                            </div>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Email Address <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-envelope input-icon"></i>
+                                <input asp-for="Email" id="Email" type="email" class="field-input" placeholder="example@email.com" />
+                            </div>
+                            <span asp-validation-for="Email" class="field-error"></span>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Phone Number <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-phone input-icon"></i>
+                                <input asp-for="PhoneNumber" id="PhoneNumber" type="tel" class="field-input" placeholder="+91 XXXXX XXXXX" />
+                            </div>
+                            <span asp-validation-for="PhoneNumber" class="field-error"></span>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Address</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-map-marker-alt input-icon"></i>
+                                <input asp-for="Address" id="Address" class="field-input" placeholder="Full residential address" />
+                            </div>
+                        </div>
+                        <div class="field-wrap">
+                            <label asp-for="StateId" class="control-label">State</label>
+                            <select asp-for="StateId" id="stateDropdown" class="form-control" asp-items="ViewBag.StateId">
+                                <option value="">-- Select State --</option>
+                            </select>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label asp-for="CityId" class="control-label">City</label>
+                            <select asp-for="CityId" id="cityDropdown" class="form-control">
+                                <option value="">-- Select City --</option>
+                            </select>
+                        </div>
+                        <div class="field-wrap">
+                            <label class="field-label">Gender <span class="req">*</span></label>
+
+                            <select asp-for="Gender" id="Gender" asp-items="@(ViewBag.Genders)" class="field-select">
+                                <option value="">— Select Gender —</option>
+                            </select>
+                            <span asp-validation-for="Gender" class="field-error"></span>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="form-section">
+                    <div class="section-title">
+                        <div class="sicon"><i class="fas fa-briefcase"></i></div>
+                        Employment Details
+                    </div>
+                    <div class="form-grid-2">
+
+                        <div class="field-wrap">
+                            <label class="field-label">Department <span class="req">*</span></label>
+
+                            <select asp-for="Department" id="Department" asp-items="@(ViewBag.Departments)" class="field-select">
+                                <option value="">— Select Department —</option>
+                            </select>
+                            <span asp-validation-for="Department" class="field-error"></span>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Designation <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user-tie input-icon"></i>
+                                <input asp-for="Designation" id="Designation" class="field-input" placeholder="e.g. Accountant" />
+                            </div>
+                            <span asp-validation-for="Designation" class="field-error"></span>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Employment Type <span class="req">*</span></label>
+
+                            <select asp-for="EmploymentType" id="EmploymentType" asp-items="@(ViewBag.EmploymentTypes)" class="field-select">
+                                <option value="">— Select Type —</option>
+                            </select>
+                            <span asp-validation-for="EmploymentType" class="field-error"></span>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Date of Joining <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-calendar-check input-icon"></i>
+                                <input asp-for="DateOfJoining" id="DateOfJoining" type="date" class="field-input" />
+                            </div>
+                            <span asp-validation-for="DateOfJoining" class="field-error"></span>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="form-section">
+                    <div class="section-title">
+                        <div class="sicon"><i class="fas fa-money-bill-wave"></i></div>
+                        Salary Structure
+                    </div>
+                    <div class="form-grid-3">
+
+                        <div class="field-wrap">
+                            <label class="field-label">Base Salary <span class="req">*</span></label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-rupee-sign input-icon"></i>
+                                <input asp-for="BaseSalary" id="BaseSalary" class="field-input" placeholder="0.00" type="number" step="0.01" min="0" />
+                            </div>
+                            <span asp-validation-for="BaseSalary" class="field-error"></span>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Allowances</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-plus-circle input-icon" style="color:#27ae60;"></i>
+                                <input asp-for="Allowances" id="Allowances" class="field-input" placeholder="0.00" type="number" step="0.01" min="0" />
+                            </div>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Deductions</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-minus-circle input-icon" style="color:#e74c3c;"></i>
+                                <input asp-for="Deductions" id="Deductions" class="field-input" placeholder="0.00" type="number" step="0.01" min="0" />
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="net-salary-wrap">
+                        <div class="net-salary-label"><i class="fas fa-check-circle"></i> Net Salary (Auto Calculated)</div>
+                        <div class="net-salary-display" id="NetSalaryDisplay">₹ 0.00</div>
+                    </div>
+                </div>
+
+
+                <div class="form-section">
+                    <div class="section-title">
+                        <div class="sicon"><i class="fas fa-university"></i></div>
+                        Bank Details
+                    </div>
+                    <div class="form-grid-3">
+
+                        <div class="field-wrap">
+                            <label class="field-label">Bank Name</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-building input-icon"></i>
+                                <input asp-for="BankName" id="BankName" class="field-input" placeholder="e.g. SBI" />
+                            </div>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">Account Number</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-hashtag input-icon"></i>
+                                <input asp-for="AccountNumber" id="AccountNumber" class="field-input" placeholder="Account number" />
+                            </div>
+                        </div>
+
+                        <div class="field-wrap">
+                            <label class="field-label">IFSC Code</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-code input-icon"></i>
+                                <input asp-for="IFSCCode" id="IFSCCode" class="field-input" placeholder="e.g. SBIN0001234" />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="form-section">
+                    <div class="section-title">
+                        <div class="sicon"><i class="fas fa-camera"></i></div>
+                        Photo & Status
+                    </div>
+                    <div class="two-col-bottom">
+
+
+                        <div>
+                            <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">📸 Employee Photo</p>
+                            <div class="photo-tabs">
+                                <button type="button" class="photo-tab active" id="tabCamera" onclick="switchTab('camera')"><i class="fas fa-video"></i> Camera</button>
+                                <button type="button" class="photo-tab" id="tabUpload" onclick="switchTab('upload')"><i class="fas fa-upload"></i> Upload File</button>
+                            </div>
+                            <div class="photo-upload-area">
+
+                                <div id="panelCamera">
+                                    <div class="photo-preview-box">
+                                        <div id="camPlaceholder" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+                                            <i class="fas fa-camera cam-placeholder-icon"></i>
+                                            <span class="cam-placeholder-text">Camera preview will appear here</span>
+                                        </div>
+                                        <video id="cameraVideo" style="border-radius:12px;max-width:100%;display:none;"></video>
+                                        <canvas id="cameraCanvas" style="display:none;"></canvas>
+                                        <img id="capturedImage" style="border-radius:12px;width:150px;height:150px;object-fit:cover;display:none;border:3px solid var(--gold);" />
+                                    </div>
+                                    <div class="cam-btns">
+                                        <button type="button" id="startCamera" class="cam-btn cam-btn-gold"><i class="fas fa-video"></i> Start Camera</button>
+                                        <button type="button" id="captureBtn" class="cam-btn cam-btn-green" style="display:none;"><i class="fas fa-camera"></i> Capture</button>
+                                        <button type="button" id="retakeBtn" class="cam-btn cam-btn-orange" style="display:none;"><i class="fas fa-redo"></i> Retake</button>
+                                    </div>
+                                    <input type="hidden" id="ProfileImageBase64" name="ProfileImageBase64" />
+                                </div>
+
+                                <div id="panelUpload" style="display:none;">
+                                    <div class="photo-preview-box">
+                                        <img id="uploadPreview" style="border-radius:12px;width:150px;height:150px;object-fit:cover;display:none;border:3px solid var(--gold);" />
+                                        <div id="uploadPlaceholder" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+                                            <i class="fas fa-image cam-placeholder-icon"></i>
+                                            <span class="cam-placeholder-text">Select a photo to preview</span>
+                                        </div>
+                                    </div>
+                                    <div class="file-drop-wrap">
+                                        <div class="file-drop-zone">
+                                            <input type="file" name="ProfileImageFile" id="fileInput" accept="image/*" onchange="previewUploadedFile(this)" />
+                                            <div class="file-drop-inner">
+                                                <i class="fas fa-cloud-upload-alt file-drop-icon"></i>
+                                                <span class="file-drop-text">Click to browse or drag & drop</span>
+                                                <span class="file-drop-hint">JPG, PNG, WEBP — Max 2MB</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div>
+                            <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">⚙️ Employee Status</p>
+                            <div class="status-card">
+                                <div style="font-size:40px;text-align:center;margin-bottom:16px;">👤</div>
+                                <div class="status-check-row">
+                                    <input asp-for="IsActive" type="checkbox" id="IsActive" checked />
+                                    <label class="status-check-label" for="IsActive">Mark as Active</label>
+                                </div>
+                                <p class="status-desc">Enable this to mark the employee as <strong>currently active</strong>. Inactive employees will not appear in payroll or attendance records.</p>
+                                <div id="statusIndicator" style="margin-top:14px;text-align:center;">
+                                    <span style="background:#e8f7ee;color:#1a7a42;border:1px solid rgba(46,204,113,0.3);border-radius:20px;padding:5px 16px;font-size:12px;font-weight:700;">✅ ACTIVE</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="form-footer">
+                    <a asp-action="ShowAllEmployee" class="btn-back" id="backBtn">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+
+                    <button type="button" class="btn-save" onclick="showPreviewPopup()">
+                        <i class="fas fa-save"></i> Save Employee
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+
+        function switchTab(tab) {
+            const isCamera = tab === 'camera';
+            document.getElementById('panelCamera').style.display = isCamera ? 'block' : 'none';
+            document.getElementById('panelUpload').style.display = isCamera ? 'none' : 'block';
+            document.getElementById('tabCamera').classList.toggle('active', isCamera);
+            document.getElementById('tabUpload').classList.toggle('active', !isCamera);
+            if (!isCamera) stopCamera();
+        }
+
+
+        let cameraStream;
+        function stopCamera() {
+            if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+        }
+
+        document.getElementById("startCamera").addEventListener("click", async () => {
+            stopCamera();
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                const video = document.getElementById("cameraVideo");
+                video.srcObject = cameraStream;
+                video.style.display = "block";
+                document.getElementById("camPlaceholder").style.display = "none";
+                video.onloadedmetadata = () => {
+                    video.play();
+                    document.getElementById("captureBtn").style.display = "inline-flex";
+                    document.getElementById("startCamera").style.display = "none";
+                };
+            } catch (err) {
+                alert("Camera unavailable. Please use Upload tab.");
+            }
+        });
+
+        document.getElementById("captureBtn").addEventListener("click", () => {
+            const video = document.getElementById("cameraVideo");
+            const canvas = document.getElementById("cameraCanvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const dataUrl = canvas.toDataURL("image/png");
+
+            document.getElementById("ProfileImageBase64").value = dataUrl;
+
+            const img = document.getElementById("capturedImage");
+            img.src = dataUrl;
+            img.style.display = "block";
+            video.style.display = "none";
+            document.getElementById("captureBtn").style.display = "none";
+            document.getElementById("startCamera").style.display = "none";
+            document.getElementById("retakeBtn").style.display = "inline-flex";
+            stopCamera();
+        });
+
+        document.getElementById("retakeBtn").addEventListener("click", () => {
+            document.getElementById("capturedImage").style.display = "none";
+            document.getElementById("retakeBtn").style.display = "none";
+            document.getElementById("startCamera").style.display = "inline-flex";
+            document.getElementById("camPlaceholder").style.display = "flex";
+            document.getElementById("ProfileImageBase64").value = "";
+        });
+
+
+        function previewUploadedFile(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            if (file.size > 2 * 1024 * 1024) { alert("Max 2MB allowed!"); input.value = ""; return; }
+            const reader = new FileReader();
+            reader.onload = e => {
+                const preview = document.getElementById("uploadPreview");
+                preview.src = e.target.result;
+                preview.style.display = "block";
+                document.getElementById("uploadPlaceholder").style.display = "none";
+            };
+            reader.readAsDataURL(file);
+        }
+
+
+        function calcNet() {
+            const b = parseFloat(document.getElementById("BaseSalary")?.value) || 0;
+            const a = parseFloat(document.getElementById("Allowances")?.value) || 0;
+            const d = parseFloat(document.getElementById("Deductions")?.value) || 0;
+            const net = b + a - d;
+            const el = document.getElementById("NetSalaryDisplay");
+            if (el) { el.textContent = "₹ " + net.toLocaleString('en-IN', { minimumFractionDigits: 2 }); el.style.color = net < 0 ? "#e74c3c" : "#1a7a42"; }
+        }
+        ["BaseSalary","Allowances","Deductions"].forEach(id => document.getElementById(id)?.addEventListener("input", calcNet));
+        window.addEventListener("load", calcNet);
+
+
+        document.getElementById("IsActive")?.addEventListener("change", function() {
+            document.getElementById("statusIndicator").innerHTML = this.checked
+                ? '<span style="background:#e8f7ee;color:#1a7a42;border:1px solid rgba(46,204,113,0.3);border-radius:20px;padding:5px 16px;font-size:12px;font-weight:700;">✅ ACTIVE</span>'
+                : '<span style="background:#fff5f5;color:#c0392b;border:1px solid rgba(192,57,43,0.3);border-radius:20px;padding:5px 16px;font-size:12px;font-weight:700;">❌ INACTIVE</span>';
+        });
+
+
+        function getVal(id) {
+            const el = document.getElementById(id);
+            if (!el) return '—';
+            if (el.tagName === 'SELECT') {
+                const opt = el.options[el.selectedIndex];
+                return (opt && opt.value) ? opt.text : '—';
+            }
+            return el.value?.trim() || '—';
+        }
+
+        function formatDate(val) {
+            if (!val || val === '—') return '—';
+            try { return new Date(val).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+            catch { return val; }
+        }
+
+        function getPhotoHtml() {
+
+            const b64 = document.getElementById('ProfileImageBase64')?.value;
+            if (b64 && b64.length > 50) {
+                const src = b64.startsWith('data:') ? b64 : 'data:image/png;base64,' + b64;
+                return `<img src="${src}" class="preview-photo" />`;
+            }
+
+            const up = document.getElementById('uploadPreview');
+            if (up && up.src && up.src.length > 10 && up.style.display !== 'none') {
+                return `<img src="${up.src}" class="preview-photo" />`;
+            }
+            return `<div class="preview-photo-placeholder">👤</div>`;
+        }
+
+        function showPreviewPopup() {
+
+            const name = getVal('FullName');
+            if (name === '—' || name === '') {
+                Swal.fire({ icon: 'warning', iconColor: '#e67e22', title: 'Required!', text: 'Please enter Full Name.', confirmButtonColor: '#b8860b', background: '#fff' });
+                document.getElementById('FullName')?.focus();
+                return;
+            }
+
+            const isActive = document.getElementById('IsActive')?.checked;
+            const b = parseFloat(document.getElementById('BaseSalary')?.value) || 0;
+            const a = parseFloat(document.getElementById('Allowances')?.value) || 0;
+            const d = parseFloat(document.getElementById('Deductions')?.value) || 0;
+            const net = b + a - d;
+
+            const popupHtml = `
+            <div style="text-align:left;font-family:'DM Sans',sans-serif;">
+
+                <!-- Header: Photo + Name -->
+                <div style="display:flex;align-items:center;gap:14px;padding:8px 0 12px;border-bottom:2px solid #e8dfc8;margin-bottom:4px;">
+                    ${getPhotoHtml()}
+                    <div>
+                        <div style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#1a1208;">${name}</div>
+                        <div style="font-size:12px;color:#8a7a5a;margin-top:2px;">${getVal('Designation')} &nbsp;·&nbsp; ${getVal('Department')}</div>
+                        <div style="margin-top:6px;">
+                            ${isActive
+                                ? '<span class="badge-active">✅ Active</span>'
+                                : '<span class="badge-inactive">❌ Inactive</span>'}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal -->
+                <div class="preview-section-head"><i class="fas fa-id-card-alt"></i> Personal Details</div>
+                <table class="preview-table">
+                    <tr><th>Date of Birth</th><td>${formatDate(getVal('DateOfBirth'))}</td></tr>
+                    <tr><th>Email</th><td>${getVal('Email')}</td></tr>
+                    <tr><th>Phone</th><td>${getVal('PhoneNumber')}</td></tr>
+                    <tr><th>Address</th><td>${getVal('Address')}</td></tr>
+                    <tr><th>Gender</th><td>${getVal('Gender')}</td></tr>
+                </table>
+
+                <!-- Employment -->
+                <div class="preview-section-head"><i class="fas fa-briefcase"></i> Employment Details</div>
+                <table class="preview-table">
+                    <tr><th>Department</th><td>${getVal('Department')}</td></tr>
+                    <tr><th>Designation</th><td>${getVal('Designation')}</td></tr>
+                    <tr><th>Employment Type</th><td>${getVal('EmploymentType')}</td></tr>
+                    <tr><th>Date of Joining</th><td>${formatDate(getVal('DateOfJoining'))}</td></tr>
+                </table>
+
+                <!-- Salary -->
+                <div class="preview-section-head"><i class="fas fa-money-bill-wave"></i> Salary Structure</div>
+                <table class="preview-table">
+                    <tr><th>Base Salary</th><td>₹ ${b.toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>
+                    <tr><th>Allowances</th><td>₹ ${a.toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>
+                    <tr><th>Deductions</th><td>₹ ${d.toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>
+                    <tr><th>Net Salary</th><td><span class="badge-net">₹ ${net.toLocaleString('en-IN',{minimumFractionDigits:2})}</span></td></tr>
+                </table>
+
+                <!-- Bank -->
+                <div class="preview-section-head"><i class="fas fa-university"></i> Bank Details</div>
+                <table class="preview-table">
+                    <tr><th>Bank Name</th><td>${getVal('BankName')}</td></tr>
+                    <tr><th>Account No.</th><td>${getVal('AccountNumber')}</td></tr>
+                    <tr><th>IFSC Code</th><td>${getVal('IFSCCode')}</td></tr>
+                </table>
+
+                <!-- Confirm Checkbox -->
+                <div class="confirm-check-row" onclick="document.getElementById('popupConfirmCheck').click()">
+                    <input type="checkbox" id="popupConfirmCheck" onclick="event.stopPropagation()" />
+                    <label for="popupConfirmCheck" onclick="event.stopPropagation()">
+                        I have reviewed all details and confirm they are correct.
+                        <br><span style="font-size:11px;color:#8a7a5a;font-weight:400;">This record will be permanently saved to the database.</span>
+                    </label>
+                </div>
+
+            </div>`;
+
+            Swal.fire({
+                background: '#ffffff',
+                width: 640,
+                title: `<span style="font-family:'Playfair Display',serif;color:#b8860b;font-size:19px;">
+                            <i class="fas fa-user-check"></i>&nbsp; Review Before Saving
+                        </span>`,
+                html: popupHtml,
+                showCancelButton: true,
+                confirmButtonText: '<i class="fas fa-save"></i>&nbsp; Confirm & Save',
+                cancelButtonText:  '<i class="fas fa-pencil-alt"></i>&nbsp; Edit Details',
+                confirmButtonColor: '#b8860b',
+                cancelButtonColor: '#9e9e9e',
+                reverseButtons: true,
+                allowOutsideClick: false,
+                customClass: { popup: 'preview-popup' },
+                preConfirm: () => {
+                    if (!document.getElementById('popupConfirmCheck')?.checked) {
+                        Swal.showValidationMessage('⚠️ Please tick the confirmation checkbox to proceed.');
+                        return false;
+                    }
+                    return true;
+                }
+            }).then(result => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        background: '#ffffff',
+                        title: '<span style="font-family:Playfair Display,serif;color:#b8860b;">Saving...</span>',
+                        html: '<p style="color:#4a3f28;font-size:13px;">Please wait while the record is being saved.</p>',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    document.getElementById('employeeForm').submit();
+                }
+            });
+        }
+
+
+        document.getElementById("backBtn")?.addEventListener("click", function(e) {
+            e.preventDefault();
+            const href = this.href;
+            Swal.fire({
+                background: '#ffffff',
+                title: '<span style="font-family:Playfair Display,serif;color:#b8860b;">Leave Page?</span>',
+                html: '<p style="font-size:14px;color:#4a3f28;">All unsaved data will be lost.</p>',
+                icon: 'warning', iconColor: '#e67e22',
+                showCancelButton: true,
+                confirmButtonText: '<i class="fas fa-arrow-left"></i> Yes, Go Back',
+                cancelButtonText: 'Stay Here',
+                confirmButtonColor: '#e67e22',
+                cancelButtonColor: '#b8860b',
+                reverseButtons: true
+            }).then(r => { if (r.isConfirmed) window.location.href = href; });
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+
+            $("#stateDropdown").change(function () {
+
+                var stateId = $(this).val();
+
+                $("#cityDropdown").empty();
+                $("#cityDropdown").append('<option value="">-- Select City --</option>');
+
+                if (stateId) {
+
+                    $.get('/Employees/GetCitiesByState', { stateId: stateId }, function (data) {
+
+                        $.each(data, function (i, city) {
+
+                            $("#cityDropdown").append(
+                                '<option value="' + city.id + '">' + city.name + '</option>'
+                            );
+
+                        });
+
+                    });
+
+                }
+
+            });
+
+        });
+    </script>
+}
+
+

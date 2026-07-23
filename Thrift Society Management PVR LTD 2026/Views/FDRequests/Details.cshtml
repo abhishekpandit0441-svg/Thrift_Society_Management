@@ -1,0 +1,1113 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDRequest
+
+@{
+    ViewData["Title"] = "FD Request Details";
+    bool isVerified = Model.Status == Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDRequestStatus.Verified;
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;800&display=swap');
+
+    :root {
+        --gold: #f59e0b;
+        --gold-light: #fef3c7;
+        --indigo: #4f46e5;
+        --indigo-dark: #3730a3;
+        --emerald: #059669;
+        --emerald-light: #d1fae5;
+        --rose: #e11d48;
+        --sky: #0ea5e9;
+        --purple: #7c3aed;
+        --slate: #1e293b;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --bg: #f0f4ff;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: var(--bg);
+    }
+
+    /* ── MARQUEE TICKER ── */
+    .fd-ticker-wrap {
+        background: linear-gradient(90deg, #1e1b4b 0%, #312e81 40%, #1e1b4b 100%);
+        overflow: hidden;
+        padding: 10px 0;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        border-bottom: 3px solid var(--gold);
+        box-shadow: 0 4px 20px rgba(79,70,229,.4);
+    }
+
+    .fd-ticker-track {
+        display: flex;
+        width: max-content;
+        animation: ticker-scroll 40s linear infinite;
+    }
+
+    .fd-ticker-item {
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 700;
+        color: #e0e7ff;
+        padding: 0 2.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .fd-ticker-item .ti-icon {
+            font-size: 14px;
+        }
+
+        .fd-ticker-item .ti-hl {
+            color: var(--gold);
+            font-weight: 900;
+        }
+
+    .fd-ticker-dot {
+        color: var(--gold);
+        font-size: 18px;
+        padding: 0 .5rem;
+    }
+
+    @@keyframes ticker-scroll {
+        0% {
+            transform: translateX(0);
+        }
+
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    /* ── PAGE ── */
+    .fd-page {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+    }
+
+    /* ── TOP ALERT BANNER ── */
+    .fd-alert-banner {
+        background: linear-gradient(135deg, #fef3c7, #fffbeb);
+        border: 2px solid var(--gold);
+        border-radius: 14px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        box-shadow: 0 4px 20px rgba(245,158,11,.15);
+        animation: fadeSlideDown .5s ease both;
+    }
+
+    .fd-alert-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--gold);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .fd-alert-content h6 {
+        margin: 0 0 4px;
+        font-size: 13px;
+        font-weight: 900;
+        color: #92400e;
+    }
+
+    .fd-alert-content p {
+        margin: 0;
+        font-size: 12px;
+        color: #78350f;
+        line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    .fd-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 2px solid var(--border);
+        animation: fadeSlideDown .4s ease both .1s;
+    }
+
+    .fd-title {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--slate);
+        margin: 0;
+        letter-spacing: -.02em;
+    }
+
+        .fd-title i {
+            color: var(--indigo);
+            margin-right: 10px;
+        }
+
+    .fd-crumb {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 5px;
+    }
+
+        .fd-crumb a {
+            color: var(--indigo);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+    .fd-ref-id {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+        margin-top: 5px;
+        text-align: right;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── STATUS BADGE ── */
+    .fd-badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 16px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+    }
+
+    .badge-verified {
+        background: var(--emerald-light);
+        color: var(--emerald);
+        border: 2px solid #6ee7b7;
+        box-shadow: 0 0 0 4px rgba(5,150,105,.08);
+    }
+
+    .badge-pending {
+        background: var(--gold-light);
+        color: #d97706;
+        border: 2px solid #fde68a;
+        box-shadow: 0 0 0 4px rgba(245,158,11,.08);
+    }
+
+    .badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: pulse-dot 2s ease infinite;
+    }
+
+    @@keyframes pulse-dot {
+        0%, 100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        50% {
+            opacity: .6;
+            transform: scale(1.4);
+        }
+    }
+
+    /* ── GRID ── */
+    .fd-grid {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 1.25rem;
+    }
+
+    @@media(max-width:740px) {
+        .fd-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ── CARDS ── */
+    .fd-card {
+        background: white;
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0,0,0,.04);
+        transition: box-shadow .2s, transform .2s;
+        animation: fadeSlideUp .5s ease both;
+    }
+
+        .fd-card:hover {
+            box-shadow: 0 8px 30px rgba(79,70,229,.1);
+            transform: translateY(-2px);
+        }
+
+    /* ── HERO CARD ── */
+    .fd-hero {
+        background: linear-gradient(145deg, #0f0c29, #302b63, #24243e);
+        color: white;
+        padding: 1.6rem;
+        border-radius: 16px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(48,43,99,.4);
+        animation: fadeSlideUp .4s ease both .15s;
+    }
+
+        .fd-hero::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(245,158,11,.25) 0%, transparent 70%);
+        }
+
+        .fd-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: -40px;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(124,58,237,.3) 0%, transparent 70%);
+        }
+
+    .fd-hero-lbl {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .18em;
+        color: #a5b4fc;
+        margin-bottom: 6px;
+    }
+
+    .fd-hero-amt {
+        font-size: 2.2rem;
+        font-weight: 900;
+        font-family: 'JetBrains Mono', monospace;
+        letter-spacing: -.03em;
+        background: linear-gradient(90deg, #fff 30%, var(--gold));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .fd-hero-hr {
+        height: 1px;
+        background: rgba(255,255,255,.12);
+        margin: 1rem 0;
+    }
+
+    .fd-hero-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .fd-hero-stat span {
+        display: block;
+        font-size: 10px;
+        color: #a5b4fc;
+        margin-bottom: 3px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+    }
+
+    .fd-hero-stat b {
+        font-size: 15px;
+        font-weight: 900;
+        color: white;
+    }
+
+    .fd-hero-stat:first-child {
+        border-right: 1px solid rgba(255,255,255,.12);
+        padding-right: 1rem;
+    }
+
+    .fd-hero-stat:last-child {
+        padding-left: 1rem;
+    }
+
+    .fd-hero-rate-badge {
+        display: inline-block;
+        background: var(--gold);
+        color: #1e1b4b;
+        font-size: 10px;
+        font-weight: 900;
+        padding: 2px 8px;
+        border-radius: 6px;
+        margin-left: 4px;
+    }
+
+    /* ── SECTION HEADER ── */
+    .fd-sec {
+        padding: .7rem 1.25rem;
+        border-bottom: 2px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .fd-sec h6 {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--slate);
+            letter-spacing: -.01em;
+        }
+
+        .fd-sec small {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+    .fd-sec-bar {
+        width: 3px;
+        height: 16px;
+        border-radius: 2px;
+        display: inline-block;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    /* ── BODY / KV ── */
+    .fd-body {
+        padding: 1rem 1.25rem;
+    }
+
+    .fd-kv {
+        margin-bottom: .75rem;
+    }
+
+        .fd-kv label {
+            display: block;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            margin-bottom: 3px;
+        }
+
+        .fd-kv p {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--slate);
+            margin: 0;
+        }
+
+            .fd-kv p.mono {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 14px;
+                color: var(--indigo);
+                background: #eef2ff;
+                display: inline-block;
+                padding: 2px 10px;
+                border-radius: 6px;
+            }
+
+    /* ── TABLE ROWS ── */
+    .fd-table-row {
+        display: grid;
+        grid-template-columns: 44% 56%;
+        border-bottom: 1.5px solid #f1f5f9;
+        transition: background .15s;
+    }
+
+        .fd-table-row:hover {
+            background: #fafbff;
+        }
+
+        .fd-table-row:last-child {
+            border-bottom: none;
+        }
+
+    .fd-tl {
+        padding: .8rem 1.25rem;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--muted);
+        border-right: 1.5px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+    }
+
+    .fd-tv {
+        padding: .8rem 1.25rem;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--slate);
+        display: flex;
+        align-items: center;
+    }
+
+    /* ── TAGS ── */
+    .fd-tag {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+        .fd-tag.blue {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border: 1.5px solid #bfdbfe;
+        }
+
+        .fd-tag.teal {
+            background: #ccfbf1;
+            color: #0d9488;
+            border: 1.5px solid #99f6e4;
+        }
+
+        .fd-tag.amber {
+            background: var(--gold-light);
+            color: #b45309;
+            border: 1.5px solid #fde68a;
+        }
+
+        .fd-tag.mono {
+            background: #f1f5f9;
+            color: #334155;
+            font-family: 'JetBrains Mono',monospace;
+            border-radius: 6px;
+            border: 1.5px solid #e2e8f0;
+        }
+
+        .fd-tag.purple {
+            background: #ede9fe;
+            color: var(--purple);
+            border: 1.5px solid #ddd6fe;
+        }
+
+    /* ── MATURITY CARD ── */
+    .fd-maturity {
+        margin: 0 1.25rem 1.25rem;
+        background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+        border: 2px solid #bbf7d0;
+        border-radius: 12px;
+        padding: .9rem 1rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        text-align: center;
+    }
+
+    .fd-mat-lbl {
+        font-size: 9px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        color: var(--muted);
+        margin-bottom: 5px;
+    }
+
+    .fd-mat-val {
+        font-size: 15px;
+        font-weight: 900;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .c-green {
+        color: var(--emerald);
+    }
+
+    .c-indigo {
+        color: var(--indigo);
+    }
+
+    .c-amber {
+        color: #d97706;
+    }
+
+    .fd-mat-sep {
+        border-right: 1.5px solid #bbf7d0;
+    }
+
+    .fd-mat-arrow {
+        font-size: 10px;
+        color: var(--muted);
+        margin: 4px 0 0;
+    }
+
+    /* ── AUDIT GRID ── */
+    .fd-audit-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    @@media(max-width:500px) {
+        .fd-audit-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .fd-audit-col {
+        padding: 1rem 1.25rem;
+    }
+
+        .fd-audit-col:first-child {
+            border-right: 1.5px solid #f1f5f9;
+        }
+
+    /* ── INFO CARDS (bottom notices) ── */
+    .fd-notice-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: .9rem;
+        margin-top: 1.25rem;
+    }
+
+    @@media(max-width:720px) {
+        .fd-notice-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .fd-notice {
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        animation: fadeSlideUp .5s ease both;
+    }
+
+    .fd-notice-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        margin-bottom: 4px;
+    }
+
+    .fd-notice h6 {
+        font-size: 12px;
+        font-weight: 900;
+        margin: 0;
+    }
+
+    .fd-notice p {
+        font-size: 11px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .notice-blue {
+        background: #eff6ff;
+        border: 1.5px solid #bfdbfe;
+    }
+
+        .notice-blue h6 {
+            color: #1d4ed8;
+        }
+
+        .notice-blue p {
+            color: #3b82f6;
+        }
+
+        .notice-blue .fd-notice-icon {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+    .notice-rose {
+        background: #fff1f2;
+        border: 1.5px solid #fecdd3;
+    }
+
+        .notice-rose h6 {
+            color: #be123c;
+        }
+
+        .notice-rose p {
+            color: #e11d48;
+        }
+
+        .notice-rose .fd-notice-icon {
+            background: #ffe4e6;
+            color: #be123c;
+        }
+
+    .notice-emerald {
+        background: #f0fdf4;
+        border: 1.5px solid #bbf7d0;
+    }
+
+        .notice-emerald h6 {
+            color: #065f46;
+        }
+
+        .notice-emerald p {
+            color: #059669;
+        }
+
+        .notice-emerald .fd-notice-icon {
+            background: var(--emerald-light);
+            color: var(--emerald);
+        }
+
+    /* ── ACTIONS ── */
+    .fd-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 2px solid var(--border);
+        animation: fadeSlideUp .5s ease both .4s;
+    }
+
+    .fd-btn-edit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 26px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--indigo), var(--purple));
+        color: white;
+        font-size: 12.5px;
+        font-weight: 900;
+        text-decoration: none;
+        box-shadow: 0 4px 16px rgba(79,70,229,.35);
+        transition: all .2s;
+        letter-spacing: .02em;
+    }
+
+        .fd-btn-edit:hover {
+            box-shadow: 0 6px 24px rgba(79,70,229,.5);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+    .fd-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 11px 20px;
+        border-radius: 12px;
+        background: white;
+        border: 2px solid var(--border);
+        color: var(--muted);
+        font-size: 12.5px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: all .2s;
+    }
+
+        .fd-btn-back:hover {
+            background: #f8fafc;
+            color: var(--slate);
+            border-color: #cbd5e1;
+        }
+
+    .fd-btn-print {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--emerald), #10b981);
+        color: white;
+        font-size: 12.5px;
+        font-weight: 900;
+        text-decoration: none;
+        box-shadow: 0 4px 16px rgba(5,150,105,.3);
+        transition: all .2s;
+        border: none;
+        cursor: pointer;
+        letter-spacing: .02em;
+    }
+
+        .fd-btn-print:hover {
+            box-shadow: 0 6px 22px rgba(5,150,105,.45);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+    /* ── ANIMATIONS ── */
+    @@keyframes fadeSlideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-14px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes fadeSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fd-card:nth-child(1) {
+        animation-delay: .1s;
+    }
+
+    .fd-card:nth-child(2) {
+        animation-delay: .2s;
+    }
+
+    .fd-card:nth-child(3) {
+        animation-delay: .3s;
+    }
+
+    /* ── VERIFIED GLOW ── */
+    @@keyframes glowPulse {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(5,150,105,.2);
+        }
+
+        50% {
+            box-shadow: 0 0 0 8px rgba(5,150,105,0);
+        }
+    }
+
+    .badge-verified {
+        animation: glowPulse 2.5s ease infinite;
+    }
+
+    /* Progress bar */
+    .fd-progress-wrap {
+        margin: .4rem 1.25rem 1rem;
+    }
+
+    .fd-progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--muted);
+        margin-bottom: 5px;
+    }
+
+    .fd-progress-track {
+        height: 6px;
+        border-radius: 99px;
+        background: #e2e8f0;
+        overflow: hidden;
+    }
+
+    .fd-progress-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--indigo), var(--purple), var(--gold));
+        transition: width 1.2s cubic-bezier(.4,0,.2,1);
+    }
+</style>
+
+
+<div class="fd-ticker-wrap">
+    <div class="fd-ticker-track" id="tickerTrack">
+       
+        <span class="fd-ticker-item"><span class="ti-icon">📢</span> <span class="ti-hl">IMPORTANT:</span> FD premature withdrawal attracts penalty of <span class="ti-hl">1%</span> on applicable rate &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">🔒</span> TDS is deducted if interest exceeds <span class="ti-hl">₹40,000</span> per year (₹50,000 for senior citizens) &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">📅</span> Please ensure FD renewal request is submitted <span class="ti-hl">7 days before</span> maturity date &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">✅</span> All FD requests must be <span class="ti-hl">verified by admin</span> within 2 working days &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">💡</span> Interest on FD is compounded <span class="ti-hl">quarterly</span> unless specified otherwise &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">📜</span> Keep your original FD receipt safe — required for premature withdrawal &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">🏦</span> Thrift Society PVR Ltd — <span class="ti-hl">Safe. Secure. Trusted.</span> &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+      
+        <span class="fd-ticker-item"><span class="ti-icon">📢</span> <span class="ti-hl">IMPORTANT:</span> FD premature withdrawal attracts penalty of <span class="ti-hl">1%</span> on applicable rate &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">🔒</span> TDS is deducted if interest exceeds <span class="ti-hl">₹40,000</span> per year (₹50,000 for senior citizens) &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">📅</span> Please ensure FD renewal request is submitted <span class="ti-hl">7 days before</span> maturity date &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">✅</span> All FD requests must be <span class="ti-hl">verified by admin</span> within 2 working days &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">💡</span> Interest on FD is compounded <span class="ti-hl">quarterly</span> unless specified otherwise &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">📜</span> Keep your original FD receipt safe — required for premature withdrawal &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+        <span class="fd-ticker-item"><span class="ti-icon">🏦</span> Thrift Society PVR Ltd — <span class="ti-hl">Safe. Secure. Trusted.</span> &nbsp;</span>
+        <span class="fd-ticker-dot">◆</span>
+    </div>
+</div>
+
+<div class="fd-page">
+
+   
+    <div class="fd-alert-banner">
+        <div class="fd-alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="fd-alert-content">
+            <h6>⚠️ Important FD Policy Notice</h6>
+            <p>
+                Premature closure of FD before <strong>6 months</strong> earns <strong>no interest</strong>.
+                After 6 months, a <strong>1% penalty</strong> is deducted from the applicable rate.
+                Interest income is taxable as per the member's income tax slab.
+                Please contact the branch office for any nomination updates or changes in payout account details.
+            </p>
+        </div>
+    </div>
+
+  
+    <div class="fd-header">
+        <div>
+            <h1 class="fd-title"><i class="fas fa-file-invoice-dollar"></i> Fixed Deposit Request</h1>
+            <div class="fd-crumb">
+                <a asp-action="Index"><i class="fas fa-home" style="font-size:10px;"></i> FD Management</a>
+                &nbsp;/&nbsp; Request Details
+            </div>
+        </div>
+        <div style="text-align:right;">
+            <div class="fd-badge-status @(isVerified ? "badge-verified" : "badge-pending")">
+                <span class="badge-dot"></span>
+                @Model.Status
+            </div>
+            <div class="fd-ref-id">Ref #@Model.Id</div>
+        </div>
+    </div>
+
+  
+    <div class="fd-grid">
+
+       
+        <div style="display:flex;flex-direction:column;gap:1.1rem;">
+
+         
+            <div class="fd-hero">
+                <div class="fd-hero-lbl">Total Deposit Amount</div>
+                <div class="fd-hero-amt">₹@Model.Amount.ToString("N2")</div>
+                <div class="fd-hero-hr"></div>
+                <div class="fd-hero-row">
+                    <div class="fd-hero-stat">
+                        <span>Interest Rate</span>
+                        <b>@Model.InterestRate% <span class="fd-hero-rate-badge">p.a.</span></b>
+                    </div>
+                    <div class="fd-hero-stat">
+                        <span>Tenure</span>
+                        <b>@Model.TenureMonths Months</b>
+                    </div>
+                </div>
+            </div>
+
+          
+            <div class="fd-card">
+                <div class="fd-sec">
+                    <h6>
+                        <span class="fd-sec-bar" style="background:linear-gradient(180deg,#4f46e5,#7c3aed);"></span>
+                        <i class="fas fa-user-circle me-1" style="color:#4f46e5;"></i> Member Info
+                    </h6>
+                </div>
+                <div class="fd-body">
+                    <div class="fd-kv">
+                        <label>Member Name</label>
+                        <p>@Model.Member?.MemberFullName</p>
+                    </div>
+                    <div class="fd-kv">
+                        <label>Member Code</label>
+                        <p><span class="fd-tag blue">@Model.Member?.MemberCode</span></p>
+                    </div>
+                    <div class="fd-kv">
+                        <label>Aadhaar Number</label>
+                        <p class="mono">@Model.Member?.AadharNumber</p>
+                    </div>
+                </div>
+            </div>
+
+           
+            <div class="fd-card">
+                <div class="fd-sec">
+                    <h6>
+                        <span class="fd-sec-bar" style="background:linear-gradient(180deg,#059669,#10b981);"></span>
+                        <i class="fas fa-chart-line me-1" style="color:#059669;"></i> Maturity Estimate
+                    </h6>
+                    <small>Simple Interest</small>
+                </div>
+                @{
+                    var interest = Model.Amount * (decimal)Model.InterestRate / 100 * Model.TenureMonths / 12;
+                    var maturity = Model.Amount + interest;
+                    var returnPct = Model.Amount > 0 ? (interest / Model.Amount * 100) : 0;
+                }
+                <div style="padding:.75rem 0 0;">
+                    <div class="fd-maturity">
+                        <div class="fd-mat-sep">
+                            <div class="fd-mat-lbl">Principal</div>
+                            <div class="fd-mat-val c-indigo">₹@Model.Amount.ToString("N0")</div>
+                            <div class="fd-mat-arrow">Deposited</div>
+                        </div>
+                        <div class="fd-mat-sep">
+                            <div class="fd-mat-lbl">Interest</div>
+                            <div class="fd-mat-val c-amber">₹@interest.ToString("N0")</div>
+                            <div class="fd-mat-arrow">Earned</div>
+                        </div>
+                        <div>
+                            <div class="fd-mat-lbl">Maturity</div>
+                            <div class="fd-mat-val c-green">₹@maturity.ToString("N0")</div>
+                            <div class="fd-mat-arrow">Total</div>
+                        </div>
+                    </div>
+                </div>
+              
+                <div class="fd-progress-wrap">
+                    <div class="fd-progress-label">
+                        <span>Return on Investment</span>
+                        <span class="c-indigo">@returnPct.ToString("N1")%</span>
+                    </div>
+                    <div class="fd-progress-track">
+                        <div class="fd-progress-fill" id="roiBar" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+      
+        <div style="display:flex;flex-direction:column;gap:1.1rem;">
+
+           
+            <div class="fd-card">
+                <div class="fd-sec">
+                    <h6>
+                        <span class="fd-sec-bar" style="background:linear-gradient(180deg,#d97706,#f59e0b);"></span>
+                        <i class="fas fa-sliders-h me-1" style="color:#d97706;"></i> Deposit Configuration
+                    </h6>
+                    <small>Interest &amp; payment settings</small>
+                </div>
+                <div class="fd-table-row">
+                    <div class="fd-tl"><i class="fas fa-calculator me-2" style="color:#d97706;"></i> Interest Calculation</div>
+                    <div class="fd-tv"><span class="fd-tag amber">@Model.InterestCalculation</span></div>
+                </div>
+                <div class="fd-table-row">
+                    <div class="fd-tl"><i class="fas fa-calendar-alt me-2" style="color:#0d9488;"></i> Payout Frequency</div>
+                    <div class="fd-tv"><span class="fd-tag teal">@Model.InterestFrequency</span></div>
+                </div>
+                <div class="fd-table-row">
+                    <div class="fd-tl"><i class="fas fa-credit-card me-2" style="color:#1d4ed8;"></i> Payment Mode</div>
+                    <div class="fd-tv"><span class="fd-tag blue">@Model.PaymentMode</span></div>
+                </div>
+                <div class="fd-table-row">
+                    <div class="fd-tl"><i class="fas fa-hashtag me-2" style="color:#7c3aed;"></i> Transaction Ref.</div>
+                    <div class="fd-tv"><span class="fd-tag mono">@Model.PaymentReference</span></div>
+                </div>
+            </div>
+
+            <!-- Audit Trail -->
+            <div class="fd-card">
+                <div class="fd-sec">
+                    <h6>
+                        <span class="fd-sec-bar" style="background:linear-gradient(180deg,#e11d48,#fb7185);"></span>
+                        <i class="fas fa-history me-1" style="color:#e11d48;"></i> Audit Trail &amp; Remarks
+                    </h6>
+                    <span class="fd-badge-status @(isVerified ? "badge-verified" : "badge-pending")" style="font-size:9px;padding:4px 10px;">
+                        <span class="badge-dot" style="width:5px;height:5px;"></span>
+                        @(isVerified ? "Verified" : "Pending Review")
+                    </span>
+                </div>
+                <div class="fd-audit-grid">
+                    <div class="fd-audit-col">
+                        <div class="fd-kv">
+                            <label><i class="fas fa-user-tie me-1"></i> Created By Leader</label>
+                            <p>@(Model.CreatedByLeader?.LeaderName ?? "—")</p>
+                        </div>
+                        <div class="fd-kv">
+                            <label><i class="fas fa-clock me-1"></i> Request Date</label>
+                            <p style="font-size:12px;">@Model.CreatedAt.ToString("f")</p>
+                        </div>
+                    </div>
+                    <div class="fd-audit-col">
+                        <div class="fd-kv">
+                            <label><i class="fas fa-check-circle me-1" style="color:#059669;"></i> Verified On</label>
+                            <p style="font-size:12px;">@(Model.VerifiedAt.HasValue? Model.VerifiedAt.Value.ToString("f") : "⏳ Pending")</p>
+                        </div>
+                        <div class="fd-kv">
+                            <label><i class="fas fa-comment-alt me-1"></i> Remarks</label>
+                            <p style="font-size:12px;font-style:italic;color:var(--muted);font-weight:600;">@(Model.Remarks ?? "No remarks added.")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FD Tips & Info Notices -->
+            <div class="fd-notice-grid">
+                <div class="fd-notice notice-blue" style="animation-delay:.2s;">
+                    <div class="fd-notice-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h6>DICGC Insured</h6>
+                    <p>Deposits are insured up to <strong>₹5 Lakh</strong> under DICGC scheme for your protection.</p>
+                </div>
+                <div class="fd-notice notice-rose" style="animation-delay:.3s;">
+                    <div class="fd-notice-icon"><i class="fas fa-percent"></i></div>
+                    <h6>TDS Applicable</h6>
+                    <p>TDS @@<strong>10%</strong> deducted if annual interest exceeds ₹40,000. Submit Form 15G/H to avoid.</p>
+                </div>
+                <div class="fd-notice notice-emerald" style="animation-delay:.4s;">
+                    <div class="fd-notice-icon"><i class="fas fa-redo-alt"></i></div>
+                    <h6>Auto Renewal</h6>
+                    <p>FD can be set for <strong>auto-renewal</strong> at the same rate. Contact admin to enable this feature.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── ACTIONS ── -->
+    <div class="fd-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="fd-btn-edit">
+            <i class="fas fa-edit"></i> Edit Request
+        </a>
+        <button class="fd-btn-print" onclick="window.print()">
+            <i class="fas fa-print"></i> Print / Download
+        </button>
+        <a asp-action="Index" class="fd-btn-back">
+            <i class="fas fa-chevron-left"></i> Back to List
+        </a>
+    </div>
+
+</div>
+
+<script>
+    // Animate ROI progress bar on load
+    window.addEventListener('load', function () {
+        var bar = document.getElementById('roiBar');
+        if (bar) {
+            var pct = @returnPct.ToString("F1");
+            var displayPct = Math.min(pct, 100);
+            setTimeout(function () {
+                bar.style.width = displayPct + '%';
+            }, 400);
+        }
+    });
+</script>

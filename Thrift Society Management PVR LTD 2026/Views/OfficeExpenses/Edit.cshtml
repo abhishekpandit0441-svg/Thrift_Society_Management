@@ -1,0 +1,163 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Office_Model.OfficeExpense
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<style>
+    .form-card {
+        background-color: #ffffff;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1); /* Thin outline border */
+        border-radius: 8px;
+        padding: 30px;
+        margin-top: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    /* Sharper Input Fields */
+    .form-control {
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+    /* Stronger Label Typography */
+    .control-label {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d !important;
+        font-weight: 700 !important;
+    }
+</style>
+
+<h1 class="text-primary border-bottom border-primary pb-2 mb-4">Edit Office Expense</h1>
+
+<h4 class="text-secondary">Update Expense Details</h4>
+<hr class="mb-4" />
+
+<div class="row justify-content-center">
+    <div class="col-md-8 form-card">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <input type="hidden" asp-for="ExpenseId" />
+
+            <h5 class="mb-3 text-info"><i class="fa-solid fa-file-invoice me-2"></i> Expense Identification</h5>
+            <hr class="mt-0 mb-4" />
+
+            <div class="form-group">
+                <label asp-for="ExpenseTitle" class="control-label"></label>
+                <input asp-for="ExpenseTitle" class="form-control" placeholder="Expense Title" />
+                <span asp-validation-for="ExpenseTitle" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Detailed purpose of the expense"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <h5 class="mt-4 mb-3 text-info"><i class="fa-solid fa-hand-holding-dollar me-2"></i> Financial & Dates</h5>
+            <hr class="mt-0 mb-4" />
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="Amount" class="control-label"></label>
+                        <input asp-for="Amount" class="form-control" placeholder="0.00" />
+                        <span asp-validation-for="Amount" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="TaxAmount" class="control-label"></label>
+                        <input asp-for="TaxAmount" class="form-control" placeholder="0.00 (Optional)" />
+                        <span asp-validation-for="TaxAmount" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="ExpenseDate" class="control-label"></label>
+                        <input asp-for="ExpenseDate" type="date" class="form-control" />
+                        <span asp-validation-for="ExpenseDate" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mt-4 mb-3 text-info"><i class="fa-solid fa-tags me-2"></i> Classification & Payment</h5>
+            <hr class="mt-0 mb-4" />
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="Category" class="control-label"></label>
+                        <input asp-for="Category" class="form-control" placeholder="e.g., Supplies" />
+                        <span asp-validation-for="Category" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="Department" class="control-label fw-bold"></label>
+                        <select asp-for="Department" class="form-control"
+                                asp-items="@(ViewBag.Departments)">
+                            <option value="">-- Select Department --</option>
+                        </select>
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="PaymentMethod" class="control-label fw-bold"></label>
+                        <select asp-for="PaymentMethod" class="form-control"
+                                asp-items="@(ViewBag.PaymentMethods)">
+                            <option value="">-- Select Method --</option>
+                        </select>
+                        <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="PaymentDate" class="control-label"></label>
+                        <input asp-for="PaymentDate" type="date" class="form-control" />
+                        <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Notes" class="control-label"></label>
+                <input asp-for="Notes" class="form-control" placeholder="Any internal notes or receipt reference" />
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <div class="form-group pt-3 d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Cancel & Back to List
+                </a>
+                <input type="submit" value="Save Changes" class="btn btn-warning btn-lg px-5" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

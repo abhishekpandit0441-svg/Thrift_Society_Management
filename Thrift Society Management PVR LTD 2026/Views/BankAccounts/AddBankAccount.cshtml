@@ -1,0 +1,883 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankAccount
+@{
+    ViewData["Title"] = "Add Bank Account";
+    var member = ViewBag.Member as Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.Member;
+    ViewBag.MemberCreated = true;
+    ViewBag.ChequeAdded = false;
+}
+
+<style>
+    .form-page {
+       
+        margin: 2rem auto;
+        padding: 0 1rem 3rem;
+        font-family: 'Segoe UI', sans-serif;
+        color: #1e293b;
+    }
+
+    .page-heading {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .page-sub {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Member strip */
+    .member-strip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+        .member-strip img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e2e8f0;
+        }
+
+    .member-name {
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .member-meta {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .badge {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 99px;
+        background: #eff6ff;
+        color: #2563eb;
+        margin-top: 4px;
+        margin-right: 4px;
+    }
+
+    /* Card */
+    .form-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* Section title inside card */
+    .section-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: #94a3b8;
+        padding: 1.1rem 1.5rem 0;
+    }
+
+    .form-body {
+        padding: 0.75rem 1.5rem 1.25rem;
+    }
+
+    .form-divider {
+        border: none;
+        border-top: 1px solid #f1f5f9;
+        margin: 0;
+    }
+
+    /* Grid */
+    .fg {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    @@media (max-width: 560px) {
+        .fg
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .fg-full {
+        grid-column: 1 / -1;
+    }
+
+    /* Label & Input */
+    label.fl {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 5px;
+    }
+
+        label.fl .req {
+            color: #e11d48;
+            margin-left: 2px;
+        }
+
+    .fi {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #1e293b;
+        background: #fff;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+        .fi:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px #e0e7ff;
+        }
+
+        .fi.ro {
+            background: #f8fafc;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .fi.err {
+            border-color: #e11d48;
+        }
+
+    .fhint {
+        font-size: 10px;
+        color: #6366f1;
+        font-weight: 600;
+        margin-top: 3px;
+        display: block;
+    }
+
+    .ferr {
+        font-size: 10px;
+        color: #e11d48;
+        font-weight: 600;
+        margin-top: 3px;
+        display: block;
+    }
+
+    /* File upload */
+    .file-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 10px 14px;
+        cursor: pointer;
+        transition: border-color .15s;
+        background: #f8fafc;
+    }
+
+        .file-box:hover {
+            border-color: #6366f1;
+        }
+
+        .file-box input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+    .file-lbl {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        pointer-events: none;
+    }
+
+    .file-hint {
+        font-size: 10px;
+        color: #94a3b8;
+        pointer-events: none;
+    }
+
+    .file-ok {
+        font-size: 11px;
+        font-weight: 700;
+        color: #059669;
+        display: none;
+    }
+
+    /* Preview */
+    #passbookPreview {
+        display: none;
+        margin-top: 8px;
+        width: 90px;
+        height: 65px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Amount summary */
+    .amt-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 8px;
+        padding: .7rem 1rem;
+        margin-top: .75rem;
+        font-size: 13px;
+    }
+
+    .amt-val {
+        font-weight: 800;
+        color: #059669;
+        font-size: 15px;
+    }
+
+    .amt-sep {
+        color: #94a3b8;
+    }
+
+    /* Switch */
+    .sw-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 4px;
+    }
+
+    .sw {
+        position: relative;
+        width: 40px;
+        height: 21px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+        .sw input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .sw-track {
+        position: absolute;
+        inset: 0;
+        border-radius: 99px;
+        background: #e2e8f0;
+        transition: .25s;
+    }
+
+    .sw input:checked + .sw-track {
+        background: #059669;
+    }
+
+    .sw-thumb {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        background: white;
+        border-radius: 50%;
+        top: 3px;
+        left: 3px;
+        box-shadow: 0 1px 3px #0002;
+        transition: .25s;
+    }
+
+    .sw input:checked ~ .sw-thumb {
+        transform: translateX(19px);
+    }
+
+    .sw-lbl {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    /* Validation alert */
+    .val-alert {
+        display: none;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        border-radius: 8px;
+        padding: .6rem 1rem;
+        font-size: 12px;
+        color: #e11d48;
+        font-weight: 600;
+        margin: 1rem 1.5rem 0;
+    }
+
+        .val-alert.show {
+            display: block;
+        }
+
+    /* Submit button */
+    .submit-area {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #f1f5f9;
+        background: #fafafa;
+    }
+
+    .btn-save {
+        width: auto;
+        padding: 6px 12px; 
+        background: #4f46e5;
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background .15s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+        .btn-save:hover {
+            background: #4338ca;
+        }
+
+    .submit-area {
+        text-align: center;
+    }
+    .member-card {
+        display: flex;
+        gap: 18px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+        align-items: center;
+    }
+
+    .member-photo img {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #e2e8f0;
+    }
+
+    .member-details {
+        flex: 1;
+    }
+
+    .member-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .member-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .member-status {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+        background: #dcfce7;
+        color: #059669;
+    }
+
+    .member-grid {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 10px;
+    }
+
+        .member-grid .label {
+            display: block;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .member-grid .value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+
+</style>
+
+@Html.Partial("_MemberSteps")
+
+<div class="form-page">
+
+    <div class="page-heading">Add Member Bank Account</div>
+    <div class="page-sub">Link a verified bank account to the member profile</div>
+
+    @if (member != null)
+    {
+        <div class="member-card">
+
+            <div class="member-photo">
+                <img src="@(!string.IsNullOrEmpty(member.PhotoPath) ? Url.Content(member.PhotoPath) : "/images/default-user.png")" />
+            </div>
+
+            <div class="member-details">
+
+                <div class="member-top">
+                    <div class="member-name">@member.MemberFullName</div>
+                    <span class="member-status">Active</span>
+                </div>
+
+                <div class="member-grid">
+
+                    <div>
+                        <span class="label">Member Code</span>
+                        <span class="value">@member.MemberCode</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Mobile</span>
+                        <span class="value">@member.MobileNumber</span>
+                    </div>
+
+                    <div>
+                        <span class="label">State</span>
+                        <span class="value">@member.State</span>
+                    </div>
+
+                    <div>
+                        <span class="label">City</span>
+                        <span class="value">@member.AadharNumber</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Email</span>
+                        <span class="value">@member.Email</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Joined Date</span>
+                        <span class="value">@member.CreatedAt.ToString("dd MMM yyyy")</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <div class="form-card">
+        <form asp-action="AddBankAccount" method="post" enctype="multipart/form-data" id="bankForm" novalidate>
+            @Html.AntiForgeryToken()
+            <input asp-for="MemberId" type="hidden" value="@ViewBag.MemberId" />
+            <input type="hidden" asp-for="UpdateCount" value="1" />
+            <input type="hidden" asp-for="OpeningBalanceHistoryJson" />
+            <input type="hidden" asp-for="CurrentBalance" id="CurrentBalance" />
+            <input type="hidden" asp-for="PayLoanAmount" id="PayLoanAmount" />
+
+            <div class="val-alert" id="validationAlert"></div>
+            <div asp-validation-summary="ModelOnly" class="val-alert show"></div>
+
+            
+            <div class="section-title">Bank Passbook</div>
+            <div class="form-body">
+                <label class="fl">Passbook Document <span class="req">*</span></label>
+                <label class="file-box">
+                    <input asp-for="BankPassbookFile" type="file" id="passbookFile" accept="image/*,.pdf" />
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                    <div>
+                        <div class="file-lbl">Click to upload passbook</div>
+                        <div class="file-hint">JPG, PNG or PDF · Max 5MB</div>
+                    </div>
+                    <span class="file-ok" id="passbookStatus"></span>
+                </label>
+                <img id="passbookPreview" src="#" alt="Preview" />
+            </div>
+
+            <hr class="form-divider" />
+
+            
+            <div class="section-title">Account Details</div>
+            <div class="form-body">
+                <div class="fg">
+                    <div>
+                        <label asp-for="AccountName" class="fl">Account Nickname <span class="req">*</span></label>
+                        <input asp-for="AccountName" id="AccountName" class="fi" placeholder="e.g. SBI Savings" />
+                        <span asp-validation-for="AccountName" class="ferr"></span>
+                    </div>
+                    <div>
+                        <label asp-for="AccountNumber" class="fl">Account Number <span class="req">*</span></label>
+                        <input asp-for="AccountNumber" id="AccountNumber" class="fi" placeholder="Enter account number" />
+                        <span asp-validation-for="AccountNumber" class="ferr"></span>
+                    </div>
+                    <div>
+                        <label asp-for="BankName" class="fl">Bank Name <span class="req">*</span></label>
+                        <input asp-for="BankName" id="BankName" class="fi" placeholder="e.g. State Bank of India" />
+                        <span asp-validation-for="BankName" class="ferr"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Branch" class="fl">Branch Name</label>
+                        <input asp-for="Branch" class="fi" placeholder="e.g. Connaught Place" />
+                        <span asp-validation-for="Branch" class="ferr"></span>
+                    </div>
+                    <div class="fg-full">
+                        <label asp-for="IFSC" class="fl">IFSC Code <span class="req">*</span></label>
+                        <input asp-for="IFSC" id="IFSC" class="fi" placeholder="e.g. SBIN0001234" style="max-width:260px;text-transform:uppercase;" />
+                        <span asp-validation-for="IFSC" class="ferr"></span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="form-divider" />
+
+            
+            <div class="section-title">Loan Amount</div>
+            <div class="form-body">
+                <div class="fg">
+                    <div>
+                        <label asp-for="OpeningBalance" class="fl">Loan Amount <span class="req">*</span></label>
+                        <input asp-for="OpeningBalance" id="OpeningBalance" class="fi" placeholder="Enter amount" />
+                        <span id="openingWords" class="fhint"></span>
+                        <span asp-validation-for="OpeningBalance" class="ferr"></span>
+                    </div>
+                    <div>
+                        <label class="fl">Processing Charge</label>
+                        <input id="ProcessingChargeDisplay" class="fi ro" placeholder="Auto-calculated" readonly />
+                        <span id="processingWords" class="fhint"></span>
+                    </div>
+                    <div class="fg-full">
+                        <label class="fl">Net Pay Amount</label>
+                        <input id="PayAmountDisplay" class="fi ro" placeholder="Auto-calculated" readonly />
+                        <span id="payWords" class="fhint"></span>
+                    </div>
+                </div>
+
+                <div class="amt-row" id="amountSummary" style="display:none;">
+                    <span style="font-size:12px;color:#475569;">Loan</span>
+                    <span class="amt-val" id="summaryLoan">₹0</span>
+                    <span class="amt-sep">–</span>
+                    <span style="font-size:12px;color:#475569;">Processing</span>
+                    <span style="font-weight:700;" id="summaryProcessing">₹0</span>
+                    <span class="amt-sep">=</span>
+                    <span style="font-size:12px;color:#475569;">Pay</span>
+                    <span class="amt-val" id="summaryPay">₹0</span>
+                </div>
+            </div>
+
+            <hr class="form-divider" />
+
+            
+            <div class="section-title">Additional Info</div>
+            <div class="form-body">
+                <div class="fg">
+                    <div class="fg-full">
+                        <label asp-for="Remarks" class="fl">Remarks</label>
+                        <input asp-for="Remarks" class="fi" placeholder="Remarks..." value="Loan Approved By Thrift Society Pvr Ltd..." />
+                        <span asp-validation-for="Remarks" class="ferr"></span>
+                    </div>
+                    <div>
+                        <label class="fl">Account Status</label>
+                        <div class="sw-row">
+                            <label class="sw">
+                                <input asp-for="IsActive" type="checkbox" checked />
+                                <div class="sw-track"></div>
+                                <div class="sw-thumb"></div>
+                            </label>
+                            <span class="sw-lbl">Mark as Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="submit-area">
+                <button type="button" id="saveBankBtn" class="btn-save">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
+                    Save Bank Account
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+      
+        document.getElementById("passbookFile").addEventListener("change", function () {
+            const st = document.getElementById("passbookStatus");
+            const pv = document.getElementById("passbookPreview");
+            if (this.files && this.files[0]) {
+                st.style.display = "inline";
+                st.textContent = "✓ " + this.files[0].name;
+                if (this.files[0].type.startsWith("image/")) {
+                    const r = new FileReader();
+                    r.onload = e => { pv.src = e.target.result; pv.style.display = "block"; };
+                    r.readAsDataURL(this.files[0]);
+                } else { pv.style.display = "none"; }
+            } else { st.style.display = "none"; pv.style.display = "none"; }
+        });
+
+       
+        document.getElementById("IFSC").addEventListener("input", function () { this.value = this.value.toUpperCase(); });
+
+      
+        function fmt(n) { return "₹" + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2 }); }
+        function toWords(num) {
+            if (!num || num <= 0) return "";
+            const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+            const b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            function w(n) {
+                if (n < 20) return a[n];
+                if (n < 100) return b[Math.floor(n/10)] + (n%10?' '+a[n%10]:'');
+                if (n < 1000) return a[Math.floor(n/100)]+' Hundred'+(n%100?' '+w(n%100):'');
+                if (n < 100000) return w(Math.floor(n/1000))+' Thousand'+(n%1000?' '+w(n%1000):'');
+                if (n < 10000000) return w(Math.floor(n/100000))+' Lakh'+(n%100000?' '+w(n%100000):'');
+                return w(Math.floor(n/10000000))+' Crore'+(n%10000000?' '+w(n%10000000):'');
+            }
+            return w(Math.floor(num)) + " Rupees";
+        }
+
+        document.getElementById("OpeningBalance").addEventListener("input", function () {
+            const opening = parseInt(this.value.replace(/[^\d]/g,"")) || 0;
+            const pay = opening;
+            document.getElementById("CurrentBalance").value = 0;
+            document.getElementById("PayLoanAmount").value  = pay;
+            document.getElementById("ProcessingChargeDisplay").value = "0.00";
+            document.getElementById("PayAmountDisplay").value        = pay.toFixed(2);
+            document.getElementById("openingWords").textContent    = opening > 0 ? toWords(opening) : "";
+            document.getElementById("processingWords").textContent = "No processing charge";
+            document.getElementById("payWords").textContent        = pay > 0 ? toWords(pay) : "";
+            const box = document.getElementById("amountSummary");
+            if (opening > 0) {
+                box.style.display = "flex";
+                document.getElementById("summaryLoan").textContent       = fmt(opening);
+                document.getElementById("summaryProcessing").textContent  = fmt(0);
+                document.getElementById("summaryPay").textContent         = fmt(pay);
+            } else { box.style.display = "none"; }
+        });
+
+      
+        function showAlert(msg) {
+            const el = document.getElementById("validationAlert");
+            el.textContent = "⚠ " + msg;
+            el.classList.add("show");
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function clearAlert() { document.getElementById("validationAlert").classList.remove("show"); }
+
+        function validate() {
+            clearAlert();
+            const fields = [
+                {id:"AccountName",label:"Account Nickname"},
+                {id:"AccountNumber",label:"Account Number"},
+                {id:"BankName",label:"Bank Name"},
+                {id:"IFSC",label:"IFSC Code"},
+                {id:"OpeningBalance",label:"Loan Amount"},
+            ];
+            for (let f of fields) {
+                const el = document.getElementById(f.id);
+                if (!el || !el.value.trim()) { el?.classList.add("err"); showAlert(f.label + " is required."); el?.focus(); return false; }
+                el.classList.remove("err");
+            }
+            if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(document.getElementById("IFSC").value.trim())) {
+                document.getElementById("IFSC").classList.add("err");
+                showAlert("Invalid IFSC Code. Example: SBIN0001234"); return false;
+            }
+            const file = document.getElementById("passbookFile");
+            if (!file.files || file.files.length === 0) { showAlert("Please upload the Bank Passbook."); return false; }
+            if ((parseInt(document.getElementById("OpeningBalance").value.replace(/[^\d]/g,"")) || 0) <= 0) {
+                showAlert("Please enter a valid Loan Amount."); return false;
+            }
+            return true;
+        }
+
+        document.getElementById("saveBankBtn").addEventListener("click", function () {
+            if (!validate()) return;
+            const opening  = document.getElementById("OpeningBalance").value.replace(/[^\d]/g,"");
+            const bankName = document.getElementById("BankName").value.trim();
+            const accNum   = document.getElementById("AccountNumber").value.trim();
+            const ifsc     = document.getElementById("IFSC").value.trim();
+            const accName  = document.getElementById("AccountName").value.trim();
+            Swal.fire({
+                title: 'Confirm Bank Account',
+                icon: 'question',
+                width: 460,
+                html: `<div style="text-align:left;font-size:13px;margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                        <div><div style="font-size:10px;color:#94a3b8;">Nickname</div><b>${accName}</b></div>
+                        <div><div style="font-size:10px;color:#94a3b8;">Bank</div><b>${bankName}</b></div>
+                        <div><div style="font-size:10px;color:#94a3b8;">Account No.</div><b>****${accNum.slice(-4)}</b></div>
+                        <div><div style="font-size:10px;color:#94a3b8;">IFSC</div><b>${ifsc}</b></div>
+                    </div>
+                    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;">
+                        <div style="font-size:10px;color:#94a3b8;margin-bottom:4px;">Loan Amount</div>
+                        <b style="font-size:1.2rem;color:#059669;">₹ ${Number(opening).toLocaleString('en-IN')}</b>
+                    </div>
+                    <div style="font-size:11px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;">⚠ Please verify all details before saving.</div>
+                </div>`,
+                showCancelButton: true,
+                confirmButtonText: 'Save Account',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#4f46e5',
+                cancelButtonColor: '#64748b',
+            }).then(r => {
+                if (r.isConfirmed) {
+                    document.getElementById("OpeningBalance").value = document.getElementById("OpeningBalance").value.replace(/[^\d.]/g,"");
+                    document.getElementById("bankForm").submit();
+                }
+            });
+        });
+    </script>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            Swal.fire({ icon:'success', title:'😀 Account Saved!', text:'@TempData["SuccessMessage"]', confirmButtonColor:'#4f46e5', timer:3000, timerProgressBar:true });
+        </script>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({ icon:'error', title:'☹️ Error!', html:'@TempData["Error"]', confirmButtonColor:'#e11d48' });
+        </script>
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.Bank_Account_Model.BankAccount
+
+@{
+    ViewData["Title"] = "AddBankAccount";
+}
+
+
+
+
+<h1>AddBankAccount</h1>
+
+<h4>BankAccount</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="AddBankAccount">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="AccountName" class="control-label"></label>
+                <input asp-for="AccountName" class="form-control" />
+                <span asp-validation-for="AccountName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AccountNumber" class="control-label"></label>
+                <input asp-for="AccountNumber" class="form-control" />
+                <span asp-validation-for="AccountNumber" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="BankName" class="control-label"></label>
+                <input asp-for="BankName" class="form-control" />
+                <span asp-validation-for="BankName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="OpeningBalance" class="control-label"></label>
+                <input asp-for="OpeningBalance" class="form-control" />
+                <span asp-validation-for="OpeningBalance" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CurrentBalance" class="control-label"></label>
+                <input asp-for="CurrentBalance" class="form-control" />
+                <span asp-validation-for="CurrentBalance" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="IFSC" class="control-label"></label>
+                <input asp-for="IFSC" class="form-control" />
+                <span asp-validation-for="IFSC" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Branch" class="control-label"></label>
+                <input asp-for="Branch" class="form-control" />
+                <span asp-validation-for="Branch" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsActive" /> @Html.DisplayNameFor(model => model.IsActive)
+                </label>
+            </div>
+            <div class="form-group">
+                <label asp-for="CreatedAt" class="control-label"></label>
+                <input asp-for="CreatedAt" class="form-control" />
+                <span asp-validation-for="CreatedAt" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="UpdatedAt" class="control-label"></label>
+                <input asp-for="UpdatedAt" class="form-control" />
+                <span asp-validation-for="UpdatedAt" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+ *@

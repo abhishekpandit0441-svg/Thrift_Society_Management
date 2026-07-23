@@ -1,0 +1,197 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model.AdminAccount
+
+@{
+    ViewData["Title"] = "Admin Details";
+}
+
+<div class="container-fluid px-4 py-4">
+
+
+    <div class="mb-4">
+        <a href="/Admins/AdminList"
+           style="background:#f0f0ff; color:#667eea; border-radius:10px; padding:8px 16px; font-size:0.85rem; font-weight:600; text-decoration:none;">
+            <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+      
+        <div class="col-md-4">
+            <div style="background:white; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08); overflow:hidden;">
+
+             
+                <div style="background:linear-gradient(135deg,#667eea,#764ba2); height:100px; position:relative;">
+                    <div style="position:absolute; bottom:-40px; left:50%; transform:translateX(-50%); width:80px; height:80px; border-radius:50%; background:white; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 15px rgba(0,0,0,0.15);">
+                        <span style="font-size:2rem; font-weight:800; background:linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+                            @Model.Name.Substring(0, 1).ToUpper()
+                        </span>
+                    </div>
+                </div>
+
+            
+                <div style="padding:55px 24px 24px; text-align:center;">
+                    <h5 class="fw-bold mb-1" style="color:#2d2d2d;">@Model.Name</h5>
+
+                    <div class="mb-3">
+                        @if (Model.Role == "SuperAdmin")
+                        {
+                            <span style="background:linear-gradient(135deg,#f093fb,#f5576c); color:white; border-radius:20px; padding:4px 16px; font-size:0.75rem; font-weight:700;">
+                                👑 @Model.Role
+                            </span>
+                        }
+                        else
+                        {
+                            <span style="background:linear-gradient(135deg,#4facfe,#00f2fe); color:white; border-radius:20px; padding:4px 16px; font-size:0.75rem; font-weight:700;">
+                                🛡️ @Model.Role
+                            </span>
+                        }
+                    </div>
+
+                    @if (Model.IsActive)
+                    {
+                        <span style="background:#e8f5e9; color:#2e7d32; border-radius:20px; padding:5px 16px; font-size:0.78rem; font-weight:700;">
+                            ● Active Account
+                        </span>
+                    }
+                    else
+                    {
+                        <span style="background:#ffebee; color:#c62828; border-radius:20px; padding:5px 16px; font-size:0.78rem; font-weight:700;">
+                            ● Inactive Account
+                        </span>
+                    }
+
+                    <hr style="margin:20px 0; border-color:#f0f0f0;">
+
+                  
+                    <div style="background:#f8f4ff; border-radius:12px; padding:14px;">
+                        <p class="mb-1" style="font-size:0.72rem; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">Account ID</p>
+                        <p class="mb-0 fw-bold" style="font-family:monospace; font-size:1.1rem; color:#667eea;">@Model.AccountId</p>
+                    </div>
+
+                    <hr style="margin:20px 0; border-color:#f0f0f0;">
+
+                  
+                    <div class="d-flex gap-2 justify-content-center">
+                        <a href="/Admins/EditAdmin/@Model.Id"
+                           style="background:linear-gradient(135deg,#667eea,#764ba2); color:white; border-radius:10px; padding:8px 20px; font-size:0.82rem; font-weight:600; text-decoration:none;">
+                            <i class="fas fa-edit me-1"></i> Edit
+                        </a>
+                        <button onclick="confirmDelete(@Model.Id, '@Model.Name')"
+                                style="background:linear-gradient(135deg,#ff416c,#ff4b2b); color:white; border:none; border-radius:10px; padding:8px 20px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+                            <i class="fas fa-trash me-1"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-md-8">
+            <div style="background:white; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.08); overflow:hidden;">
+
+            
+                <div style="background:linear-gradient(135deg,#667eea,#764ba2); padding:16px 24px;">
+                    <h6 class="mb-0 fw-bold text-white">
+                        <i class="fas fa-info-circle me-2"></i> Account Information
+                    </h6>
+                </div>
+
+              
+                <div style="padding:24px;">
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <div style="background:#f8f9ff; border-radius:12px; padding:16px; border-left:4px solid #667eea;">
+                                <p class="mb-1" style="font-size:0.72rem; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">
+                                    <i class="fas fa-id-badge me-1"></i> Account ID
+                                </p>
+                                <p class="mb-0 fw-bold" style="font-family:monospace; color:#667eea;">@Model.AccountId</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div style="background:#f8f9ff; border-radius:12px; padding:16px; border-left:4px solid #764ba2;">
+                                <p class="mb-1" style="font-size:0.72rem; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">
+                                    <i class="fas fa-user me-1"></i> Full Name
+                                </p>
+                                <p class="mb-0 fw-bold" style="color:#2d2d2d;">@Model.Name</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div style="background:#f8f9ff; border-radius:12px; padding:16px; border-left:4px solid #4facfe;">
+                                <p class="mb-1" style="font-size:0.72rem; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">
+                                    <i class="fas fa-user-tag me-1"></i> Role
+                                </p>
+                                <p class="mb-0 fw-bold" style="color:#2d2d2d;">@Model.Role</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div style="background:#f8f9ff; border-radius:12px; padding:16px; border-left:4px solid #43e97b;">
+                                <p class="mb-1" style="font-size:0.72rem; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">
+                                    <i class="fas fa-toggle-on me-1"></i> Status
+                                </p>
+                                <p class="mb-0 fw-bold" style="color:@(Model.IsActive ? "#2e7d32" : "#c62828");">
+                                    @(Model.IsActive ? "✅ Active" : "❌ Inactive")
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div style="background:#f8f9ff; border-radius:12px; padding:16px; border-left:4px solid #fa709a;">
+                                <p class="mb-1" style="font-size:0.72rem; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">
+                                    <i class="far fa-calendar-alt me-1"></i> Created At
+                                </p>
+                                <p class="mb-0 fw-bold" style="color:#2d2d2d;">@Model.CreatedAt.ToString("dd MMM yyyy — hh:mm tt")</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div style="background:#f8f9ff; border-radius:12px; padding:16px; border-left:4px solid #fccb90;">
+                                <p class="mb-1" style="font-size:0.72rem; color:#aaa; text-transform:uppercase; letter-spacing:0.5px;">
+                                    <i class="fas fa-lock me-1"></i> Password
+                                </p>
+                                <p class="mb-0 fw-bold" style="color:#aaa; font-family:monospace; letter-spacing:0.2em;">
+                                    ••••••••••••
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+              
+                <div style="margin:0 24px 24px; background:#fff8e1; border-radius:12px; padding:14px 16px; border-left:4px solid #ffb020;">
+                    <p class="mb-0" style="font-size:0.8rem; color:#856404;">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        <strong>Security Notice:</strong> Password is encrypted and cannot be viewed. Use Reset Password option to change it.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function confirmDelete(id, name) {
+        Swal.fire({
+            title: 'Delete Admin?',
+            html: `Are you sure you want to delete <b>${name}</b>?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e53935',
+            cancelButtonColor: '#aaa',
+            confirmButtonText: 'Yes, Delete',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `/Admins/DeleteAdmin/${id}`;
+            }
+        });
+    }
+</script>

@@ -1,0 +1,682 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model
+@model List<CompulsoryDepositLedger>
+@{
+    ViewData["Title"] = "Compulsory Deposit Ledger";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    var fyList = ViewBag.FinancialYears as List<int> ?? new();
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bg: #ffffff;
+        --card: #fff;
+        --bdr: #e5e7eb;
+        --txt: #042f2e;
+        --txt2: #0f766e;
+        --txt3: #5eead4;
+        --font: 'Figtree',sans-serif;
+        --mono: 'JetBrains Mono',monospace;
+        --r: 16px;
+        --sh: 0 1px 10px rgba(4,47,46,.06);
+        --g1: #0d9488;
+        --g2: #14b8a6;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    .cd-page {
+        font-family: var(--font);
+        background: var(--bg);
+        min-height: 100vh;
+        padding: 26px 22px 72px;
+        position: relative;
+    }
+
+        .cd-page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 15% 20%,rgba(13,148,136,.09) 0%,transparent 45%), radial-gradient(circle at 85% 80%,rgba(20,184,166,.06) 0%,transparent 45%);
+        }
+
+    .cd-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .cd-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .cd-head {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .cd-head-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 15px;
+        background: linear-gradient(135deg,#0d9488,#14b8a6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        box-shadow: 0 6px 22px rgba(13,148,136,.4);
+        animation: popIn .5s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .cd-head h1 {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .cd-head p {
+        font-size: 12px;
+        color: var(--txt2);
+        margin-top: 2px;
+        opacity: .8;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        font-family: var(--font);
+        text-decoration: none;
+        background: #fff;
+        color: var(--txt2);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        transition: all .2s;
+    }
+
+        .btn-back:hover {
+            background: var(--bg);
+            color: var(--txt);
+            border-color: var(--g1);
+        }
+
+    .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+    @@media(max - width:800px) {
+        .stat-strip
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+
+    .sc {
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px 16px;
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        position: relative;
+        overflow: hidden;
+        animation: slideUp .4s ease both;
+    }
+
+        .sc::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            border-radius: 14px 0 0 14px;
+        }
+
+    .sc-dep::before {
+        background: linear-gradient(180deg,#0d9488,#14b8a6);
+    }
+
+    .sc-wd ::before {
+        background: linear-gradient(180deg,#f43f5e,#fb7185);
+    }
+
+    .sc-bl ::before {
+        background: linear-gradient(180deg,#06b6d4,#22d3ee);
+    }
+
+    .sc-mb ::before {
+        background: linear-gradient(180deg,#6366f1,#8b5cf6);
+    }
+
+    .sc-lbl {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        color: var(--txt3);
+        margin-bottom: 6px;
+    }
+
+    .sc-val {
+        font-size: 18px;
+        font-weight: 900;
+        font-family: var(--mono);
+    }
+
+    .sc-dep .sc-val {
+        color: #0d9488;
+    }
+
+    .sc-wd .sc-val {
+        color: #f43f5e;
+    }
+
+    .sc-bl .sc-val {
+        color: #06b6d4;
+    }
+
+    .sc-mb .sc-val {
+        color: #6366f1;
+    }
+
+    .filter-card {
+        background: #fff;
+        border-radius: var(--r);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        animation: slideUp .4s ease .06s both;
+    }
+
+    .filter-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .filter-label {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--txt2);
+        white-space: nowrap;
+    }
+
+    .filter-input, .filter-select {
+        padding: 8px 12px;
+        border: 1.5px solid var(--bdr);
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: var(--font);
+        color: var(--txt2);
+        background: #fafafa;
+        outline: none;
+        transition: border-color .2s,box-shadow .2s;
+    }
+
+        .filter-input:focus, .filter-select:focus {
+            border-color: var(--g1);
+            box-shadow: 0 0 0 3px rgba(13,148,136,.12);
+            background: #fff;
+        }
+
+    .filter-input {
+        min-width: 190px;
+    }
+
+    .btn-filter {
+        padding: 9px 18px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        font-family: var(--font);
+        transition: all .2s;
+    }
+
+    .btn-apply {
+        background: linear-gradient(135deg,#0d9488,#14b8a6);
+        color: #fff;
+        box-shadow: 0 3px 12px rgba(13,148,136,.35);
+    }
+
+        .btn-apply:hover {
+            filter: brightness(1.08);
+        }
+
+    .btn-clear {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1.5px solid #e2e8f0;
+    }
+
+    .tbl-card {
+        background: #fff;
+        border-radius: var(--r);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        overflow: hidden;
+        animation: slideUp .4s ease .1s both;
+    }
+
+    .tbl-head-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-bottom: 1.5px solid var(--bdr);
+    }
+
+    .tbl-head-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--txt);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tbl-wrap {
+        overflow-x: auto;
+    }
+
+    table.main-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        table.main-tbl th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--txt3);
+            background: #f0fdfa;
+            border-bottom: 1.5px solid var(--bdr);
+            white-space: nowrap;
+        }
+
+        table.main-tbl td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f0fdfa;
+            color: var(--txt2);
+            vertical-align: middle;
+            transition: background .12s;
+        }
+
+        table.main-tbl tbody tr:hover td {
+            background: #f0fdfa;
+        }
+
+        table.main-tbl tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .t-name {
+        color: var(--txt) !important;
+        font-weight: 700;
+    }
+
+    .t-code {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--txt3) !important;
+    }
+
+    .t-dep {
+        font-family: var(--mono);
+        font-weight: 800;
+        color: #0d9488;
+    }
+
+    .t-wd {
+        font-family: var(--mono);
+        font-weight: 800;
+        color: #f43f5e;
+    }
+
+    .t-bal {
+        font-family: var(--mono);
+        font-weight: 700;
+        color: #06b6d4;
+    }
+
+    /* FY badge */
+    .fy-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--mono);
+        background: #e0e7ff;
+        color: #4338ca;
+        border: 1px solid #c7d2fe;
+    }
+
+    .paging {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-top: 1.5px solid var(--bdr);
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .paging-info {
+        font-size: 12px;
+        color: var(--txt3);
+        font-weight: 600;
+    }
+
+    .paging-btns {
+        display: flex;
+        gap: 6px;
+    }
+
+    .pg-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1.5px solid var(--bdr);
+        background: #fff;
+        color: var(--txt2);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all .2s;
+        font-family: var(--font);
+    }
+
+        .pg-btn:hover {
+            background: var(--bg);
+            border-color: var(--g1);
+            color: var(--g1);
+        }
+
+        .pg-btn.active {
+            background: linear-gradient(135deg,#0d9488,#14b8a6);
+            border-color: var(--g1);
+            color: #fff;
+        }
+
+    .empty-st {
+        text-align: center;
+        padding: 48px 16px;
+        color: var(--txt3);
+    }
+
+    .empty-ico {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(14px)
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+    }
+
+    @@keyframes popIn {
+        from {
+            transform: scale(.4) rotate(-15deg);
+            opacity: 0
+        }
+
+        to {
+            transform: scale(1) rotate(0);
+            opacity: 1
+        }
+    }
+
+    .sc:nth-child(1) {
+        animation-delay: .04s
+    }
+
+    .sc:nth-child(2) {
+        animation-delay: .08s
+    }
+
+    .sc:nth-child(3) {
+        animation-delay: .12s
+    }
+
+    .sc:nth-child(4) {
+        animation-delay: .16s
+    }
+</style>
+
+<div class="cd-page">
+    <div class="cd-wrap">
+
+        <div class="cd-topbar">
+            <div class="cd-head">
+                <div class="cd-head-icon">🏛️</div>
+                <div>
+                    <h1>Compulsory Deposit Ledger</h1>
+                    <p>All compulsory deposit entries</p>
+                </div>
+            </div>
+            <a asp-controller="Home" asp-action="ShareDepositeDashboard" class="btn-back">← Back to Dashboard</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="stat-strip">
+            <div class="sc sc-dep">
+                <div class="sc-lbl">Total Deposit</div>
+                <div class="sc-val">₹@(((decimal)ViewBag.TotalDeposit).ToString("N0"))</div>
+            </div>
+            <div class="sc sc-wd">
+                <div class="sc-lbl">Total Withdraw</div>
+                <div class="sc-val">₹@(((decimal)ViewBag.TotalWithdraw).ToString("N0"))</div>
+            </div>
+            <div class="sc sc-bl">
+                <div class="sc-lbl">Net Balance</div>
+                <div class="sc-val">₹@(((decimal)ViewBag.TotalBalance).ToString("N0"))</div>
+            </div>
+            <div class="sc sc-mb">
+                <div class="sc-lbl">Unique Members</div>
+                <div class="sc-val">@ViewBag.UniqueMembers</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-card">
+            <form method="get" asp-action="CDLedger">
+                <div class="filter-row">
+                    <span class="filter-label">🔍 Filter</span>
+                    <input class="filter-input" name="search" value="@ViewBag.Search" placeholder="Member name or code..." />
+                    <select class="filter-select" name="financialYear">
+                        <option value="">All Financial Years</option>
+                        @foreach (var fy in fyList)
+                        {
+                            <option value="@fy" selected="@(ViewBag.FinancialYear?.ToString()==fy.ToString())">
+                                FY @(fy - 1)-@(fy.ToString().Substring(2))
+                            </option>
+                        }
+                    </select>
+                    <input class="filter-input" type="date" name="fromDate" value="@ViewBag.FromDate" style="min-width:140px;" />
+                    <span style="font-size:12px;color:var(--txt3);">to</span>
+                    <input class="filter-input" type="date" name="toDate" value="@ViewBag.ToDate" style="min-width:140px;" />
+                    <select class="filter-select" name="sortBy">
+                        <option value="Date" selected="@(ViewBag.SortBy == "Date")">Sort: Date</option>
+                        <option value="Deposit" selected="@(ViewBag.SortBy == "Deposit")">Sort: Deposit</option>
+                        <option value="Balance" selected="@(ViewBag.SortBy == "Balance")">Sort: Balance</option>
+                        <option value="Member" selected="@(ViewBag.SortBy == "Member")">Sort: Member</option>
+                    </select>
+                    <select class="filter-select" name="sortDir">
+                        <option value="desc" selected="@(ViewBag.SortDir == "desc")">↓ Desc</option>
+                        <option value="asc" selected="@(ViewBag.SortDir == "asc")">↑ Asc</option>
+                    </select>
+                    <button type="submit" class="btn-filter btn-apply">Apply</button>
+                    <a href="@Url.Action("CDLedger")" class="btn-filter btn-clear" style="display:inline-flex;align-items:center;text-decoration:none;">Clear</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Table -->
+        <div class="tbl-card">
+            <div class="tbl-head-bar">
+                <div class="tbl-head-title">🏛️ Compulsory Deposit Entries</div>
+                <div style="font-size:12px;color:var(--txt3);">Showing @Model.Count of @ViewBag.TotalCount</div>
+            </div>
+            @if (Model.Any())
+            {
+                <div class="tbl-wrap">
+                    <table class="main-tbl">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Member</th>
+                                <th>Date</th>
+                                <th>Deposit</th>
+                                <th>Withdraw</th>
+                                <th>Balance</th>
+                                <th>Financial Year</th>
+                                <th>Source</th>
+                                <th>Particulars</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model)
+                            {
+                                <tr>
+                                    <td><span class="t-code">#@c.Id</span></td>
+
+                                    <td>
+                                        <div class="t-name">@(c.Member?.MemberFullName ?? "—")</div>
+                                        <div class="t-code">@(c.Member?.MemberCode ?? "—")</div>
+                                    </td>
+
+                                    <td style="font-size:11.5px;white-space:nowrap;">
+                                        @c.Date.ToString("dd MMM yyyy")
+                                    </td>
+
+                                  
+                                    <td>
+                                        @if (c.Deposit > 0)
+                                        {
+                                            <span class="t-dep">₹@c.Deposit.ToString("N0")</span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color:#c9d5d8;">—</span>
+                                        }
+                                    </td>
+
+                                  
+                                    <td>
+                                        @if (c.Withdraw > 0)
+                                        {
+                                            <span class="t-wd">₹@c.Withdraw.ToString("N0")</span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color:#c9d5d8;">—</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <span class="t-bal">₹@c.Balance.ToString("N0")</span>
+                                    </td>
+
+                                  
+                                    <td>
+                                        @if (c.FinancialYear.HasValue)
+                                        {
+                                            <span class="fy-badge">
+                                                FY @(c.FinancialYear - 1)-@(c.FinancialYear.Value.ToString().Substring(2))
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color:#c9d5d8;">—</span>
+                                        }
+                                    </td>
+
+                                    <td style="font-size:11.5px;">
+                                        @(c.Source ?? "—")
+                                    </td>
+
+                                    <td style="font-size:11.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+                                        title="@c.Particulars">
+                                        @(c.Particulars ?? "—")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="paging">
+                    <div class="paging-info">Page @currentPage of @totalPages</div>
+                    <div class="paging-btns">
+                        @{
+                            string PUrl(int p) => Url.Action("CDLedger") + $"?page={p}&search={ViewBag.Search}&financialYear={ViewBag.FinancialYear}&fromDate={ViewBag.FromDate}&toDate={ViewBag.ToDate}&sortBy={ViewBag.SortBy}&sortDir={ViewBag.SortDir}";
+                        }
+                        @if (currentPage > 1)
+                        {
+                            <a href="@PUrl(1)" class="pg-btn">«</a>
+                            <a href="@PUrl(currentPage - 1)" class="pg-btn">‹</a>
+     }
+                        @for (int p = Math.Max(1, currentPage - 2); p <= Math.Min(totalPages, currentPage + 2); p++)
+                        {
+                            <a href="@PUrl(p)" class="pg-btn @(p == currentPage ? "active" : "")">@p</a>
+                        }
+                        @if (currentPage < totalPages)
+                        {
+                            <a href="@PUrl(currentPage + 1)" class="pg-btn">›</a>
+                            <a href="@PUrl(totalPages)" class="pg-btn">»</a>
+     }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="empty-st"><div class="empty-ico">📭</div>No compulsory deposit entries found.</div>
+            }
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,114 @@
+﻿@model IEnumerable<Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberLoanLedger>
+@{
+    Layout = null;
+}
+
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #555;
+            padding: 6px;
+        }
+
+        th {
+            background: #eaeaea;
+        }
+
+        h3 {
+            margin-bottom: 5px;
+        }
+
+        .summary-box {
+            border: 1px solid #ccc;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h3>Loan Ledger for @ViewBag.MemberName (@ViewBag.MemberCode)</h3>
+
+    <div class="summary-box">
+        <p><b>Loan Amount:</b> ₹@ViewBag.LoanAmount</p>
+        <p><b>Loan Start Date:</b> @(((DateTime?)ViewBag.LoanStartDate)?.ToString("dd-MM-yyyy"))</p>
+        <p><b>Duration:</b> @ViewBag.DurationMonths Months</p>
+        <p><b>EMI Amount:</b> ₹@ViewBag.EMIAmount</p>
+        <p><b>Total Payable:</b> ₹@ViewBag.TotalPayable</p>
+        <p><b>Total Paid:</b> ₹@ViewBag.TotalPaid</p>
+        <p><b>Remaining:</b> ₹@ViewBag.RemainingBalance</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Transaction Date</th>
+                <th>EMI Date</th>
+                <th>EMI Amount</th>
+                <th>Interest</th>
+                <th>Principal</th>
+                <th>Penalty</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @{
+                decimal totalEMI = 0;
+                decimal totalInterest = 0;
+                decimal totalPrincipal = 0;
+                decimal totalPenalty = 0;
+                decimal totalPaid = 0;
+            }
+
+            @foreach (var item in Model)
+            {
+                totalEMI += item.PayEMIAmount;
+                totalInterest += item.InterestPart ?? 0;
+                totalPrincipal += item.PrincipalPart ?? 0;
+                totalPenalty += item.Penalty ?? 0;
+                totalPaid += item.LoanCr;
+
+                <tr>
+                    <td>@item.PaymentDate.ToString("dd-MM-yyyy")</td>
+                    <td>@item.EMIDate?.ToString("dd-MM-yyyy")</td>
+                    <td>@item.PayEMIAmount</td>
+                    <td>@item.InterestPart</td>
+                    <td>@item.PrincipalPart</td>
+                    <td>@item.Penalty</td>
+                    <td>@item.LoanCr</td>
+                    <td>@item.Balance</td>
+                    <td>@(item.LoanCr > 0 ? "Paid" : "Unpaid")</td>
+                </tr>
+            }
+
+            <tr>
+                <td colspan="2"><b>Total</b></td>
+                <td><b>@totalEMI</b></td>
+                <td><b>@totalInterest</b></td>
+                <td><b>@totalPrincipal</b></td>
+                <td><b>@totalPenalty</b></td>
+                <td><b>@totalPaid</b></td>
+                <td>-</td>
+                <td>-</td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+</html>

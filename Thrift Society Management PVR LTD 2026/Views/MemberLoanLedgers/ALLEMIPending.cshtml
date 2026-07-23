@@ -1,0 +1,2698 @@
+﻿@{
+    ViewData["Title"] = "All Members — Pending EMIs | Thrift Society";
+    var pendingMembers = ViewBag.PendingEMIs as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var currentMembers = ViewBag.CurrentMonthEMIs as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+
+    int totalPendingCount = (int?)ViewBag.TotalPendingCount ?? 0;
+    decimal totalPendingAmount = (decimal?)ViewBag.TotalPendingAmount ?? 0m;
+    decimal totalPenaltyAmount = (decimal?)ViewBag.TotalPenaltyAmount ?? 0m;
+    int totalCurrentCount = (int?)ViewBag.TotalCurrentCount ?? 0;
+    decimal totalCurrentAmount = (decimal?)ViewBag.TotalCurrentAmount ?? 0m;
+}
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bg: #080d14;
+        --surface: #0e1520;
+        --card: #111b29;
+        --border: rgba(255,255,255,0.06);
+        --border-gold: rgba(201,168,76,0.3);
+        --gold: #c9a84c;
+        --gold-lt: #f0d080;
+        --red: #e5483a;
+        --red-soft: rgba(229,72,58,0.10);
+        --red-border: rgba(229,72,58,0.28);
+        --amber: #f09d2b;
+        --amber-soft: rgba(240,157,43,0.10);
+        --blue: #3d9bd4;
+        --blue-soft: rgba(61,155,212,0.10);
+        --blue-border: rgba(61,155,212,0.28);
+        --teal: #19b89a;
+        --teal-soft: rgba(25,184,154,0.10);
+        --purple: #9d6fd4;
+        --purple-soft: rgba(157,111,212,0.10);
+        --text: #dde3ed;
+        --muted: #5e6f87;
+        --muted2: #8a9ab5;
+        --display: 'Cormorant Garamond', serif;
+        --body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--body);
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+    }
+
+    /* ── MARQUEE ── */
+    .mq-wrap {
+        background: linear-gradient(90deg,#130508,#1f0b08,#130508);
+        border-top: 1px solid var(--red-border);
+        border-bottom: 1px solid rgba(201,168,76,0.18);
+        padding: 8px 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .mq-wrap::before, .mq-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 80px;
+            z-index: 2;
+        }
+
+        .mq-wrap::before {
+            left: 0;
+            background: linear-gradient(to right,#130508,transparent);
+        }
+
+        .mq-wrap::after {
+            right: 0;
+            background: linear-gradient(to left, #130508,transparent);
+        }
+
+    .mq-track {
+        display: flex;
+        animation: mqScroll 32s linear infinite;
+        white-space: nowrap;
+    }
+
+        .mq-track:hover {
+            animation-play-state: paused;
+        }
+
+    .mq-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 30px;
+        color: #e8a0a0;
+        font-size: 12.5px;
+        font-weight: 500;
+    }
+
+    .mq-dot {
+        width: 5px;
+        height: 5px;
+        background: var(--red);
+        border-radius: 50%;
+        animation: blink 1.6s infinite;
+    }
+
+    @@keyframes blink {
+        0%, 100% {
+            opacity: 1
+        }
+
+        50% {
+            opacity: 0.2
+        }
+    }
+
+    @@keyframes mqScroll {
+        0% {
+            transform: translateX(0)
+        }
+
+        100% {
+            transform: translateX(-50%)
+        }
+    }
+
+    /* ── HEADER ── */
+    .soc-hdr {
+        background: linear-gradient(135deg,#120407 0%,#1e0b08 45%,#130f1e 100%);
+        border-bottom: 1px solid var(--red-border);
+        padding: 22px 32px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .soc-hdr::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle,rgba(229,72,58,0.11) 0%,transparent 65%);
+            border-radius: 50%;
+        }
+
+    .logo-wrap {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .logo-icon {
+        width: 58px;
+        height: 58px;
+        background: linear-gradient(145deg,var(--red),#7a1510);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        box-shadow: 0 4px 22px rgba(229,72,58,0.4);
+        position: relative;
+        flex-shrink: 0;
+    }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 12px;
+        }
+
+    .soc-name {
+        font-family: var(--display);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--gold-lt);
+        line-height: 1.2;
+    }
+
+    .soc-tag {
+        font-size: 10px;
+        color: var(--muted2);
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-top: 3px;
+    }
+
+    .hdr-pills {
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .hpill {
+        border-radius: 10px;
+        padding: 9px 15px;
+        text-align: center;
+        min-width: 75px;
+    }
+
+    .hp-red {
+        background: rgba(229,72,58,0.12);
+        border: 1px solid var(--red-border);
+    }
+
+    .hp-amb {
+        background: var(--amber-soft);
+        border: 1px solid rgba(240,157,43,0.26);
+    }
+
+    .hp-blue {
+        background: var(--blue-soft);
+        border: 1px solid var(--blue-border);
+    }
+
+    .hp-gold {
+        background: rgba(201,168,76,0.08);
+        border: 1px solid var(--border-gold);
+    }
+
+    .hpill .v {
+        font-family: var(--display);
+        font-size: 18px;
+        font-weight: 700;
+        display: block;
+        line-height: 1;
+    }
+
+    .hpill .l {
+        font-size: 9px;
+        color: var(--muted2);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-top: 3px;
+    }
+
+    .hp-red .v {
+        color: var(--red);
+    }
+
+    .hp-amb .v {
+        color: var(--amber);
+    }
+
+    .hp-blue .v {
+        color: var(--blue);
+    }
+
+    .hp-gold .v {
+        color: var(--gold);
+    }
+
+    /* ── BREADCRUMB ── */
+    .crumb {
+        padding: 9px 32px;
+        background: var(--bg);
+        font-size: 11.5px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+    }
+
+        .crumb a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+            .crumb a:hover {
+                color: var(--gold-lt);
+            }
+
+        .crumb span {
+            margin: 0 6px;
+            opacity: .4;
+        }
+
+    /* ── ALERT STRIP ── */
+    .alert-strip {
+        background: linear-gradient(135deg,rgba(229,72,58,0.12),rgba(229,72,58,0.04));
+        border: 1px solid var(--red-border);
+        border-radius: 12px;
+        padding: 13px 17px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 24px;
+    }
+
+        .alert-strip::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom,var(--red),var(--amber));
+            border-radius: 3px 0 0 3px;
+        }
+
+    .a-bell {
+        width: 38px;
+        height: 38px;
+        background: var(--red);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+        animation: shake 2.2s infinite;
+    }
+
+    @@keyframes shake {
+        0%, 100% {
+            transform: rotate(0)
+        }
+
+        12%, 36%, 52% {
+            transform: rotate(-7deg)
+        }
+
+        24%, 44% {
+            transform: rotate(7deg)
+        }
+    }
+
+    .ticker-wrap {
+        flex: 1;
+        overflow: hidden;
+    }
+
+    .ticker-inner {
+        display: inline-block;
+        animation: tickerScroll 28s linear infinite;
+        white-space: nowrap;
+    }
+
+        .ticker-inner:hover {
+            animation-play-state: paused;
+        }
+
+    @@keyframes tickerScroll {
+        0% {
+            transform: translateX(100%)
+        }
+
+        100% {
+            transform: translateX(-100%)
+        }
+    }
+
+    .chip {
+        display: inline-block;
+        border-radius: 6px;
+        padding: 2px 9px;
+        font-weight: 700;
+        font-size: 12.5px;
+        margin: 0 3px;
+    }
+
+    .chip-r {
+        background: var(--red);
+        color: #fff;
+    }
+
+    .chip-a {
+        background: var(--amber);
+        color: #fff;
+    }
+
+    .chip-b {
+        background: var(--blue);
+        color: #fff;
+    }
+
+    /* ── SUMMARY CARDS ── */
+    .sum-grid {
+        display: grid;
+        grid-template-columns: repeat(5,1fr);
+        gap: 13px;
+        margin-bottom: 28px;
+    }
+
+    .scard {
+        border-radius: 14px;
+        padding: 17px 15px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: transform .2s,box-shadow .2s;
+    }
+
+        .scard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        .scard::after {
+            content: '';
+            position: absolute;
+            right: -18px;
+            bottom: -18px;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            opacity: .07;
+        }
+
+    .sc-red {
+        background: rgba(229,72,58,0.07);
+        border-color: var(--red-border);
+    }
+
+        .sc-red::after {
+            background: var(--red);
+        }
+
+    .sc-amber {
+        background: var(--amber-soft);
+        border-color: rgba(240,157,43,0.24);
+    }
+
+        .sc-amber::after {
+            background: var(--amber);
+        }
+
+    .sc-purple {
+        background: var(--purple-soft);
+        border-color: rgba(157,111,212,0.24);
+    }
+
+        .sc-purple::after {
+            background: var(--purple);
+        }
+
+    .sc-blue {
+        background: var(--blue-soft);
+        border-color: var(--blue-border);
+    }
+
+        .sc-blue::after {
+            background: var(--blue);
+        }
+
+    .sc-teal {
+        background: var(--teal-soft);
+        border-color: rgba(25,184,154,0.24);
+    }
+
+        .sc-teal::after {
+            background: var(--teal);
+        }
+
+    .sc-ico {
+        width: 43px;
+        height: 43px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .ic-red {
+        background: rgba(229,72,58,0.18);
+        color: var(--red);
+    }
+
+    .ic-amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+    }
+
+    .ic-purple {
+        background: var(--purple-soft);
+        color: var(--purple);
+    }
+
+    .ic-blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+    }
+
+    .ic-teal {
+        background: var(--teal-soft);
+        color: var(--teal);
+    }
+
+    .sc-val {
+        font-family: var(--display);
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .sc-red .sc-val {
+        color: var(--red);
+    }
+
+    .sc-amber .sc-val {
+        color: var(--amber);
+    }
+
+    .sc-purple .sc-val {
+        color: var(--purple);
+    }
+
+    .sc-blue .sc-val {
+        color: var(--blue);
+    }
+
+    .sc-teal .sc-val {
+        color: var(--teal);
+    }
+
+    .sc-lbl {
+        font-size: 9.5px;
+        color: var(--muted2);
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        margin-top: 4px;
+    }
+
+    /* ── SECTION DIVIDER ── */
+    .sec-div {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 0 20px;
+        font-family: var(--display);
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+        .sec-div::before, .sec-div::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+        }
+
+    .sd-red {
+        color: var(--red);
+    }
+
+        .sd-red::before, .sd-red::after {
+            background: linear-gradient(to right,transparent,var(--red-border));
+        }
+
+    .sd-blue {
+        color: var(--blue);
+    }
+
+        .sd-blue::before, .sd-blue::after {
+            background: linear-gradient(to right,transparent,var(--blue-border));
+        }
+
+    /* ── SECTION CARD ── */
+    .sec-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+        margin-bottom: 28px;
+    }
+
+    .sec-bar {
+        padding: 16px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .sec-bar::after {
+            content: '';
+            position: absolute;
+            right: -28px;
+            top: -28px;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            opacity: .06;
+        }
+
+    .sb-red {
+        background: linear-gradient(135deg,#120407,#1e0c08);
+        border-bottom: 2px solid var(--red-border);
+    }
+
+        .sb-red::after {
+            background: var(--red);
+        }
+
+    .sb-blue {
+        background: linear-gradient(135deg,#060f18,#0b1c2d);
+        border-bottom: 2px solid var(--blue-border);
+    }
+
+        .sb-blue::after {
+            background: var(--blue);
+        }
+
+    .sec-title {
+        font-family: var(--display);
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sb-red .sec-title {
+        color: #f5c0ba;
+    }
+
+    .sb-blue .sec-title {
+        color: #b0d8f5;
+    }
+
+    .sec-sub {
+        font-size: 11px;
+        color: var(--muted2);
+        margin-top: 3px;
+    }
+
+    .sec-badge {
+        border-radius: 7px;
+        padding: 5px 13px;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+
+    .sbd-red {
+        background: var(--red);
+        color: #fff;
+    }
+
+    .sbd-blue {
+        background: var(--blue);
+        color: #fff;
+    }
+
+    /* ── TABLE ── */
+    .tbl-wrap {
+        overflow-x: auto;
+    }
+
+    .emi-tbl {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13.5px;
+    }
+
+    .th-red {
+        background: linear-gradient(90deg,#120407,#1e0c08);
+    }
+
+    .th-blue {
+        background: linear-gradient(90deg,#060f18,#0b1c2d);
+    }
+
+    .emi-tbl thead th {
+        padding: 12px 18px;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-bottom: 1px solid;
+    }
+
+    .th-red th {
+        color: #e8a0a0;
+        border-color: var(--red-border);
+    }
+
+    .th-blue th {
+        color: #a0cce8;
+        border-color: var(--blue-border);
+    }
+
+    .emi-tbl tbody tr {
+        transition: background .18s;
+    }
+
+        .emi-tbl tbody tr:hover {
+            background: rgba(255,255,255,0.025);
+        }
+
+    .emi-tbl tbody td {
+        padding: 13px 18px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .mem-av-red, .mem-av-blue {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 15px;
+        color: #fff;
+        transition: transform .2s;
+    }
+
+    .mem-av-red {
+        background: linear-gradient(145deg,var(--red),#7a1510);
+        box-shadow: 0 3px 12px rgba(229,72,58,0.35);
+    }
+
+    .mem-av-blue {
+        background: linear-gradient(145deg,var(--blue),#1a5880);
+        box-shadow: 0 3px 12px rgba(61,155,212,0.35);
+    }
+
+    .mem-row:hover .mem-av-red,
+    .mem-row:hover .mem-av-blue {
+        transform: scale(1.1) rotate(-3deg);
+    }
+
+    .mem-name {
+        font-weight: 600;
+        font-size: 13.5px;
+        color: var(--text);
+        transition: color .2s;
+    }
+
+    .mem-row:hover .mem-name {
+        color: var(--gold-lt);
+    }
+
+    .mem-id {
+        font-size: 11px;
+        color: var(--muted2);
+        margin-top: 2px;
+    }
+
+    .cchip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 9px;
+        padding: 5px 11px;
+        font-weight: 700;
+        font-size: 12px;
+        border: 1px solid;
+    }
+
+    .cc-red {
+        background: var(--red-soft);
+        color: var(--red);
+        border-color: var(--red-border);
+    }
+
+    .cc-amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+        border-color: rgba(240,157,43,0.28);
+    }
+
+    .cc-blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-color: var(--blue-border);
+    }
+
+    .cc-purple {
+        background: var(--purple-soft);
+        color: var(--purple);
+        border-color: rgba(157,111,212,0.28);
+    }
+
+    .pen-chip {
+        background: rgba(229,72,58,0.11);
+        color: var(--red);
+        border-radius: 7px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid var(--red-border);
+    }
+
+    .abtn {
+        border-radius: 8px;
+        padding: 6px 13px;
+        font-size: 11.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all .2s;
+        text-decoration: none;
+        border: 1px solid;
+        cursor: pointer;
+        letter-spacing: 0.2px;
+        background: none;
+    }
+
+    .ab-eye {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-color: var(--blue-border);
+    }
+
+        .ab-eye:hover {
+            background: rgba(61,155,212,0.18);
+        }
+
+        .ab-eye.on {
+            background: var(--red-soft);
+            color: var(--red);
+            border-color: var(--red-border);
+        }
+
+    .ab-eye-b {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-color: var(--blue-border);
+    }
+
+        .ab-eye-b:hover {
+            background: rgba(61,155,212,0.18);
+        }
+
+        .ab-eye-b.on {
+            background: rgba(61,155,212,0.2);
+            color: #7ec8f0;
+            border-color: rgba(61,155,212,0.5);
+        }
+
+    .ab-detail {
+        background: rgba(255,255,255,0.04);
+        color: var(--muted2);
+        border-color: var(--border);
+    }
+
+        .ab-detail:hover {
+            background: rgba(201,168,76,0.09);
+            color: var(--gold);
+            border-color: var(--border-gold);
+        }
+
+    .nb-dim {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid var(--border);
+        color: var(--muted2);
+        border-radius: 8px;
+        padding: 6px 13px;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all .2s;
+    }
+
+        .nb-dim:hover {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+        }
+
+    /* expand row */
+    .exp-row {
+        display: none;
+    }
+
+        .exp-row.open {
+            display: table-row;
+        }
+
+    .exp-inner {
+        background: linear-gradient(135deg,rgba(229,72,58,0.04),rgba(157,111,212,0.04));
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(157,111,212,0.18);
+    }
+
+    .exp-hdr {
+        background: linear-gradient(135deg,#2a0a50,#4a1070);
+        padding: 11px 18px;
+    }
+
+        .exp-hdr h4 {
+            font-family: var(--display);
+            font-size: 14px;
+            color: #fff;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+    .inner-tbl {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .inner-tbl thead tr {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .inner-tbl thead th {
+            padding: 9px 14px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: var(--muted2);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .inner-tbl tbody tr {
+            transition: background .15s;
+        }
+
+            .inner-tbl tbody tr:hover {
+                background: rgba(255,255,255,0.025);
+            }
+
+        .inner-tbl tbody td {
+            padding: 9px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px;
+        }
+
+    .mini-b {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .mb-blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+    }
+
+    .mb-red {
+        background: var(--red-soft);
+        color: var(--red);
+    }
+
+    .loan-lnk {
+        color: var(--purple);
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: color .2s;
+    }
+
+        .loan-lnk:hover {
+            color: #c090f0;
+        }
+
+    .ldg-btn {
+        background: linear-gradient(135deg,#4a1070,#7a40b0);
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        padding: 5px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all .2s;
+    }
+
+        .ldg-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(157,111,212,0.4);
+            color: #fff;
+        }
+
+    .due-dt {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--amber);
+    }
+
+    .due-dt-blue {
+        color: var(--blue);
+    }
+
+    .empty-st {
+        text-align: center;
+        padding: 48px 20px;
+    }
+
+    .empty-ico {
+        width: 58px;
+        height: 58px;
+        background: var(--teal-soft);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 12px;
+        font-size: 23px;
+        color: var(--teal);
+    }
+
+    @@media (max-width:1100px) {
+        .sum-grid {
+            grid-template-columns: repeat(3,1fr);
+        }
+    }
+
+    @@media (max-width:768px) {
+        .sum-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hdr-pills {
+            gap: 9px;
+        }
+    }
+</style>
+
+
+<div class="mq-wrap">
+    <div class="mq-track">
+        @for (int i = 0; i < 2; i++)
+        {
+            <span class="mq-item"><span class="mq-dot"></span>🚨 Thrift Society PVR Ltd. — Pending EMI Alert</span>
+            <span class="mq-item"><span class="mq-dot"></span>⚠️ @pendingMembers.Count() members have OVERDUE EMIs — immediate action required</span>
+            <span class="mq-item"><span class="mq-dot"></span>📅 @currentMembers.Count() members have EMIs due THIS MONTH</span>
+            <span class="mq-item"><span class="mq-dot"></span>💸 Total overdue: ₹@totalPendingAmount.ToString("N2") — please follow up</span>
+            <span class="mq-item"><span class="mq-dot"></span>🔔 Late payments attract penalty per society rules</span>
+        }
+    </div>
+</div>
+
+    
+<div class="soc-hdr">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="logo-wrap">
+            <div class="logo-icon">🏛️</div>
+            <div>
+                <div class="soc-name">Thrift Society PVR Ltd.</div>
+                <div class="soc-tag">ERP &mdash; Pending EMI Overview Dashboard</div>
+            </div>
+        </div>
+        <div class="hdr-pills">
+            <div class="hpill hp-red">
+                <span class="v">@pendingMembers.Count()</span>
+                <span class="l">Overdue</span>
+            </div>
+            <div class="hpill hp-amb">
+                <span class="v">@totalPendingCount</span>
+                <span class="l">Overdue EMIs</span>
+            </div>
+            <div class="hpill hp-blue">
+                <span class="v">@currentMembers.Count()</span>
+                <span class="l">Due This Month</span>
+            </div>
+            <div class="hpill hp-gold">
+                <span class="v">₹@((totalPendingAmount / 1000).ToString("N1"))K</span>
+                <span class="l">Outstanding</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+<div class="crumb">
+    <a href="#">🏠 Dashboard</a><span>›</span>
+    <a href="#">Loan Ledger</a><span>›</span>
+    <span style="color:var(--text);">Pending EMIs</span>
+</div>
+
+    
+<div class="container-fluid py-4 px-3 px-md-2">
+
+    
+    <div class="alert-strip">
+        <div class="a-bell">🔔</div>
+        <div class="ticker-wrap">
+            <div class="ticker-inner">
+                <span style="font-size:13px;font-weight:600;color:#f0b0a0;letter-spacing:0.3px;">
+                    🚨 OVERDUE — <span class="chip chip-r">@pendingMembers.Count() Members</span>
+                    &nbsp;·&nbsp; ₹@totalPendingAmount.ToString("N2") outstanding
+                    &nbsp;·&nbsp; Penalty: <span class="chip chip-a">₹@totalPenaltyAmount.ToString("N2")</span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    📅 CURRENT MONTH — <span class="chip chip-b">@currentMembers.Count() Members</span>
+                    &nbsp;·&nbsp; ₹@totalCurrentAmount.ToString("N2") due
+                    &nbsp;·&nbsp; Please follow up with members immediately
+                </span>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="sum-grid">
+        <div class="scard sc-red">
+            <div class="sc-ico ic-red"><i class="fas fa-calendar-times"></i></div>
+            <div><div class="sc-val">@totalPendingCount</div><div class="sc-lbl">Overdue EMIs</div></div>
+        </div>
+        <div class="scard sc-amber">
+            <div class="sc-ico ic-amber"><i class="fas fa-users"></i></div>
+            <div><div class="sc-val">@pendingMembers.Count()</div><div class="sc-lbl">Overdue Members</div></div>
+        </div>
+        <div class="scard sc-purple">
+            <div class="sc-ico ic-purple"><i class="fas fa-exclamation-triangle"></i></div>
+            <div><div class="sc-val">₹@totalPenaltyAmount.ToString("N0")</div><div class="sc-lbl">Total Penalty</div></div>
+        </div>
+        <div class="scard sc-blue">
+            <div class="sc-ico ic-blue"><i class="fas fa-calendar-day"></i></div>
+            <div><div class="sc-val">@totalCurrentCount</div><div class="sc-lbl">Current Month EMIs</div></div>
+        </div>
+        <div class="scard sc-teal">
+            <div class="sc-ico ic-teal"><i class="fas fa-rupee-sign"></i></div>
+            <div><div class="sc-val">₹@totalCurrentAmount.ToString("N0")</div><div class="sc-lbl">Current Due Amount</div></div>
+        </div>
+    </div>
+
+
+   
+    <div class="sec-div sd-red">
+        <i class="fas fa-exclamation-triangle"></i> Overdue EMIs
+    </div>
+
+    <div class="sec-card">
+        <div class="sec-bar sb-red">
+            <div>
+                <h4 class="sec-title">
+                    <i class="fas fa-exclamation-triangle" style="color:var(--red);font-size:15px;"></i>
+                    Past Due — Requires Immediate Action
+                </h4>
+                <p class="sec-sub">EMIs whose due date has already passed and remain unpaid</p>
+            </div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span class="sec-badge sbd-red">@pendingMembers.Count() Members</span>
+                <a asp-action="Index" class="nb-dim"><i class="fas fa-list"></i> All Ledgers</a>
+            </div>
+        </div>
+
+        <div class="tbl-wrap">
+            <table class="emi-tbl">
+                <thead>
+                    <tr class="th-red">
+                        <th><i class="fas fa-user me-1"></i> Member</th>
+                        <th class="text-center"><i class="fas fa-clock me-1"></i> Overdue EMIs</th>
+                        <th class="text-end"><i class="fas fa-rupee-sign me-1"></i> Overdue Amount</th>
+                        <th class="text-end"><i class="fas fa-exclamation me-1"></i> Penalty</th>
+                        <th class="text-center"><i class="fas fa-eye me-1"></i> Loans</th>
+                        <th class="text-center"><i class="fas fa-cog me-1"></i> Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!pendingMembers.Any())
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-st">
+                                    <div class="empty-ico"><i class="fas fa-check-circle"></i></div>
+                                    <p style="font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:13px;color:var(--teal);">No Overdue EMIs!</p>
+                                    <p style="font-size:12px;color:var(--muted2);margin-top:4px;">All past EMIs have been paid on time.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var m in pendingMembers)
+                        {
+                            var tid = $"od-{m.MemberId}";
+                            string ini = ((string)m.MemberName).Substring(0, 1).ToUpper();
+                            <tr class="mem-row">
+                                <td>
+                                    <a asp-action="MemberEMIHistory" asp-route-memberId="@m.MemberId" class="d-flex align-items-center gap-2" style="text-decoration:none;">
+                                        <div class="mem-av-red">@ini</div>
+                                        <div>
+                                            <div class="mem-name">@m.MemberName</div>
+                                            <div class="mem-id">🪪 ID: @m.MemberId &nbsp;·&nbsp; @m.MemberCode</div>
+                                        </div>
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <span class="cchip cc-amber"><i class="fas fa-clock" style="font-size:10px;"></i> @m.TotalEMIs</span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="cchip cc-red"><i class="fas fa-rupee-sign" style="font-size:10px;"></i> @String.Format("{0:N2}", m.TotalAmount)</span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="pen-chip">₹@String.Format("{0:N2}", m.TotalPenalty)</span>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="abtn ab-eye toggle-row" data-target="@tid">
+                                        <i class="fas fa-eye"></i><span class="ttxt">Show</span>
+                                    </button>
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="MemberEMIHistory" asp-route-memberId="@m.MemberId" class="abtn ab-detail">
+                                        <i class="fas fa-external-link-alt"></i> Details
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <tr id="@tid" class="exp-row">
+                                <td colspan="6" style="padding:0 14px 14px;">
+                                    <div class="exp-inner">
+                                        <div class="exp-hdr">
+                                            <h4><i class="fas fa-file-invoice-dollar"></i> EMI Breakdown — @m.MemberName</h4>
+                                        </div>
+                                        <div style="overflow-x:auto;">
+                                            <table class="inner-tbl">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Loan ID</th>
+                                                        <th>Monthly EMI</th>
+                                                        <th class="text-center">EMI #</th>
+                                                        <th>Due Date</th>
+                                                        <th class="text-end">Penalty</th>
+                                                        <th class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var emi in m.EMIs)
+                                                    {
+                                                        <tr>
+                                                            <td><a asp-action="LoanLedger" asp-route-loanId="@emi.Id" asp-route-memberId="@m.MemberId" class="loan-lnk"><i class="fas fa-hashtag" style="font-size:10px;"></i>@emi.Id</a></td>
+                                                            <td><span style="font-weight:700;color:var(--gold-lt);font-family:var(--display);font-size:14px;">₹@String.Format("{0:N2}", emi.MonthlyEMI)</span></td>
+                                                            <td class="text-center"><span class="mini-b mb-red">@emi.EMINumber</span></td>
+                                                            <td><div class="due-dt"><i class="fas fa-calendar-day"></i> @emi.EMIDueDate</div></td>
+                                                            <td class="text-end">
+                                                                @if (emi.PenaltyAmount > 0)
+                                                                {
+                                                                    <span class="pen-chip">₹@String.Format("{0:N2}", emi.PenaltyAmount)</span>
+                                                                }
+                                                                else
+                                                                {
+
+                                                                    <span style="color:var(--muted)">—</span>
+                                                                }
+                                                            </td>
+                                                            <td class="text-center"><a asp-action="LoanLedger" asp-route-loanId="@emi.Id" asp-route-memberCode="@m.MemberCode" class="ldg-btn"><i class="fas fa-book-open"></i> Ledger</a></td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+  
+    
+   
+    <div class="sec-div sd-blue">
+        <i class="fas fa-calendar-day"></i> Current Month — @DateTime.Today.ToString("MMMM yyyy")
+    </div>
+
+    <div class="sec-card">
+        <div class="sec-bar sb-blue">
+            <div>
+                <h4 class="sec-title">
+                    <i class="fas fa-calendar-day" style="color:var(--blue);font-size:15px;"></i>
+                    Due This Month — Not Yet Paid
+                </h4>
+                <p class="sec-sub">EMIs due in @DateTime.Today.ToString("MMMM yyyy") that are still pending</p>
+            </div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span class="sec-badge sbd-blue">@currentMembers.Count() Members</span>
+            </div>
+        </div>
+
+        <div class="tbl-wrap">
+            <table class="emi-tbl">
+                <thead>
+                    <tr class="th-blue">
+                        <th><i class="fas fa-user me-1"></i> Member</th>
+                        <th class="text-center"><i class="fas fa-hashtag me-1"></i> EMIs Due</th>
+                        <th class="text-end"><i class="fas fa-rupee-sign me-1"></i> Due Amount</th>
+                        <th class="text-center"><i class="fas fa-eye me-1"></i> EMI Details</th>
+                        <th class="text-center"><i class="fas fa-cog me-1"></i> Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!currentMembers.Any())
+                    {
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-st">
+                                    <div class="empty-ico" style="background:var(--blue-soft);color:var(--blue);"><i class="fas fa-calendar-check"></i></div>
+                                    <p style="font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:13px;color:var(--blue);">No Current Month EMIs Pending!</p>
+                                    <p style="font-size:12px;color:var(--muted2);margin-top:4px;">All @DateTime.Today.ToString("MMMM") EMIs have been collected.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var m in currentMembers)
+                        {
+                            var tid = $"cm-{m.MemberId}";
+                            string ini = ((string)m.MemberName).Substring(0, 1).ToUpper();
+                            <tr class="mem-row">
+                                <td>
+                                    <a asp-action="MemberEMIHistory" asp-route-memberId="@m.MemberId" class="d-flex align-items-center gap-2" style="text-decoration:none;">
+                                        <div class="mem-av-blue">@ini</div>
+                                        <div>
+                                            <div class="mem-name">@m.MemberName</div>
+                                            <div class="mem-id">🪪 ID: @m.MemberId &nbsp;·&nbsp; @m.MemberCode</div>
+                                        </div>
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <span class="cchip cc-blue"><i class="fas fa-calendar" style="font-size:10px;"></i> @m.TotalEMIs</span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="cchip cc-blue"><i class="fas fa-rupee-sign" style="font-size:10px;"></i> @String.Format("{0:N2}", m.TotalAmount)</span>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="abtn ab-eye-b toggle-row" data-target="@tid">
+                                        <i class="fas fa-eye"></i><span class="ttxt">Show</span>
+                                    </button>
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="MemberEMIHistory" asp-route-memberId="@m.MemberId" class="abtn ab-detail">
+                                        <i class="fas fa-external-link-alt"></i> Details
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <tr id="@tid" class="exp-row">
+                                <td colspan="5" style="padding:0 14px 14px;">
+                                    <div class="exp-inner">
+                                        <div class="exp-hdr">
+                                            <h4><i class="fas fa-calendar-alt"></i> EMI Details — @m.MemberName</h4>
+                                        </div>
+                                        <div style="overflow-x:auto;">
+                                            <table class="inner-tbl">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Loan ID</th>
+                                                        <th>Monthly EMI</th>
+                                                        <th class="text-center">EMI #</th>
+                                                        <th>Due Date</th>
+                                                        <th class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var emi in m.EMIs)
+                                                    {
+                                                        <tr>
+                                                            <td><a asp-action="LoanLedger" asp-route-loanId="@emi.Id" asp-route-memberId="@m.MemberId" class="loan-lnk"><i class="fas fa-hashtag" style="font-size:10px;"></i>@emi.Id</a></td>
+                                                            <td><span style="font-weight:700;color:var(--gold-lt);font-family:var(--display);font-size:14px;">₹@String.Format("{0:N2}", emi.MonthlyEMI)</span></td>
+                                                            <td class="text-center"><span class="mini-b mb-blue">@emi.EMINumber</span></td>
+                                                            <td><div class="due-dt due-dt-blue"><i class="fas fa-calendar-day"></i> @emi.EMIDueDate</div></td>
+                                                            <td class="text-center">
+                                                                <a asp-action="LoanLedger"
+                                                                   asp-route-loanId="@emi.Id"
+                                                                   asp-route-memberCode="@m.MemberCode"
+                                                                   class="ldg-btn">
+                                                                    <i class="fas fa-book-open"></i> Ledger
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.toggle-row').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const row  = document.getElementById(this.dataset.target);
+                const icon = this.querySelector('i');
+                const txt  = this.querySelector('.ttxt');
+                if (!row) return;
+                const open = row.classList.toggle('open');
+                icon.className  = open ? 'fas fa-eye-slash' : 'fas fa-eye';
+                txt.textContent = open ? 'Hide' : 'Show';
+                this.classList.toggle('on', open);
+            });
+        });
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* @{
+    ViewData["Title"] = "All Members — Pending EMIs | Thrift Society";
+    var members = ViewBag.MembersPending as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    int totalPendingCount = (int?)(ViewBag.TotalPendingEmiCount) ?? 0;
+    decimal totalPendingAmount = (decimal?)(ViewBag.TotalPendingEmiAmount) ?? 0m;
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --gold: #c9a84c;
+        --gold-light: #f0d080;
+        --deep: #0f1b2d;
+        --navy: #162236;
+        --card-bg: #1a2942;
+        --surface: #1e2f48;
+        --border: rgba(201,168,76,0.25);
+        --text-main: #e8e4d9;
+        --text-muted: #8a9ab5;
+        /* Accent palette */
+        --red: #e74c3c;
+        --red-soft: rgba(231,76,60,0.12);
+        --red-border: rgba(231,76,60,0.3);
+        --amber: #f39c12;
+        --amber-soft: rgba(243,156,18,0.12);
+        --teal: #1abc9c;
+        --teal-soft: rgba(26,188,156,0.12);
+        --purple: #9b59b6;
+        --purple-soft: rgba(155,89,182,0.12);
+        --blue: #3498db;
+        --blue-soft: rgba(52,152,219,0.12);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--deep);
+        color: var(--text-main);
+        margin: 0;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+        background: linear-gradient(90deg, #1a0a0a, #2d1010, #1a0a0a);
+        border-top: 2px solid var(--red);
+        border-bottom: 2px solid var(--gold);
+        padding: 9px 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .marquee-wrap::before, .marquee-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 80px;
+            z-index: 2;
+        }
+
+        .marquee-wrap::before {
+            left: 0;
+            background: linear-gradient(to right, #1a0a0a, transparent);
+        }
+
+        .marquee-wrap::after {
+            right: 0;
+            background: linear-gradient(to left, #1a0a0a, transparent);
+        }
+
+    .marquee-track {
+        display: flex;
+        animation: scrollLeft 28s linear infinite;
+        white-space: nowrap;
+    }
+
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+    .marquee-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 36px;
+        color: #ffb3b3;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+        .marquee-item .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--red);
+            border-radius: 50%;
+            display: inline-block;
+            animation: blink 1.4s infinite;
+        }
+    @@keyframes blink {
+        0%,100%
+
+    {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+
+    }
+    @@keyframes scrollLeft {
+        0%
+
+    {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+
+    }
+
+    /* ── SOCIETY HEADER ── */
+    .society-header {
+        background: linear-gradient(135deg, #1a0a0a 0%, #2d1010 40%, #1e1530 100%);
+        border-bottom: 2px solid var(--red);
+        padding: 24px 32px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .society-header::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(231,76,60,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .society-header::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: 30%;
+            width: 200px;
+            height: 100px;
+            background: radial-gradient(ellipse, rgba(201,168,76,0.08) 0%, transparent 70%);
+        }
+
+    .logo-wrap {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .logo-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--red), #8b1a1a);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        box-shadow: 0 4px 20px rgba(231,76,60,0.5);
+        position: relative;
+        flex-shrink: 0;
+    }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 14px;
+        }
+
+    .society-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--gold-light);
+        line-height: 1.2;
+    }
+
+    .society-tagline {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-top: 3px;
+    }
+
+    .header-stats {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .stat-pill {
+        border-radius: 10px;
+        padding: 10px 18px;
+        text-align: center;
+    }
+
+    .sp-red {
+        background: rgba(231,76,60,0.15);
+        border: 1px solid var(--red-border);
+    }
+
+    .sp-amber {
+        background: var(--amber-soft);
+        border: 1px solid rgba(243,156,18,0.3);
+    }
+
+    .sp-gold {
+        background: rgba(201,168,76,0.1);
+        border: 1px solid var(--border);
+    }
+
+    .stat-pill .val {
+        font-family: 'Playfair Display', serif;
+        font-size: 20px;
+        font-weight: 700;
+        display: block;
+    }
+
+    .sp-red .val {
+        color: var(--red);
+    }
+
+    .sp-amber .val {
+        color: var(--amber);
+    }
+
+    .sp-gold .val {
+        color: var(--gold);
+    }
+
+    .stat-pill .lbl {
+        font-size: 10px;
+        color: var(--text-muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb-bar {
+        padding: 10px 32px;
+        background: var(--deep);
+        font-size: 12px;
+        color: var(--text-muted);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+        .breadcrumb-bar a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .breadcrumb-bar span {
+            margin: 0 6px;
+            opacity: 0.5;
+        }
+
+    /* ── ALERT BANNER ── */
+    .alert-banner {
+        background: linear-gradient(135deg, rgba(231,76,60,0.15), rgba(231,76,60,0.05));
+        border: 1px solid var(--red-border);
+        border-radius: 14px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        overflow: hidden;
+        position: relative;
+    }
+
+        .alert-banner::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--red), var(--amber));
+            border-radius: 4px 0 0 4px;
+        }
+
+    .alert-icon {
+        width: 42px;
+        height: 42px;
+        background: var(--red);
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+        animation: shake 2s infinite;
+    }
+    @@keyframes shake {
+        0%,100%
+
+    {
+        transform: rotate(0)
+    }
+
+    10%, 30%, 50% {
+        transform: rotate(-6deg)
+    }
+
+    20%, 40% {
+        transform: rotate(6deg)
+    }
+
+    }
+
+    .alert-ticker {
+        flex: 1;
+        overflow: hidden;
+    }
+
+    .alert-ticker-inner {
+        display: inline-block;
+        animation: alertScroll 25s linear infinite;
+        white-space: nowrap;
+    }
+
+        .alert-ticker-inner:hover {
+            animation-play-state: paused;
+        }
+    @@keyframes alertScroll {
+        0%
+
+    {
+        transform: translateX(100%)
+    }
+
+    100% {
+        transform: translateX(-100%)
+    }
+
+    }
+
+    .alert-chip {
+        display: inline-block;
+        background: var(--red);
+        color: white;
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-weight: 700;
+        font-size: 13px;
+        margin: 0 4px;
+    }
+
+        .alert-chip.amber {
+            background: var(--amber);
+        }
+
+    /* ── STAT CARDS ── */
+    .stat-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .scard {
+        border-radius: 16px;
+        padding: 22px 20px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+        .scard::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            bottom: -20px;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            opacity: 0.08;
+        }
+
+    .scard-red {
+        background: rgba(231,76,60,0.08);
+        border-color: var(--red-border);
+    }
+
+        .scard-red::after {
+            background: var(--red);
+        }
+
+    .scard-amber {
+        background: var(--amber-soft);
+        border-color: rgba(243,156,18,0.3);
+    }
+
+        .scard-amber::after {
+            background: var(--amber);
+        }
+
+    .scard-gold {
+        background: linear-gradient(135deg, #a07828, var(--gold));
+        border-color: var(--gold-light);
+    }
+
+    .scard-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .si-red {
+        background: rgba(231,76,60,0.2);
+        color: var(--red);
+    }
+
+    .si-amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+    }
+
+    .si-dark {
+        background: rgba(15,27,45,0.2);
+        color: var(--deep);
+    }
+
+    .scard-val {
+        font-family: 'Playfair Display', serif;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .scard-red .scard-val {
+        color: var(--red);
+    }
+
+    .scard-amber .scard-val {
+        color: var(--amber);
+    }
+
+    .scard-gold .scard-val {
+        color: var(--deep);
+    }
+
+    .scard-lbl {
+        font-size: 10px;
+        color: var(--text-muted);
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin-top: 2px;
+    }
+
+    .scard-gold .scard-lbl {
+        color: rgba(15,27,45,0.65);
+    }
+
+    .scard-sub {
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    .scard-red .scard-sub {
+        color: rgba(231,76,60,0.7);
+    }
+
+    .scard-amber .scard-sub {
+        color: rgba(243,156,18,0.8);
+    }
+
+    /* ── MAIN CARD ── */
+    .main-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    }
+
+    /* ── PAGE TITLE BAR ── */
+    .page-title-bar {
+        background: linear-gradient(135deg, #1a0a0a, #2d1010);
+        border-bottom: 2px solid var(--red);
+        padding: 18px 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        .page-title-bar h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+    .members-count-badge {
+        background: var(--red);
+        color: white;
+        border-radius: 8px;
+        padding: 6px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .nav-btns {
+        display: flex;
+        gap: 8px;
+    }
+
+    .nav-btn {
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        border: 1px solid;
+    }
+
+    .nb-outline {
+        background: transparent;
+        border-color: var(--red-border);
+        color: #ffb3b3;
+    }
+
+        .nb-outline:hover {
+            background: var(--red-soft);
+            color: #ff6b6b;
+        }
+
+    .nb-muted {
+        background: rgba(255,255,255,0.05);
+        border-color: var(--border);
+        color: var(--text-muted);
+    }
+
+        .nb-muted:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-main);
+        }
+
+    /* ── TABLE ── */
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .emi-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13.5px;
+    }
+
+        .emi-table thead tr {
+            background: linear-gradient(90deg, #1a0a0a, #2d1010);
+        }
+
+        .emi-table thead th {
+            padding: 14px 18px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--red-border);
+            white-space: nowrap;
+            color: #ffb3b3;
+        }
+
+        .emi-table tbody tr {
+            transition: background 0.18s;
+        }
+
+            .emi-table tbody tr:hover {
+                background: rgba(231,76,60,0.04);
+            }
+
+        .emi-table tbody td {
+            padding: 14px 18px;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+    .member-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--red), #8b1a1a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 15px;
+        color: white;
+        box-shadow: 0 3px 10px rgba(231,76,60,0.35);
+        flex-shrink: 0;
+        transition: transform 0.2s;
+    }
+
+    .member-row:hover .member-avatar {
+        transform: scale(1.08);
+    }
+
+    .member-name {
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--text-main);
+        transition: color 0.2s;
+    }
+
+    .member-row:hover .member-name {
+        color: #ff8080;
+    }
+
+    .member-id {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .count-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 10px;
+        padding: 5px 12px;
+        font-weight: 700;
+        font-size: 12px;
+        border: 1px solid;
+    }
+
+    .cc-amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+        border-color: rgba(243,156,18,0.3);
+    }
+
+    .cc-red {
+        background: var(--red-soft);
+        color: var(--red);
+        border-color: var(--red-border);
+    }
+
+    .cc-teal {
+        background: var(--teal-soft);
+        color: var(--teal);
+        border-color: rgba(26,188,156,0.3);
+    }
+
+    .cc-purple {
+        background: var(--purple-soft);
+        color: var(--purple);
+        border-color: rgba(155,89,182,0.3);
+    }
+
+    .cc-blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-color: rgba(52,152,219,0.3);
+    }
+
+    .amount-val {
+        font-family: 'Playfair Display', serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--red);
+    }
+
+    /* Action buttons */
+    .action-btn {
+        border-radius: 9px;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+        text-decoration: none;
+        border: 1px solid;
+        cursor: pointer;
+        letter-spacing: 0.3px;
+    }
+
+    .ab-toggle {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-color: rgba(52,152,219,0.3);
+    }
+
+        .ab-toggle:hover {
+            background: rgba(52,152,219,0.25);
+        }
+
+        .ab-toggle.active {
+            background: var(--red-soft);
+            color: var(--red);
+            border-color: var(--red-border);
+        }
+
+    .ab-detail {
+        background: rgba(138,154,181,0.1);
+        color: var(--text-muted);
+        border-color: var(--border);
+    }
+
+        .ab-detail:hover {
+            background: rgba(201,168,76,0.1);
+            color: var(--gold);
+            border-color: var(--border);
+        }
+
+    /* Expandable row */
+    .expand-row {
+        display: none;
+    }
+
+        .expand-row.open {
+            display: table-row;
+        }
+
+    .expand-inner {
+        background: linear-gradient(135deg, rgba(231,76,60,0.04), rgba(155,89,182,0.04));
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(155,89,182,0.2);
+    }
+
+    .expand-header {
+        background: linear-gradient(135deg, #3d1060, #6b1a8a);
+        padding: 12px 18px;
+    }
+
+        .expand-header h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 14px;
+            color: white;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+    /* Inner loan table */
+    .loan-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .loan-table thead tr {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .loan-table thead th {
+            padding: 10px 14px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .loan-table tbody tr {
+            transition: background 0.15s;
+        }
+
+            .loan-table tbody tr:hover {
+                background: rgba(255,255,255,0.03);
+            }
+
+        .loan-table tbody td {
+            padding: 10px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px;
+        }
+
+    .mini-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .mb-blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+    }
+
+    .mb-teal {
+        background: var(--teal-soft);
+        color: var(--teal);
+    }
+
+    .mb-red {
+        background: var(--red-soft);
+        color: var(--red);
+    }
+
+    .loan-id-link {
+        color: var(--purple);
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: color 0.2s;
+    }
+
+        .loan-id-link:hover {
+            color: #c678dd;
+        }
+
+    .ledger-btn {
+        background: linear-gradient(135deg, #6b1a8a, #9b59b6);
+        color: white;
+        border: none;
+        border-radius: 7px;
+        padding: 5px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s;
+    }
+
+        .ledger-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(155,89,182,0.4);
+            color: white;
+        }
+
+    .due-date {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--amber);
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-icon {
+        width: 72px;
+        height: 72px;
+        background: var(--teal-soft);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        font-size: 30px;
+        color: var(--teal);
+    }
+
+    /* Pagination */
+    .pagination .page-link {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        border-radius: 8px !important;
+        margin: 0 3px;
+        font-size: 13px;
+        transition: all 0.2s;
+    }
+
+        .pagination .page-item.active .page-link, .pagination .page-link:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: white;
+        }
+
+    @@media (max-width: 768px) {
+        .stat-cards
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .header-stats {
+        gap: 10px;
+    }
+
+    }
+</style>
+
+    
+<div class="marquee-wrap">
+    <div class="marquee-track">
+        @for (int m = 0; m < 2; m++)
+        {
+            <span class="marquee-item"><span class="dot"></span>🚨 Thrift Society PVR Ltd. — Pending EMI Alert Dashboard</span>
+            <span class="marquee-item"><span class="dot"></span>⚠️ @members.Count() members have overdue EMIs — immediate action required</span>
+            <span class="marquee-item"><span class="dot"></span>💸 Total outstanding: ₹@totalPendingAmount.ToString("N2") — please follow up with members</span>
+            <span class="marquee-item"><span class="dot"></span>📋 Late payments may attract penalty charges as per society rules</span>
+            <span class="marquee-item"><span class="dot"></span>📞 For assistance: society@thriftpvr.in | +91-XXXXX-XXXXX</span>
+            <span class="marquee-item"><span class="dot"></span>🔔 Kindly remind members to clear dues before month end</span>
+        }
+    </div>
+</div>
+
+    
+<div class="society-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="logo-wrap">
+            <div class="logo-icon">🏛️</div>
+            <div>
+                <div class="society-name">Thrift Society PVR Ltd.</div>
+                <div class="society-tagline">ERP Thrift Society — Pending EMI Overview Dashboard</div>
+            </div>
+        </div>
+        <div class="header-stats">
+            <div class="stat-pill sp-red">
+                <span class="val">@members.Count()</span>
+                <span class="lbl">Members</span>
+            </div>
+            <div class="stat-pill sp-amber">
+                <span class="val">@totalPendingCount</span>
+                <span class="lbl">Total EMIs</span>
+            </div>
+            <div class="stat-pill sp-gold">
+                <span class="val">₹@((totalPendingAmount / 1000).ToString("N1"))K</span>
+                <span class="lbl">Overdue</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ BREADCRUMB ══ -->
+<div class="breadcrumb-bar">
+    <a href="#">🏠 Dashboard</a>
+    <span>›</span>
+    <a href="#">Loan Ledger</a>
+    <span>›</span>
+    <span style="color:var(--text-main);">Pending EMIs</span>
+</div>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div class="container-fluid py-4 px-3 px-md-4">
+
+    <!-- Alert Banner -->
+    <div class="alert-banner mb-4">
+        <div class="alert-icon">🔔</div>
+        <div class="alert-ticker">
+            <div class="alert-ticker-inner">
+                <span style="font-size:13px;font-weight:700;color:#ff8080;letter-spacing:0.5px;text-transform:uppercase;">
+                    🚨 ATTENTION: <span class="alert-chip">@members.Count() Members</span> have pending EMIs totalling
+                    <span class="alert-chip amber">₹@totalPendingAmount.ToString("N2")</span>
+                    &nbsp;•&nbsp; Click "Show Loans" to check details and follow up immediately &nbsp;•&nbsp;
+                    Late payments attract penalty charges per society norms &nbsp;•&nbsp;
+                    Total pending installments: <span class="alert-chip">@totalPendingCount EMIs</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-cards">
+        <div class="scard scard-red">
+            <div class="scard-icon si-red"><i class="fas fa-calendar-times"></i></div>
+            <div>
+                <div class="scard-val">@totalPendingCount</div>
+                <div class="scard-lbl">Total Pending EMIs</div>
+                <div class="scard-sub" style="color:rgba(231,76,60,0.7);">
+                    <i class="fas fa-circle" style="font-size:7px;animation:blink 1.4s infinite;"></i> Requires immediate attention
+                </div>
+            </div>
+        </div>
+
+        <div class="scard scard-amber">
+            <div class="scard-icon si-amber"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="scard-val">@members.Count()</div>
+                <div class="scard-lbl">Members Affected</div>
+                <div class="scard-sub" style="color:rgba(243,156,18,0.8);">
+                    Avg ₹@((members.Any() ? totalPendingAmount / members.Count() : 0).ToString("N0")) per member
+                </div>
+            </div>
+        </div>
+
+        <div class="scard scard-gold">
+            <div class="scard-icon si-dark"><i class="fas fa-indian-rupee-sign"></i></div>
+            <div>
+                <div class="scard-val">₹@totalPendingAmount.ToString("N2")</div>
+                <div class="scard-lbl">Total Outstanding</div>
+                <div class="scard-sub" style="color:rgba(15,27,45,0.65);">Combined EMI amount due</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="main-card">
+
+        <!-- Title Bar -->
+        <div class="page-title-bar">
+            <div>
+                <h4><i class="fas fa-exclamation-triangle me-2" style="color:var(--red);"></i>Members with Pending EMIs</h4>
+                <small style="color:var(--text-muted);">Track and manage outstanding loan payments</small>
+            </div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span class="members-count-badge">@members.Count() Members</span>
+                <div class="nav-btns">
+                    <a asp-action="Pending" class="nav-btn nb-outline">
+                        <i class="fas fa-filter"></i> Filter by Loan
+                    </a>
+                    <a asp-action="Index" class="nav-btn nb-muted">
+                        <i class="fas fa-list"></i> All Ledgers
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <table class="emi-table">
+                <thead>
+                    <tr>
+                      
+                        <th><i class="fas fa-user me-1"></i> Member Details</th>
+                        <th class="text-end"><i class="fas fa-hashtag me-1"></i> Pending Count</th>
+                        <th class="text-end"><i class="fas fa-rupee-sign me-1"></i> Pending EMI</th>
+                        <th class="text-end"><i class="fas fa-exclamation me-1"></i> Penalty Amt</th>
+                        <th class="text-center"><i class="fas fa-list me-1"></i> Loan Details</th>
+                        <th class="text-center"><i class="fas fa-cog me-1"></i> Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!members.Any())
+                    {
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="empty-icon"><i class="fas fa-check-circle"></i></div>
+                                    <p style="font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:13px;color:var(--teal);">All Payments Up To Date!</p>
+                                    <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">No pending EMIs found for any member.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                      
+                        foreach (var m in members)
+                        {
+                            var loansId = $"loans-{m.MemberId}";
+                            <tr class="member-row">
+                              
+
+                                <td>
+                                    <a asp-action="MemberEMIHistory" asp-route-memberId="@m.MemberId" class="d-flex align-items-center gap-2" style="text-decoration:none;">
+                                        <div class="member-avatar">@m.MemberName.ToString().Substring(0, 1).ToUpper()</div>
+                                        <div>
+                                            <div class="member-name">@m.MemberName</div>
+                                            <div class="member-id">🪪 Member ID: @m.MemberId</div>
+                                        </div>
+                                    </a>
+                                </td>
+
+                                <td class="text-end">
+                                    <span class="count-chip cc-amber">
+                                        <i class="fas fa-clock" style="font-size:10px;"></i> @m.TotalPendingCount
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    <span class="count-chip cc-red">
+                                        <i class="fas fa-rupee-sign" style="font-size:10px;"></i> @((decimal)m.TotalPendingAmount)
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    <span class="count-chip cc-purple">
+                                        <i class="fas fa-rupee-sign" style="font-size:10px;"></i> @String.Format("{0:N2}", m.TotalPenaltyAmount)
+                                    </span>
+                                </td>
+
+                                <td class="text-center">
+                                    <button type="button" class="action-btn ab-toggle toggle-loans" data-target="@loansId">
+                                        <i class="fas fa-eye"></i>
+                                        <span class="toggle-text">Show Loans</span>
+                                    </button>
+                                </td>
+
+                                <td class="text-center">
+                                    <a asp-action="MemberEMIHistory" asp-route-memberId="@m.MemberId" class="action-btn ab-detail">
+                                        <i class="fas fa-external-link-alt"></i> View Details
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <!-- Expandable Loans Row -->
+                            <tr id="@loansId" class="expand-row">
+                                <td colspan="7" style="padding: 0 16px 16px;">
+                                    <div class="expand-inner">
+                                        <div class="expand-header">
+                                            <h4>
+                                                <i class="fas fa-file-invoice-dollar"></i>
+                                                Loan Breakdown — @m.MemberName
+                                            </h4>
+                                        </div>
+                                        <div style="overflow-x:auto;">
+                                            <table class="loan-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Loan ID</th>
+                                                        <th>Monthly EMI</th>
+                                                        <th class="text-center">Due</th>
+                                                        <th class="text-center">Paid</th>
+                                                        <th class="text-center">Pending</th>
+                                                        <th class="text-end">Pending Amt</th>
+                                                        <th>Next Due Date</th>
+                                                        <th class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var loan in m.Loans)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                <a asp-action="LoanLedger" asp-route-loanId="@loan.LoanId" asp-route-memberId="@m.MemberId" class="loan-id-link">
+                                                                    <i class="fas fa-hashtag" style="font-size:10px;"></i> @loan.LoanId
+                                                                </a>
+                                                            </td>
+                                                            <td>
+                                                                <span style="font-weight:700;color:var(--gold-light);font-family:'Playfair Display',serif;font-size:14px;">₹@((decimal)loan.MonthlyEMI)</span>
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <span class="mini-badge mb-blue">@loan.DueCount</span>
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <span class="mini-badge mb-teal">@loan.PaidCount</span>
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <span class="mini-badge mb-red">@loan.PendingCount</span>
+                                                            </td>
+                                                            <td class="text-end">
+                                                                <span class="count-chip cc-red" style="font-size:12px;">₹@String.Format("{0:N2}", loan.PendingAmount)</span>
+                                                            </td>
+                                                            <td>
+                                                                <div class="due-date">
+                                                                    <i class="fas fa-calendar-day"></i> @loan.NextDueDate
+                                                                </div>
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <a asp-action="LoanLedger" asp-route-loanId="@loan.LoanId" asp-route-memberId="@m.MemberId" class="ledger-btn">
+                                                                    <i class="fas fa-book-open"></i> Ledger
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.toggle-loans').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const id = this.getAttribute('data-target');
+                const row = document.getElementById(id);
+                const icon = this.querySelector('i');
+                const text = this.querySelector('.toggle-text');
+                if (!row) return;
+                const isOpen = row.classList.contains('open');
+                if (!isOpen) {
+                    row.classList.add('open');
+                    icon.className = 'fas fa-eye-slash';
+                    text.textContent = 'Hide Loans';
+                    this.classList.add('active');
+                } else {
+                    row.classList.remove('open');
+                    icon.className = 'fas fa-eye';
+                    text.textContent = 'Show Loans';
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+}
+ *@

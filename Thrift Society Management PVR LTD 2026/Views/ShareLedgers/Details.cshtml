@@ -1,0 +1,348 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.Member_ShareMoney_Model.ShareLedger
+
+@{
+    ViewData["Title"] = "Share Ledger Details";
+}
+
+<div class="max-w-3xl mx-auto mt-10">
+    <div class="max-w-3xl mx-auto mt-4 no-print">
+        <div class="relative overflow-hidden bg-indigo-900 text-white rounded-xl shadow-lg border-b-4 border-indigo-500">
+
+            <div class="flex whitespace-nowrap animate-scroll gap-12 py-2 font-bold text-sm tracking-wide">
+
+                <span class="text-yellow-400">SHARE SUMMARY:</span>
+
+                <span>
+                    Member: @Model.Member?.MemberFullName |
+                    Balance: <span class="text-green-400">₹@Model.Balance.ToString("N2")</span> |
+                    Interest Rate: <span class="text-blue-300">@Model.InterestRateApplied%</span> |
+                    Interest: <span class="text-yellow-300">₹@Model.LastComputedInterestAmount.ToString("N2")</span> |
+                    Status: <span class="uppercase">@Model.Status</span>
+                </span>
+
+              
+                <span>
+                    Member: @Model.Member?.MemberFullName |
+                    Balance: <span class="text-green-400">₹@Model.Balance.ToString("N2")</span> |
+                    Interest Rate: <span class="text-blue-300">@Model.InterestRateApplied%</span> |
+                    Interest: <span class="text-yellow-300">₹@Model.LastComputedInterestAmount.ToString("N2")</span> |
+                    Status: <span class="uppercase">@Model.Status</span>
+                </span>
+
+            </div>
+        </div>
+        <style>
+            @@keyframes scroll {
+                0%
+
+            {
+                transform: translateX(100%);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+
+            }
+
+            .animate-scroll {
+                display: flex;
+                min-width: 200%;
+                animation: scroll 30s linear infinite;
+            }
+        </style>
+    </div>
+    <div class="flex items-center justify-between mb-6 px-2">
+        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+            <svg class="w-6 h-6 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Share Ledger Details
+        </h2>
+        <div class="flex gap-2">
+           @*  <button onclick="window.print()" class="bg-white border border-gray-300 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-50 transition shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            </button> *@
+        </div>
+    </div>
+
+    <div class="bg-white shadow-xl rounded-2xl border border-gray-100 overflow-hidden">
+        <div class="bg-gray-50 border-b border-gray-100 p-8 flex flex-col md:flex-row justify-between items-start md:items-center">
+            <div>
+                <p class="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-1">Member Account</p>
+                <h3 class="text-xl font-extrabold text-gray-900">@Model.Member?.MemberFullName</h3>
+                <p class="text-sm text-gray-500 font-mono">Code: @Model.Member?.MemberCode</p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md">
+                    @Model.Status
+                </span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-100 border-b border-gray-100">
+            <div class="p-6 text-center">
+                <p class="text-xs text-gray-500 uppercase font-bold mb-1">Debit Amount</p>
+                <p class="text-xl font-mono font-bold text-red-600">₹ @Model.Debit.ToString("N2")</p>
+            </div>
+            <div class="p-6 text-center">
+                <p class="text-xs text-gray-500 uppercase font-bold mb-1">Credit Amount</p>
+                <p class="text-xl font-mono font-bold text-green-600">₹ @Model.Credit.ToString("N2")</p>
+            </div>
+            <div class="p-6 text-center bg-indigo-50/30">
+                <p class="text-xs text-indigo-600 uppercase font-bold mb-1">Net Balance</p>
+                <p class="text-xl font-mono font-black text-gray-900">₹ @Model.Balance.ToString("N2")</p>
+            </div>
+            <div class="p-6 text-center">
+                <p class="text-xs text-gray-500 uppercase font-bold mb-1">Interest Rate</p>
+                <p class="text-lg font-mono font-bold text-purple-700">
+                    @Model.InterestRateApplied %
+                </p>
+            </div>
+
+            <div class="p-6 text-center">
+                <p class="text-xs text-gray-500 uppercase font-bold mb-1">Interest Amount</p>
+                <p class="text-lg font-mono font-bold text-indigo-600">
+                    ₹ @Model.LastComputedInterestAmount.ToString("N2")
+                </p>
+            </div>
+
+        </div>
+
+        <div class="p-8">
+            <dl class="space-y-6">
+                <div class="grid grid-cols-3 gap-4">
+                    <dt class="text-sm font-bold text-gray-500 uppercase tracking-tighter">Transaction Date</dt>
+                    <dd class="text-sm text-gray-900 col-span-2 font-medium">@Model.Date.ToString("dd MMMM yyyy")</dd>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <dt class="text-sm font-bold text-gray-500 uppercase tracking-tighter">Particulars</dt>
+                    <dd class="text-sm text-gray-700 col-span-2 italic bg-gray-50 p-3 rounded-lg border border-gray-100">
+                        @Model.Particulars
+                    </dd>
+                </div>
+
+                <div class="border-t border-dashed border-gray-200 pt-6">
+                    <div class="grid grid-cols-3 gap-4 mb-4">
+                        <dt class="text-sm font-bold text-gray-500 uppercase tracking-tighter">Created By</dt>
+                        <dd class="text-sm text-green-700 col-span-2 flex items-center">
+                            <span class="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-[10px] mr-2"></span>
+                            @Model.CreatedBy
+                        </dd>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4">
+                        <dt class="text-sm font-bold text-gray-500 uppercase tracking-tighter">System Timestamp</dt>
+                        <dd class="text-sm text-gray-500 col-span-2 font-mono">@Model.CreatedAt.ToString("dd-MM-yyyy hh:mm tt")</dd>
+                    </div>
+
+
+                </div>
+            </dl>
+        </div>
+
+        <div class="bg-gray-50 px-8 py-6 flex flex-wrap gap-3 justify-end border-t border-gray-100">
+            <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@(Model.Member.MemberCode)"
+               class="group inline-flex items-center text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                <svg class="w-5 h-5 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"></path></svg>
+                Back to Dashboard
+            </a>
+            <a asp-controller="Members" asp-action="Ledger" asp-route-memberId="@(Model.Member?.Id)"
+               class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg shadow hover:bg-indigo-700 transition">
+                View Ledger
+            </a>
+
+            <a href="javascript:void(0)"
+               onclick="confirmEdit(@Model.Id)"
+               class="inline-flex items-center px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-200 text-sm">
+                Edit Record
+            </a>
+            <script>
+                function confirmEdit(id) {
+
+                    Swal.fire({
+                        title: 'Edit Confirmation',
+                        text: 'Do you want to edit this Share Ledger record?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, Edit',
+                        cancelButtonText: 'Cancel',
+                        confirmButtonColor: '#4f46e5',
+                        cancelButtonColor: '#6b7280'
+                    }).then((result) => {
+
+                        if (result.isConfirmed) {
+
+                            window.location.href = '/ShareLedgers/Edit/' + id;
+
+                        }
+
+                    });
+
+                }
+            </script>
+            <button class="btn btn-success" onclick="postInterest(@Model.MemberId)">
+                Post Share Interest
+            </button>
+
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                function postInterest(memberId) {
+
+                    const today = new Date();
+                    const year = today.getMonth() >= 3
+                        ? `${today.getFullYear()}-${(today.getFullYear() + 1).toString().slice(-2)}`
+                        : `${today.getFullYear() - 1}-${today.getFullYear().toString().slice(-2)}`;
+
+                    Swal.fire({
+                        title: 'Confirm',
+                        text: `Post interest till 31 March ${year}?`,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, post it!',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+
+                        if (!result.isConfirmed) return;
+
+                        $.post('/ShareLedgers/PostShareInterest', { memberId })
+                            .done(res => {
+
+                                if (!res.success) {
+                                    Swal.fire('Error', res.message || 'Failed', 'error');
+                                    return;
+                                }
+
+                                Swal.fire({
+                                    title: 'Interest Posted Successfully!',
+                                    html: `
+                                        <p><strong>Member:</strong> ${res.memberName}</p>
+                                        <p><strong>Amount:</strong> ₹${res.amount.toFixed(2)}</p>
+                                        <p><strong>FY:</strong> ${res.financialYear}</p>
+
+                                        <div id="fullDetails" style="display:none;margin-top:12px;text-align:left">
+                                            <hr class="my-2"/>
+                                            <p><strong>Date:</strong> ${res.date}</p>
+                                            <p><strong>Particulars:</strong> ${res.particulars}</p>
+                                            <p><strong>Voucher No:</strong> ${res.voucherNo ?? '-'}</p>
+                                            <p><strong>Posted By:</strong> ${res.postedBy ?? 'System'}</p>
+                                        </div>
+                                    `,
+                                    icon: 'success',
+                                    showCancelButton: true,
+                                    confirmButtonText: 'View Full Details',
+                                    cancelButtonText: 'Close'
+                                }).then(r => {
+                                    if (r.isConfirmed) {
+                                        document.getElementById('fullDetails').style.display = 'block';
+                                        Swal.update({
+                                            confirmButtonText: 'Hide Details'
+                                        });
+                                    }
+                                });
+                            })
+                            .fail(err => {
+                                Swal.fire('Error', err.responseText, 'error');
+                            });
+                    });
+                }
+            </script>
+
+
+          
+
+            @if (Model.LastComputedInterestAmount > 0 && !Model.IsInterestWithdrawn)
+            {
+                <button type="button"
+                        class="px-4 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition"
+                        onclick="withdrawInterest(@Model.Id)">
+                    Withdraw Interest ₹@Model.LastComputedInterestAmount
+                </button>
+            }
+
+
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                function withdrawInterest(shareLedgerId) {
+                    Swal.fire({
+                        title: 'Confirm Withdrawal',
+                        text: 'Do you want to withdraw this interest?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, withdraw!',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (!result.isConfirmed) return;
+
+                        $.post('/ShareLedgers/WithdrawInterest', { shareLedgerId })
+                            .done(res => {
+                                if (res.success) {
+                                    Swal.fire({
+                                        title: 'Interest Withdrawn!',
+                                        html: `
+                                            <p><strong>Member:</strong> ${res.memberName}</p>
+                                            <p><strong>Amount Withdrawn:</strong> ₹${res.amount.toFixed(2)}</p>
+                                            <p><strong>Date:</strong> ${res.date}</p>
+                                            <p><strong>Particulars:</strong> ${res.particulars}</p>
+                                        `,
+                                        icon: 'success',
+                                        confirmButtonText: 'OK'
+                                    }).then(() => {
+                                        location.reload(); 
+                                    });
+                                } else {
+                                    Swal.fire('Error', res.message || 'Failed to withdraw interest', 'error');
+                                }
+                            })
+                            .fail(err => {
+                                Swal.fire('Error', err.responseText, 'error');
+                            });
+                    });
+                }
+            </script>
+           @*  <a asp-action="DetailsPdf"
+               asp-route-id="@Model.Id"
+               class="inline-flex items-center px-5 py-2 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700">
+                Download PDF
+            </a> *@
+            <a asp-action="DetailsPdf"
+               asp-route-id="@Model.Id"
+              
+               class="inline-flex items-center bg-white border border-gray-300 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-50 transition shadow-sm"
+               title="Download PDF">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+            </a>
+
+         @*    <a asp-controller="CompulsoryDepositLedgers" asp-action="Create" asp-route-memberId="@(Model.Member?.Id ?? Model.MemberId)"
+               class="inline-flex items-center px-6 py-2.5 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition shadow-lg shadow-green-200 text-sm">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                New Deposit Entry
+            </a> *@
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: '😀 Transaction Successful',
+            html: `
+                <b>@TempData["SuccessMessage"]</b><br/>
+                <span style="font-size:13px;opacity:.8">
+                    Ledger updated successfully in system records
+                </span>
+            `,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#10b981',
+            background: '#f0fdf4',
+            color: '#065f46',
+            iconColor: '#10b981',
+            width: '420px'
+        });
+    </script>
+}

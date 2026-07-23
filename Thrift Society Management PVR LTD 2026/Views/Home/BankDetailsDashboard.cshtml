@@ -1,0 +1,1720 @@
+﻿@using Thrift_Society_Management_PVR_LTD_2026.Models.Account_Model
+@model Thrift_Society_Management_PVR_LTD_2026.Models.Members_Model.MemberDashboardVM
+@{
+    ViewData["Title"] = "Bank Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+   
+    :root {
+        --bg: #f0f9ff;
+        --card: #ffffff;
+        --bdr: #e0f0ff;
+        --txt: #0c1a2e;
+        --txt2: #3d5a80;
+        --txt3: #8ab0c8;
+        --font: 'Lexend', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --r: 18px;
+        --sh: 0 1px 10px rgba(0,40,80,.06);
+        --sh2: 0 6px 26px rgba(0,40,80,.12);
+        --sky: #0ea5e9;
+        --blue: #2563eb;
+        --ind: #6366f1;
+        --vio: #8b5cf6;
+        --pink: #ec4899;
+        --rose: #f43f5e;
+        --red: #ef4444;
+        --ora: #f97316;
+        --amb: #f59e0b;
+        --lim: #84cc16;
+        --grn: #10b981;
+        --tea: #14b8a6;
+        --cya: #06b6d4;
+        --sla: #64748b;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    .md-page {
+        font-family: var(--font);
+        background: var(--bg);
+        min-height: 100vh;
+        padding: 26px 22px 80px;
+        position: relative;
+    }
+
+        /* wave pattern */
+        .md-page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle at 20% 20%, rgba(14,165,233,.07) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(99,102,241,.06) 0%, transparent 50%), radial-gradient(circle at 50% 50%, rgba(16,185,129,.04) 0%, transparent 40%);
+        }
+
+    .md-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+
+    /* ══════════════════════════════════════════════
+       TOPBAR
+    ══════════════════════════════════════════════ */
+    .md-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .md-head {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .md-head-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        background: linear-gradient(135deg,#0ea5e9,#6366f1,#ec4899);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        box-shadow: 0 8px 30px rgba(14,165,233,.4);
+        animation: popIn .55s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .md-head h1 {
+        font-size: 27px;
+        font-weight: 800;
+        color: var(--txt);
+        line-height: 1.05;
+    }
+
+    .md-head p {
+        font-size: 12.5px;
+        color: var(--txt3);
+        font-weight: 500;
+        margin-top: 3px;
+    }
+
+    .tb-btns {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .tb-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        font-family: var(--font);
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all .2s;
+    }
+
+    .tb-ghost {
+        background: #fff;
+        color: var(--txt2);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+    }
+
+        .tb-ghost:hover {
+            background: #f0f9ff;
+            color: var(--txt);
+            border-color: #bae6fd;
+        }
+
+    .tb-new {
+        background: linear-gradient(135deg,#0ea5e9,#6366f1);
+        color: #fff;
+        box-shadow: 0 4px 18px rgba(14,165,233,.4);
+    }
+
+        .tb-new:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+            color: #fff;
+        }
+
+    /* ══════════════════════════════════════════════
+       STAT HERO (wide card on top)
+    ══════════════════════════════════════════════ */
+    .stat-hero {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 0;
+        background: #fff;
+        border-radius: var(--r);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh2);
+        overflow: hidden;
+        margin-bottom: 18px;
+        animation: slideUp .42s ease .04s both;
+    }
+    @@media(max - width:800px) {
+        .stat-hero
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+    @@media(max - width:480px) {
+        .stat-hero
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .sh-cell {
+        padding: 22px 24px;
+        position: relative;
+        border-right: 1.5px solid var(--bdr);
+        transition: background .15s;
+    }
+
+        .sh-cell:last-child {
+            border-right: none;
+        }
+
+        .sh-cell:hover {
+            background: #f8fbff;
+        }
+
+        /* top color accent */
+        .sh-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+    .sh-total::before {
+        background: linear-gradient(90deg,#0ea5e9,#6366f1);
+    }
+
+    .sh-active::before {
+        background: linear-gradient(90deg,#10b981,#14b8a6);
+    }
+
+    .sh-inactive::before {
+        background: linear-gradient(90deg,#f43f5e,#f97316);
+    }
+
+    .sh-new::before {
+        background: linear-gradient(90deg,#f59e0b,#84cc16);
+    }
+
+    .sh-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+
+    .sh-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .sh-total .sh-icon {
+        background: linear-gradient(135deg,#e0f2fe,#c7d2fe);
+    }
+
+    .sh-active .sh-icon {
+        background: linear-gradient(135deg,#dcfce7,#ccfbf1);
+    }
+
+    .sh-inactive .sh-icon {
+        background: linear-gradient(135deg,#fff1f2,#ffedd5);
+    }
+
+    .sh-new .sh-icon {
+        background: linear-gradient(135deg,#fefce8,#f0fdf4);
+    }
+
+    .sh-badge {
+        font-size: 9.5px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-family: var(--mono);
+    }
+
+    .sh-total .sh-badge {
+        background: #e0f2fe;
+        color: #0284c7;
+    }
+
+    .sh-active .sh-badge {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .sh-inactive .sh-badge {
+        background: #fff1f2;
+        color: #be123c;
+    }
+
+    .sh-new .sh-badge {
+        background: #fefce8;
+        color: #a16207;
+    }
+
+    .sh-val {
+        font-size: 38px;
+        font-weight: 900;
+        line-height: 1;
+        font-family: var(--mono);
+    }
+
+    .sh-total .sh-val {
+        color: #0284c7;
+    }
+
+    .sh-active .sh-val {
+        color: #10b981;
+    }
+
+    .sh-inactive .sh-val {
+        color: #f43f5e;
+    }
+
+    .sh-new .sh-val {
+        color: #f59e0b;
+    }
+
+    .sh-lbl {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--txt3);
+        margin-top: 5px;
+    }
+
+    /* ══════════════════════════════════════════════
+       KPI GRID
+    ══════════════════════════════════════════════ */
+    .kpi-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(4,1fr);
+        margin-bottom: 14px;
+    }
+    @@media(max - width:1100px) {
+        .kpi-grid
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+    @@media(max - width:500px) {
+        .kpi-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .kcard {
+        border-radius: 18px;
+        padding: 20px 22px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        animation: slideUp .42s ease both;
+        transition: transform .2s,box-shadow .2s;
+        cursor: default;
+    }
+
+        .kcard:hover {
+            transform: translateY(-4px);
+        }
+
+    .kc-sky {
+        background: linear-gradient(135deg,#0ea5e9,#38bdf8);
+        box-shadow: 0 6px 22px rgba(14,165,233,.38);
+    }
+
+    .kc-grn {
+        background: linear-gradient(135deg,#10b981,#34d399);
+        box-shadow: 0 6px 22px rgba(16,185,129,.38);
+    }
+
+    .kc-amb {
+        background: linear-gradient(135deg,#f59e0b,#fbbf24);
+        box-shadow: 0 6px 22px rgba(245,158,11,.38);
+    }
+
+    .kc-vio {
+        background: linear-gradient(135deg,#8b5cf6,#a78bfa);
+        box-shadow: 0 6px 22px rgba(139,92,246,.38);
+    }
+
+    .kc-pink {
+        background: linear-gradient(135deg,#ec4899,#f472b6);
+        box-shadow: 0 6px 22px rgba(236,72,153,.38);
+    }
+
+    .kc-tea {
+        background: linear-gradient(135deg,#14b8a6,#2dd4bf);
+        box-shadow: 0 6px 22px rgba(20,184,166,.38);
+    }
+
+    .kc-ind {
+        background: linear-gradient(135deg,#6366f1,#818cf8);
+        box-shadow: 0 6px 22px rgba(99,102,241,.38);
+    }
+
+    .kc-rose {
+        background: linear-gradient(135deg,#f43f5e,#fb7185);
+        box-shadow: 0 6px 22px rgba(244,63,94,.38);
+    }
+
+    .kcard::after {
+        content: '';
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        right: -25px;
+        bottom: -25px;
+        background: rgba(255,255,255,.13);
+        pointer-events: none;
+    }
+
+    .kcard::before {
+        content: '';
+        position: absolute;
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        right: 50px;
+        top: -18px;
+        background: rgba(255,255,255,.08);
+        pointer-events: none;
+    }
+
+    .kc-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .kc-emo {
+        font-size: 24px;
+        line-height: 1;
+    }
+
+    .kc-chip {
+        background: rgba(255,255,255,.22);
+        border-radius: 20px;
+        padding: 3px 8px;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .07em;
+        font-family: var(--mono);
+        color: #fff;
+    }
+
+    .kc-val {
+        font-size: 34px;
+        font-weight: 900;
+        line-height: 1;
+        font-family: var(--mono);
+        color: #fff;
+        position: relative;
+        z-index: 1;
+    }
+
+    .kc-lbl {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: rgba(255,255,255,.82);
+        margin-top: 5px;
+        position: relative;
+        z-index: 1;
+    }
+
+    
+    .step-strip {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 0;
+        background: #fff;
+        border-radius: var(--r);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        overflow: hidden;
+        margin-bottom: 18px;
+        animation: slideUp .42s ease .12s both;
+    }
+    @@media(max - width:700px) {
+        .step-strip
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+
+    .ss-cell {
+        padding: 16px 18px;
+        border-right: 1.5px solid var(--bdr);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: background .14s;
+    }
+
+        .ss-cell:last-child {
+            border-right: none;
+        }
+
+        .ss-cell:hover {
+            background: #f0f9ff;
+        }
+
+    .ss-num {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 900;
+        font-family: var(--mono);
+        color: #fff;
+    }
+
+    .ss-1 {
+        background: linear-gradient(135deg,#0ea5e9,#6366f1);
+    }
+
+    .ss-2 {
+        background: linear-gradient(135deg,#10b981,#14b8a6);
+    }
+
+    .ss-3 {
+        background: linear-gradient(135deg,#f59e0b,#f97316);
+    }
+
+    .ss-4 {
+        background: linear-gradient(135deg,#8b5cf6,#ec4899);
+    }
+
+    .ss-val {
+        font-size: 22px;
+        font-weight: 900;
+        font-family: var(--mono);
+        color: var(--txt);
+    }
+
+    .ss-lbl {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--txt3);
+    }
+
+ 
+    .fin-strip {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:1000px) {
+        .fin-strip
+
+    {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    }
+
+    .fcard {
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px 18px;
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        animation: slideUp .42s ease both;
+        position: relative;
+        overflow: hidden;
+        transition: transform .2s;
+    }
+
+        .fcard:hover {
+            transform: translateY(-2px);
+        }
+
+        .fcard::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            border-radius: 16px 0 0 16px;
+        }
+
+    .fc-a::before {
+        background: linear-gradient(180deg,#0ea5e9,#6366f1);
+    }
+
+    .fc-b::before {
+        background: linear-gradient(180deg,#f43f5e,#f97316);
+    }
+
+    .fc-c::before {
+        background: linear-gradient(180deg,#f59e0b,#84cc16);
+    }
+
+    .fc-d::before {
+        background: linear-gradient(180deg,#8b5cf6,#ec4899);
+    }
+
+    .fcard-lbl {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        color: var(--txt3);
+        margin-bottom: 8px;
+    }
+
+    .fcard-val {
+        font-size: 18px;
+        font-weight: 800;
+        font-family: var(--mono);
+    }
+
+    .fc-a .fcard-val {
+        color: #0284c7;
+    }
+
+    .fc-b .fcard-val {
+        color: #f43f5e;
+    }
+
+    .fc-c .fcard-val {
+        color: #d97706;
+    }
+
+    .fc-d .fcard-val {
+        color: #7c3aed;
+    }
+
+    .fcard-sub {
+        font-size: 11px;
+        color: var(--txt3);
+        margin-top: 4px;
+    }
+
+   
+    .dep-strip {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:700px) {
+        .dep-strip
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .dep-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px 16px;
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        animation: slideUp .42s ease both;
+        transition: transform .2s;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+        .dep-card:hover {
+            transform: translateY(-2px);
+        }
+
+    .dep-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .di-grn {
+        background: linear-gradient(135deg,#dcfce7,#d1fae5);
+    }
+
+    .di-sky {
+        background: linear-gradient(135deg,#e0f2fe,#cffafe);
+    }
+
+    .di-vio {
+        background: linear-gradient(135deg,#ede9fe,#fae8ff);
+    }
+
+    .dep-lbl {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--txt3);
+    }
+
+    .dep-val {
+        font-size: 17px;
+        font-weight: 900;
+        font-family: var(--mono);
+    }
+
+    .di-grn + div .dep-val {
+        color: #10b981;
+    }
+
+    .di-sky + div .dep-val {
+        color: #0284c7;
+    }
+
+    .di-vio + div .dep-val {
+        color: #7c3aed;
+    }
+
+    .md-cols {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:1100px) {
+        .md-cols
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .md-3cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+    @@media(max - width:1100px) {
+        .md-3cols
+
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    }
+    @@media(max - width:680px) {
+        .md-3cols
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    .panel {
+        background: #fff;
+        border-radius: var(--r);
+        border: 1.5px solid var(--bdr);
+        box-shadow: var(--sh);
+        overflow: hidden;
+    }
+
+    .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 22px;
+        border-bottom: 1.5px solid var(--bdr);
+    }
+
+    .ph-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ph-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .phi-sky {
+        background: linear-gradient(135deg,#e0f2fe,#cffafe);
+    }
+
+    .phi-grn {
+        background: linear-gradient(135deg,#dcfce7,#d1fae5);
+    }
+
+    .phi-rose {
+        background: linear-gradient(135deg,#fff1f2,#ffe4e6);
+    }
+
+    .phi-amb {
+        background: linear-gradient(135deg,#fefce8,#fef3c7);
+    }
+
+    .phi-vio {
+        background: linear-gradient(135deg,#ede9fe,#fae8ff);
+    }
+
+    .panel-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .panel-sub {
+        font-size: 11px;
+        color: var(--txt3);
+        margin-top: 1px;
+    }
+
+    .panel-body {
+        padding: 18px 22px;
+    }
+
+    .va-link {
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--sky);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all .15s;
+        white-space: nowrap;
+    }
+
+        .va-link:hover {
+            color: var(--ind);
+            gap: 7px;
+        }
+
+  
+    .md-table-wrap {
+        overflow-x: auto;
+    }
+
+    .md-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        .md-table th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--txt3);
+            background: #f8fbff;
+            border-bottom: 1.5px solid var(--bdr);
+            white-space: nowrap;
+        }
+
+        .md-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f0f9ff;
+            color: var(--txt2);
+            vertical-align: middle;
+            transition: background .12s;
+        }
+
+        .md-table tbody tr:hover td {
+            background: #f0f9ff;
+        }
+
+        .md-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+    .t-name {
+        color: var(--txt) !important;
+        font-weight: 700;
+    }
+
+    .t-code {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--txt3) !important;
+    }
+
+    .t-amt {
+        font-family: var(--mono);
+        font-weight: 800;
+        color: #10b981 !important;
+    }
+
+    .t-date {
+        font-size: 11.5px;
+    }
+
+  
+    .step-tick {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .st-done {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .st-pend {
+        background: #fff1f2;
+        color: #be123c;
+    }
+
+   
+    .gbadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--mono);
+    }
+
+    .gb-male {
+        background: #e0f2fe;
+        color: #0284c7;
+        border: 1px solid #bae6fd;
+    }
+
+    .gb-female {
+        background: #fce7f3;
+        color: #be185d;
+        border: 1px solid #fbcfe8;
+    }
+
+    .gb-other {
+        background: #f3f4f6;
+        color: #4b5563;
+        border: 1px solid #e5e7eb;
+    }
+
+    /* active badge */
+    .abadge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--mono);
+    }
+
+    .ab-active {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #a7f3d0;
+    }
+
+    .ab-inactive {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+
+  
+    .lm-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #f0f9ff;
+    }
+
+        .lm-item:last-child {
+            border-bottom: none;
+        }
+
+    .lm-av {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg,#0ea5e9,#6366f1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 900;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(14,165,233,.3);
+    }
+
+    .lm-name {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .lm-code {
+        font-size: 11px;
+        color: var(--txt3);
+        font-family: var(--mono);
+    }
+
+    .lm-amt {
+        font-family: var(--mono);
+        font-weight: 900;
+        color: #f43f5e;
+        font-size: 13.5px;
+    }
+
+    .lm-sub {
+        font-size: 11px;
+        color: var(--txt3);
+    }
+
+    .overdue-tag {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #ef4444;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        padding: 1px 6px;
+    }
+
+ 
+    .ic-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f9ff;
+    }
+
+        .ic-item:last-child {
+            border-bottom: none;
+        }
+
+    .ic-av {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg,#f59e0b,#f97316);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 900;
+        color: #fff;
+    }
+
+    .ic-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--txt);
+    }
+
+    .ic-code {
+        font-size: 11px;
+        color: var(--txt3);
+        font-family: var(--mono);
+    }
+
+    .ic-steps {
+        display: flex;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    .chart-wrap {
+        height: 200px;
+    }
+
+  
+    .state-item {
+        margin-bottom: 12px;
+    }
+
+    .state-top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+    }
+
+    .state-lbl {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--txt2);
+    }
+
+    .state-cnt {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--txt);
+    }
+
+    .state-bar {
+        height: 7px;
+        border-radius: 4px;
+        background: #f0f9ff;
+        overflow: hidden;
+    }
+
+    .state-fill {
+        height: 100%;
+        border-radius: 4px;
+        background: linear-gradient(90deg,#0ea5e9,#6366f1);
+        transition: width .8s ease;
+    }
+
+  
+    .empty-st {
+        text-align: center;
+        padding: 36px 16px;
+        color: var(--txt3);
+        font-size: 13px;
+    }
+
+        .empty-st .ei {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+ 
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px)
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+    }
+
+    @@keyframes popIn {
+        from {
+            transform: scale(.4) rotate(-15deg);
+            opacity: 0
+        }
+
+        to {
+            transform: scale(1) rotate(0);
+            opacity: 1
+        }
+    }
+
+    .kcard:nth-child(1) {
+        animation-delay: .03s
+    }
+
+    .kcard:nth-child(2) {
+        animation-delay: .06s
+    }
+
+    .kcard:nth-child(3) {
+        animation-delay: .09s
+    }
+
+    .kcard:nth-child(4) {
+        animation-delay: .12s
+    }
+
+    .kcard:nth-child(5) {
+        animation-delay: .15s
+    }
+
+    .kcard:nth-child(6) {
+        animation-delay: .18s
+    }
+
+    .kcard:nth-child(7) {
+        animation-delay: .21s
+    }
+
+    .kcard:nth-child(8) {
+        animation-delay: .24s
+    }
+
+    .fcard:nth-child(1) {
+        animation-delay: .08s
+    }
+
+    .fcard:nth-child(2) {
+        animation-delay: .12s
+    }
+
+    .fcard:nth-child(3) {
+        animation-delay: .16s
+    }
+
+    .fcard:nth-child(4) {
+        animation-delay: .20s
+    }
+
+    .dep-card:nth-child(1) {
+        animation-delay: .10s
+    }
+
+    .dep-card:nth-child(2) {
+        animation-delay: .14s
+    }
+
+    .dep-card:nth-child(3) {
+        animation-delay: .18s
+    }
+</style>
+
+<div class="md-page">
+    <div class="md-wrap">
+
+       
+        <div class="md-topbar">
+            <div class="md-head">
+                <div class="md-head-icon"> <i class="bi bi-people-fill"></i></div>
+                <div>
+                    <h1>Bank Dashboard</h1>
+                    <p>Banking & financial overview &nbsp;·&nbsp; @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</p>
+                </div>
+            </div>
+            <div class="tb-btns">
+                <a asp-controller="Members" asp-action="GetAllMember" class="tb-btn tb-ghost">
+                    <i class="fas fa-users"></i> All Members
+                </a>
+
+                <a asp-controller="BankAccounts" asp-action="Index" class="tb-btn tb-ghost">
+                    <i class="fas fa-university"></i> Bank Accounts
+                </a>
+
+                <a asp-controller="SecurityCheques" asp-action="Index" class="tb-btn tb-ghost">
+                    <i class="fas fa-file-invoice"></i> Cheques
+                </a>
+               @*  <a asp-action="Create" class="tb-btn tb-new">＋ Add Member</a> *@
+            </div>
+        </div>
+
+
+        <div class="stat-hero">
+
+            <div class="sh-cell sh-total">
+                <div class="sh-top">
+                    <div class="sh-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <span class="sh-badge">TOTAL</span>
+                </div>
+                <div class="sh-val">@Model.TotalMembers</div>
+                <div class="sh-lbl">Total Members</div>
+            </div>
+
+            <div class="sh-cell sh-active">
+                <div class="sh-top">
+                    <div class="sh-icon">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <span class="sh-badge">ACTIVE</span>
+                </div>
+                <div class="sh-val">@Model.ActiveMembers</div>
+                <div class="sh-lbl">Active Members</div>
+            </div>
+
+            <div class="sh-cell sh-inactive">
+                <div class="sh-top">
+                    <div class="sh-icon">
+                        <i class="fa-solid fa-user-slash"></i>
+                    </div>
+                    <span class="sh-badge">INACTIVE</span>
+                </div>
+                <div class="sh-val">@Model.InactiveMembers</div>
+                <div class="sh-lbl">Inactive Members</div>
+            </div>
+
+            <div class="sh-cell sh-new">
+                <div class="sh-top">
+                    <div class="sh-icon">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <span class="sh-badge">THIS MONTH</span>
+                </div>
+                <div class="sh-val">@Model.NewThisMonth</div>
+                <div class="sh-lbl">New Joiners</div>
+            </div>
+
+        </div>
+      
+        <div class="step-strip">
+            <div class="ss-cell">
+                <div class="ss-num ss-1">1</div>
+                <div>
+                    <div class="ss-val">@Model.StepOneDone</div>
+                    <div class="ss-lbl">Member Created</div>
+                </div>
+            </div>
+            <div class="ss-cell">
+                <div class="ss-num ss-2">2</div>
+                <div>
+                    <div class="ss-val">@Model.StepTwoDone</div>
+                    <div class="ss-lbl">Bank Account Linked</div>
+                </div>
+            </div>
+            <div class="ss-cell">
+                <div class="ss-num ss-3">3</div>
+                <div>
+                    <div class="ss-val">@Model.StepThreeDone</div>
+                    <div class="ss-lbl">Security Cheques</div>
+                </div>
+            </div>
+            <div class="ss-cell">
+                <div class="ss-num ss-4">✓</div>
+                <div>
+                    <div class="ss-val" style="color:#8b5cf6;">@Model.FullyCompleted</div>
+                    <div class="ss-lbl">Fully Completed</div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="kpi-grid" style="margin-bottom:18px;">
+            <div class="kcard kc-sky">
+                <div class="kc-top"><span class="kc-emo">👨</span><span class="kc-chip">MALE</span></div>
+                <div class="kc-val">@Model.MaleCount</div>
+                <div class="kc-lbl">Male Members</div>
+            </div>
+            <div class="kcard kc-pink">
+                <div class="kc-top"><span class="kc-emo">👩</span><span class="kc-chip">FEMALE</span></div>
+                <div class="kc-val">@Model.FemaleCount</div>
+                <div class="kc-lbl">Female Members</div>
+            </div>
+            <div class="kcard kc-amb">
+                <div class="kc-top"><span class="kc-emo">⚠️</span><span class="kc-chip">PENDING</span></div>
+                <div class="kc-val">@Model.PendingSetup</div>
+                <div class="kc-lbl">Setup Incomplete</div>
+            </div>
+            <div class="kcard kc-grn">
+                <div class="kc-top"><span class="kc-emo">🎉</span><span class="kc-chip">DONE</span></div>
+                <div class="kc-val">@Model.FullyCompleted</div>
+                <div class="kc-lbl">Setup Complete</div>
+            </div>
+        </div>
+
+       
+        <div class="fin-strip">
+            <div class="fcard fc-a">
+                <div class="fcard-lbl">🏦 Active Loan Amount</div>
+                <div class="fcard-val">₹@Model.TotalActiveLoanAmount.ToString("N0")</div>
+                <div class="fcard-sub">Across all active loans</div>
+            </div>
+            <div class="fcard fc-b">
+                <div class="fcard-lbl">⏳ Loan Outstanding</div>
+                <div class="fcard-val">₹@Model.TotalLoanOutstanding.ToString("N0")</div>
+                <div class="fcard-sub">Remaining to collect</div>
+            </div>
+            <div class="fcard fc-c">
+                <div class="fcard-lbl">⚡ Emergency Loans</div>
+                <div class="fcard-val">₹@Model.TotalEmergencyLoanAmount.ToString("N0")</div>
+                <div class="fcard-sub">Active emergency loans</div>
+            </div>
+            <div class="fcard fc-d">
+                <div class="fcard-lbl">📈 FD Portfolio</div>
+                <div class="fcard-val">₹@Model.TotalFDAmount.ToString("N0")</div>
+                <div class="fcard-sub">Fixed deposits total</div>
+            </div>
+        </div>
+
+       
+        <div class="dep-strip">
+            <div class="dep-card">
+                <div class="dep-icon di-grn">💰</div>
+                <div>
+                    <div class="dep-lbl">Share Amount</div>
+                    <div class="dep-val" style="color:#10b981;">₹@Model.TotalShareAmount.ToString("N0")</div>
+                </div>
+            </div>
+            <div class="dep-card">
+                <div class="dep-icon di-sky">🏛️</div>
+                <div>
+                    <div class="dep-lbl">Compulsory Deposit</div>
+                    <div class="dep-val" style="color:#0284c7;">₹@Model.TotalCompulsoryDeposit.ToString("N0")</div>
+                </div>
+            </div>
+            <div class="dep-card">
+                <div class="dep-icon di-vio">🎁</div>
+                <div>
+                    <div class="dep-lbl">Other Deposits</div>
+                    <div class="dep-val" style="color:#7c3aed;">₹@Model.TotalOtherDeposit.ToString("N0")</div>
+                </div>
+            </div>
+        </div>
+
+      
+        <div class="md-cols">
+
+         
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-sky"> <i class="fa-solid fa-users"></i></div>
+                        <div>
+                            <div class="panel-title">Recent Members</div>
+                            <div class="panel-sub">Latest 10 registrations</div>
+                        </div>
+                    </div>
+                    <a asp-action="Index" class="va-link">View All →</a>
+                </div>
+                <div class="panel-body" style="padding:0;">
+                    @if (Model.RecentMembers.Any())
+                    {
+                        <div class="md-table-wrap">
+                            <table class="md-table">
+                                <thead>
+                                    <tr>
+                                        <th>Member</th>
+                                        <th>Mobile</th>
+                                        <th>Gender</th>
+                                        <th>State</th>
+                                        <th>Steps</th>
+                                        <th>Status</th>
+                                        <th>Joined</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var m in Model.RecentMembers)
+                                    {
+                                        var gc = (m.Gender ?? "").ToLower() == "male" ? "gb-male"
+                                        : (m.Gender ?? "").ToLower() == "female" ? "gb-female" : "gb-other";
+                                        <tr>
+                                            <td>
+                                                <div class="t-name">@m.MemberFullName</div>
+                                                <div class="t-code">@m.MemberCode</div>
+                                            </td>
+                                            <td style="font-size:12px;">@(m.Mobile ?? "—")</td>
+                                            <td><span class="gbadge @gc">@(m.Gender ?? "—")</span></td>
+                                            <td style="font-size:12px;">@(m.State ?? "—")</td>
+                                            <td>
+                                                <div style="display:flex;gap:4px;">
+                                                    <span class="step-tick @(m.IsMemberCreated ? "st-done" : "st-pend")" title="Step 1">①</span>
+                                                    <span class="step-tick @(m.HasBankAccount ? "st-done" : "st-pend")" title="Step 2">②</span>
+                                                    <span class="step-tick @(m.HasSecurityCheques ? "st-done" : "st-pend")" title="Step 3">③</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="abadge @(m.IsActive ? "ab-active" : "ab-inactive")">
+                                                    @(m.IsActive ? "Active" : "Inactive")
+                                                </span>
+                                            </td>
+                                            <td class="t-date">@m.JoinDate.ToString("dd MMM yy")</td>
+                                            <td>
+                                                <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@m.MemberCode" class="va-link" style="font-size:12px;">View</a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-st"><div class="ei">📭</div>No members yet.</div>
+                    }
+                </div>
+            </div>
+
+            
+            <div style="display:flex;flex-direction:column;gap:18px;">
+
+              
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="ph-left">
+                            <div class="ph-icon phi-grn">📈</div>
+                            <div>
+                                <div class="panel-title">Monthly Joiners</div>
+                                <div class="panel-sub">Last 6 months</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="chart-wrap">
+                            <canvas id="joinChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+               
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="ph-left">
+                            <div class="ph-icon phi-vio">🗺️</div>
+                            <div>
+                                <div class="panel-title">Top States</div>
+                                <div class="panel-sub">Members by state</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        @{
+                            var maxState = Model.StateStats.Any() ? Model.StateStats.Max(s => s.Count) : 1;
+                        }
+                        @foreach (var s in Model.StateStats)
+                        {
+                            var pct = maxState > 0 ? (int)(s.Count * 100.0 / maxState) : 0;
+                            <div class="state-item">
+                                <div class="state-top">
+                                    <span class="state-lbl">@s.State</span>
+                                    <span class="state-cnt">@s.Count</span>
+                                </div>
+                                <div class="state-bar">
+                                    <div class="state-fill" style="width:@pct%;"></div>
+                                </div>
+                            </div>
+                        }
+                        @if (!Model.StateStats.Any())
+                        {
+                            <div class="empty-st" style="padding:20px 0;"><div class="ei">🗺️</div>No data.</div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+       
+        <div class="md-cols">
+
+           
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-rose">🏦</div>
+                        <div>
+                            <div class="panel-title">Active Loan Members</div>
+                            <div class="panel-sub">Top 6 by outstanding balance</div>
+                        </div>
+                    </div>
+                    <a asp-action="Index" class="va-link">View All →</a>
+                </div>
+                <div class="panel-body">
+                    @if (Model.ActiveLoanMembers.Any())
+                    {
+                        @foreach (var l in Model.ActiveLoanMembers)
+                        {
+                            var inits = string.Concat(
+                            (l.MemberFullName ?? "NA")
+                            .Trim()
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                            .Select(x => x.Length > 0 ? char.ToUpper(x[0]) : 'N')
+                            .Take(2)
+                            );
+                            <div class="lm-item">
+                                <div class="lm-av">@inits</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div class="lm-name">@l.MemberFullName</div>
+                                    <div class="lm-code">@l.MemberCode · @l.TotalLoans loan(s)</div>
+                                    <div style="font-size:11px;color:var(--txt3);margin-top:2px;">
+                                        Loan: ₹@l.TotalLoanAmount.ToString("N0")
+                                        @if (l.TotalELAmount > 0)
+                                        {
+                                            <span style="margin-left:6px;">· EL: ₹@l.TotalELAmount.ToString("N0")</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div style="text-align:right;flex-shrink:0;">
+                                    <div class="lm-amt">₹@l.Outstanding.ToString("N0")</div>
+                                    @if (l.OverdueEMIs > 0)
+                                    {
+                                        <div class="overdue-tag">@l.OverdueEMIs overdue</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-st"><div class="ei">😅</div>No active loans!</div>
+                    }
+                </div>
+            </div>
+
+           
+            <div class="panel">
+                <div class="panel-head">
+                    <div class="ph-left">
+                        <div class="ph-icon phi-amb">⚠️</div>
+                        <div>
+                            <div class="panel-title">Incomplete Setup</div>
+                            <div class="panel-sub">Members with pending steps</div>
+                        </div>
+                    </div>
+                    <a asp-action="Index" class="va-link">View All →</a>
+                </div>
+                <div class="panel-body">
+                    @if (Model.IncompleteSetup.Any())
+                    {
+                        @foreach (var ic in Model.IncompleteSetup)
+                        {
+                            var inits = string.Concat(
+                            (ic.MemberFullName ?? "NA")
+                            .Trim()
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                            .Select(x => x.Length > 0 ? char.ToUpper(x[0]) : 'N')
+                            .Take(2)
+                            );
+                            <div class="ic-item">
+                                <div class="ic-av">@inits</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div class="ic-name">@ic.MemberFullName</div>
+                                    <div class="ic-code">@ic.MemberCode &nbsp;·&nbsp; @(ic.Mobile ?? "—")</div>
+                                    <div class="ic-steps">
+                                        <span class="step-tick @(ic.IsMemberCreated ? "st-done" : "st-pend")" title="Step 1: Member Created">①</span>
+                                        <span class="step-tick @(ic.HasBankAccount ? "st-done" : "st-pend")" title="Step 2: Bank Account">②</span>
+                                        <span class="step-tick @(ic.HasSecurityCheques ? "st-done" : "st-pend")" title="Step 3: Cheques">③</span>
+                                        <span style="font-size:10.5px;color:var(--txt3);margin-left:4px;">
+                                            Joined @ic.JoinDate.ToString("dd MMM yy")
+                                        </span>
+                                    </div>
+                                </div>
+                                <a asp-action="Edit" asp-route-id="@ic.Id" class="va-link" style="font-size:12px;color:var(--amb);">Edit →</a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-st"><div class="ei">😅</div>All members fully set up!</div>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+@section Scripts {
+    <script>
+       
+        (function(){
+            const labels = [@Html.Raw(string.Join(",", Model.MonthlyJoiners.Select(m => $"'{m.Month}'")))];
+            const data   = [@Html.Raw(string.Join(",", Model.MonthlyJoiners.Select(m => m.Count)))];
+            const ctx    = document.getElementById('joinChart');
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type:'bar',
+                data:{
+                    labels,
+                    datasets:[{
+                        label:'New Members',
+                        data,
+                        backgroundColor:[
+                            'rgba(14,165,233,.25)','rgba(99,102,241,.25)',
+                            'rgba(236,72,153,.25)','rgba(16,185,129,.25)',
+                            'rgba(245,158,11,.25)','rgba(139,92,246,.25)'
+                        ],
+                        borderColor:[
+                            '#0ea5e9','#6366f1','#ec4899',
+                            '#10b981','#f59e0b','#8b5cf6'
+                        ],
+                        borderWidth:2,borderRadius:8,borderSkipped:false
+                    }]
+                },
+                options:{
+                    responsive:true,maintainAspectRatio:false,
+                    plugins:{
+                        legend:{display:false},
+                        tooltip:{
+                            backgroundColor:'#fff',titleColor:'#0c1a2e',
+                            bodyColor:'#3d5a80',borderColor:'#e0f0ff',borderWidth:1,padding:10,
+                            callbacks:{label:c=>` ${c.parsed.y} members`}
+                        }
+                    },
+                    scales:{
+                        x:{ticks:{color:'#8ab0c8',font:{family:"'JetBrains Mono'",size:11}},grid:{color:'rgba(0,0,0,.03)'}},
+                        y:{
+                            ticks:{color:'#8ab0c8',font:{family:"'JetBrains Mono'",size:11},stepSize:1},
+                            grid:{color:'rgba(0,0,0,.03)'}
+                        }
+                    },
+                    animation:{duration:900,easing:'easeOutQuart'}
+                }
+            });
+        })();
+    </script>
+}

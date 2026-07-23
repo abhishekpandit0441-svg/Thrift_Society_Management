@@ -1,0 +1,273 @@
+﻿@model Tuple<
+Thrift_Society_Management_PVR_LTD_2026.Models.Loan_Model.LoanMaster,
+    Thrift_Society_Management_PVR_LTD_2026.Models.Bank_Account_Model.BankTransaction
+>
+
+@{
+    ViewData["Title"] = "Loan & Bank Transaction Details"; ViewBag.MemberCreated = true; ViewBag.GuarantorAdded = true;
+}
+@Html.Partial("_LoanAndBankTranssaction")
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="container mx-auto p-6 font-sans">
+
+   
+    <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200 mb-10">
+        <h2 class="text-2xl font-bold text-blue-700 mb-4 flex items-center">
+            <i class="fas fa-university mr-2"></i> Loan Summary
+        </h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <p class="font-semibold text-blue-800">Actual Loan</p>
+                <p class="text-lg font-bold">₹@Model.Item1.ActualLoan.ToString("N2")</p>
+            </div>
+
+            <div class="bg-yellow-50 p-4 rounded-lg">
+                <p class="font-semibold text-yellow-800">Total Payable</p>
+                <p class="text-lg font-bold">₹@Model.Item1.TotalPayable.ToString("N2")</p>
+            </div>
+
+            <div class="bg-green-50 p-4 rounded-lg">
+                <p class="font-semibold text-green-800">Total Paid</p>
+                <p class="text-lg font-bold">₹@Model.Item1.TotalPaid.ToString("N2")</p>
+            </div>
+
+            <div class="bg-red-50 p-4 rounded-lg">
+                <p class="font-semibold text-red-800">Remaining Balance</p>
+                <p class="text-lg font-bold">₹@Model.Item1.RemainingBalance.ToString("N2")</p>
+            </div>
+        </div>
+
+       
+        @{
+            var progress = Model.Item1.TotalPayable > 0
+            ? (Model.Item1.TotalPaid * 100 / Model.Item1.TotalPayable)
+            : 0;
+        }
+
+        <div class="mt-5">
+            <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                <span>Payment Progress</span>
+                <span>@progress.ToString("0")%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-emerald-500 h-2 rounded-full" style="width:@progress%"></div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="bg-white p-6 rounded-2xl shadow border border-gray-100 mb-12">
+
+      
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h3 class="text-xl font-bold text-gray-800">Loan Master Details</h3>
+                <p class="text-sm text-gray-600">
+                    Member:
+                    <strong>@Model.Item1.Member?.MemberFullName</strong>
+                    (<span class="font-mono">@Model.Item1.Member?.MemberCode</span>)
+                </p>
+            </div>
+
+            <div class="flex gap-2">
+                <span class="px-4 py-1 rounded-full text-sm font-bold
+                    @(Model.Item1.IsClosed ? "bg-gray-600 text-white" : "bg-emerald-100 text-emerald-800")">
+                    @(Model.Item1.IsClosed ? "Closed Loan" : "Active Loan")
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold
+                    @(ViewBag.IsBankTransferDone ? "bg-indigo-100 text-indigo-800" : "bg-yellow-100 text-yellow-800")">
+                    @(ViewBag.IsBankTransferDone ? "Bank Transfer Done" : "Transfer Pending")
+                </span>
+
+            </div>
+        </div>
+
+   
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div>
+                <p class="text-gray-500 text-sm">Loan ID</p>
+                <p class="font-bold">@Model.Item1.Id</p>
+            </div>
+
+            <div>
+                <p class="text-gray-500 text-sm">Loan Type</p>
+                <p class="font-semibold">@Model.Item1.LoanType</p>
+            </div>
+
+            <div>
+                <p class="text-gray-500 text-sm">Active</p>
+                <span class="px-3 py-1 rounded-full text-xs font-bold
+                    @(Model.Item1.IsActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800")">
+                    @(Model.Item1.IsActive ? "Yes" : "No")
+                </span>
+            </div>
+
+            <div>
+                <p class="text-gray-500 text-sm">Transaction Date</p>
+                <p class="font-semibold">
+                    @(Model.Item1.TranstionDate?.ToString("dd MMM yyyy") ?? "-")
+                </p>
+            </div>
+        </div>
+
+     
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div class="bg-slate-50 p-4 rounded-xl border">
+                <p class="text-xs uppercase font-bold text-gray-500">Loan Amount</p>
+                <p class="text-lg font-black">₹@Model.Item1.LoanAmount.ToString("N2")</p>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border">
+                <p class="text-xs uppercase font-bold text-gray-500">Interest Rate</p>
+                <p class="text-lg font-black text-blue-600">@Model.Item1.InterestRate %</p>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border">
+                <p class="text-xs uppercase font-bold text-gray-500">Duration</p>
+                <p class="text-lg font-black">@Model.Item1.DurationMonths Months</p>
+            </div>
+        </div>
+
+      
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div class="bg-emerald-50 p-4 rounded-xl border">
+                <p class="text-xs uppercase font-bold text-emerald-700">Monthly EMI</p>
+                <p class="text-xl font-black text-emerald-800">₹@Model.Item1.MonthlyEMI.ToString("N2")</p>
+            </div>
+
+            <div class="bg-indigo-50 p-4 rounded-xl border">
+                <p class="text-xs uppercase font-bold text-indigo-700">Total Interest</p>
+                <p class="text-xl font-black text-indigo-800">₹@Model.Item1.TotalInterest.ToString("N2")</p>
+            </div>
+
+            <div class="bg-rose-50 p-4 rounded-xl border">
+                <p class="text-xs uppercase font-bold text-rose-700">Total Payable</p>
+                <p class="text-xl font-black text-rose-800">₹@Model.Item1.TotalPayable.ToString("N2")</p>
+            </div>
+
+            <div class="bg-yellow-50 p-4 rounded-xl border">
+                <p class="text-xs uppercase font-bold text-yellow-700">Remaining</p>
+                <p class="text-xl font-black text-yellow-800">₹@Model.Item1.RemainingBalance.ToString("N2")</p>
+            </div>
+        </div>
+
+     
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div>
+                <p class="text-gray-500 text-sm">Total EMIs</p>
+                <p class="font-bold">@Model.Item1.TotalEMIs</p>
+            </div>
+
+            <div>
+                <p class="text-gray-500 text-sm">Paid EMIs</p>
+                <p class="font-bold text-green-700">@Model.Item1.PaidEMIs</p>
+            </div>
+
+            <div>
+                <p class="text-gray-500 text-sm">Pending EMIs</p>
+                <p class="font-bold text-red-700">@Model.Item1.PendingEMIs</p>
+            </div>
+
+            <div>
+                <p class="text-gray-500 text-sm">Status</p>
+                <span class="px-3 py-1 rounded-full text-xs font-bold
+                    @(Model.Item1.IsFullyPaid ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800")">
+                    @(Model.Item1.IsFullyPaid ? "Fully Paid" : "Running")
+                </span>
+            </div>
+        </div>
+    </div>
+
+ 
+    @if (Model.Item2 != null)
+    {
+        <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-6 flex items-center">
+                <i class="fas fa-receipt mr-2"></i> Bank Transaction Details
+            </h2>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                <div>
+                    <p class="text-gray-500">Transaction ID</p>
+                    <p class="font-bold">@Model.Item2.BankTransactionId</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Amount</p>
+                    <p class="font-bold text-green-700">₹@Model.Item2.Amount.ToString("N2")</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Date</p>
+                    <p>@Model.Item2.TransactionDate.ToString("dd MMM yyyy")</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Mode</p>
+                    <p>@Model.Item2.TransactionMode</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Type</p>
+                    <p>@Model.Item2.TransactionType</p>
+                </div>
+
+                <div>
+                    <p class="text-gray-500">Status</p>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold
+                            @(Model.Item2.IsDeleted ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800")">
+                        @(Model.Item2.IsDeleted ? "Deleted" : "Active")
+                    </span>
+                </div>
+            </div>
+
+            <div class="mt-6">
+
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 p-5 border border-indigo-100 shadow-md">
+
+                    <!-- Glow Effect -->
+                    <div class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-200 opacity-30 rounded-full blur-3xl"></div>
+
+                    <p class="text-[11px] font-black text-indigo-500 uppercase tracking-widest mb-2">
+                        Description
+                    </p>
+
+                    <p class="text-slate-700 text-sm leading-relaxed font-semibold">
+                        @(!string.IsNullOrWhiteSpace(Model.Item2.Description)
+                                            ? Model.Item2.Description
+                                            : "No description available")
+                </p>
+
+                </div>
+
+            </div>
+    </div>
+ }
+    <div class="mb-4">
+        <a asp-controller="Members" asp-action="MemberDashboard" asp-route-memberCode="@Model.Item1.Member?.MemberCode"
+           class="inline-flex items-center gap-2 bg-gray-800 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            Swal.fire({
+                title: '😄 Loan Distribution Transaction Saved!',
+                text: '@TempData["SuccessMessage"]',
+                icon: 'success',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#3b5bdb',
+            });
+        });
+    </script>
+}

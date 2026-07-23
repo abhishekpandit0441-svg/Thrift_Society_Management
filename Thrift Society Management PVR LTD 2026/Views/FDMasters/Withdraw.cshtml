@@ -1,0 +1,2159 @@
+﻿@model Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDMaster
+
+@{
+    ViewData["Title"] = "FD Withdrawal";
+    var req = ViewBag.ApprovedRequest as Thrift_Society_Management_PVR_LTD_2026.Models.FD_Master_Model.FDWithdrawalRequest;
+    decimal principal = (decimal)(ViewBag.PrincipalBalance ?? 0m);
+    decimal accrued = (decimal)(ViewBag.AccruedInterest ?? 0m);
+    decimal totalAvail = (decimal)(ViewBag.TotalAvailable ?? 0m);
+    decimal penPct = (decimal)(ViewBag.PenaltyPercent ?? 0m);
+    decimal estPenalty = (decimal)(ViewBag.EstimatedPenalty ?? 0m);
+    decimal estNet = (decimal)(ViewBag.EstimatedNet ?? 0m);
+    decimal reqAmt = (decimal)(ViewBag.RequestedAmount ?? 0m);
+    bool isEarly = (bool)(ViewBag.IsEarlyWithdrawal ?? false);
+    int daysLeft = (int)(ViewBag.DaysToMaturity ?? 0);
+    decimal compPct = (decimal)(ViewBag.CompletionPct ?? 0m);
+    int mElapsed = (int)(ViewBag.MonthsElapsed ?? 0);
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<style>
+    :root {
+        --bg: #f2f5fa;
+        --white: #ffffff;
+        --surface: #f7f9fc;
+        --border: #dde3ef;
+        --border2: #c8d1e3;
+        --teal: #0d9488;
+        --teal-d: rgba(13,148,136,.08);
+        --teal-m: rgba(13,148,136,.22);
+        --teal-g: linear-gradient(135deg,#0f766e,#14b8a6);
+        --blue: #1d4ed8;
+        --blue-d: rgba(29,78,216,.07);
+        --blue-m: rgba(29,78,216,.20);
+        --green: #16a34a;
+        --green-d: rgba(22,163,74,.07);
+        --green-m: rgba(22,163,74,.20);
+        --amber: #b45309;
+        --amber-d: rgba(180,83,9,.07);
+        --amber-m: rgba(180,83,9,.22);
+        --red: #dc2626;
+        --red-d: rgba(220,38,38,.07);
+        --red-m: rgba(220,38,38,.20);
+        --violet: #7c3aed;
+        --violet-d: rgba(124,58,237,.07);
+        --text: #0f172a;
+        --text-m: #475569;
+        --text-s: #94a3b8;
+        --sh-sm: 0 1px 4px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+        --sh: 0 4px 20px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+        --sh-lg: 0 12px 40px rgba(0,0,0,.10),0 4px 14px rgba(0,0,0,.05);
+        --r: 14px;
+        --mono: 'JetBrains Mono',monospace;
+        --sans: 'Outfit',sans-serif;
+        --serif: 'Playfair Display',serif;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0
+    }
+
+    body {
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh
+    }
+
+    /* ── LAYOUT ── */
+    .pw {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 32px 20px 80px
+    }
+
+    /* ── TOP NAV ── */
+    .tnav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 12px
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--text-m);
+        text-decoration: none;
+        padding: 9px 18px;
+        background: var(--white);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        transition: all .17s;
+        box-shadow: var(--sh-sm)
+    }
+
+        .back-btn:hover {
+            color: var(--teal);
+            border-color: var(--teal-m);
+            background: var(--teal-d)
+        }
+
+    .npills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap
+    }
+
+    .pill {
+        font-family: var(--mono);
+        font-size: .63rem;
+        font-weight: 600;
+        padding: 5px 13px;
+        border-radius: 100px;
+        letter-spacing: .04em;
+        text-transform: uppercase
+    }
+
+    .pill-teal {
+        background: var(--teal-d);
+        color: var(--teal);
+        border: 1px solid var(--teal-m)
+    }
+
+    .pill-red {
+        background: var(--red-d);
+        color: var(--red);
+        border: 1px solid var(--red-m)
+    }
+
+    .pill-amber {
+        background: var(--amber-d);
+        color: var(--amber);
+        border: 1px solid var(--amber-m)
+    }
+
+    .pill-green {
+        background: var(--green-d);
+        color: var(--green);
+        border: 1px solid var(--green-m)
+    }
+
+    .pill-blue {
+        background: var(--blue-d);
+        color: var(--blue);
+        border: 1px solid var(--blue-m)
+    }
+
+    /* ── PAGE TITLE ── */
+    .ptitle {
+        margin-bottom: 26px
+    }
+
+        .ptitle h1 {
+            font-family: var(--serif);
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -.02em;
+            line-height: 1.1
+        }
+
+            .ptitle h1 em {
+                font-style: italic;
+                color: var(--teal)
+            }
+
+        .ptitle p {
+            font-family: var(--mono);
+            font-size: .72rem;
+            color: var(--text-s);
+            margin-top: 7px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+            .ptitle p span {
+                color: var(--text-m)
+            }
+
+    /* ── MEMBER + FD HERO CARD ── */
+    .hero-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: var(--sh);
+        overflow: hidden;
+        margin-bottom: 20px;
+        position: relative
+    }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--teal-g)
+        }
+
+    .hc-inner {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: stretch
+    }
+
+    /* Avatar col */
+    .hc-av-col {
+        padding: 28px 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border-right: 1px solid var(--border)
+    }
+
+    .hc-photo {
+        width: 76px;
+        height: 76px;
+        border-radius: 16px;
+        object-fit: cover;
+        border: 2.5px solid var(--teal-m);
+        box-shadow: 0 6px 18px var(--teal-d)
+    }
+
+    .hc-photo-placeholder {
+        width: 76px;
+        height: 76px;
+        border-radius: 16px;
+        background: var(--teal-d);
+        border: 2px solid var(--teal-m);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--serif);
+        font-size: 1.8rem;
+        font-style: italic;
+        color: var(--teal)
+    }
+
+    .hc-fd-badge {
+        background: var(--teal-g);
+        color: white;
+        font-family: var(--mono);
+        font-size: .62rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 6px;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        white-space: nowrap
+    }
+
+    /* Info col */
+    .hc-info-col {
+        padding: 22px 28px
+    }
+
+    .hc-name {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -.02em;
+        margin-bottom: 8px
+    }
+
+    .hc-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 12px
+    }
+
+    .hc-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: var(--mono);
+        font-size: .66rem;
+        font-weight: 500;
+        color: var(--text-m);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 4px 10px;
+        border-radius: 7px
+    }
+
+        .hc-tag i {
+            color: var(--teal);
+            font-size: .7rem
+        }
+
+    /* Tenure progress */
+    .tenure-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 4px
+    }
+
+    .tenure-track {
+        flex: 1;
+        height: 6px;
+        background: var(--bg);
+        border-radius: 100px;
+        overflow: hidden
+    }
+
+    .tenure-fill {
+        height: 100%;
+        border-radius: 100px;
+        background: var(--teal-g);
+        transition: width .6s ease
+    }
+
+    .tenure-lbl {
+        font-family: var(--mono);
+        font-size: .67rem;
+        font-weight: 700;
+        color: var(--teal);
+        white-space: nowrap
+    }
+
+    /* Stats col */
+    .hc-stats-col {
+        padding: 22px 28px;
+        border-left: 1px solid var(--border);
+        min-width: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 9px
+    }
+
+    .hcs-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px
+    }
+
+    .hcs-lbl {
+        font-family: var(--mono);
+        font-size: .61rem;
+        font-weight: 500;
+        color: var(--text-s);
+        letter-spacing: .06em;
+        text-transform: uppercase
+    }
+
+    .hcs-val {
+        font-family: var(--mono);
+        font-size: .83rem;
+        font-weight: 700;
+        color: var(--text)
+    }
+
+        .hcs-val.teal {
+            color: var(--teal)
+        }
+
+        .hcs-val.green {
+            color: var(--green)
+        }
+
+        .hcs-val.red {
+            color: var(--red)
+        }
+
+        .hcs-val.amber {
+            color: var(--amber)
+        }
+
+        .hcs-val.blue {
+            color: var(--blue)
+        }
+
+    .hcs-div {
+        height: 1px;
+        background: var(--border)
+    }
+
+    @@media(max-width:760px) {
+        .hc-inner {
+            grid-template-columns: 1fr
+        }
+
+        .hc-av-col, .hc-stats-col {
+            border: none;
+            border-top: 1px solid var(--border)
+        }
+
+        .hc-stats-col {
+            min-width: unset
+        }
+    }
+
+    /* ── EARLY WARNING ── */
+    .early-warn {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        background: #fff8f3;
+        border: 1.5px solid var(--amber-m);
+        border-left: 4px solid var(--amber);
+        border-radius: var(--r);
+        padding: 16px 20px;
+        margin-bottom: 18px;
+        box-shadow: var(--sh-sm)
+    }
+
+    .ew-icon {
+        font-size: 1.4rem;
+        color: var(--amber);
+        flex-shrink: 0
+    }
+
+    .ew-title {
+        font-size: .8rem;
+        font-weight: 800;
+        color: var(--amber);
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        margin-bottom: 4px
+    }
+
+    .ew-body {
+        font-size: .84rem;
+        color: var(--text-m);
+        line-height: 1.55
+    }
+
+        .ew-body strong {
+            color: var(--amber);
+            font-weight: 700
+        }
+
+    /* Request info banner */
+    .req-banner {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #f0fdf9;
+        border: 1.5px solid var(--green-m);
+        border-left: 4px solid var(--green);
+        border-radius: var(--r);
+        padding: 14px 20px;
+        margin-bottom: 18px;
+        box-shadow: var(--sh-sm)
+    }
+
+    .rb-icon {
+        font-size: 1.2rem;
+        color: var(--green);
+        flex-shrink: 0
+    }
+
+    .rb-text {
+        font-size: .84rem;
+        color: var(--text-m);
+        font-weight: 500
+    }
+
+        .rb-text strong {
+            color: var(--green);
+            font-weight: 700
+        }
+
+    /* ── 4 BALANCE BOXES ── */
+    .bal-grid {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 14px;
+        margin-bottom: 20px
+    }
+
+    @@media(max-width:720px) {
+        .bal-grid {
+            grid-template-columns: 1fr 1fr
+        }
+    }
+
+    .bbox {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 20px 18px 16px;
+        box-shadow: var(--sh-sm);
+        transition: transform .17s,box-shadow .17s;
+        position: relative;
+        overflow: hidden
+    }
+
+        .bbox:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--sh)
+        }
+
+        .bbox::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px
+        }
+
+    .bb-teal::before {
+        background: var(--teal-g)
+    }
+
+    .bb-green::before {
+        background: linear-gradient(90deg,#16a34a,#4ade80)
+    }
+
+    .bb-amber::before {
+        background: linear-gradient(90deg,#b45309,#fbbf24)
+    }
+
+    .bb-red::before {
+        background: linear-gradient(90deg,#dc2626,#f87171)
+    }
+
+    .bbox-ico {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .95rem;
+        margin-bottom: 13px
+    }
+
+    .bb-teal .bbox-ico {
+        background: var(--teal-d);
+        color: var(--teal)
+    }
+
+    .bb-green .bbox-ico {
+        background: var(--green-d);
+        color: var(--green)
+    }
+
+    .bb-amber .bbox-ico {
+        background: var(--amber-d);
+        color: var(--amber)
+    }
+
+    .bb-red .bbox-ico {
+        background: var(--red-d);
+        color: var(--red)
+    }
+
+    .bbox-lbl {
+        font-family: var(--mono);
+        font-size: .6rem;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--text-s);
+        margin-bottom: 5px
+    }
+
+    .bbox-val {
+        font-size: 1.3rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -.02em
+    }
+
+    .bb-teal .bbox-val {
+        color: var(--teal)
+    }
+
+    .bb-green .bbox-val {
+        color: var(--green)
+    }
+
+    .bb-amber .bbox-val {
+        color: var(--amber)
+    }
+
+    .bb-red .bbox-val {
+        color: var(--red)
+    }
+
+    .bbox-sub {
+        font-size: .72rem;
+        color: var(--text-s);
+        margin-top: 5px;
+        font-weight: 500
+    }
+
+    /* ── SECTION CARD ── */
+    .sec-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        margin-bottom: 18px;
+        box-shadow: var(--sh-sm)
+    }
+
+    .sec-head {
+        padding: 16px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between
+    }
+
+    .sec-head-l {
+        display: flex;
+        align-items: center;
+        gap: 12px
+    }
+
+    .sec-step {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--teal-d);
+        border: 1px solid var(--teal-m);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-size: .7rem;
+        font-weight: 700;
+        color: var(--teal)
+    }
+
+    .sec-ttl {
+        font-size: .94rem;
+        font-weight: 700;
+        color: var(--text)
+    }
+
+    .badge {
+        font-family: var(--mono);
+        font-size: .62rem;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 100px;
+        letter-spacing: .06em;
+        text-transform: uppercase
+    }
+
+    .bdg-teal {
+        background: var(--teal-d);
+        color: var(--teal);
+        border: 1px solid var(--teal-m)
+    }
+
+    .bdg-green {
+        background: var(--green-d);
+        color: var(--green);
+        border: 1px solid var(--green-m)
+    }
+
+    .bdg-amber {
+        background: var(--amber-d);
+        color: var(--amber);
+        border: 1px solid var(--amber-m)
+    }
+
+    .bdg-red {
+        background: var(--red-d);
+        color: var(--red);
+        border: 1px solid var(--red-m)
+    }
+
+    .bdg-violet {
+        background: var(--violet-d);
+        color: var(--violet);
+        border: 1px solid rgba(124,58,237,.22)
+    }
+
+    .sec-body {
+        padding: 24px
+    }
+
+    /* ── FORM GRID ── */
+    .fg {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px
+    }
+
+    .s2 {
+        grid-column: span 2
+    }
+
+    @@media(max-width:580px) {
+        .fg {
+            grid-template-columns: 1fr
+        }
+
+        .s2 {
+            grid-column: span 1
+        }
+    }
+
+    /* ── FIELD ── */
+    .f-lbl {
+        display: block;
+        font-size: .76rem;
+        font-weight: 700;
+        color: var(--text-m);
+        letter-spacing: .01em;
+        margin-bottom: 7px
+    }
+
+    .req {
+        color: var(--red);
+        margin-left: 2px
+    }
+
+    .f-in, .f-sel, .f-ta {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--white);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: .88rem;
+        font-weight: 500;
+        outline: none;
+        transition: border-color .17s,box-shadow .17s;
+        appearance: none
+    }
+
+        .f-in::placeholder {
+            color: var(--text-s)
+        }
+
+        .f-in:focus, .f-sel:focus, .f-ta:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px var(--teal-d)
+        }
+
+        .f-in[readonly] {
+            background: var(--surface);
+            color: var(--text-m);
+            cursor: not-allowed
+        }
+
+    .f-sel {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 13px center;
+        padding-right: 36px
+    }
+
+    .field-error {
+        font-size: .72rem;
+        color: var(--red);
+        margin-top: 5px;
+        font-weight: 600;
+        display: block
+    }
+
+    /* ── BIG AMOUNT INPUT ── */
+    .amt-wrap {
+        position: relative;
+        margin-bottom: 16px
+    }
+
+    .amt-pre {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--mono);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--teal);
+        pointer-events: none;
+        z-index: 1
+    }
+
+    .amt-wrap .f-in {
+        padding-left: 32px;
+        font-family: var(--mono);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--teal);
+        border: 2px solid var(--teal-m);
+        background: #f0fdfb;
+        height: 58px
+    }
+
+        .amt-wrap .f-in:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 4px var(--teal-d);
+            background: #e8faf8
+        }
+
+        .amt-wrap .f-in.invalid {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px var(--red-d);
+            background: #fff8f8;
+            color: var(--red)
+        }
+
+    /* ── QUICK BUTTONS ── */
+    .qrow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px
+    }
+
+    .qbtn {
+        padding: 7px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: .69rem;
+        font-weight: 600;
+        border: 1.5px solid var(--border);
+        background: var(--white);
+        color: var(--text-m);
+        transition: all .17s
+    }
+
+        .qbtn:hover {
+            border-color: var(--teal-m);
+            color: var(--teal);
+            background: var(--teal-d)
+        }
+
+        .qbtn.full {
+            border-color: var(--teal-m);
+            color: var(--teal);
+            background: var(--teal-d)
+        }
+
+            .qbtn.full:hover {
+                background: rgba(13,148,136,.14)
+            }
+
+    /* ── LIVE CALC TILES ── */
+    .calc-strip {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 4px
+    }
+
+    .cs-ttl {
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--text-m);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px
+    }
+
+        .cs-ttl i {
+            color: var(--teal)
+        }
+
+    .ctiles {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 12px
+    }
+
+    @@media(max-width:640px) {
+        .ctiles {
+            grid-template-columns: 1fr 1fr
+        }
+    }
+
+    .ctile {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        text-align: center
+    }
+
+    .ctile-lbl {
+        font-family: var(--mono);
+        font-size: .59rem;
+        font-weight: 600;
+        color: var(--text-s);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        margin-bottom: 6px
+    }
+
+    .ctile-val {
+        font-family: var(--mono);
+        font-size: .95rem;
+        font-weight: 700;
+        color: var(--text)
+    }
+
+        .ctile-val.teal {
+            color: var(--teal)
+        }
+
+        .ctile-val.green {
+            color: var(--green)
+        }
+
+        .ctile-val.red {
+            color: var(--red)
+        }
+
+        .ctile-val.amber {
+            color: var(--amber)
+        }
+
+        .ctile-val.blue {
+            color: var(--blue)
+        }
+
+    /* valid / invalid indicator */
+    .amt-indicator {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 9px;
+        font-size: .82rem;
+        font-weight: 600;
+        margin-bottom: 4px
+    }
+
+        .amt-indicator.valid {
+            display: flex;
+            background: #f0fdf9;
+            border: 1.5px solid var(--green-m);
+            color: var(--green)
+        }
+
+        .amt-indicator.invalid {
+            display: flex;
+            background: #fff8f8;
+            border: 1.5px solid var(--red-m);
+            color: var(--red)
+        }
+
+    /* ── MODE SECTION ── */
+    .mode-sec {
+        display: none;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 20px 22px;
+        margin-top: 14px;
+        animation: fadeUp .2s ease
+    }
+
+    @@keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(-5px)
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0)
+        }
+    }
+
+    .mode-sec-ttl {
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--text-m);
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px
+    }
+
+        .mode-sec-ttl i {
+            color: var(--teal)
+        }
+
+    /* ── FORM FOOTER ── */
+    .form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 20px 24px;
+        background: var(--surface);
+        border-top: 1px solid var(--border)
+    }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 11px 22px;
+        border-radius: 10px;
+        border: 1.5px solid var(--border);
+        background: var(--white);
+        color: var(--text-m);
+        font-family: var(--sans);
+        font-size: .87rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all .17s;
+        box-shadow: var(--sh-sm)
+    }
+
+        .btn-cancel:hover {
+            color: var(--text);
+            border-color: var(--border2);
+            box-shadow: var(--sh)
+        }
+
+    .btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 30px;
+        border-radius: 10px;
+        border: none;
+        background: var(--teal-g);
+        color: white;
+        font-family: var(--sans);
+        font-size: .9rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all .17s;
+        box-shadow: 0 4px 16px var(--teal-m)
+    }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px var(--teal-m);
+            filter: brightness(1.07)
+        }
+
+        .btn-submit:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none
+        }
+</style>
+
+<div class="pw">
+
+    <!-- ── TOP NAV ── -->
+    <div class="tnav">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="back-btn">
+            <i class="bi bi-arrow-left"></i> Back to FD Details
+        </a>
+        <div class="npills">
+            @if (isEarly)
+            {
+                <span class="pill pill-red"><i class="bi bi-clock-history"></i> Early Withdrawal</span>
+                <span class="pill pill-amber"><i class="bi bi-exclamation-triangle"></i> @daysLeft Days to Maturity</span>
+            }
+            else
+            {
+                <span class="pill pill-green"><i class="bi bi-check-circle-fill"></i> Matured</span>
+            }
+            <span class="pill pill-teal"><i class="bi bi-bank"></i> FD #@Model.FDNumber</span>
+        </div>
+    </div>
+
+    <!-- ── PAGE TITLE ── -->
+    <div class="ptitle">
+        <h1>FD <em>Withdrawal</em></h1>
+        <p>
+            <span><i class="bi bi-hash"></i> @Model.FDNumber</span>
+            <span>·</span>
+            <span><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("dd MMM yyyy")</span>
+            <span>·</span>
+            <span><i class="bi bi-graph-up"></i> @Model.InterestRate%  @Model.InterestCalculation p.a.</span>
+        </p>
+    </div>
+
+    <!-- ── MEMBER + FD HERO CARD ── -->
+    <div class="hero-card">
+        <div class="hc-inner">
+
+            <!-- Photo + FD Number -->
+            <div class="hc-av-col">
+                @if (!string.IsNullOrEmpty(Model.Member?.PhotoPath))
+                {
+                    <img src="@Url.Content(Model.Member.PhotoPath)"
+                         class="hc-photo" alt="Member Photo" />
+                }
+                else
+                {
+                    <div class="hc-photo-placeholder">
+                        @(Model.Member?.MemberFullName?.Substring(0, 1).ToUpper() ?? "M")
+                    </div>
+                }
+                <span class="hc-fd-badge">FD Active</span>
+            </div>
+
+            <!-- Member Info -->
+            <div class="hc-info-col">
+                <div class="hc-name">@Model.Member?.MemberFullName</div>
+                <div class="hc-tags">
+                    <span class="hc-tag"><i class="bi bi-person-badge"></i> @Model.Member?.MemberCode</span>
+                    <span class="hc-tag"><i class="bi bi-credit-card-2-front"></i> @Model.Member?.AadharNumber</span>
+                    <span class="hc-tag"><i class="bi bi-telephone"></i> @Model.Member?.MobileNumber</span>
+                    <span class="hc-tag"><i class="bi bi-calendar-event"></i> Since @Model.StartDate.ToString("dd MMM yyyy")</span>
+                    <span class="hc-tag"><i class="bi bi-calendar-check"></i> Matures @(Model.MaturityDate?.ToString("dd MMM yyyy") ?? "-")</span>
+                    <span class="hc-tag"><i class="bi bi-clock"></i> @Model.TenureMonths Month Tenure</span>
+                    <span class="hc-tag"><i class="bi bi-arrow-repeat"></i> @Model.InterestFrequency Compounding</span>
+                </div>
+                <div class="tenure-bar-row">
+                    <div class="tenure-track">
+                        <div class="tenure-fill" style="width:@compPct%"></div>
+                    </div>
+                    <span class="tenure-lbl">@mElapsed / @Model.TenureMonths months (@compPct%)</span>
+                </div>
+            </div>
+
+            <!-- FD Balance Stats -->
+            <div class="hc-stats-col">
+                <div class="hcs-row">
+                    <span class="hcs-lbl">Principal (Original)</span>
+                    <span class="hcs-val blue">₹@Model.PrincipalAmount.ToString("N0")</span>
+                </div>
+                <div class="hcs-div"></div>
+                <div class="hcs-row">
+                    <span class="hcs-lbl">Current Balance</span>
+                    <span class="hcs-val teal">₹@principal.ToString("N0")</span>
+                </div>
+                <div class="hcs-div"></div>
+                <div class="hcs-row">
+                    <span class="hcs-lbl">Accrued Interest</span>
+                    <span class="hcs-val green">₹@accrued.ToString("N0")</span>
+                </div>
+                <div class="hcs-div"></div>
+                <div class="hcs-row">
+                    <span class="hcs-lbl">Total Available</span>
+                    <span class="hcs-val amber">₹@totalAvail.ToString("N0")</span>
+                </div>
+                <div class="hcs-div"></div>
+                <div class="hcs-row">
+                    <span class="hcs-lbl">Penalty Rate</span>
+                    <span class="hcs-val @(penPct > 0 ? "red" : "green")">
+                        @(penPct > 0 ? $"{penPct:N2}%" : "None")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── APPROVED REQUEST BANNER ── -->
+    @if (req != null)
+    {
+        <div class="req-banner">
+            <i class="bi bi-check-circle-fill rb-icon"></i>
+            <div class="rb-text">
+                Approved Withdrawal Request <strong>#@req.Id</strong> —
+                Requested Amount: <strong>₹@req.RequestAmount.ToString("N2")</strong> —
+                Approved on: <strong>@(req.ApprovedAt?.ToString("dd MMM yyyy") ?? "—")</strong> —
+                By: <strong>@(req.ActionBy ?? "—")</strong>
+            </div>
+        </div>
+    }
+
+    <!-- ── EARLY WITHDRAWAL WARNING ── -->
+    @if (isEarly && penPct > 0)
+    {
+        <div class="early-warn">
+            <i class="bi bi-exclamation-triangle-fill ew-icon"></i>
+            <div>
+                <div class="ew-title">Early Withdrawal — Penalty Applies</div>
+                <div class="ew-body">
+                    This FD matures in <strong>@daysLeft days</strong> on <strong>@Model.MaturityDate?.ToString("dd MMM yyyy")</strong>.
+                    An early withdrawal penalty of <strong>@penPct.ToString("N2")%</strong> will be deducted from the withdrawal amount.
+                    You have completed <strong>@mElapsed of @Model.TenureMonths months</strong> (@compPct%).
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- ── 4 BALANCE BOXES ── -->
+    <div class="bal-grid">
+        <div class="bbox bb-teal">
+            <div class="bbox-ico"><i class="bi bi-bank"></i></div>
+            <div class="bbox-lbl">Principal Balance</div>
+            <div class="bbox-val">₹@principal.ToString("N0")</div>
+            <div class="bbox-sub">Current FD principal</div>
+        </div>
+        <div class="bbox bb-green">
+            <div class="bbox-ico"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="bbox-lbl">Accrued Interest</div>
+            <div class="bbox-val">₹@accrued.ToString("N2")</div>
+            <div class="bbox-sub">Earned up to today</div>
+        </div>
+        <div class="bbox bb-amber">
+            <div class="bbox-ico"><i class="bi bi-wallet2"></i></div>
+            <div class="bbox-lbl">Total Withdrawable</div>
+            <div class="bbox-val">₹@totalAvail.ToString("N2")</div>
+            <div class="bbox-sub">Principal + Interest</div>
+        </div>
+        <div class="bbox bb-red">
+            <div class="bbox-ico"><i class="bi bi-shield-exclamation"></i></div>
+            <div class="bbox-lbl">Penalty Rate</div>
+            <div class="bbox-val">@(penPct > 0 ? $"{penPct:N2}%" : "0%")</div>
+            <div class="bbox-sub">@(isEarly ? "Early withdrawal" : "No penalty")</div>
+        </div>
+    </div>
+
+    <!-- ── FORM ── -->
+    <form asp-action="Withdraw" asp-route-id="@Model.Id" method="post" id="withdrawForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="requestId" value="@(req?.Id ?? 0)" />
+
+        <!-- STEP 1 — WITHDRAWAL AMOUNT -->
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-head-l">
+                    <div class="sec-step">01</div>
+                    <span class="sec-ttl">Withdrawal Amount</span>
+                </div>
+                <span class="badge bdg-teal">Max: ₹@totalAvail.ToString("N2")</span>
+            </div>
+            <div class="sec-body">
+
+                <label class="f-lbl">Amount to Withdraw <span class="req">*</span></label>
+                <div style="color:#b91c1c; font-size:13px; font-weight:600; margin-bottom:6px;">
+                    ⚠ Please check the withdrawal amount carefully before submitting.
+                    Incorrect amount cannot be modified after processing.& Click Full Withdraw Amount
+                </div>
+                <div class="amt-wrap">
+                    <span class="amt-pre">₹</span>
+                    <input type="number" name="amount" id="amountInput"
+                           class="f-in" step="0.01" min="1" max="@totalAvail.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                           placeholder="0.00"
+                           value="@reqAmt.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                           required />
+                </div>
+
+                <!-- Quick-fill buttons -->
+                <div class="qrow">
+                    <button type="button" class="qbtn" onclick="setAmt(@(principal.ToString(System.Globalization.CultureInfo.InvariantCulture)), false)">
+                        Principal Only — ₹@principal.ToString("N0")
+                    </button>
+                    <button type="button" class="qbtn" onclick="setAmt(@(accrued.ToString(System.Globalization.CultureInfo.InvariantCulture)), false)">
+                        Interest Only — ₹@accrued.ToString("N2")
+                    </button>
+                    <button type="button" class="qbtn full" onclick="setAmt(@(totalAvail.ToString(System.Globalization.CultureInfo.InvariantCulture)), true)">
+                        <i class="bi bi-check-all"></i> Full Withdrawal — ₹@totalAvail.ToString("N2")
+                    </button>
+                </div>
+
+                <!-- Amount indicator -->
+                <div class="amt-indicator" id="amtIndicator"></div>
+
+                <!-- Live calculation strip -->
+                <div class="calc-strip">
+                    <div class="cs-ttl"><i class="bi bi-calculator"></i> Live Withdrawal Breakdown</div>
+                    <div class="ctiles">
+                        <div class="ctile">
+                            <div class="ctile-lbl">Gross Amount</div>
+                            <div class="ctile-val teal" id="tile-gross">₹0.00</div>
+                        </div>
+                        <div class="ctile">
+                            <div class="ctile-lbl">Interest Portion</div>
+                            <div class="ctile-val green" id="tile-int">₹0.00</div>
+                        </div>
+                        <div class="ctile">
+                            <div class="ctile-lbl">Principal Portion</div>
+                            <div class="ctile-val blue" id="tile-prin">₹0.00</div>
+                        </div>
+                        <div class="ctile">
+                            <div class="ctile-lbl">Penalty (@penPct.ToString("N2")%)</div>
+                            <div class="ctile-val red" id="tile-pen">₹0.00</div>
+                        </div>
+                        <div class="ctile" style="grid-column:span 2;background:var(--teal-d);border-color:var(--teal-m)">
+                            <div class="ctile-lbl" style="color:var(--teal)">Net Payout</div>
+                            <div class="ctile-val teal" id="tile-net" style="font-size:1.1rem">₹0.00</div>
+                        </div>
+                        <div class="ctile" style="grid-column:span 2">
+                            <div class="ctile-lbl">Remaining FD Balance</div>
+                            <div class="ctile-val amber" id="tile-rem">₹@totalAvail.ToString("N2")</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- STEP 2 — PAYMENT METHOD -->
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-head-l">
+                    <div class="sec-step">02</div>
+                    <span class="sec-ttl">Payment Method</span>
+                </div>
+                <span class="badge bdg-violet">Required</span>
+            </div>
+            <div class="sec-body">
+                <div>
+                    <label class="f-lbl">Select Mode <span class="req">*</span></label>
+                    <select name="mode" id="modeSelect" class="f-sel" required>
+                        <option value="1">💵 Cash</option>
+                        <option value="2">📱 UPI / Online Transfer</option>
+                        <option value="3">🏦 Bank Transfer (NEFT / IMPS)</option>
+                        <option value="4">📃 Cheque</option>
+                    </select>
+                </div>
+
+                <!-- Bank accounts section -->
+                <div id="bankSection" class="mode-sec">
+                    <div class="mode-sec-ttl"><i class="bi bi-bank2"></i> Bank Account Details</div>
+                    <div class="fg">
+                        <div>
+                            <label class="f-lbl">Credit To (Destination Account) <span class="req">*</span></label>
+                            <select name="toLeaderId" class="f-sel">
+                                <option value="">— Select Leader Account —</option>
+                                @if (ViewData["LeaderAccounts"] is SelectList leaderList)
+                                {
+                                    foreach (var item in leaderList)
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
+                                }
+                            </select>
+
+                            <span id="toBankErr" class="field-error" style="display:none">
+                                Please select a destination bank account.
+                            </span>
+                        </div>
+                        <div>
+                            <label class="f-lbl">Debit From (Source Account — Optional)</label>
+                            <select name="fromBankAccountId" class="f-sel">
+                                <option value="">— Select Bank Account —</option>
+                                @if (ViewData["MemberBankAccounts"] is SelectList bankList)
+                                {
+                                    foreach (var item in bankList)
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
+                                }
+                            </select>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPI section -->
+                <div id="upiSection" class="mode-sec">
+                    <div class="mode-sec-ttl"><i class="bi bi-phone-fill"></i> UPI Details</div>
+                    <div class="fg">
+                        <div>
+                            <label class="f-lbl">Member UPI ID</label>
+                            <input type="text" class="f-in" placeholder="member@upi" />
+                        </div>
+                        <div>
+                            <label class="f-lbl">UTR / Reference Number</label>
+                            <input type="text" class="f-in" placeholder="12-digit UTR number" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cheque section -->
+                <div id="chequeSection" class="mode-sec">
+                    <div class="mode-sec-ttl"><i class="bi bi-file-earmark-text-fill"></i> Cheque Details</div>
+                    <div class="fg">
+                        <div>
+                            <label class="f-lbl">Cheque Number</label>
+                            <input type="text" class="f-in" placeholder="Cheque number" />
+                        </div>
+                        <div>
+                            <label class="f-lbl">Issue Date</label>
+                            <input type="date" class="f-in" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="s2">
+                            <label class="f-lbl">Issuing Bank</label>
+                            <input type="text" class="f-in" placeholder="Bank name on cheque" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3 — REMARKS -->
+        <div class="sec-card">
+            <div class="sec-head">
+                <div class="sec-head-l">
+                    <div class="sec-step">03</div>
+                    <span class="sec-ttl">Notes &amp; Remarks</span>
+                </div>
+                <span class="badge bdg-green">Optional</span>
+            </div>
+            <div class="sec-body">
+                <div>
+                    <label class="f-lbl">Reason / Notes</label>
+                    <textarea class="f-in f-ta" rows="2"
+                              placeholder="Add any notes or reason for withdrawal...">@req?.Reason</textarea>
+                </div>
+            </div>
+
+            <!-- FORM FOOTER -->
+            <div class="form-footer">
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn-cancel">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+                <button type="button" id="submitBtn" class="btn-submit" disabled>
+                    <i class="bi bi-arrow-up-right-circle"></i> Process Withdrawal
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@section Scripts {
+    <script>
+        (function () {
+            // Constants from server
+            const PRINCIPAL   = @principal.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const ACCRUED     = @accrued.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const TOTAL       = @totalAvail.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const PEN_PCT     = @penPct.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            const IS_EARLY    = @isEarly.ToString().ToLower();
+
+            // DOM refs
+            const amtEl      = document.getElementById('amountInput');
+            const modeEl     = document.getElementById('modeSelect');
+            const submitBtn  = document.getElementById('submitBtn');
+            const indicator  = document.getElementById('amtIndicator');
+            const toBankErr  = document.getElementById('toBankErr');
+            const toBankEl   = document.getElementById('toBankId');
+
+            const tGross = document.getElementById('tile-gross');
+            const tInt   = document.getElementById('tile-int');
+            const tPrin  = document.getElementById('tile-prin');
+            const tPen   = document.getElementById('tile-pen');
+            const tNet   = document.getElementById('tile-net');
+            const tRem   = document.getElementById('tile-rem');
+
+            const fmt = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            window.setAmt = function (amt, isFull) {
+                amtEl.value = Math.min(parseFloat(amt), TOTAL).toFixed(2);
+                calc();
+            };
+
+            function calc() {
+                const raw = parseFloat(amtEl.value) || 0;
+                const v   = Math.min(raw, TOTAL);
+                const valid = raw > 0 && raw <= TOTAL;
+
+                // Indicator
+                indicator.className = 'amt-indicator';
+                indicator.innerHTML = '';
+                amtEl.classList.remove('invalid');
+
+                if (raw > TOTAL) {
+                    indicator.className = 'amt-indicator invalid';
+                    indicator.innerHTML = '<i class="bi bi-x-circle-fill"></i>&nbsp; Amount exceeds available balance of ' + fmt(TOTAL);
+                    amtEl.classList.add('invalid');
+                } else if (raw > 0) {
+                    indicator.className = 'amt-indicator valid';
+                    indicator.innerHTML = '<i class="bi bi-check-circle-fill"></i>&nbsp; Valid amount';
+                }
+
+                // Breakdown
+                const intPortion  = Math.min(v, ACCRUED);
+                const prinPortion = Math.min(v - intPortion, PRINCIPAL);
+                const penalty     = Math.round(v * PEN_PCT / 100 * 100) / 100;
+                const net         = Math.round((v - penalty) * 100) / 100;
+                const remaining   = Math.max(0, TOTAL - v);
+
+                tGross.textContent = fmt(v);
+                tInt.textContent   = fmt(intPortion);
+                tPrin.textContent  = fmt(prinPortion);
+                tPen.textContent   = fmt(penalty);
+                tNet.textContent   = fmt(net);
+                tRem.textContent   = fmt(remaining);
+
+                // Enable/disable submit
+                updateSubmitState(valid);
+            }
+
+            function updateSubmitState(amtValid) {
+                const mode = modeEl.value;
+                const isBankTransfer = mode === '3';
+                const bankOk = !isBankTransfer || (toBankEl && toBankEl.value !== '');
+                submitBtn.disabled = !(amtValid && bankOk);
+                if (toBankErr) toBankErr.style.display = (isBankTransfer && !bankOk && amtValid) ? 'block' : 'none';
+            }
+
+            // Mode toggle
+            modeEl.addEventListener('change', function () {
+                ['bankSection','upiSection','chequeSection'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.style.display = 'none';
+                });
+                if (this.value === '3') document.getElementById('bankSection').style.display = 'block';
+                else if (this.value === '2') { const u = document.getElementById('upiSection'); if(u) u.style.display='block'; }
+                else if (this.value === '4') { const c = document.getElementById('chequeSection'); if(c) c.style.display='block'; }
+                const raw = parseFloat(amtEl.value) || 0;
+                updateSubmitState(raw > 0 && raw <= TOTAL);
+            });
+
+            if (toBankEl) toBankEl.addEventListener('change', () => {
+                const raw = parseFloat(amtEl.value) || 0;
+                updateSubmitState(raw > 0 && raw <= TOTAL);
+            });
+
+            amtEl.addEventListener('input', calc);
+
+            // Confirm modal on submit click
+            document.getElementById('submitBtn').addEventListener('click', function (e) {
+                e.preventDefault();
+                const v        = parseFloat(amtEl.value) || 0;
+                if (v <= 0 || v > TOTAL) { calc(); return; }
+
+                const intPor   = Math.min(v, ACCRUED);
+                const prinPor  = Math.min(v - intPor, PRINCIPAL);
+                const penalty  = Math.round(v * PEN_PCT / 100 * 100) / 100;
+                const net      = Math.round((v - penalty) * 100) / 100;
+                const modeText = modeEl.options[modeEl.selectedIndex]?.text || '—';
+                const toBank   = toBankEl?.options[toBankEl.selectedIndex]?.text || '—';
+
+                Swal.fire({
+                    title: '<span style="font-family:Playfair Display,serif;font-size:1.3rem">Confirm FD Withdrawal</span>',
+                    icon: 'warning',
+                    width: 700,
+                    html: `
+                    <div style="font-family:Outfit,sans-serif;font-size:13.5px;text-align:left">
+                        <div style="background:#f0fdfb;border:1px solid rgba(13,148,136,.25);border-radius:10px;padding:14px 18px;margin-bottom:14px">
+                            <div style="font-size:.72rem;font-weight:700;color:#0d9488;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Member Details</div>
+                            <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:#64748b">Member</span><span style="font-weight:700;color:#0f172a">@Model.Member?.MemberFullName</span></div>
+                            <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:#64748b">FD Number</span><span style="font-weight:700;font-family:JetBrains Mono,monospace;color:#0d9488">@Model.FDNumber</span></div>
+                        </div>
+                        <div style="background:#fafafa;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:14px">
+                            <div style="font-size:.72rem;font-weight:700;color:#475569;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Withdrawal Breakdown</div>
+                            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9"><span style="color:#64748b">Withdrawal Amount</span><span style="font-weight:700;color:#0d9488;font-family:JetBrains Mono,monospace;font-size:1.05em">${fmt(v)}</span></div>
+                            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9"><span style="color:#64748b">Interest Portion</span><span style="font-weight:600;color:#16a34a;font-family:JetBrains Mono,monospace">${fmt(intPor)}</span></div>
+                            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9"><span style="color:#64748b">Principal Portion</span><span style="font-weight:600;color:#1d4ed8;font-family:JetBrains Mono,monospace">${fmt(prinPor)}</span></div>
+                            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9"><span style="color:#64748b">Penalty (${PEN_PCT}%)</span><span style="font-weight:700;color:#dc2626;font-family:JetBrains Mono,monospace">${fmt(penalty)}</span></div>
+                            <div style="display:flex;justify-content:space-between;padding:8px 0;background:rgba(13,148,136,.06);padding:8px 10px;border-radius:7px;margin-top:6px"><span style="font-weight:700;color:#0f172a">Net Payout</span><span style="font-weight:800;color:#0d9488;font-family:JetBrains Mono,monospace;font-size:1.1em">${fmt(net)}</span></div>
+                        </div>
+                        <div style="background:#fafafa;border:1px solid #e2e8f0;border-radius:10px;padding:12px 18px;margin-bottom:8px">
+                            <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:#64748b">Payment Mode</span><span style="font-weight:700;color:#7c3aed">${modeText}</span></div>
+                            ${modeEl.value === '3' ? `<div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:#64748b">Credit To</span><span style="font-weight:600;color:#0f172a">${toBank}</span></div>` : ''}
+                        </div>
+                        <p style="color:#b45309;font-weight:600;font-size:.82rem;text-align:center;margin-top:8px">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            This action is irreversible. Interest & penalty are recalculated server-side.
+                        </p>
+                    </div>`,
+                    showCancelButton: true,
+                    confirmButtonText: '✓ Yes, Process Withdrawal',
+                    cancelButtonText: 'Go Back',
+                    confirmButtonColor: '#0d9488',
+                    cancelButtonColor: '#94a3b8',
+                    reverseButtons: true
+                }).then(r => {
+                    if (r.isConfirmed) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Processing...';
+                        document.getElementById('withdrawForm').submit();
+                    }
+                });
+            });
+
+            // Init
+            calc();
+        })();
+    </script>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@* 
+@model ERP_Drift_Society.Models.FD_Master_Model.FDMaster
+
+@{
+    ViewData["Title"] = "FD Partial Withdrawal";
+    ViewBag.StepFDSelected = true;
+    ViewBag.StepBankDone = false;
+    ViewBag.StepConfirmDone = false;
+
+}
+
+@await Html.PartialAsync("_FDWithdrawBankAccountTransfer", Model)
+
+<div class="max-w-4xl mx-auto my-10 p-8 bg-white shadow-xl rounded-lg border border-gray-100">
+    <h1 class="text-3xl font-extrabold mb-6 text-gray-800 border-b pb-3"> FD Partial / Early Withdrawal</h1>
+
+    <div class="mb-6 p-5 bg-blue-50 border-l-4 border-blue-500 rounded-lg shadow-sm">
+        <h3 class="text-lg font-bold mb-3 text-blue-800">Fixed Deposit Details: <span class="text-blue-600">@Model.FDNumber</span></h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+            <p class="text-gray-700 flex items-center gap-3">
+               
+                <img src="@(!string.IsNullOrEmpty(Model.Member.PhotoPath)
+                                       ? Url.Content(Model.Member.PhotoPath)
+                                       : "/images/default-user.png")"
+                     class="w-16 h-16 rounded-full border-4 border-white shadow-lg object-cover" />
+            </p>
+
+            <p class="text-gray-700"><strong class="font-medium">Member Code:</strong> <span class="font-bold">@Model.Member.MemberCode</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Member Name:</strong> <span class="font-bold">@Model.Member.MemberFullName</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Member Adhar No:</strong>  <span class="font-bold">@Model.Member.AadharNumber</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Member Moblie No:</strong>  <span class="font-bold">@Model.Member.MobileNumber</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Start Date:</strong> @Model.StartDate.ToString("dd-MMM-yyyy")</p>
+            <p class="text-gray-700"><strong class="font-medium">Maturity Date:</strong> @(Model.MaturityDate?.ToString("dd-MMM-yyyy") ?? "-")</p>
+            <p class="text-gray-700"><strong class="font-medium">Principal (Original):</strong> <span class="font-semibold text-gray-900">₹@Model.PrincipalAmount.ToString("N2")</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Current Balance:</strong> <span class="font-semibold text-indigo-600">₹@((Model.CurrentBalance ?? Model.PrincipalAmount).ToString("N2"))</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Accrued Interest:</strong> <span class="font-semibold text-yellow-600">₹@((Model.AccruedInterest ?? 0m).ToString("N2"))</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Total Amount:</strong> <span class="font-semibold text-green-600">₹@((Model.MaturityAmount ?? 0m).ToString("N2"))</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Interest Rate:</strong> @Model.InterestRate.ToString("N2")% (@Model.InterestCalculation.ToString())</p>
+            <p class="text-gray-700"><strong class="font-medium">Early Withdrawal Penalty:</strong> <span class="font-semibold text-red-600">@((Model.EarlyWithdrawalPenaltyPercent?.ToString("N2") ?? "0.00"))%</span></p>
+        </div>
+    </div>
+
+    <form asp-action="Withdraw" method="post" asp-route-id="@Model.Id" class="space-y-6">
+        @Html.AntiForgeryToken()
+
+        <div class="pb-4 border-b border-gray-200">
+            <label for="amount" class="block text-lg font-bold text-gray-700 mb-2">
+                Withdrawal Amount (₹)
+            </label>
+
+            <input id="amount" name="amount" type="text" required
+                   class="mt-1 block w-full border-2 border-gray-300 rounded-lg px-4 py-3
+                  focus:border-blue-500 focus:ring-blue-500 text-xl"
+                   placeholder="Enter amount to withdraw"
+                   oninput="formatAmount(this)" />
+
+            <span id="amountError"
+                  class="mt-2 text-base text-red-600 font-medium hidden">
+                Error: Amount exceeds available balance (Principal + Accrued Interest).
+            </span>
+            <script>
+                function formatAmount(input) {
+                    
+                    let value = input.value.replace(/,/g, '').replace(/[^0-9.]/g, '');
+
+                    if (value === '') {
+                        input.value = '';
+                        return;
+                    }
+
+                    let parts = value.split('.');
+                    parts[0] = Number(parts[0]).toLocaleString('en-IN');
+
+                    input.value = parts.join('.');
+                }
+            </script>
+
+        </div>
+
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-5 bg-green-50 rounded-lg border border-green-200 flex flex-col justify-between">
+                <p class="text-sm font-medium text-green-700">Available Principal</p>
+                <p id="availablePrincipal" class="text-2xl font-extrabold text-green-900 mt-1">₹@((Model.CurrentBalance ?? Model.PrincipalAmount).ToString("N2"))</p>
+            </div>
+            <div class="p-5 bg-yellow-50 rounded-lg border border-yellow-200 flex flex-col justify-between">
+                <p class="text-sm font-medium text-yellow-700">Available Accrued Interest</p>
+                <p id="availableInterest" class="text-2xl font-extrabold text-yellow-900 mt-1">₹@((Model.AccruedInterest ?? 0m).ToString("N2"))</p>
+            </div>
+            <div class="p-4 bg-green-50 border-l-4 border-green-500 rounded-lg mb-4">
+                <div class="text-sm text-gray-600">FD Running Balance</div>
+                <div class="text-2xl font-bold text-green-700">
+                    ₹ @(((decimal)ViewBag.CurrentWithdrawBalance).ToString("N2"))
+                </div>
+            </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-6">
+            <div class="p-4 bg-red-50 rounded-lg border border-red-300 text-center">
+                <p class="text-sm text-red-700 font-medium">Estimated Penalty</p>
+                <p id="estPenalty" class="text-xl font-bold text-red-600 mt-1">₹0.00</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg border border-gray-300 text-center">
+                <p class="text-sm text-gray-700 font-medium">Gross Payout</p>
+                <p id="estGross" class="text-xl font-bold text-gray-800 mt-1">₹0.00</p>
+            </div>
+            <div class="p-4 bg-lime-50 rounded-lg border-2 border-lime-400 text-center">
+                <p class="text-sm text-lime-700 font-medium">Estimated Net Payout</p>
+                <p id="estNet" class="text-2xl font-extrabold text-lime-800 mt-1">₹0.00</p>
+            </div>
+        </div>
+
+
+
+
+
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Payment Mode</label>
+                <select id="mode" name="mode" class="w-full border border-gray-300 rounded-lg py-2 px-3">
+                    <option value="1" selected>Cash</option>
+                    <option value="2">UPI</option>
+                    <option value="3">Bank Transfer</option>
+                    <option value="4">Cheque</option>
+                </select>
+            </div>
+
+             <div id="bankSelectors" class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Credit To (Destination Bank Account)</label>
+                    <select id="toBankAccountId" name="toBankAccountId" class="w-full border border-gray-300 rounded-lg py-2 px-3">
+                        <option value="">-- Select Destination Account --</option>
+                        @if (ViewData["BankAccounts"] is SelectList)
+                        {
+                            @foreach (var item in (SelectList)ViewData["BankAccounts"])
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                    <p id="toBankError" class="text-xs text-red-600 hidden mt-1">Select destination bank account for Bank Transfer.</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Debit From (Optional source account)</label>
+                    <select id="fromBankAccountId" name="fromBankAccountId" class="w-full border border-gray-300 rounded-lg py-2 px-3">
+                        <option value="">-- (optional) Source Account --</option>
+                        @if (ViewData["BankAccounts"] is SelectList)
+                        {
+                            @foreach (var item in (SelectList)ViewData["BankAccounts"])
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div> 
+        </div> 
+
+        <div>
+            <p class="text-xs text-gray-500 mt-2 p-3 bg-gray-50 rounded">
+                **Note:** Accrued interest will be recalculated server-side up to the withdrawal date based on the actual withdrawal type (Partial/Early). The displayed estimates for penalty and net payout are calculated client-side for guidance only.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-4 pt-4 border-t">
+            <button id="submitBtn" type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition duration-150 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed shadow-md">
+                Process Withdrawal
+            </button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="text-md text-gray-600 hover:text-blue-600 hover:underline px-3 py-2 rounded transition duration-150">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+
+
+
+
+
+
+
+
+
+           
+            const principal = parseFloat('@((Model.CurrentBalance ?? Model.PrincipalAmount).ToString(System.Globalization.CultureInfo.InvariantCulture))');
+            const accrued = parseFloat('@((Model.AccruedInterest ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))');
+            const penaltyPercent = parseFloat('@((Model.EarlyWithdrawalPenaltyPercent ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))');
+
+            const availableTotal = principal + accrued;
+
+            const amountEl = document.getElementById('amount');
+            if (!amountEl) return; 
+            const availPrincipalEl = document.getElementById('availablePrincipal');
+            const availInterestEl = document.getElementById('availableInterest');
+            const estPenaltyEl = document.getElementById('estPenalty');
+            const estGrossEl = document.getElementById('estGross');
+            const estNetEl = document.getElementById('estNet');
+            const amountError = document.getElementById('amountError');
+            const submitBtn = document.getElementById('submitBtn');
+
+            const modeEl = document.getElementById('mode');
+            const bankSelectors = document.getElementById('bankSelectors');
+            const toBankEl = document.getElementById('toBankAccountId');
+            const toBankError = document.getElementById('toBankError');
+
+          
+            const formatCurrency = (value) => "₹" + value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+            
+            availPrincipalEl && (availPrincipalEl.textContent = formatCurrency(principal));
+            availInterestEl && (availInterestEl.textContent = formatCurrency(accrued));
+            amountEl.setAttribute('max', availableTotal.toFixed(2));
+
+
+
+
+
+           
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            function updateEstimates() {
+                const v = parseFloat(amountEl.value || "0");
+
+               
+                if (isNaN(v) || v <= 0) {
+                    estPenaltyEl && (estPenaltyEl.textContent = formatCurrency(0));
+                    estGrossEl && (estGrossEl.textContent = formatCurrency(0));
+                    estNetEl && (estNetEl.textContent = formatCurrency(0));
+                    amountError && amountError.classList.add('hidden');
+                    submitBtn && (submitBtn.disabled = true);
+                    return;
+                }
+
+               
+                if (v > availableTotal) {
+                    amountError && amountError.classList.remove('hidden');
+                    submitBtn && (submitBtn.disabled = true);
+                } else {
+                    amountError && amountError.classList.add('hidden');
+                    submitBtn && (submitBtn.disabled = false);
+                }
+
+               
+                const penalty = +(v * penaltyPercent / 100);
+                const gross = v;
+                const net = +(gross - penalty);
+
+              
+                estPenaltyEl && (estPenaltyEl.textContent = formatCurrency(penalty));
+                estGrossEl && (estGrossEl.textContent = formatCurrency(gross));
+                estNetEl && (estNetEl.textContent = formatCurrency(net));
+            }
+
+            function updateBankSelectorsVisibility() {
+               
+                const isBankTransfer = (modeEl.value === "3");
+                if (bankSelectors) bankSelectors.style.display = isBankTransfer ? 'block' : 'none';
+
+              
+                if (isBankTransfer) {
+                    if (!toBankEl.value) {
+                        toBankError && toBankError.classList.remove('hidden');
+                        submitBtn && (submitBtn.disabled = true);
+                    } else {
+                        toBankError && toBankError.classList.add('hidden');
+                    
+                        const v = parseFloat(amountEl.value || "0");
+                        submitBtn && (submitBtn.disabled = isNaN(v) || v <= 0 || v > availableTotal);
+                    }
+                } else {
+                    toBankError && toBankError.classList.add('hidden');
+                  
+                    const v = parseFloat(amountEl.value || "0");
+                    submitBtn && (submitBtn.disabled = isNaN(v) || v <= 0 || v > availableTotal);
+                }
+            }
+
+          
+            amountEl.addEventListener('input', () => { updateEstimates(); updateBankSelectorsVisibility(); });
+            modeEl.addEventListener('change', updateBankSelectorsVisibility);
+            toBankEl && toBankEl.addEventListener('change', updateBankSelectorsVisibility);
+
+            updateEstimates();
+            updateBankSelectorsVisibility();
+        })();
+    </script>
+
+    <script>
+        document.getElementById("submitBtn").addEventListener("click", function (e) {
+
+            e.preventDefault(); 
+
+            const form = this.closest("form");
+
+           
+            const withdrawAmount = document.getElementById("amount").value || "0";
+
+            const principal = document.getElementById("availablePrincipal")?.innerText || "-";
+            const interest  = document.getElementById("availableInterest")?.innerText || "-";
+
+            const penalty = document.getElementById("estPenalty")?.innerText || "₹0.00";
+            const gross   = document.getElementById("estGross")?.innerText || "₹0.00";
+            const net     = document.getElementById("estNet")?.innerText || "₹0.00";
+
+            const modeText = document.querySelector("#mode option:checked")?.text || "-";
+            const toBank   = document.querySelector("#toBankAccountId option:checked")?.text || "-";
+
+            if (!withdrawAmount || withdrawAmount <= 0) {
+                Swal.fire("Invalid Amount", "Please enter a valid withdrawal amount.", "warning");
+                return;
+            }
+
+            Swal.fire({
+                title: "Confirm FD Withdrawal",
+                icon: "warning",
+                width: 750,
+                html: `
+                    <div style="text-align:left;font-size:14px">
+
+                        <h6 style="color:#1e40af;font-weight:700">Withdrawal Summary</h6>
+                        <p><b>Withdrawal Amount:</b> <span style="color:#dc2626;font-weight:700">₹ ${withdrawAmount}</span></p>
+
+                        <hr/>
+
+                        <h6 style="color:#065f46;font-weight:700">Available Balance</h6>
+                        <p><b>Principal:</b> ${principal}</p>
+                        <p><b>Accrued Interest:</b> ${interest}</p>
+
+                        <hr/>
+
+                        <h6 style="color:#92400e;font-weight:700">Payout Calculation (Estimated)</h6>
+                        <p><b>Penalty:</b> <span style="color:#b91c1c">${penalty}</span></p>
+                        <p><b>Gross Amount:</b> ${gross}</p>
+                        <p><b>Net Payout:</b> <span style="color:#15803d;font-size:16px;font-weight:700">${net}</span></p>
+
+                        <hr/>
+
+                        <h6 style="color:#374151;font-weight:700">Payment Details</h6>
+                        <p><b>Mode:</b> ${modeText}</p>
+                        <p><b>Credit To:</b> ${toBank}</p>
+
+                        <p style="margin-top:12px;color:#b91c1c;font-weight:600">
+                             This action is irreversible. Interest & penalty will be recalculated on server side.
+                        </p>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Process Withdrawal",
+                cancelButtonText: "Cancel",
+                confirmButtonColor: "#dc2626",
+                cancelButtonColor: "#9ca3af",
+                reverseButtons: true
+            }).then(result => {
+                if (result.isConfirmed) {
+                    this.disabled = true; 
+                    form.submit();      
+                }
+            });
+        });
+    </script>
+
+
+
+}
+
+ *@
+
+
+
+
+
+
+
+
+
+
+
+@* @model ERP_Drift_Society.Models.FD_Master_Model.FDMaster
+
+@{
+    ViewData["Title"] = "FD Partial Withdrawal";
+}
+
+<div class="max-w-4xl mx-auto my-10 p-8 bg-white shadow-xl rounded-lg border border-gray-100">
+    <h1 class="text-3xl font-extrabold mb-6 text-gray-800 border-b pb-3"> FD Partial / Early Withdrawal</h1>
+
+    <div class="mb-6 p-5 bg-blue-50 border-l-4 border-blue-500 rounded-lg shadow-sm">
+        <h3 class="text-lg font-bold mb-3 text-blue-800">Fixed Deposit Details: <span class="text-blue-600">@Model.FDNumber</span></h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+            <p class="text-gray-700"><strong class="font-medium">Member Code:</strong> <span class="font-bold">@Model.Member.MemberCode</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Member Name:</strong> <span class="font-bold">@Model.Member.MemberFullName</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Member Adhar No:</strong>  <span class="font-bold">@Model.Member.AadharNumber</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Member Moblie No:</strong>  <span class="font-bold">@Model.Member.MobileNumber</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Start Date:</strong> @Model.StartDate.ToString("dd-MMM-yyyy")</p>
+            <p class="text-gray-700"><strong class="font-medium">Maturity Date:</strong> @(Model.MaturityDate?.ToString("dd-MMM-yyyy") ?? "-")</p>
+            <p class="text-gray-700"><strong class="font-medium">Principal (Original):</strong> <span class="font-semibold text-gray-900">₹@Model.PrincipalAmount.ToString("N2")</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Current Balance:</strong> <span class="font-semibold text-indigo-600">₹@((Model.CurrentBalance ?? Model.PrincipalAmount).ToString("N2"))</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Accrued Interest:</strong> <span class="font-semibold text-yellow-600">₹@((Model.AccruedInterest ?? 0m).ToString("N2"))</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Total Amount:</strong> <span class="font-semibold text-green-600">₹@((Model.MaturityAmount ?? 0m).ToString("N2"))</span></p>
+            <p class="text-gray-700"><strong class="font-medium">Interest Rate:</strong> @Model.InterestRate.ToString("N2")% (@Model.InterestCalculation.ToString())</p>
+            <p class="text-gray-700"><strong class="font-medium">Early Withdrawal Penalty:</strong> <span class="font-semibold text-red-600">@((Model.EarlyWithdrawalPenaltyPercent?.ToString("N2") ?? "0.00"))%</span></p>
+        </div>
+    </div>
+
+    <form asp-action="Withdraw" method="post" asp-route-id="@Model.Id" class="space-y-6">
+        @Html.AntiForgeryToken()
+
+        <div class="pb-4 border-b border-gray-200">
+            <label for="amount" class="block text-lg font-bold text-gray-700 mb-2"> Withdrawal Amount (₹)</label>
+            <input id="amount" name="amount" type="number" min="0.01" step="0.01" required
+                   class="mt-1 block w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-blue-500 focus:ring-blue-500 text-xl"
+                   placeholder="Enter amount to withdraw" />
+            <span id="amountError" class="mt-2 text-base text-red-600 font-medium hidden"> Error: Amount exceeds available balance (Principal + Accrued Interest).</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-5 bg-green-50 rounded-lg border border-green-200 flex flex-col justify-between">
+                <p class="text-sm font-medium text-green-700">Available Principal</p>
+                <p id="availablePrincipal" class="text-2xl font-extrabold text-green-900 mt-1">₹@((Model.CurrentBalance ?? Model.PrincipalAmount).ToString("N2"))</p>
+            </div>
+            <div class="p-5 bg-yellow-50 rounded-lg border border-yellow-200 flex flex-col justify-between">
+                <p class="text-sm font-medium text-yellow-700">Available Accrued Interest</p>
+                <p id="availableInterest" class="text-2xl font-extrabold text-yellow-900 mt-1">₹@((Model.AccruedInterest ?? 0m).ToString("N2"))</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t pt-6">
+            <div class="p-4 bg-red-50 rounded-lg border border-red-300 text-center">
+                <p class="text-sm text-red-700 font-medium">Estimated Penalty</p>
+                <p id="estPenalty" class="text-xl font-bold text-red-600 mt-1">₹0.00</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg border border-gray-300 text-center">
+                <p class="text-sm text-gray-700 font-medium">Gross Payout</p>
+                <p id="estGross" class="text-xl font-bold text-gray-800 mt-1">₹0.00</p>
+            </div>
+            <div class="p-4 bg-lime-50 rounded-lg border-2 border-lime-400 text-center">
+                <p class="text-sm text-lime-700 font-medium">Estimated Net Payout</p>
+                <p id="estNet" class="text-2xl font-extrabold text-lime-800 mt-1">₹0.00</p>
+            </div>
+        </div>
+
+        <div>
+            <p class="text-xs text-gray-500 mt-2 p-3 bg-gray-50 rounded">
+                 **Note:** Accrued interest will be recalculated server-side up to the withdrawal date based on the actual withdrawal type (Partial/Early). The displayed estimates for penalty and net payout are calculated client-side for guidance only.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-4 pt-4 border-t">
+            <button id="submitBtn" type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition duration-150 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed shadow-md">
+                 Process Withdrawal
+            </button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="text-md text-gray-600 hover:text-blue-600 hover:underline px-3 py-2 rounded transition duration-150">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            // Render server values as invariant strings (ToString executed on server)
+            const principal = parseFloat('@((Model.CurrentBalance ?? Model.PrincipalAmount).ToString(System.Globalization.CultureInfo.InvariantCulture))');
+            const accrued = parseFloat('@((Model.AccruedInterest ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))');
+            const penaltyPercent = parseFloat('@((Model.EarlyWithdrawalPenaltyPercent ?? 0m).ToString(System.Globalization.CultureInfo.InvariantCulture))');
+
+            const availableTotal = principal + accrued;
+
+            const amountEl = document.getElementById('amount');
+            if (!amountEl) return; // defensive
+            const availPrincipalEl = document.getElementById('availablePrincipal');
+            const availInterestEl = document.getElementById('availableInterest');
+            const estPenaltyEl = document.getElementById('estPenalty');
+            const estGrossEl = document.getElementById('estGross');
+            const estNetEl = document.getElementById('estNet');
+            const amountError = document.getElementById('amountError');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Helper function to format currency
+            const formatCurrency = (value) => "₹" + value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+            // initialize displays (guard elements exist)
+            availPrincipalEl && (availPrincipalEl.textContent = formatCurrency(principal));
+            availInterestEl && (availInterestEl.textContent = formatCurrency(accrued));
+            amountEl.setAttribute('max', availableTotal.toFixed(2)); // UX: native max
+
+            function updateEstimates() {
+                const v = parseFloat(amountEl.value || "0");
+
+                // Clear estimates and disable submit when input empty/invalid
+                if (isNaN(v) || v <= 0) {
+                    estPenaltyEl && (estPenaltyEl.textContent = formatCurrency(0));
+                    estGrossEl && (estGrossEl.textContent = formatCurrency(0));
+                    estNetEl && (estNetEl.textContent = formatCurrency(0));
+                    amountError && amountError.classList.add('hidden');
+                    submitBtn && (submitBtn.disabled = true);
+                    return;
+                }
+
+                // Validation check
+                if (v > availableTotal) {
+                    amountError && amountError.classList.remove('hidden');
+                    submitBtn && (submitBtn.disabled = true);
+                } else {
+                    amountError && amountError.classList.add('hidden');
+                    submitBtn && (submitBtn.disabled = false);
+                }
+
+                // Calculations (client-side guidance)
+                const penalty = +(v * penaltyPercent / 100);
+                const gross = v;
+                const net = +(gross - penalty);
+
+                // Update display (guard elements exist)
+                estPenaltyEl && (estPenaltyEl.textContent = formatCurrency(penalty));
+                estGrossEl && (estGrossEl.textContent = formatCurrency(gross));
+                estNetEl && (estNetEl.textContent = formatCurrency(net));
+            }
+
+            // Attach and initialize
+            amountEl.addEventListener('input', updateEstimates);
+            updateEstimates();
+        })();
+    </script>
+} *@
